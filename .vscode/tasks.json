@@ -13,6 +13,6 @@
     }
   ],
   "inputs": [
-    { "id": "androidApp", "type": "pickString", "description": "Android 앱", "options": ["DorotiSampleApp2", "DorotiTestbedApp"], "default": "DorotiSampleApp2" }
+    { "id": "androidApp", "type": "pickString", "description": "Android 앱", "options": ["DorotiCupertinoApp2", "DorotiTestbedApp"], "default": "DorotiCupertinoApp2" }
   ]
 }

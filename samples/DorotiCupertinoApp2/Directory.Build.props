@@ -1,0 +1,9 @@
+<Project>
+  <Import Project="../../Directory.Build.props" />
+  <PropertyGroup>
+    <ApplicationTitle>Doroti Cupertino App 2</ApplicationTitle>
+    <ApplicationId>dev.doroti.sample2</ApplicationId>
+    <ApplicationDisplayVersion>0.4.1</ApplicationDisplayVersion>
+    <ApplicationVersion>5</ApplicationVersion>
+  </PropertyGroup>
+</Project>

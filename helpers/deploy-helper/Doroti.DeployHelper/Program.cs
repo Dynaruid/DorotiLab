@@ -57,7 +57,7 @@ internal static class Program
         foreach (var start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
             for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)
                 if (File.Exists(Path.Combine(directory.FullName, "global.json")) &&
-                    File.Exists(Path.Combine(directory.FullName, "samples/DorotiSampleApp2/ios/DorotiSampleApp2.iOS.csproj")))
+                    File.Exists(Path.Combine(directory.FullName, "samples/DorotiCupertinoApp2/ios/DorotiCupertinoApp2.iOS.csproj")))
                     return directory.FullName;
         throw new DeployException("Cannot locate the DorotiLab repository from the CLI location or current directory.");
     }

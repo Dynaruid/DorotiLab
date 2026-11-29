@@ -22,7 +22,7 @@ pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start
 다른 샘플은 저장소 루트 기준 앱 폴더를 `-App`으로 지정합니다.
 
 ```powershell
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiSampleApp2
+pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
 ```
 
 기본 앱은 `DorotiTestbedApp`입니다. `-SkipPublish`로 재실행할 때도 같은 `-App`을

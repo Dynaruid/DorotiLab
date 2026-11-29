@@ -145,7 +145,7 @@ dotnet build ./samples/DorotiTestbedApp/android/DorotiTestbedApp.Android.csproj 
 Install the .NET 11 Android/MAUI workloads for CoreCLR JIT/R2R. All samples use the repository's shared SDK selection directory; the project paths below are relative to that directory. Copy the entire `Push-Location`/`try`/`finally` block to select the SDK and restore the original directory. Choose the build case you need, and use `DorotiObfuscate=false` to disable protection.
 
 ```powershell
-Push-Location ./samples/DorotiSampleApp2/android/sdk/net11
+Push-Location ./samples/DorotiCupertinoApp2/android/sdk/net11
 try {
     dotnet --version
     # .NET 11 / CoreCLR JIT + Obfuscar
@@ -342,7 +342,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 ```
 
 `.NET 10` defaults to `MonoAot` for Release and `Mono` for Debug. `.NET 11` defaults to `CoreClrR2R`
-and uses SampleApp2's pinned SDK `11.0.100` and MAUI `11.0.10` profile.
+and uses DorotiCupertinoApp2's pinned SDK `11.0.100` and MAUI `11.0.10` profile.
 Install its Android/MAUI workloads first. `.NET 10` Android CoreCLR is experimental.
 Use `-Device` or `-Serial` for an exact adb serial and `-NoLaunch` to install only.
 Builds have a 20-minute limit; build/install failures stop deployment. APKs are separated by app, mode, SDK, configuration and RID,

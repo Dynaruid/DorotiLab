@@ -18,7 +18,7 @@
 
 CSS 링크는 폰트를 사용 가능한 상태로 등록한다. 앱 기본 폰트는 Doroti 테마/기본 family로 지정하며, HTML `body`의 `font-family`를 위젯에 상속하는 기능은 포함하지 않는다.
 
-사용법과 설정은 [웹 폰트 문서](../../../../Doroti/src/Doroti.Host.Web/Fonts/README.md), 실행 예제는 [SampleApp2 문서](../../../../samples/DorotiSampleApp2/README.md)를 참고한다.
+사용법과 설정은 [웹 폰트 문서](../../../../Doroti/src/Doroti.Host.Web/Fonts/README.md), 실행 예제는 [SampleApp2 문서](../../../../samples/DorotiCupertinoApp2/README.md)를 참고한다.
 
 ## 주요 구현
 
@@ -73,8 +73,8 @@ browser-wasm 실제 render owner에서 확인한 결과다.
 
 ## 공통 앱 assets 이전과 SDK 수정
 
-- SUITE 원본 CSS/WOFF2/LICENSE를 [공통 SUITE 폴더](../../../../samples/DorotiSampleApp2/assets/fonts/SUITE/)로 이동했다.
-- 샘플이 참조하던 `Doroti/validation/css-fonts/fixtures`가 체크아웃에 없어 Galmuri 2.40.3 WOFF2 세 파일·라이선스·로컬 CSS를 [공통 Galmuri 폴더](../../../../samples/DorotiSampleApp2/assets/fonts/Galmuri/)에 포함했다. 검증 폴더를 런타임 폰트 공급원으로 사용하지 않는다.
+- SUITE 원본 CSS/WOFF2/LICENSE를 [공통 SUITE 폴더](../../../../samples/DorotiCupertinoApp2/assets/fonts/SUITE/)로 이동했다.
+- 샘플이 참조하던 `Doroti/validation/css-fonts/fixtures`가 체크아웃에 없어 Galmuri 2.40.3 WOFF2 세 파일·라이선스·로컬 CSS를 [공통 Galmuri 폴더](../../../../samples/DorotiCupertinoApp2/assets/fonts/Galmuri/)에 포함했다. 검증 폴더를 런타임 폰트 공급원으로 사용하지 않는다.
 - 웹 프로젝트는 `../assets/fonts/**/*`를 `wwwroot/fonts/%(RecursiveDir)%(Filename)%(Extension)`로 배포한다. 공개 URL `fonts/SUITE/...`, CSS 상대 경로 및 기본 CDN/Assets 선택은 유지된다.
 - 개발 서버에서 Link 항목의 ContentRoot가 `web/wwwroot`로 기록되어 CSS가 HTTP 200·빈 본문으로 반환되는 결함을 발견했다. SDK의 `DorotiResolveLinkedWebContentRoots`가 실제 원본 폴더와 Computed source를 기록하도록 수정해 외부 소스 폴더도 읽게 했다.
 - 후속 검증은 삭제된 validation 디렉터리 복원 없이 임시 helper의 1,200초 프로세스 트리 timeout으로 수행했다. 기본 CDN 빌드, Assets 빌드, Assets publish가 성공했다.

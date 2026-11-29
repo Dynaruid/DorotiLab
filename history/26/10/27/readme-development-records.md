@@ -77,7 +77,7 @@ The implementation was written independently after static review of `reference/A
 
 ## samples/DorotiSampleApp2/README.md
 
-원래 위치: [samples/DorotiSampleApp2/README.md](../../../../samples/DorotiSampleApp2/README.md)
+원래 위치: [samples/DorotiSampleApp2/README.md](../../../../samples/DorotiCupertinoApp2/README.md)
 
 이전 CLI·설치 VSIX의 [실행 기록](../03/works/platforms/ios.md#2026-09-30-ios-metadata-hot-reload)은
 보존합니다. 이번 provider 재연결은 자동 계약 검사 범위이며 현재 Mac·실기기 실행 수락은 `notVerified`입니다.

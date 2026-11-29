@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "doroti.application/v1",
+  "applicationAssembly": "DorotiCupertinoApp2.Web.dll",
+  "entrypoint": "DorotiCupertinoApp2.Program",
+  "resources": [],
+  "plugins": []
+}

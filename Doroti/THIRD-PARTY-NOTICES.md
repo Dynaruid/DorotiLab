@@ -117,7 +117,7 @@ The Roboto regular/medium/bold fonts come from the same SDK directory; their
 Apache-2.0 license is retained as `LICENSE.roboto.txt`.
 
 `packages/Doroti.Icons.Cupertino/assets/CupertinoIcons.ttf` and its adjacent
-`CupertinoIcons.LICENSE` retain the Cupertino icon assets previously bundled by DorotiSampleApp2 (MIT).
+`CupertinoIcons.LICENSE` retain the Cupertino icon assets previously bundled by DorotiCupertinoApp2 (MIT).
 Both icon packages retain the source fonts; build-time subsets are derived outputs.
 Their bundled build tools use Mono.Cecil 0.11.6 (MIT); its notice is retained in
 `tools/Doroti.IconTools/LICENSE.Mono.Cecil.txt` and included in both icon packages.

@@ -1,6 +1,6 @@
 # 모바일 배포·Web 미리보기·Windows Native AOT CLI
 
-`DorotiSampleApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`을 선택해
+`DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`을 선택해
 iOS·Android에 설치하고 실행하거나, Web 임시 서버 또는 Windows Native AOT 실행 파일로 확인합니다.
 `-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`·`Demo`이며, 생략하면 메뉴에서 선택합니다.
 [Doroti.DeployHelper](Doroti.DeployHelper/Doroti.DeployHelper.csproj)는 외부 NuGet 패키지가 없는
@@ -198,7 +198,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 
 모드 생략 시 .NET 10 Release는 `MonoAot`, .NET 10 Debug는 `Mono`, .NET 11은 `CoreClrR2R`입니다.
 .NET 10 Android CoreCLR은 실험적 기능입니다. .NET 11은
-[SampleApp2의 SDK 선택 파일](../../samples/DorotiSampleApp2/android/sdk/net11/global.json)의
+[DorotiCupertinoApp2의 SDK 선택 파일](../../samples/DorotiCupertinoApp2/android/sdk/net11/global.json)의
 `11.0.100` 정식 SDK와 MAUI `11.0.10`을 네 앱에 공통으로 사용합니다.
 해당 SDK의 Android/MAUI workload를 미리 설치하세요. Android NativeAOT는 이 도구에서 제공하지 않습니다.
 
@@ -229,14 +229,14 @@ dotnet run --project Doroti.DeployHelper -c Release -- --platform android --app 
 dotnet run --project Doroti.DeployHelper -c Release -- --platform android --app Testbed --extra doroti_sample=input --dry-run
 ```
 
-SampleApp2의 기존 `samples/DorotiSampleApp2/android/deploy-android.ps1`도 공용 진입점으로 전달합니다.
+DorotiCupertinoApp2의 기존 `samples/DorotiCupertinoApp2/android/deploy-android.ps1`도 공용 진입점으로 전달합니다.
 기존 `-Mode`·`-DotnetVersion`·`-Serial` 호출을 사용할 수 있으며 산출물은 위의 새 경로로 생성됩니다.
 ADB 명령은 [Android 공식 문서](https://developer.android.com/tools/adb),
 런타임과 패키지 옵션은 [.NET Android 빌드 속성](https://learn.microsoft.com/dotnet/android/building-apps/build-properties)을 참고하세요.
 
 ## iOS
 
-[deploy-ios.ps1](deploy-ios.ps1)은 `DorotiSampleApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`의 iOS 빌드,
+[deploy-ios.ps1](deploy-ios.ps1)은 `DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`의 iOS 빌드,
 기기 설치와 실행을 처리합니다. 기본 빌드는 .NET 11 SDK, `net11.0-ios`, MAUI `11.0.10`을 사용합니다.
 
 ### 준비

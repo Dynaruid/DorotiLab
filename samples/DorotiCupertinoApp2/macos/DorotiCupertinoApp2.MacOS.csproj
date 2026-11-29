@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../../packages/platforms/build/Sdk.props" />
+  <Import Project="../../../Doroti/src/Doroti.Runner.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <DorotiMacOSTargetFramework Condition="'$(DorotiMacOSTargetFramework)' == ''">net10.0-macos</DorotiMacOSTargetFramework>
+    <TargetFramework>$(DorotiMacOSTargetFramework)</TargetFramework>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <AssemblyName>DorotiCupertinoApp2.MacOS</AssemblyName>
+    <RootNamespace>DorotiCupertinoApp2.MacOS</RootNamespace>
+    <DorotiAppProject>..\DorotiCupertinoApp2.csproj</DorotiAppProject>
+    <DorotiTarget>macOS</DorotiTarget>
+    <DorotiHostKind>Maui</DorotiHostKind>
+    <DorotiNativeEntryKind>AppKit-Main</DorotiNativeEntryKind>
+    <UseMaui>true</UseMaui>
+    <DefineConstants>$(DefineConstants);MACOS;DOROTI_MAUI</DefineConstants>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <ApplicationManifest>Info.MacOS.plist</ApplicationManifest>
+    <AppManifest>Info.MacOS.plist</AppManifest>
+    <AppBundleManifest>Info.MacOS.plist</AppBundleManifest>
+    <ApplicationTitle>Doroti Cupertino App 2 (AppKit)</ApplicationTitle>
+    <ApplicationId>dev.doroti.sample2.macos</ApplicationId>
+    <NuGetLockFilePath>packages.macos.lock.json</NuGetLockFilePath>
+    <DorotiCompileExclude>AppDelegate.cs;DorotiNativePlatformBridge.cs</DorotiCompileExclude>
+    <DorotiProviderBootstrapTargets>$(MSBuildProjectDirectory)/../../../packages/platforms/maui/bootstrap/Doroti.Provider.Bootstrap.targets</DorotiProviderBootstrapTargets>
+  </PropertyGroup>
+  <ItemGroup>
+    <DorotiNativeBindingProject Include="binding\DorotiCupertinoApp2.MacOS.Native.csproj" />
+    <DorotiTargetDescriptor Include="macOS" HostKind="Maui" NativeEntryKind="AppKit-Main" RuntimeIdentifier="osx-arm64" TargetFramework="$(DorotiMacOSTargetFramework)" TargetPackage="Doroti.Target.MacOS.Maui.osx-arm64" />
+    <ProjectReference Include="../../../packages/platforms/maui/Doroti.Target.MacOS.Maui.osx-arm64/Doroti.Target.MacOS.Maui.osx-arm64.csproj" />
+  </ItemGroup>
+  <Import Project="../../../Doroti/src/Doroti.Runner.Sdk/Sdk/Sdk.targets" />
+</Project>

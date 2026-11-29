@@ -178,7 +178,7 @@ Ordinary links require no Doroti HTML attributes and no duplicate C# font list:
 <link rel="stylesheet" href="fonts/SUITE/SUITE-Variable.css">
 ```
 
-The source files do not need to live in `web/wwwroot`. SampleApp2 keeps SUITE's
+The source files do not need to live in `web/wwwroot`. DorotiCupertinoApp2 keeps SUITE's
 original CSS, WOFF2 and LICENSE in `assets/fonts/SUITE`. Its web project maps
 `../assets/fonts/**/*` to `wwwroot/fonts/%(RecursiveDir)%(Filename)%(Extension)`
 using a `Content` item with `CopyToOutputDirectory` and `CopyToPublishDirectory`
@@ -259,7 +259,7 @@ Relative decoder URLs resolve against the application base after host startup.
 With `/sample/` deployment, set HTML `<base href="/sample/">` and serve all
 assets under that prefix. A 200 HTML fallback is not a valid font response.
 
-SampleApp2 supports `-p:DorotiBundleWoff2Decoder=true` independently of its normal
+DorotiCupertinoApp2 supports `-p:DorotiBundleWoff2Decoder=true` independently of its normal
 CDN mode. `-p:DorotiSampleWebFontSource=Assets` enables it automatically, packages
 local Galmuri/SUITE CSS and fonts, uses the asset HTML, and embeds Roboto. The
 pinned 295,397-byte `woff2-encoder@2.0.0/dist/decompress.js` contains its WASM as a
@@ -267,11 +267,11 @@ base64 data payload and has no relative imports or separate WASM dependency.
 Its LICENSE is published beside it. These files belong to the opt-in **sample**,
 not the default Doroti.Host.Web package. SUITE 2.040 and Galmuri 2.40.3 use SIL OFL;
 ship their LICENSE files when copying fonts. Sample Galmuri hashes and upstream URLs
-are in `samples/DorotiSampleApp2/assets/fonts/Galmuri/source.json`.
+are in `samples/DorotiCupertinoApp2/assets/fonts/Galmuri/source.json`.
 
 The web host still requires COOP `same-origin` and COEP `require-corp` for shared
 memory. Browser CSS loading uses `style-src`/`font-src`; Doroti's byte loading
 also uses `connect-src`. Native WOFF2 decoding requires no JS decoder policy or decoder request. If the
 compatibility module is needed, it uses `script-src` and, for this pinned decoder,
 `unsafe-eval`. Offline font requests are independent of app
-installation/service-worker caching. See [SampleApp2 Web fonts](../../../../../samples/DorotiSampleApp2/docs/web.md) for offline-font setup. Font loading and native IME composition are separate platform features.
+installation/service-worker caching. See [DorotiCupertinoApp2 Web fonts](../../../../../samples/DorotiCupertinoApp2/docs/web.md) for offline-font setup. Font loading and native IME composition are separate platform features.

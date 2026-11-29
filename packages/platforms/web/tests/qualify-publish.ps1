@@ -4,7 +4,7 @@ param(
     [ValidateSet('net10.0', 'net11.0')][string] $Framework = 'net10.0',
     [ValidateSet('Debug', 'Release')][string] $Configuration = 'Debug',
     [ValidateSet('auto', 'threaded', 'compatible')][string] $Mode = 'auto',
-    [ValidateSet('DorotiTestbedApp', 'DorotiSampleApp2', 'DorotiDemoApp', 'DorotiCarouselApp')][string] $App = 'DorotiTestbedApp',
+    [ValidateSet('DorotiTestbedApp', 'DorotiCupertinoApp2', 'DorotiDemoApp', 'DorotiCarouselApp')][string] $App = 'DorotiTestbedApp',
     [ValidatePattern('^[a-zA-Z0-9-]*$')][string] $Label = '',
     [ValidatePattern('^([a-fA-F0-9]{32})?$')][string] $Generation = '',
     [switch] $DisableAot

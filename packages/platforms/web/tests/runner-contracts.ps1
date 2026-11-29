@@ -25,7 +25,7 @@ function Check-Runner([string] $Name, [string] $Project, [string[]] $Extra) {
     if ($LASTEXITCODE -eq 0 -or (Get-Content -LiteralPath $log -Raw) -notmatch 'DOROTIWEB042') { throw "Thread override conflict was not rejected: $Name" }
     Write-Host "PASS runner ${Name}: conflicting raw thread override rejected."
 }
-foreach ($app in @('DorotiTestbedApp', 'DorotiSampleApp2', 'DorotiDemoApp', 'DorotiCarouselApp')) {
+foreach ($app in @('DorotiTestbedApp', 'DorotiCupertinoApp2', 'DorotiDemoApp', 'DorotiCarouselApp')) {
     Check-Runner $app (Join-Path $repository "samples/$app/web/$app.Web.csproj") @()
 }
 # Keep SDK resolution and package caches local to this generated template fixture.

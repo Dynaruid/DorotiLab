@@ -7,7 +7,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -OpenBrowser
 .EXAMPLE
-pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiSampleApp2 -OpenBrowser
+pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -OpenBrowser
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop
 .NOTES

@@ -143,7 +143,7 @@ dotnet build ./samples/DorotiTestbedApp/android/DorotiTestbedApp.Android.csproj 
 .NET 11 CoreCLR JIT/R2R는 해당 SDK의 Android/MAUI 워크로드를 설치한 뒤 사용합니다. 모든 샘플에서 저장소의 공용 SDK 선택 폴더를 사용하며, 아래 프로젝트 경로는 이동한 폴더 기준입니다. SDK 선택과 원래 폴더 복귀를 위해 `Push-Location`/`try`/`finally` 블록 전체를 복사합니다. 아래 두 빌드 중 필요한 케이스를 선택하고, 난독화를 끄려면 `DorotiObfuscate=false`로 바꿉니다.
 
 ```powershell
-Push-Location ./samples/DorotiSampleApp2/android/sdk/net11
+Push-Location ./samples/DorotiCupertinoApp2/android/sdk/net11
 try {
     dotnet --version
     # .NET 11 / CoreCLR JIT + Obfuscar
@@ -336,7 +336,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 ```
 
 .NET 10의 기본 모드는 Release에서 `MonoAot`, Debug에서 `Mono`입니다. .NET 11은 `CoreClrR2R`이며,
-SampleApp2에 고정한 SDK `11.0.100`과 MAUI `11.0.10` 프로필을 사용합니다.
+DorotiCupertinoApp2에 고정한 SDK `11.0.100`과 MAUI `11.0.10` 프로필을 사용합니다.
 해당 SDK의 Android/MAUI workload를 미리 설치하세요. .NET 10 Android CoreCLR은 실험적 기능입니다.
 `-Device` 또는 `-Serial`로 정확한 adb 시리얼을 지정하고 `-NoLaunch`로 설치만 할 수 있습니다.
 빌드는 20분 제한이며 빌드·설치 실패 시 배포를 중단합니다. APK는 앱·모드·SDK·구성·RID별로 분리합니다.

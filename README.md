@@ -103,7 +103,7 @@ The Dart-to-C# compiler is an optional source import and behavior-comparison too
 | --- | --- |
 | [Framework guide](Doroti/README.md) | SDKs, workloads, build commands, packaging, and host configuration |
 | [Sample app guide](samples/DorotiTestbedApp/README.md) | Platform launch commands, sample screens, renderer options, and troubleshooting |
-| [Cupertino sample](samples/DorotiSampleApp2/README.md) | Cupertino components, profile input, and appearance settings on Windows / Web |
+| [Cupertino sample](samples/DorotiCupertinoApp2/README.md) | Cupertino components, profile input, and appearance settings on Windows / Web |
 | [Custom carousel sample](samples/DorotiCarouselApp/README.md) | Five customizable carousel demos with snapping, looping, transforms, and controllers |
 | [Material components demo](samples/DorotiDemoApp/README.md) | Standalone copy of the Testbed Components page |
 | [Widget localization](Doroti/docs/localization/widget-packages.md) | Opt-in Widgets, Cupertino and Material translations and locale selection |

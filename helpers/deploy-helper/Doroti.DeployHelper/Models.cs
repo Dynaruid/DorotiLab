@@ -8,7 +8,7 @@ public sealed record SampleApp(string Key, string Folder, string BundleId, strin
     public string WindowsProject(string root) => Path.Combine(root, "samples", Folder, "windowsappsdk", Folder + ".WindowsAppSdk.csproj");
     public static readonly SampleApp[] All =
     [
-        new("Sample2", "DorotiSampleApp2", "dev.doroti.sample2", "sample2"),
+        new("Sample2", "DorotiCupertinoApp2", "dev.doroti.sample2", "sample2"),
         new("Testbed", "DorotiTestbedApp", "dev.doroti.testbed", "testbed"),
         new("Carousel", "DorotiCarouselApp", "dev.doroti.carousel", "carousel"),
         new("Demo", "DorotiDemoApp", "dev.doroti.demo", "demo"),

@@ -50,7 +50,7 @@ GPU stage/프레임 분포가 아니다. CPU raster 요약은 기존 `rasterEnd`
 
 ## 재현
 
-현재 명령은 [SampleApp2 README](../../../../../../samples/DorotiSampleApp2/README.md)에 있다.
+현재 명령은 [SampleApp2 README](../../../../../../samples/DorotiCupertinoApp2/README.md)에 있다.
 실기기 측정 시 `--conditions`에 전원·밝기·열 상태·외부 profiler 사용 여부를 기록한다.
 기기 모델 최대 주사율 대신 실제 설정값을 `--hz`로 전달한다.
 

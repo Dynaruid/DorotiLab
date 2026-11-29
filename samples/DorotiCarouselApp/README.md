@@ -170,7 +170,7 @@ dotnet build ./samples/DorotiCarouselApp/android/DorotiCarouselApp.Android.cspro
 .NET 11 CoreCLR JIT/R2R는 해당 SDK의 Android/MAUI 워크로드를 설치한 뒤 사용합니다. 모든 샘플에서 저장소의 공용 SDK 선택 폴더를 사용하며, 아래 프로젝트 경로는 이동한 폴더 기준입니다. SDK 선택과 원래 폴더 복귀를 위해 `Push-Location`/`try`/`finally` 블록 전체를 복사합니다. 아래 두 빌드 중 필요한 케이스를 선택하고, 난독화를 끄려면 `DorotiObfuscate=false`로 바꿉니다.
 
 ```powershell
-Push-Location ./samples/DorotiSampleApp2/android/sdk/net11
+Push-Location ./samples/DorotiCupertinoApp2/android/sdk/net11
 try {
     dotnet --version
     # .NET 11 / CoreCLR JIT + Obfuscar
