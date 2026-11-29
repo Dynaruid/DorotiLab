@@ -62,8 +62,7 @@ Flutter의 CanvasKit/Skwasm처럼 엔진에 폰트 파일을
 레이아웃도 자동 갱신됩니다. 네이티브의 기본/미해결 Cupertino 폰트는 플랫폼 UI 폰트로
 연결합니다. CDN 변경·다운로드 비활성화와 지원 범위는
 [자동 웹 폰트 안내](../../../packages/platforms/web/Doroti.Host.Web/Fonts/README.md)에 있습니다.
-기본 CDN 모드는 Roboto/Noto와 Galmuri를 CDN에서 읽고, 비교용 SUITE는 로컬 CSS/WOFF2로 포함합니다. 네이티브 빌드는 Roboto를 CDN에서
-받아 DLL에 포함하므로 실행 시에는 폰트 다운로드가 필요 없습니다.
+기본 CDN 모드는 Roboto/Noto와 Galmuri를 CDN에서 읽고, 비교용 SUITE는 로컬 CSS/WOFF2로 포함합니다. 네이티브 앱은 패키지에 포함된 Roboto, SUITE Variable, Galmuri11을 읽습니다.
 
 웹에서도 선택적으로 기본 폰트를 앱 에셋에 포함할 수 있습니다:
 
@@ -138,7 +137,8 @@ CSS 없이 등록할 때도 실제 파일 시스템 경로가 아니라 웹 URL�
 new BrowserFontAsset("SUITE Variable", "fonts/SUITE/SUITE-Variable.woff2")
 ```
 
-샘플의 Galmuri는 `DorotiSampleWebFontSource=Assets`일 때만 로컬 파일을 포함합니다.
-기본 모드는 기존 CSS CDN 링크를 사용합니다. CupertinoIcons는 공통 앱 DLL의 내장
+두 모드는 `web/wwwroot/index.html`에서 같은 `fonts/Galmuri/galmuri.css`를 참조합니다.
+`DorotiSampleWebFontSource=Assets`는 이 경로에 로컬 CSS를 연결하고 WOFF2 파일을 포함합니다.
+기본 모드는 같은 경로에서 CDN CSS를 불러옵니다. CupertinoIcons는 공통 앱 DLL의 내장
 리소스로 이미 등록하므로 웹 정적 파일 목록에서 제외합니다. `bin`/`obj` 안의 파일은
 빌드 산출물이므로 직접 수정하지 않습니다.

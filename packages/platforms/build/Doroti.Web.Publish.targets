@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="Doroti.Web.NestedPublish.targets"
+          Condition="'$(WasmTriggerPublishAppAfterThisTarget)' != '' and '$(WasmBuildingForNestedPublish)' != 'true' and '$(DorotiWebBuildId)' == '' and ('$(DorotiWebExecutionMode)' != 'auto' or '$(DorotiWebPublishChild)' == 'true')" />
   <Import Project="$(_DorotiPreviousAfterBlazorTargets)" Condition="'$(_DorotiPreviousAfterBlazorTargets)' != '' and Exists('$(_DorotiPreviousAfterBlazorTargets)')" />
   <Import Project="Doroti.Web.DualPublish.targets" Condition="'$(DorotiWebExecutionMode)' == 'auto' and '$(DorotiWebPublishChild)' != 'true'" />
 </Project>

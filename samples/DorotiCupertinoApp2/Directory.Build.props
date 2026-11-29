@@ -6,4 +6,10 @@
     <ApplicationDisplayVersion>0.4.1</ApplicationDisplayVersion>
     <ApplicationVersion>5</ApplicationVersion>
   </PropertyGroup>
+  <!-- Web and native builds can run side by side with different embedded resources. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DorotiCupertinoApp2' and '$(DorotiSampleNativeFonts)' == 'false'">
+    <ArtifactsProjectName>DorotiCupertinoApp2.WebApplication</ArtifactsProjectName>
+    <BaseOutputPath Condition="'$(ArtifactsPath)' == ''">bin/web/</BaseOutputPath>
+    <BaseIntermediateOutputPath Condition="'$(ArtifactsPath)' == ''">obj/web/</BaseIntermediateOutputPath>
+  </PropertyGroup>
 </Project>

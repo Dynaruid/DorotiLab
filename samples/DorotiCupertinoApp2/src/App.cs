@@ -15,8 +15,15 @@ namespace DorotiCupertinoApp2;
 
 public static class App
 {
-    public static Func<IDorotiViewEntrypoint> Definition =>
-        () => new DorotiWidgetEntrypoint(() => new CupertinoSample());
+    public static Func<IDorotiViewEntrypoint> Definition => () =>
+    {
+        var entrypoint = new DorotiWidgetEntrypoint(() => new CupertinoSample());
+#if DOROTI_SAMPLE_NATIVE_FONTS
+        if (!OperatingSystem.IsBrowser())
+            return new NativeFontEntrypoint(entrypoint);
+#endif
+        return entrypoint;
+    };
 
     public static DorotiViewConfiguration ViewConfiguration { get; } = new(
         "Doroti Cupertino App 2",

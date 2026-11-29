@@ -261,8 +261,9 @@ assets under that prefix. A 200 HTML fallback is not a valid font response.
 
 DorotiCupertinoApp2 supports `-p:DorotiBundleWoff2Decoder=true` independently of its normal
 CDN mode. `-p:DorotiSampleWebFontSource=Assets` enables it automatically, packages
-local Galmuri/SUITE CSS and fonts, uses the asset HTML, and embeds Roboto. The
-pinned 295,397-byte `woff2-encoder@2.0.0/dist/decompress.js` contains its WASM as a
+local Galmuri/SUITE CSS and fonts, and embeds Roboto. Both modes use the same
+HTML entry point and serve the selected Galmuri stylesheet at `fonts/Galmuri/galmuri.css`.
+The pinned 295,397-byte `woff2-encoder@2.0.0/dist/decompress.js` contains its WASM as a
 base64 data payload and has no relative imports or separate WASM dependency.
 Its LICENSE is published beside it. These files belong to the opt-in **sample**,
 not the default Doroti.Host.Web package. SUITE 2.040 and Galmuri 2.40.3 use SIL OFL;

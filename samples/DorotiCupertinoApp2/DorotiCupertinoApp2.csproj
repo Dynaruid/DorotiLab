@@ -10,5 +10,22 @@
     <ProjectReference Include="..\..\Doroti\src\Doroti.Hosting\Doroti.Hosting.csproj" />
     <ProjectReference Include="../../packages/Doroti.Cupertino/Doroti.Cupertino.csproj" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(DorotiSampleNativeFonts)' != 'false'">
+    <DefineConstants>$(DefineConstants);DOROTI_SAMPLE_NATIVE_FONTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DorotiSampleNativeFonts)' != 'false'">
+    <PackageReference Include="OpenFontSharp" Version="1.4.0" GeneratePathProperty="true" />
+    <EmbeddedResource Include="assets/fonts/SUITE/SUITE-Variable.woff2;assets/fonts/Galmuri/Galmuri11.woff2;assets/fonts/Galmuri/Galmuri11-Bold.woff2"
+                      LogicalName="DorotiCupertinoApp2.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets/fonts/SUITE/LICENSE" LogicalName="DorotiCupertinoApp2.Fonts.SUITE-LICENSE.txt" />
+    <EmbeddedResource Include="assets/fonts/Galmuri/LICENSE.Galmuri" LogicalName="DorotiCupertinoApp2.Fonts.Galmuri-LICENSE.txt" />
+    <EmbeddedResource Include="$(PkgOpenFontSharp)/LICENSE.md;$(PkgOpenFontSharp)/THIRD-PARTY-NOTICES.md;$(PkgOpenFontSharp)/licenses/*.txt"
+                      LogicalName="DorotiCupertinoApp2.Fonts.OpenFontSharp.%(Filename)%(Extension)"
+                      Condition="'$(PkgOpenFontSharp)' != ''" />
+  </ItemGroup>
   <Import Project="..\..\Doroti\src\Doroti.App.Sdk\Sdk\Sdk.targets" />
+  <ItemGroup Condition="'$(DorotiSampleNativeFonts)' == 'false'">
+    <Compile Remove="src/NativeFontEntrypoint.cs" />
+    <ProjectReference Update="@(ProjectReference)" GlobalPropertiesToRemove="DorotiSampleNativeFonts" />
+  </ItemGroup>
 </Project>

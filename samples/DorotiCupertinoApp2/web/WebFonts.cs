@@ -19,7 +19,7 @@ public static class WebFonts
         BrowserFontAsset.Embedded("SampleSans", typeof(WebFonts).Assembly, "AssetFonts.Roboto-medium.ttf"),
         BrowserFontAsset.Embedded("SampleSans", typeof(WebFonts).Assembly, "AssetFonts.Roboto-bold.ttf")) with
     {
-        CssStylesheets = ["fonts/SUITE/SUITE-Variable.css", "fonts/Galmuri/galmuri-local.css"],
+        CssStylesheets = ["fonts/SUITE/SUITE-Variable.css", "fonts/Galmuri/galmuri.css"],
         DecoderUrl = LocalDecoder,
     };
 

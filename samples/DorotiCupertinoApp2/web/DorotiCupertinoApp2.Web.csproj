@@ -10,6 +10,8 @@
     <DorotiTarget>Web</DorotiTarget>
     <DorotiHostKind>BlazorWebAssembly</DorotiHostKind>
     <DorotiWebFontOptions>global::DorotiCupertinoApp2.Web.WebFonts.CdnOptions</DorotiWebFontOptions>
+    <!-- Restore the web application project with the same reference properties as build. -->
+    <RestoreUseStaticGraphEvaluation>true</RestoreUseStaticGraphEvaluation>
     <DorotiNativeEntryKind>Managed-Main</DorotiNativeEntryKind>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <WasmBuildNative>true</WasmBuildNative>
@@ -28,6 +30,8 @@
   <ItemGroup>
     <Content Include="../assets/fonts/**/*" Link="wwwroot/fonts/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Remove="../assets/fonts/Galmuri/**/*" Condition="'$(DorotiSampleWebFontSource)' != 'Assets'" />
+    <Content Update="../assets/fonts/Galmuri/galmuri-local.css" Link="wwwroot/fonts/Galmuri/galmuri.css" CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" />
+    <Content Include="galmuri-cdn.css" Condition="'$(DorotiSampleWebFontSource)' != 'Assets'" Link="wwwroot/fonts/Galmuri/galmuri.css" CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../DorotiTestbedApp/assets/fonts/Roboto-*.ttf" LogicalName="AssetFonts.%(Filename)%(Extension)" Condition="'$(DorotiSampleWebFontSource)' == 'Assets'" />
@@ -41,10 +45,7 @@
   </ItemGroup>
   <PropertyGroup Condition="'$(DorotiSampleWebFontSource)' == 'Assets'">
     <DorotiWebFontOptions>global::DorotiCupertinoApp2.Web.WebFonts.Options</DorotiWebFontOptions>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(DorotiSampleWebFontSource)' == 'Assets'">
     <DorotiBundleWoff2Decoder>true</DorotiBundleWoff2Decoder>
-    <DorotiWebWwwrootExclude>wwwroot/index.html</DorotiWebWwwrootExclude>
   </PropertyGroup>
   <PropertyGroup Condition="'$(DorotiBundleWoff2Decoder)' == 'true'">
     <DefineConstants>$(DefineConstants);DOROTI_LOCAL_FONT_DECODER</DefineConstants>
@@ -52,9 +53,8 @@
   <ItemGroup Condition="'$(DorotiBundleWoff2Decoder)' == 'true'">
     <Content Include="FontDecoder/*" Link="wwwroot/fonts/decoder/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <ItemGroup Condition="'$(DorotiSampleWebFontSource)' == 'Assets'">
-    <Content Remove="wwwroot/index.html" />
-    <Content Include="Assets.index.html" Link="wwwroot/index.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
   <Import Project="../../../Doroti/src/Doroti.Runner.Sdk/Sdk/Sdk.targets" />
+  <ItemGroup>
+    <ProjectReference Update="$(DorotiAppProject)" AdditionalProperties="DorotiSampleNativeFonts=false" />
+  </ItemGroup>
 </Project>

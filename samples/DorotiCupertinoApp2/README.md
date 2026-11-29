@@ -460,12 +460,14 @@ PNG/JPG/JPEG/GIF/WEBP/BMP 이미지는 최대 10 MiB, TXT/MD/CSV/JSON/LOG 텍스
 Variable Blur에는 GPU 렌더러가 필요합니다.
 구현은 [src/VariableBlurPage.cs](src/VariableBlurPage.cs)에 있습니다.
 
-## 웹폰트 비교
+## 글꼴 비교
 
 **Fonts** 탭에서 Roboto/Galmuri11/SUITE Variable, 300/400/500/700/900 굵기와 연속 `wght` 슬라이더를 비교합니다.
 한글·영문·숫자와 편집 가능한 여러 줄 입력을 제공합니다.
 
-폰트 원본은 `assets/fonts/`에 둡니다. 웹 프로젝트의 `Content` + `Link` 매핑이 같은 웹 경로로 게시합니다.
-폰트 추가와 CSS·WOFF2 등록 예제는 [공통 assets 폴더의 웹폰트](docs/web.md#공통-assets-폴더의-웹폰트)를 참고하세요.
+네이티브 앱은 `assets/fonts/`의 SUITE Variable과 Galmuri11 Regular·Bold를 패키지에 포함하고, 첫 화면을 그리기 전에 Skia에 등록합니다. WOFF·WOFF2 모두 로컬 파일로 사용할 수 있습니다.
+네이티브 글꼴을 추가하려면 공용 `.csproj`의 `EmbeddedResource`에 파일을 추가하고 `NativeFontEntrypoint.Fonts`에 파일명과 패밀리 이름을 등록합니다.
+
+웹의 CSS 등록과 로컬 에셋 모드는 [공통 assets 폴더의 웹폰트](docs/web.md#공통-assets-폴더의-웹폰트)를 참고하세요.
 
 ## 소스와 라이선스
