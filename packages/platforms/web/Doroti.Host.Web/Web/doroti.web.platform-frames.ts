@@ -17,11 +17,15 @@ export class PlatformFrameStager {
   readonly #retiredRasters = new WeakSet<RasterPacket>();
 
   stageBitmap(raster: RasterPacket, bitmap: Promise<ImageBitmap>): void {
+    const started = performance.now();
     this.#rasters.push(raster);
     const generation = this.#generation;
     const task = bitmap.then(value => {
       if (generation !== this.#generation || this.#retiredRasters.has(raster)) value.close();
-      else raster.bitmap = value;
+      else {
+        raster.bitmap = value;
+        raster.captureMs = performance.now() - started;
+      }
     });
     this.#pendingCaptures.add(task);
     void task.then(() => this.#pendingCaptures.delete(task), () => this.#pendingCaptures.delete(task));

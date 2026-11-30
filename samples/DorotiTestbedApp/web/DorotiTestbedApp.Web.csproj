@@ -20,6 +20,8 @@
     <DorotiProviderBootstrapTargets>$(MSBuildProjectDirectory)/../../../packages/platforms/web/bootstrap/Doroti.Provider.Bootstrap.targets</DorotiProviderBootstrapTargets>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="../assets/webview/*" Link="wwwroot/webview/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <EmccExportedFunction Include="_wgpuDeviceRelease;_wgpuQueueRelease;_wgpuInstanceRelease" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(DorotiWebRuntimeVersion)" />
     <DorotiTargetDescriptor Include="Web" HostKind="BlazorWebAssembly" NativeEntryKind="Managed-Main" RuntimeIdentifier="browser-wasm" TargetFramework="$(TargetFramework)" TargetPackage="Doroti.Target.Web.browser-wasm" />

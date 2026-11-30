@@ -15,6 +15,7 @@ export function applicationEnvironment(search: string, applicationBaseUrl: strin
     DOROTI_STAGE_TRACE: diagnostics,
     DOROTI_WEBVIEW_COUNT: params.get("dorotiWebViewCount") ?? "1",
     DOROTI_WEBVIEW_WORKLOAD: params.get("dorotiWebViewWorkload") ?? "idle",
+    DOROTI_WEB_RASTER_BENCHMARK: params.get("dorotiWebRasterBenchmark") ?? "",
     DOROTI_SAMPLE_PROGRESS_SCOPE: params.get("dorotiProgressScope") ?? "local",
   };
 }

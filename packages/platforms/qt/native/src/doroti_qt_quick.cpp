@@ -194,7 +194,7 @@ extern "C" DOROTI_QT_EXPORT int doroti_qt_get_webview_api(std::uint32_t version,
   if(size!=sizeof(doroti_qt_webview_api))return DOROTI_QT_ERROR_ABI_SIZE;
   if(!output)return DOROTI_QT_ERROR_INVALID_ARGUMENT;
 #ifdef DOROTI_QT_WEBENGINE
-  *output={1,sizeof(doroti_qt_webview_api),31,Boundary<WebBind>::Call,Boundary<WebExecute>::Call};return 0;
+  *output={1,sizeof(doroti_qt_webview_api),63,Boundary<WebBind>::Call,Boundary<WebExecute>::Call};return 0;
 #else
   return DOROTI_QT_PV_UNSUPPORTED;
 #endif

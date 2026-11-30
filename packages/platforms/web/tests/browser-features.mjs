@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, expect, firefox } from "@playwright/test";
 import { startPublishServers } from "./serve-publish.mjs";
 import { installControlledPicker, selectFiles } from "./browser-picker.mjs";
+import { checkWebView } from "./browser-webview.mjs";
 
 assert.ok(process.argv[2], "Pass the Testbed dual-published wwwroot directory.");
 const fixture = await startPublishServers(process.argv[2]);
@@ -32,11 +33,17 @@ async function shutdown(page) {
 }
 try {
   const requestedMode = process.argv.find(value => value.startsWith("--mode="))?.split("=")[1];
+  const webViewOnly = process.argv.includes("--webview-only");
   for (const mode of ["threaded", "compatible"].filter(value => !requestedMode || value === requestedMode)) {
     const origin = fixture.addresses.find(value => value.isolated === (mode === "threaded")).url;
     const context = await browser.newContext();
     if (controlledPicker) await installControlledPicker(context);
     try {
+      const webView = current = await context.newPage();
+      passed({ mode, scenario: "WebView document, origin and page bridge", ...await checkWebView(webView, origin, ready) });
+      await shutdown(webView);
+      await webView.close();
+      if (webViewOnly) continue;
       // Two simultaneous same-origin pages must retain distinct runtime/DOM owners.
       const pages = await Promise.all([context.newPage(), context.newPage()]);
       await Promise.all(pages.map(page => page.goto(`${origin}/?dorotiSample=navigation&dorotiResizeDiagnostics=1`)));
@@ -121,6 +128,7 @@ try {
       throw error;
     } finally { await context.close(); }
   }
+  if (!webViewOnly) {
   // Use the actual non-shared renderer's existing context diagnostic command.
   const page = current = await browser.newPage();
   await page.goto(`${fixture.addresses.find(value => !value.isolated).url}/?dorotiResizeDiagnostics=1`); await ready(page);
@@ -162,6 +170,7 @@ try {
   assert.equal(await threaded.evaluate(() => !!globalThis.getDotnetRuntime(1)), false);
   await shutdown(threaded); await threaded.close();
   passed({ mode: "threaded", scenario: "actual GL loss/restore; owner disposal; explicit page reload; single shared runtime", result: "PASS" });
+  }
   console.log(JSON.stringify({ browser: browser.version(), controlledPicker,
     limitations: "Headless software GPU; synthetic Korean DOM text commit is not physical Korean IME or assistive technology acceptance. Controlled picker results do not qualify native dialog selection.", results }, null, 2));
 } catch (error) {

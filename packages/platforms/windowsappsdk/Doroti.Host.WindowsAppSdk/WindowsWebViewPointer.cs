@@ -44,6 +44,7 @@ internal sealed partial class WindowsWebViewComposition
         if (
             handle is not { } target
             || !_instances.TryGetValue(target, out var instance)
+            || !instance.AcceptsInput
             || instance.Placement is not { Visible: true } placement
         )
         {

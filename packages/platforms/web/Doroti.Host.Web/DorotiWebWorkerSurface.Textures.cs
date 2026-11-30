@@ -11,6 +11,8 @@ public static partial class DorotiWebWorkerSurface
     private static readonly Dictionary<string, BrowserTextureEntry> BrowserTextures = [];
     private static readonly Dictionary<int, BrowserTextureImage> BrowserTextureImages = [];
     private static JSObject? _textureModule;
+    internal static bool CanCaptureCompositionRaster =>
+        _textureModule is not null && (_context is not null || _graphiteRecorder is not null);
 
     internal static void CaptureTextureRaster(
         SKCanvas canvas,

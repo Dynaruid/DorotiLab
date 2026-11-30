@@ -11,6 +11,7 @@ namespace Doroti.Host.Qt;
 internal sealed partial class QtWebViewSession : IDisposable
 {
     internal const ulong RequiredFeatures = 1 | 2 | 4 | 8 | 16;
+    private const ulong NavigationRequests = 32;
     internal static bool SupportsFeatures(ulong features) =>
         (features & RequiredFeatures) == RequiredFeatures;
     [StructLayout(LayoutKind.Sequential)]
@@ -200,6 +201,13 @@ internal sealed partial class QtWebViewSession : IDisposable
         {
             throw new WebViewException(WebViewError.Unsupported, "Unknown operation.");
         }
+        if ((command.NavigationRequestId != 0 && (_api.Features & NavigationRequests) == 0) ||
+            command.Operation == WebViewOperation.CallPage ||
+            command.Operation == WebViewOperation.EvaluateJavaScript &&
+                command.JavaScriptMode == WebViewJavaScriptMode.AwaitPromise)
+        {
+            throw new WebViewException(WebViewError.Unsupported, "This Qt WebView does not support the requested operation.");
+        }
 
         if (Encoding.UTF8.GetByteCount(command.Text ?? "") > 2 * 1024 * 1024)
         {
@@ -233,6 +241,8 @@ internal sealed partial class QtWebViewSession : IDisposable
                 ["operation"] = (int)command.Operation,
                 ["text"] = command.Text,
                 ["generation"] = command.DocumentGeneration,
+                ["navigationRequest"] = command.NavigationRequestId,
+                ["scriptMode"] = (int)command.JavaScriptMode,
             };
             Send(Encoding.UTF8.GetBytes(value.ToJsonString()));
         }
@@ -252,6 +262,10 @@ internal sealed partial class QtWebViewSession : IDisposable
                 return await completion
                     .Task.WaitAsync(TimeSpan.FromSeconds(16), cancellation)
                     .ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                throw new WebViewException(WebViewError.Timeout, "Qt WebView command timed out.");
             }
             finally
             {
@@ -324,6 +338,12 @@ internal sealed partial class QtWebViewSession : IDisposable
                         ? message.GetProperty("requestId").GetInt64()
                         : 0
                 )
+                {
+                    NavigationRequestId = value.TryGetProperty("navigationRequest", out var id) ? id.GetInt64() : 0,
+                    FailureCode = value.TryGetProperty("failureCode", out var failureCode) ? (WebViewError)failureCode.GetInt32() : null,
+                    DocumentReady = value.TryGetProperty("ready", out var eventReady) ? eventReady.GetBoolean() : null,
+                    Recovery = kind.GetInt32() == (int)WebViewEventKind.ProcessFailed ? WebViewRecovery.Recreate : WebViewRecovery.None,
+                }
             );
             return;
         }
@@ -376,6 +396,9 @@ internal sealed partial class QtWebViewSession : IDisposable
                 value.GetProperty("forward").GetBoolean(),
                 features
             )
+            {
+                DocumentReady = value.TryGetProperty("ready", out var ready) ? ready.GetBoolean() : null,
+            }
         );
     }
 

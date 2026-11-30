@@ -21,6 +21,11 @@ public enum WebViewError
     JavaScript,
     ProcessFailed,
     Busy,
+    Serialization,
+    Timeout,
+    NavigationFailed,
+    NavigationStopped,
+    PageFunction,
 }
 
 public sealed class WebViewException(WebViewError code, string message) : Exception(message)
@@ -43,6 +48,7 @@ public enum WebViewOperation
     Forward,
     EvaluateJavaScript,
     ClearData,
+    CallPage,
 }
 
 public enum WebViewEventKind
@@ -53,6 +59,25 @@ public enum WebViewEventKind
     Failed,
     ProcessFailed,
     Message,
+    StateChanged,
+    LoadUnverified,
+    BridgeReady,
+    Diagnostic,
+}
+
+public enum WebViewRecovery
+{
+    None,
+    Retry,
+    Reload,
+    Recreate,
+}
+
+public enum WebViewJavaScriptMode
+{
+    PlatformDefault,
+    Immediate,
+    AwaitPromise,
 }
 
 public sealed record WebViewEvent(
@@ -65,13 +90,24 @@ public sealed record WebViewEvent(
     string? MessageName = null,
     string? MessageJson = null,
     long MessageRequestId = 0
-);
+)
+{
+    public long NavigationRequestId { get; init; }
+    public WebViewError? FailureCode { get; init; }
+    public WebViewRecovery Recovery { get; init; }
+    public bool? DocumentReady { get; init; }
+}
 
 public sealed record WebViewCommand(
     WebViewOperation Operation,
     string? Text = null,
     long DocumentGeneration = 0
-);
+)
+{
+    public long NavigationRequestId { get; init; }
+    public WebViewJavaScriptMode JavaScriptMode { get; init; }
+    public string? FunctionName { get; init; }
+}
 
 public sealed record WebViewFeatures(
     bool Navigation,
@@ -87,13 +123,20 @@ public sealed record WebViewFeatures(
 {
     public bool BrowserDefaultProfile { get; init; }
     public bool BackForward { get; init; }
+    public bool? Reload { get; init; }
+    public bool? Stop { get; init; }
+    public bool JavaScriptPromises { get; init; }
+    public bool PageCalls { get; init; }
     public bool Supports(WebViewOperation operation) => operation switch
     {
         WebViewOperation.Features or WebViewOperation.State => true,
-        WebViewOperation.Navigate or WebViewOperation.LoadHtml or WebViewOperation.Reload or WebViewOperation.Stop => Navigation,
+        WebViewOperation.Navigate or WebViewOperation.LoadHtml => Navigation,
+        WebViewOperation.Reload => Reload ?? Navigation,
+        WebViewOperation.Stop => Stop ?? Navigation,
         WebViewOperation.Back or WebViewOperation.Forward => Navigation && BackForward,
         WebViewOperation.EvaluateJavaScript => JavaScript,
         WebViewOperation.ClearData => ClearAllData,
+        WebViewOperation.CallPage => PageCalls,
         _ => false,
     };
 }
@@ -115,7 +158,22 @@ public sealed record WebViewResult(
     // Additive properties preserve native backends' existing constructor/deconstruction ABI.
     public bool HistoryKnown { get; init; } = true;
     public bool NavigationStateKnown { get; init; } = true;
+    public bool? DocumentReady { get; init; }
+    public bool BridgeReady { get; init; }
+    public WebViewRecovery Recovery { get; init; }
 }
+
+/// <summary>A document observed by one WebView controller.</summary>
+public sealed record WebViewDocument(
+    PlatformViewHandle Handle,
+    long NavigationId,
+    long DocumentGeneration,
+    string? Url,
+    bool NavigationStateKnown
+);
+
+/// <summary>JSON null is a value. JavaScript undefined has no JSON representation.</summary>
+public sealed record WebViewJavaScriptResult<T>(T? Value, bool IsUndefined);
 
 public sealed record WebViewResource(string ResourceKey, string MimeType);
 
@@ -237,4 +295,5 @@ public interface IWebViewHostCapability
 }
 
 [JsonSerializable(typeof(WebViewOptions))]
+[JsonSerializable(typeof(WebViewResult))]
 public sealed partial class WebViewJsonContext : JsonSerializerContext;

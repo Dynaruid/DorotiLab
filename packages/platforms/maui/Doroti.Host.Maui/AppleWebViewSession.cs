@@ -50,50 +50,36 @@ internal sealed class AppleWebViewSession : IDisposable
         )
         {
             var url = action.Request.Url?.AbsoluteString;
-            decisionHandler(
-                !owner._closed && action.TargetFrame is not null && owner.Allows(url)
-                    ? WKNavigationActionPolicy.Allow
-                    : WKNavigationActionPolicy.Cancel
-            );
-        }
-
-        public override void DidStartProvisionalNavigation(
-            WKWebView webView,
-            WKNavigation navigation
-        ) => owner.Started(navigation);
-
-        public override void DidCommitNavigation(WKWebView webView, WKNavigation navigation) =>
-            owner.Notify(navigation, WebViewEventKind.Committed);
-
-        public override void DidFinishNavigation(WKWebView webView, WKNavigation navigation) =>
-            owner.Notify(navigation, WebViewEventKind.Completed);
-
-        public override void DidFailNavigation(
-            WKWebView webView,
-            WKNavigation navigation,
-            NSError error
-        ) => owner.Notify(navigation, WebViewEventKind.Failed, error.LocalizedDescription);
-
-        public override void DidFailProvisionalNavigation(
-            WKWebView webView,
-            WKNavigation navigation,
-            NSError error
-        ) => owner.Notify(navigation, WebViewEventKind.Failed, error.LocalizedDescription);
-
-        public override void ContentProcessDidTerminate(WKWebView webView)
-        {
-            if (owner._closed)
+            var allowed = !owner._closed && action.TargetFrame is not null && owner.Allows(url);
+            if (!allowed && action.TargetFrame?.MainFrame == true && owner._state.Loading &&
+                owner._expectedUrl == url)
             {
-                return;
+                owner.Fail(WebViewError.NavigationFailed, "Navigation rejected by policy.");
             }
-
-            owner._failed = true;
-            owner.CancelPending(
-                WebViewError.ProcessFailed,
-                "WebKit content process terminated; recreate the controller."
-            );
-            owner.Emit(WebViewEventKind.ProcessFailed, "WebKit content process terminated.");
+            decisionHandler(allowed ? WKNavigationActionPolicy.Allow : WKNavigationActionPolicy.Cancel);
         }
+
+        public override void DidStartProvisionalNavigation(WKWebView webView, WKNavigation? navigation) =>
+            owner.Started(navigation);
+
+        public override void DidReceiveServerRedirectForProvisionalNavigation(WKWebView webView, WKNavigation? navigation)
+        {
+            if (owner.MatchesNavigation(navigation)) owner._expectedUrl = webView.Url?.AbsoluteString;
+        }
+
+        public override void DidCommitNavigation(WKWebView webView, WKNavigation? navigation) =>
+            owner.Committed(navigation);
+
+        public override void DidFinishNavigation(WKWebView webView, WKNavigation? navigation) =>
+            owner.Finished(navigation);
+
+        public override void DidFailNavigation(WKWebView webView, WKNavigation? navigation, NSError error) =>
+            owner.NavigationFailed(navigation, error);
+
+        public override void DidFailProvisionalNavigation(WKWebView webView, WKNavigation? navigation, NSError error) =>
+            owner.NavigationFailed(navigation, error);
+
+        public override void ContentProcessDidTerminate(WKWebView webView) => owner.ProcessTerminated();
     }
 
     private sealed class UiDelegate : WKUIDelegate
@@ -125,14 +111,25 @@ internal sealed class AppleWebViewSession : IDisposable
     private readonly UiDelegate _ui = new();
     private readonly MessageHandler? _messages;
     private readonly AppleWebViewContent? _content;
-    private readonly List<WKNavigation> _navigations = [];
-    private readonly Dictionary<long, TaskCompletionSource<WebViewResult>> _pending = [];
-    private long _requestId,
-        _navigationId,
-        _documentGeneration;
-    private nint _activeNavigation;
-    private bool _closed,
-        _failed;
+    private readonly WebViewNavigation _state;
+    private readonly WebViewPageBridge _bridge;
+    private readonly List<WKNavigation> _recentNavigations = [];
+    private readonly List<IDisposable> _observations = [];
+    private readonly Dictionary<long, TaskCompletionSource<string?>> _scripts = [];
+    private readonly Dictionary<long, TaskCompletionSource<WebViewResult>> _profileDeletes = [];
+    private readonly CancellationTokenSource _lifetime = new();
+    private long _requestId;
+    private WKNavigation? _activeNavigation;
+    private WKBackForwardListItem? _historyTarget;
+    private string? _expectedUrl;
+    private bool _mayStayInDocument;
+    private bool _identityCheck;
+    private bool _unidentifiedFailureMayMatch;
+    private string? _documentMarker;
+    private bool _started;
+    private bool _closed;
+    private bool _disposeStoreWhenIdle;
+    private WebViewError _retirement = WebViewError.NavigationChanged;
     internal WKWebView View { get; }
 
     internal AppleWebViewSession(
@@ -146,6 +143,9 @@ internal sealed class AppleWebViewSession : IDisposable
     {
         _handle = handle;
         _changed = changed;
+        _state = new(handle, Emit);
+        _bridge = new(() => _state.Emit(WebViewEventKind.BridgeReady));
+        _state.DocumentRetired += RetireDocument;
         if (
             parameters.StartsWith("doroti-webview:", StringComparison.Ordinal)
             && !parameters.StartsWith(WebViewOptions.Prefix, StringComparison.Ordinal)
@@ -218,7 +218,12 @@ internal sealed class AppleWebViewSession : IDisposable
 #else
         NSUrl? initialBaseUrl = null;
 #endif
-        BeginNavigation(View.LoadHtmlString(_options.Html ?? "<!doctype html><meta charset=utf-8>", initialBaseUrl!));
+        foreach (var key in new[] { "URL", "canGoBack", "canGoForward", "loading" })
+        {
+            _observations.Add(View.AddObserver(key, NSKeyValueObservingOptions.New, _ => PropertiesChanged()));
+        }
+        BeginNavigation(() => View.LoadHtmlString(_options.Html ?? "<!doctype html><meta charset=utf-8>",
+            initialBaseUrl!), initialBaseUrl?.AbsoluteString);
     }
 
     private bool Allows(string? url)
@@ -252,177 +257,293 @@ internal sealed class AppleWebViewSession : IDisposable
             || allowed.Contains(uri.GetLeftPart(UriPartial.Authority), StringComparer.Ordinal);
     }
 
-    private void BeginNavigation(WKNavigation? navigation)
+    private void BeginNavigation(
+        Func<WKNavigation?> start, string? target, long request = 0,
+        bool mayStayInDocument = false, WKBackForwardListItem? history = null)
     {
-        if (navigation is null)
+        _unidentifiedFailureMayMatch = !_state.Loading || target != _expectedUrl;
+        _activeNavigation = null;
+        _historyTarget = history;
+        _expectedUrl = target;
+        _mayStayInDocument = mayStayInDocument;
+        _identityCheck = false;
+        _started = false;
+        var id = _state.Begin(target, request);
+        try
         {
-            throw new WebViewException(WebViewError.InvalidRequest, "WebKit rejected navigation.");
+            var navigation = start();
+            if (id != _state.Id || !_state.Loading) return;
+            if (navigation is not null && navigation.Handle != IntPtr.Zero)
+            {
+                RememberNavigation(navigation);
+                _activeNavigation = navigation;
+            }
+            else if (!mayStayInDocument)
+            {
+                throw new WebViewException(WebViewError.NavigationFailed, "WebKit rejected navigation.");
+            }
         }
-
-        AdvanceDocument();
-        RememberNavigation(navigation);
-        _activeNavigation = navigation.Handle;
+        catch (Exception error)
+        {
+            Fail(WebViewError.NavigationFailed, error.Message);
+            throw;
+        }
     }
 
     private void RememberNavigation(WKNavigation navigation)
     {
-        _navigations.Add(navigation);
-        // Retain recent navigation objects so stale callbacks cannot become a new
-        // document, and native handle reuse cannot alias one of these generations.
-        if (_navigations.Count > 64)
-        {
-            _navigations.RemoveAt(0);
-        }
+        if (_recentNavigations.Any(item => item.Handle == navigation.Handle)) return;
+        _recentNavigations.Add(navigation);
+        // Retain recent objects across delegate calls so recycled native handles
+        // cannot alias a recently retired navigation.
+        if (_recentNavigations.Count > 64) _recentNavigations.RemoveAt(0);
     }
 
-    private void AdvanceDocument()
+    private void Started(WKNavigation? navigation)
     {
-        _navigationId++;
-        _documentGeneration++;
-        CancelPending(
-            WebViewError.NavigationChanged,
-            "The document changed before this command completed."
-        );
-    }
-
-    private void Started(WKNavigation navigation)
-    {
-        if (_closed)
+        if (_closed || _state.Recovery == WebViewRecovery.Recreate || navigation is null || navigation.Handle == IntPtr.Zero) return;
+        if (!MatchesNavigation(navigation))
         {
-            return;
-        }
-
-        if (_activeNavigation != navigation.Handle)
-        {
-            if (_navigations.Any(item => item.Handle == navigation.Handle))
+            if (_recentNavigations.Any(item => item.Handle == navigation.Handle)) return;
+            if (_state.Loading && _activeNavigation is null && !_started)
             {
-                return;
+                _activeNavigation = navigation;
             }
-
-            AdvanceDocument();
-            RememberNavigation(navigation);
-            _activeNavigation = navigation.Handle;
+            else
+            {
+                _historyTarget = null;
+                _expectedUrl = View.Url?.AbsoluteString;
+                _mayStayInDocument = false;
+                _identityCheck = false;
+                _state.Begin(_expectedUrl);
+                _activeNavigation = navigation;
+            }
         }
-        Emit(WebViewEventKind.Started);
+        RememberNavigation(navigation);
+        _started = true;
     }
 
-    private void Notify(WKNavigation navigation, WebViewEventKind kind, string? error = null)
+    private bool MatchesNavigation(WKNavigation? navigation) =>
+        !_closed && _state.Loading && navigation is not null && navigation.Handle != IntPtr.Zero &&
+        _activeNavigation?.Handle == navigation.Handle;
+
+    private bool HistoryTargetActive =>
+        _historyTarget is { } target && target.Handle != IntPtr.Zero &&
+        View.BackForwardList.CurrentItem?.Handle == target.Handle &&
+        View.Url?.AbsoluteString == target.Url.AbsoluteString;
+
+    private void Committed(WKNavigation? navigation)
     {
-        if (_closed || navigation.Handle != _activeNavigation)
+        if (_closed || !_state.Loading || (!MatchesNavigation(navigation) &&
+            !(navigation is null && HistoryTargetActive)))
         {
             return;
         }
-
-        if (kind == WebViewEventKind.Committed && _messages is not null)
-        {
-            InstallBridge();
-        }
-
-        Emit(kind, error);
+        _state.Commit(View.Url?.AbsoluteString);
     }
 
-    private void InstallBridge()
+    private void Finished(WKNavigation? navigation)
     {
-        var generation = _documentGeneration;
-        var script =
-            "(()=>{let request=0;const generation="
-            + generation.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + ";window.doroti={postMessage:(name,payload)=>{window.webkit.messageHandlers.doroti.postMessage(JSON.stringify({version:1,documentGeneration:generation,requestId:++request,name,payload}));}}})()";
+        if (_closed || !_state.Loading || (!MatchesNavigation(navigation) &&
+            !(navigation is null && HistoryTargetActive)))
+        {
+            return;
+        }
+        if (_state.Committed || !_mayStayInDocument)
+        {
+            _state.Commit(View.Url?.AbsoluteString);
+            CompleteDocument();
+        }
+        else
+        {
+            InspectDocument();
+        }
+    }
+
+    private void NavigationFailed(WKNavigation? navigation, NSError error)
+    {
+        if (_closed || !_state.Loading) return;
+        if (!MatchesNavigation(navigation))
+        {
+            // A provisional failure can lack a Navigation object. The reported
+            // failing URL must independently identify the requested load.
+            var failedUrl = error.UserInfo["NSErrorFailingURLStringKey"]?.ToString()
+                ?? error.UserInfo["NSErrorFailingURLKey"]?.ToString();
+            if (navigation is not null || !_unidentifiedFailureMayMatch || (!_started && _historyTarget is null) ||
+                string.IsNullOrEmpty(failedUrl) ||
+                failedUrl != _expectedUrl || View.IsLoading) return;
+        }
+        Fail(error.Domain == "NSURLErrorDomain" && error.Code == -999
+            ? WebViewError.NavigationStopped : WebViewError.NavigationFailed, error.LocalizedDescription);
+    }
+
+    private void Fail(WebViewError error, string? message)
+    {
+        if (_state.Recovery == WebViewRecovery.Reload)
+        {
+            _state.ProcessIssue("WebKit reload failed: " + message, WebViewRecovery.Recreate, lostDocument: true);
+        }
+        else
+        {
+            _state.Fail(error, message);
+        }
+    }
+
+    private void PropertiesChanged()
+    {
+        if (_closed || _state.Recovery == WebViewRecovery.Recreate) return;
+        var url = View.Url?.AbsoluteString;
+        if (!_state.Loading)
+        {
+            if (!_state.Ready || View.IsLoading) return;
+            if (_state.Url != url && _documentMarker is not null)
+            {
+                // WebKit may expose a provisional URL before the new page starts.
+                // Confirm the same JavaScript document before publishing it.
+                InspectDocument();
+            }
+            else
+            {
+                _state.Emit(WebViewEventKind.StateChanged);
+            }
+            return;
+        }
+        if (!View.IsLoading && _mayStayInDocument && (HistoryTargetActive || _expectedUrl == url))
+        {
+            InspectDocument();
+        }
+    }
+
+    private void InspectDocument()
+    {
+        if (_identityCheck) return;
+        _identityCheck = true;
+        var id = _state.Id;
+        var generation = _state.Generation;
+        var url = View.Url?.AbsoluteString;
         View.EvaluateJavaScript(
-            script,
-            (_, error) =>
+            "document.readyState === 'complete' ? JSON.stringify([location.href, window.__dorotiWebViewMarker || '']) : null",
+            (value, error) =>
             {
-                if (!_closed && generation == _documentGeneration && error is not null)
+                if (_closed || id != _state.Id || generation != _state.Generation) return;
+                _identityCheck = false;
+                if (error is not null || value is not NSString observation || url != View.Url?.AbsoluteString) return;
+                if (!TryReadIdentity(observation.ToString(), url, out var marker)) return;
+                var same = _documentMarker is not null && marker == _documentMarker;
+                if (!_state.Loading)
                 {
-                    System.Diagnostics.Trace.TraceError(error.LocalizedDescription);
+                    if (same) _state.Observe(url);
+                    else if (!View.IsLoading && _state.Ready)
+                    {
+                        _state.Begin(url);
+                        _state.Commit(url);
+                        CompleteDocument();
+                    }
+                    return;
                 }
+                if (!_mayStayInDocument || (!HistoryTargetActive && url != _expectedUrl)) return;
+                if (!same)
+                {
+                    _state.Commit(url);
+                    CompleteDocument();
+                }
+                else
+                {
+                    _state.Complete(url);
+                }
+            });
+    }
+
+    private static bool TryReadIdentity(string observation, string? url, out string? marker)
+    {
+        marker = null;
+        try
+        {
+            using var result = JsonDocument.Parse(observation);
+            var parts = result.RootElement;
+            if (parts.ValueKind != JsonValueKind.Array || parts.GetArrayLength() != 2 ||
+                parts[0].ValueKind != JsonValueKind.String || parts[0].GetString() != url ||
+                parts[1].ValueKind != JsonValueKind.String) return false;
+            marker = parts[1].GetString();
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private void CompleteDocument()
+    {
+        var url = View.Url?.AbsoluteString;
+        _documentMarker = Guid.NewGuid().ToString("N");
+        var script = $"window.__dorotiWebViewMarker = {WebViewScripts.Quote(_documentMarker)};";
+        if (_messages is not null && TryOrigin(url, out var origin))
+        {
+            script += _bridge.Install(_state.Generation, origin,
+                "message => window.webkit.messageHandlers.doroti.postMessage(JSON.stringify(message))");
+        }
+        var generation = _state.Generation;
+        // Queue the identity marker before publishing completion to managed callers.
+        View.EvaluateJavaScript(script, (_, error) =>
+        {
+            if (!_closed && generation == _state.Generation && error is not null)
+            {
+                System.Diagnostics.Trace.TraceInformation(error.LocalizedDescription);
             }
-        );
+        });
+        _state.Complete(url);
+    }
+
+    private bool TryOrigin(string? url, out string origin)
+    {
+        origin = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.GetLeftPart(UriPartial.Authority) : "";
+        return _options.MessageOrigins?.Contains(origin, StringComparer.Ordinal) == true;
     }
 
     private void ReceiveMessage(WKScriptMessage message)
     {
-        if (_closed || _failed || !message.FrameInfo.MainFrame || message.Body is not NSString body)
-        {
-            return;
-        }
-
+        if (_closed || !message.FrameInfo.MainFrame || message.Body is not NSString body) return;
         var origin = message.FrameInfo.SecurityOrigin;
         var actualOrigin = origin.Protocol + "://" + origin.Host;
-        if (
-            origin.Port != 0
-            && !(origin.Protocol == "https" && origin.Port == 443)
-            && !(origin.Protocol == "http" && origin.Port == 80)
-        )
+        if (origin.Port != 0 && !(origin.Protocol == "https" && origin.Port == 443) &&
+            !(origin.Protocol == "http" && origin.Port == 80)) actualOrigin += ":" + origin.Port;
+        if (_bridge.Receive(body.ToString(), actualOrigin) is { } received)
         {
-            actualOrigin += ":" + origin.Port;
-        }
-
-        if (_options.MessageOrigins?.Contains(actualOrigin, StringComparer.Ordinal) != true)
-        {
-            return;
-        }
-
-        var text = body.ToString();
-        if (System.Text.Encoding.UTF8.GetByteCount(text) > 64 * 1024)
-        {
-            return;
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(text);
-            var value = document.RootElement;
-            if (
-                value.GetProperty("version").GetInt32() != 1
-                || value.GetProperty("documentGeneration").GetInt64() != _documentGeneration
-            )
-            {
-                return;
-            }
-
-            var name = value.GetProperty("name").GetString();
-            var request = value.GetProperty("requestId").GetInt64();
-            if (string.IsNullOrEmpty(name) || name.Length > 128 || request <= 0)
-            {
-                return;
-            }
-
-            _changed(
-                new(
-                    _handle,
-                    _navigationId,
-                    _documentGeneration,
-                    WebViewEventKind.Message,
-                    message.FrameInfo.Request.Url?.AbsoluteString,
-                    MessageName: name,
-                    MessageJson: value.GetProperty("payload").GetRawText(),
-                    MessageRequestId: request
-                )
-            );
-        }
-        catch (Exception exception)
-        {
-            System.Diagnostics.Trace.TraceInformation(
-                "Rejected WebView message: " + exception.Message
-            );
+            Emit(new(_handle, _state.Id, _state.Generation, WebViewEventKind.Message,
+                message.FrameInfo.Request.Url?.AbsoluteString, MessageName: received.Name,
+                MessageJson: received.Json, MessageRequestId: received.Id));
         }
     }
 
-    private void Emit(WebViewEventKind kind, string? error = null)
+    private void RetireDocument(WebViewError error)
     {
+        _documentMarker = null;
+        _identityCheck = false;
+        _retirement = error;
+        _bridge.Retire(error);
+        foreach (var pending in _scripts.Values)
+        {
+            pending.TrySetException(new WebViewException(error, "The target document was retired."));
+        }
+    }
+
+    private void ProcessTerminated()
+    {
+        if (_closed || _state.Recovery == WebViewRecovery.Recreate) return;
+        var recovery = _state.Recovery == WebViewRecovery.Reload && _state.Loading
+            ? WebViewRecovery.Recreate : WebViewRecovery.Reload;
+        _state.ProcessIssue("WebKit content process terminated.", recovery, lostDocument: true);
+        _scripts.Clear();
+        _activeNavigation = null;
+    }
+
+    private void Emit(WebViewEvent value)
+    {
+        if (_closed) return;
         try
         {
-            _changed(
-                new(
-                    _handle,
-                    _navigationId,
-                    _documentGeneration,
-                    kind,
-                    View.Url?.AbsoluteString,
-                    error
-                )
-            );
+            _changed(value);
         }
         catch (Exception exception)
         {
@@ -430,25 +551,11 @@ internal sealed class AppleWebViewSession : IDisposable
         }
     }
 
-    private WebViewResult Snapshot(
-        long request,
-        string? json = null,
-        bool undefined = false,
-        WebViewFeatures? features = null
-    ) =>
-        new(
-            request,
-            _navigationId,
-            _documentGeneration,
-            json,
-            undefined,
-            View.Url?.AbsoluteString,
-            View.Title,
-            View.IsLoading,
-            View.CanGoBack,
-            View.CanGoForward,
-            features
-        );
+    private WebViewResult Snapshot(long request, string? json = null, bool undefined = false,
+        WebViewFeatures? features = null) =>
+        new(request, _state.Id, _state.Generation, json, undefined, _state.Url,
+            _state.Ready ? View.Title : null, _state.Loading, View.CanGoBack, View.CanGoForward, features)
+        { DocumentReady = _state.Ready, BridgeReady = _bridge.Ready, Recovery = _state.Recovery };
 
     internal Task<WebViewResult> ExecuteAsync(
         WebViewCommand command,
@@ -462,9 +569,12 @@ internal sealed class AppleWebViewSession : IDisposable
             throw new WebViewException(WebViewError.Closed, "WebView is closed.");
         }
 
-        if (_failed)
+        var recovery = _state.Recovery;
+        if ((recovery is WebViewRecovery.Recreate or WebViewRecovery.Reload) &&
+            command.Operation is not (WebViewOperation.State or WebViewOperation.Features or WebViewOperation.ClearData) &&
+            !(recovery == WebViewRecovery.Reload && command.Operation == WebViewOperation.Reload))
         {
-            throw new WebViewException(WebViewError.ProcessFailed, "Recreate the failed WebView.");
+            throw new WebViewException(WebViewError.ProcessFailed, "Recover the failed WebView before issuing this command.");
         }
 
         if (!Enum.IsDefined(command.Operation))
@@ -472,7 +582,7 @@ internal sealed class AppleWebViewSession : IDisposable
             throw new WebViewException(WebViewError.Unsupported, "Unknown WebView operation.");
         }
 
-        if (command.DocumentGeneration != 0 && command.DocumentGeneration != _documentGeneration)
+        if (command.DocumentGeneration != 0 && command.DocumentGeneration != _state.Generation)
         {
             throw new WebViewException(
                 WebViewError.NavigationChanged,
@@ -500,7 +610,11 @@ internal sealed class AppleWebViewSession : IDisposable
                             true,
                             ScriptMessages: _messages is not null,
                             AppContentScheme: _content is not null
-                        ) { BackForward = true }
+                        ) {
+                            BackForward = true,
+                            JavaScriptPromises = true,
+                            PageCalls = _messages is not null,
+                        }
                     )
                 );
             case WebViewOperation.State:
@@ -517,15 +631,15 @@ internal sealed class AppleWebViewSession : IDisposable
                 using (var url = new NSUrl(command.Text!))
                 using (var nativeRequest = new NSUrlRequest(url))
                 {
-                    BeginNavigation(View.LoadRequest(nativeRequest));
+                    BeginNavigation(() => View.LoadRequest(nativeRequest), command.Text, command.NavigationRequestId, mayStayInDocument: true);
                 }
 
                 break;
             case WebViewOperation.LoadHtml:
-                BeginNavigation(View.LoadHtmlString(command.Text ?? "", null!));
+                BeginNavigation(() => View.LoadHtmlString(command.Text ?? "", null!), "about:blank", command.NavigationRequestId);
                 break;
             case WebViewOperation.Reload:
-                BeginNavigation(View.Reload());
+                BeginNavigation(View.Reload, _state.Url, command.NavigationRequestId);
                 break;
             case WebViewOperation.Back:
                 if (!View.CanGoBack)
@@ -536,7 +650,8 @@ internal sealed class AppleWebViewSession : IDisposable
                     );
                 }
 
-                BeginNavigation(View.GoBack());
+                var back = View.BackForwardList.BackItem;
+                BeginNavigation(View.GoBack, back?.Url.AbsoluteString, command.NavigationRequestId, mayStayInDocument: true, history: back);
                 break;
             case WebViewOperation.Forward:
                 if (!View.CanGoForward)
@@ -547,13 +662,16 @@ internal sealed class AppleWebViewSession : IDisposable
                     );
                 }
 
-                BeginNavigation(View.GoForward());
+                var forward = View.BackForwardList.ForwardItem;
+                BeginNavigation(View.GoForward, forward?.Url.AbsoluteString, command.NavigationRequestId, mayStayInDocument: true, history: forward);
                 break;
             case WebViewOperation.Stop:
+                _activeNavigation = null;
+                _state.Fail(WebViewError.NavigationStopped, "Navigation was stopped.");
                 View.StopLoading();
                 break;
             case WebViewOperation.EvaluateJavaScript:
-                if (View.IsLoading)
+                if (_state.Loading || !_state.Ready)
                 {
                     throw new WebViewException(
                         WebViewError.NotReady,
@@ -561,155 +679,126 @@ internal sealed class AppleWebViewSession : IDisposable
                     );
                 }
 
-                return Evaluate(request, command.Text ?? "undefined", cancellationToken);
+                return Evaluate(request, command.Text ?? "undefined",
+                    command.JavaScriptMode == WebViewJavaScriptMode.AwaitPromise, cancellationToken);
+            case WebViewOperation.CallPage:
+                if (_messages is null) throw new WebViewException(WebViewError.Unsupported, "Page messaging is disabled.");
+                return CallPage(request, command, cancellationToken);
             case WebViewOperation.ClearData:
                 return Clear(request, cancellationToken);
         }
         return Task.FromResult(Snapshot(request));
     }
 
-    private TaskCompletionSource<WebViewResult> Admit(long request)
+    private Task<string?> StartScript(long request, string script, bool awaitPromise)
     {
-        if (_pending.Count >= 32)
+        if (_scripts.Count >= 32)
         {
-            throw new WebViewException(
-                WebViewError.Busy,
-                "At most 32 asynchronous WebView commands may be pending."
-            );
+            throw new WebViewException(WebViewError.Busy, "At most 32 WebKit scripts may be pending.");
         }
 
-        var completion = new TaskCompletionSource<WebViewResult>(
-            TaskCreationOptions.RunContinuationsAsynchronously
-        );
-        _pending.Add(request, completion);
-        return completion;
+        var completion = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _scripts.Add(request, completion);
+        void Complete(NSObject? value, NSError? error)
+        {
+            if (!_scripts.Remove(request)) return;
+            if (error is null) completion.TrySetResult(value?.ToString());
+            else completion.TrySetException(new WebViewException(WebViewError.JavaScript, error.LocalizedDescription));
+        }
+
+        try
+        {
+            if (awaitPromise)
+            {
+                View.CallAsyncJavaScript(script, null, null, WKContentWorld.Page, (value, error) => Complete(value, error));
+            }
+            else
+            {
+                View.EvaluateJavaScript(script, (value, error) => Complete(value, error));
+            }
+        }
+        catch
+        {
+            _scripts.Remove(request);
+            throw;
+        }
+        return completion.Task;
     }
 
-    private Task<WebViewResult> Evaluate(
-        long request,
-        string script,
-        CancellationToken cancellationToken
-    )
+    private async Task<WebViewResult> Evaluate(long request, string script, bool awaitPromise,
+        CancellationToken cancellationToken)
     {
-        var completion = Admit(request);
-        var generation = _documentGeneration;
-        // JSON envelope preserves undefined versus null, and rejects Promise/BigInt/cycles.
-        // The source string is JSON-escaped; it is never interpolated as executable wrapper code.
-        var source = JsonEncodedText.Encode(script).ToString();
-        var wrapper =
-            "(()=>{try{const v=(0,eval)(\""
-            + source
-            + "\");if(v&&typeof v.then==='function')throw Error('Promise results are unsupported');"
-            + "if(v===undefined)return JSON.stringify({undefined:true});const j=JSON.stringify(v);if(j===undefined)throw Error('Unserializable result');"
-            + "return JSON.stringify({json:j})}catch(e){return JSON.stringify({error:String(e)})}})()";
-        View.EvaluateJavaScript(
-            wrapper,
-            (value, error) =>
-            {
-                if (_closed || generation != _documentGeneration || !_pending.Remove(request))
-                {
-                    return;
-                }
+        var generation = _state.Generation;
+        var result = await AwaitResult(StartScript(request,
+            WebViewScripts.Evaluate(script, awaitPromise, stringify: true, documentMarker: _documentMarker), awaitPromise), cancellationToken);
+        VerifyDocument(generation);
+        var value = WebViewScripts.ReadResult(result);
+        return Snapshot(request, value.Json, value.Undefined);
+    }
 
-                try
-                {
-                    if (error is not null)
-                    {
-                        throw new WebViewException(
-                            WebViewError.JavaScript,
-                            error.LocalizedDescription
-                        );
-                    }
+    private async Task<WebViewResult> CallPage(long request, WebViewCommand command, CancellationToken cancellationToken)
+    {
+        var generation = _state.Generation;
+        var value = await _bridge.CallAsync(request, command,
+            async script => await StartScript(request, $"String({script})", awaitPromise: false) == "true", cancellationToken);
+        VerifyDocument(generation);
+        return Snapshot(request, value.Json, value.Undefined);
+    }
 
-                    var text =
-                        value?.ToString()
-                        ?? throw new WebViewException(
-                            WebViewError.JavaScript,
-                            "Missing JavaScript envelope."
-                        );
-                    if (System.Text.Encoding.UTF8.GetByteCount(text) > 2 * 1024 * 1024)
-                    {
-                        throw new WebViewException(
-                            WebViewError.JavaScript,
-                            "Result exceeds 2 MiB."
-                        );
-                    }
-
-                    using var envelope = JsonDocument.Parse(text);
-                    if (envelope.RootElement.TryGetProperty("error", out var failure))
-                    {
-                        throw new WebViewException(WebViewError.JavaScript, failure.GetString()!);
-                    }
-
-                    var undefined = envelope.RootElement.TryGetProperty("undefined", out _);
-                    completion.TrySetResult(
-                        Snapshot(
-                            request,
-                            undefined ? null : envelope.RootElement.GetProperty("json").GetString(),
-                            undefined
-                        )
-                    );
-                }
-                catch (Exception exception)
-                {
-                    completion.TrySetException(exception);
-                }
-            }
-        );
-        return AwaitResult(request, completion.Task, cancellationToken);
+    private void VerifyDocument(long generation)
+    {
+        if (_closed) throw new WebViewException(WebViewError.Closed, "WebView was closed.");
+        if (generation != _state.Generation) throw new WebViewException(_retirement, "The target document was retired.");
     }
 
     private Task<WebViewResult> Clear(long request, CancellationToken cancellationToken)
     {
-        var completion = Admit(request);
-        // Explicitly clears the entire selected profile, including other shared-profile views.
-        _store.RemoveDataOfTypes(
-            WKWebsiteDataStore.AllWebsiteDataTypes,
-            NSDate.DistantPast,
-            () =>
-            {
-                if (!_closed && _pending.Remove(request))
-                {
-                    completion.TrySetResult(Snapshot(request));
-                }
-            }
-        );
-        return AwaitResult(request, completion.Task, cancellationToken);
-    }
-
-    private async Task<WebViewResult> AwaitResult(
-        long request,
-        Task<WebViewResult> task,
-        CancellationToken cancellationToken
-    )
-    {
+        if (_profileDeletes.Count >= 16)
+        {
+            throw new WebViewException(WebViewError.Busy, "At most 16 profile deletions may be pending.");
+        }
+        var completion = new TaskCompletionSource<WebViewResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var accepted = Snapshot(request);
+        _profileDeletes.Add(request, completion);
         try
         {
-            return await task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken)
-                .ConfigureAwait(false);
+            _store.RemoveDataOfTypes(WKWebsiteDataStore.AllWebsiteDataTypes, NSDate.DistantPast, () =>
+            {
+                if (_profileDeletes.Remove(request)) completion.TrySetResult(accepted);
+                if (_disposeStoreWhenIdle && _profileDeletes.Count == 0)
+                {
+                    _disposeStoreWhenIdle = false;
+                    _store.Dispose();
+                }
+            });
+        }
+        catch
+        {
+            _profileDeletes.Remove(request);
+            throw;
+        }
+        return AwaitResult(completion.Task, cancellationToken);
+    }
+
+    private async Task<T> AwaitResult<T>(Task<T> execution, CancellationToken cancellationToken)
+    {
+        using var wait = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.Token);
+        try
+        {
+            return await execution.WaitAsync(TimeSpan.FromSeconds(30), wait.Token);
+        }
+        catch (TimeoutException)
+        {
+            throw new WebViewException(WebViewError.Timeout, "WebKit command exceeded 30 seconds.");
+        }
+        catch (OperationCanceledException) when (_closed && !cancellationToken.IsCancellationRequested)
+        {
+            throw new WebViewException(WebViewError.Closed, "WebView was closed.");
         }
         finally
         {
-            await AppleWebViewUi.Dispatcher.InvokeAsync(() =>
-            {
-                if (_pending.Remove(request, out var pending))
-                {
-                    pending.TrySetCanceled();
-                }
-
-                return ValueTask.CompletedTask;
-            });
+            if (!execution.IsCompletedSuccessfully) WebViewScripts.ObserveFault(execution);
         }
-    }
-
-    private void CancelPending(WebViewError error, string message)
-    {
-        foreach (var completion in _pending.Values)
-        {
-            completion.TrySetException(new WebViewException(error, message));
-        }
-
-        _pending.Clear();
     }
 
     internal void Close()
@@ -720,7 +809,10 @@ internal sealed class AppleWebViewSession : IDisposable
         }
 
         _closed = true;
-        CancelPending(WebViewError.Closed, "WebView closed before command completion.");
+        _lifetime.Cancel();
+        RetireDocument(WebViewError.Closed);
+        foreach (var observation in _observations) observation.Dispose();
+        _observations.Clear();
         View.StopLoading();
         _content?.Close();
         if (_messages is not null)
@@ -740,10 +832,13 @@ internal sealed class AppleWebViewSession : IDisposable
         _messages?.Dispose();
         _content?.Dispose();
         _configuration.Dispose();
-        _navigations.Clear();
+        _recentNavigations.Clear();
+        _scripts.Clear();
+        _lifetime.Dispose();
         if (_options.Profile == WebViewProfile.Ephemeral)
         {
-            _store.Dispose();
+            if (_profileDeletes.Count == 0) _store.Dispose();
+            else _disposeStoreWhenIdle = true;
         }
     }
 }

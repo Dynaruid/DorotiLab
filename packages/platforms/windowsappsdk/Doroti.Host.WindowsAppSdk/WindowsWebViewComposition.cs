@@ -691,7 +691,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
 
         if (message == 0x2a3 || message == 0x215)
         {
-            if (_hover is { } previous && _instances.TryGetValue(previous, out var hovered))
+            if (_hover is { } previous && _instances.TryGetValue(previous, out var hovered) && hovered.AcceptsInput)
             {
                 hovered.Controller.SendMouseInput(CoreWebView2MouseEventKind.Leave, 0, 0, default);
             }
@@ -701,7 +701,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
         if (
             message == 0x20
             && _hover is { } cursorOwner
-            && _instances.TryGetValue(cursorOwner, out var cursorView)
+            && _instances.TryGetValue(cursorOwner, out var cursorView) && cursorView.AcceptsInput
         )
         {
             var cursor = cursorView.Controller.Cursor.Type switch
@@ -744,7 +744,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
             var handle = _capture ?? native?.Placement.Handle;
             if (message == 0x200 && handle != _hover)
             {
-                if (_hover is { } previous && _instances.TryGetValue(previous, out var hovered))
+                if (_hover is { } previous && _instances.TryGetValue(previous, out var hovered) && hovered.AcceptsInput)
                 {
                     hovered.Controller.SendMouseInput(
                         CoreWebView2MouseEventKind.Leave,
@@ -766,6 +766,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
             if (
                 handle is { } target
                 && _instances.TryGetValue(target, out var instance)
+                && instance.AcceptsInput
                 && instance.Placement is { } placement
             )
             {
@@ -827,6 +828,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
         internal PlatformViewPlacement? Placement;
         private bool _disposed;
         private bool _hasFocus;
+        internal bool AcceptsInput => !_disposed && !_commandsDisabled && !BrowserUnavailable;
         internal string NavigationStatus { get; private set; } = "Pending";
         private double _scale;
 
@@ -853,8 +855,11 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
 
         private void Focused(object? sender, object args)
         {
-            _hasFocus = true;
-            _focused(_handle);
+            if (AcceptsInput)
+            {
+                _hasFocus = true;
+                _focused(_handle);
+            }
         }
 
         private void LostFocus(object? sender, object args)
@@ -864,7 +869,7 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
 
         internal void FocusNative()
         {
-            if (!_hasFocus)
+            if (AcceptsInput && !_hasFocus)
             {
                 _owner._yieldText();
                 Controller.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
@@ -899,6 +904,24 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
         }
 
         public ValueTask ApplyAsync(PlatformViewPlacement placement)
+        {
+            if (!BrowserUnavailable)
+            {
+                try
+                {
+                    return ApplyPlacement(placement);
+                }
+                catch (COMException error) when (IsClosedController(error))
+                {
+                    ControllerDisconnected();
+                }
+            }
+            Visual.IsVisible = false;
+            Placement = null;
+            return ValueTask.CompletedTask;
+        }
+
+        private ValueTask ApplyPlacement(PlatformViewPlacement placement)
         {
             var scale = Native.GetDpiForWindow(_owner._parent) / 96d;
             if (Placement == placement && scale == _scale)
@@ -943,12 +966,12 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
             // Closing the parent HWND can close WebView2 before coordinator retirement drains.
             try
             {
-                if (!_disposed)
+                if (!_disposed && !BrowserUnavailable)
                 {
                     Controller.IsVisible = false;
                 }
             }
-            catch (COMException error) when (error.HResult == unchecked((int)0x8007139f)) { }
+            catch (COMException error) when (IsClosedController(error)) { }
             Placement = null;
             return ValueTask.CompletedTask;
         }
@@ -993,16 +1016,16 @@ internal sealed partial class WindowsWebViewComposition : IPlatformViewFactory, 
             }
 
             CloseCommands();
-            Controller.GotFocus -= Focused;
-            Controller.LostFocus -= LostFocus;
-            Core.NavigationCompleted -= Navigated;
-            Core.WebMessageReceived -= MessageReceived;
             try
             {
+                Controller.GotFocus -= Focused;
+                Controller.LostFocus -= LostFocus;
+                Core.NavigationCompleted -= Navigated;
+                Core.WebMessageReceived -= MessageReceived;
                 Controller.RootVisualTarget = null;
                 Controller.Close();
             }
-            catch (COMException error) when (error.HResult == unchecked((int)0x8007139f)) { }
+            catch (COMException error) when (IsClosedController(error)) { }
             finally
             {
                 Visual.Clip?.Dispose();

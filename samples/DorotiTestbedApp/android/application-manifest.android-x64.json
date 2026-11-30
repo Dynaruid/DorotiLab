@@ -32,8 +32,8 @@
       "fontFamily": null,
       "locale": null,
       "embeddedResourceName": "Doroti.WebView.index.html",
-      "sha256": "b93b3b29f4c385e55b271ce1db76a2eab6b8b8b5d5a7852bdbee8eac90cbf2f0",
-      "length": 175
+      "sha256": "24ebab5641ba097096e49a54dac5167399cd767cca86563df6cacd83415ee90d",
+      "length": 1136
     },
     {
       "key": "webview/style.css",

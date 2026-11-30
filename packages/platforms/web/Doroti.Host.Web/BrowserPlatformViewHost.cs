@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
@@ -29,6 +30,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
     private long _frame;
     private bool _composed;
     private bool _nextComposed;
+    private readonly string? _rasterBenchmark = Environment.GetEnvironmentVariable("DOROTI_WEB_RASTER_BENCHMARK");
 
     // Reserve stable DOM paint-order slots for independently retained pictures.
     // Larger/unsupported groups keep the existing single-raster fallback.
@@ -97,6 +99,12 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                 Text("MessageJson"),
                 e.TryGetProperty("MessageRequestId", out var id) ? id.GetInt64() : 0
             )
+            {
+                NavigationRequestId = e.TryGetProperty("NavigationRequestId", out var navigationRequest)
+                    ? navigationRequest.GetInt64() : 0,
+                FailureCode = e.TryGetProperty("FailureCode", out var code) ? (WebViewError)code.GetInt32() : null,
+                DocumentReady = e.TryGetProperty("DocumentReady", out var ready) ? ready.GetBoolean() : null,
+            }
         );
         string? Text(string key) =>
             e.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
@@ -305,7 +313,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                     )
                     .WaitAsync(TimeSpan.FromSeconds(30), linked.Token);
                 return (
-                    JsonSerializer.Deserialize<WebViewResult>(result)
+                    JsonSerializer.Deserialize(result, WebViewJsonContext.Default.WebViewResult)
                     ?? throw new InvalidDataException("Missing WebView result.")
                 ) with
                 {
@@ -315,7 +323,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             catch (TimeoutException)
             {
                 throw new WebViewException(
-                    WebViewError.JavaScript,
+                    WebViewError.Timeout,
                     "WebView command exceeded 30 seconds."
                 );
             }
@@ -410,6 +418,12 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             var needsCommit = mixed || _composed;
             _nextComposed = mixed;
             long bytes = 0;
+            var benchmark = _rasterBenchmark is "rgba" or "bitmap";
+            var bitmapCandidate = _rasterBenchmark == "bitmap" && DorotiWebWorkerSurface.CanCaptureCompositionRaster;
+            var reused = 0;
+            var cpuDrawMs = 0.0;
+            var rgbaMs = 0.0;
+            var gpuDrawAndSubmitMs = 0.0;
             foreach (var part in plan.Parts)
             {
                 switch (part)
@@ -439,8 +453,9 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                             }
 
                             _nextRasters.Add(order, new(scope, slice));
+                            var texture = ContainsTexture(slice.Commands);
                             if (
-                                !ContainsTexture(slice.Commands)
+                                !texture
                                 && _rasters.TryGetValue(order, out var prior)
                                 && SkiaPlatformRasterContent.CanReuse(
                                     prior.Scope,
@@ -450,6 +465,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                                 )
                             )
                             {
+                                reused++;
                                 StageRaster(
                                     order,
                                     bounds.Left / descriptor.DeviceScaleX,
@@ -462,10 +478,11 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                                 );
                                 continue;
                             }
-                            if (ContainsTexture(slice.Commands))
+                            if (texture || bitmapCandidate)
                             {
-                                // External GPU images cannot be drawn into the CPU bitmap below.
-                                // Capture a GPU-rendered slice as an ImageBitmap on the same owner.
+                                var gpuStart = benchmark ? Stopwatch.GetTimestamp() : 0;
+                                // External textures use the same GPU capture. The benchmark
+                                // also captures ordinary noncached raster slices.
                                 canvas.Clear(
                                     raster.PaintOrder == 0
                                         ? renderer.PlatformBackgroundColor
@@ -484,8 +501,10 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                                     descriptor.DeviceScaleX,
                                     descriptor.DeviceScaleY
                                 );
+                                if (benchmark) gpuDrawAndSubmitMs += Stopwatch.GetElapsedTime(gpuStart).TotalMilliseconds;
                                 continue;
                             }
+                            var drawStart = benchmark ? Stopwatch.GetTimestamp() : 0;
                             using var bitmap = new SKBitmap(
                                 new SKImageInfo(
                                     bounds.Width,
@@ -508,6 +527,8 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                                 height
                             );
                             target.Flush();
+                            if (benchmark) cpuDrawMs += Stopwatch.GetElapsedTime(drawStart).TotalMilliseconds;
+                            var rgbaStart = benchmark ? Stopwatch.GetTimestamp() : 0;
                             var pixels = new byte[checked(bounds.Width * bounds.Height * 4)];
                             using var image = SKImage.FromBitmap(bitmap);
                             fixed (byte* destination = pixels)
@@ -532,6 +553,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                                     );
                                 }
                             }
+                            if (benchmark) rgbaMs += Stopwatch.GetElapsedTime(rgbaStart).TotalMilliseconds;
 
                             StageRaster(
                                 order,
@@ -611,6 +633,9 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                         views,
                         shields,
                         effects,
+                        rasterMetrics = benchmark
+                            ? new { reused, cpuDrawMs, rgbaMs, gpuDrawAndSubmitMs }
+                            : null,
                     }
                 )
             );

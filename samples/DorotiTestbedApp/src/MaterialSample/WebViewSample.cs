@@ -76,9 +76,18 @@ internal sealed class WebViewSampleState : State<WebViewSample>
         """;
 
     private readonly TextEditingController _address = new();
+    private readonly FocusNode _addressFocus = new();
     private DorotiView? _owner;
     private WebViewController? _controller;
     private PlatformViewDescriptor? _fallback;
+    private const string AppContentKey = "webview/index.html";
+    private Action<WebViewEvent>? _onWebViewChanged;
+    private string? _browserPage;
+    private bool _hasAppPage;
+    private string? _lastPageUrl;
+    private long _stateQuery;
+    private long _scriptAction;
+    private WebViewRecovery _recovery;
     private WebViewFeatures? _features;
     private WebViewResult? _state;
     private string? _unavailable;
@@ -86,6 +95,11 @@ internal sealed class WebViewSampleState : State<WebViewSample>
     private string? _scriptResult;
     private string _status = "Preparing WebView";
     private bool _initialized;
+    private readonly int? _benchmarkCount = OperatingSystem.IsBrowser() &&
+        Environment.GetEnvironmentVariable("DOROTI_WEB_RASTER_BENCHMARK") is "rgba" or "bitmap" &&
+        int.TryParse(Environment.GetEnvironmentVariable("DOROTI_WEBVIEW_COUNT"), out var count) &&
+        count is 0 or 1 or 4 ? count : null;
+    private PlatformViewDescriptor? _benchmarkDescriptor;
     private bool _busy;
     private int _generation;
     private bool _panelSupported;
@@ -161,25 +175,13 @@ internal sealed class WebViewSampleState : State<WebViewSample>
                 return;
             }
 
-            if (support.WebViewCommands)
+            if (_benchmarkCount == 0)
             {
-                // Explicit qualification option for old emulator providers which
-                // cannot isolate transient profiles. Never silently weaken the default.
-                var profile =
-                    Environment.GetEnvironmentVariable("DOROTI_SAMPLE_WEBVIEW_PROFILE") == "shared"
-                        ? WebViewProfile.SharedPersistent
-                        : WebViewProfile.Ephemeral;
-                _controller = new WebViewController(
-                    _owner,
-                    new WebViewOptions(
-                        Html: InitialHtml,
-                        Profile: OperatingSystem.IsBrowser()
-                            ? WebViewProfile.BrowserDefault
-                            : profile
-                    )
-                );
-                _controller.Changed += WebViewChanged;
-                _ = InitializeControllerAsync(_controller);
+                _status = "WebView comparison · 0 views";
+            }
+            else if (support.WebViewCommands)
+            {
+                CreateController();
             }
             else
             {
@@ -198,145 +200,287 @@ internal sealed class WebViewSampleState : State<WebViewSample>
         }
     }
 
-    private async Task InitializeControllerAsync(WebViewController controller)
+    private void CreateController(string? resumeUrl = null)
+    {
+        var owner = _owner!;
+        var browser = OperatingSystem.IsBrowser();
+        // Older emulator providers explicitly select a shared qualification profile.
+        var profile = Environment.GetEnvironmentVariable("DOROTI_SAMPLE_WEBVIEW_PROFILE") == "shared"
+            ? WebViewProfile.SharedPersistent : WebViewProfile.Ephemeral;
+        _browserPage = browser &&
+            Uri.TryCreate(Environment.GetEnvironmentVariable("DOROTI_WEB_APPLICATION_BASE_URL"),
+                UriKind.Absolute, out var appBase)
+            ? new Uri(appBase, "webview/index.html").AbsoluteUri : null;
+
+        Dictionary<string, WebViewResource>? resources = null;
+        if (!browser && !(OperatingSystem.IsLinux() && profile == WebViewProfile.SharedPersistent) &&
+            owner.registeredCapabilityIds.Contains(DorotiCapabilityIds.ApplicationResources))
+        {
+            var catalog = owner.RequireCapability<IApplicationResourceHostCapability>(
+                DorotiCapabilityIds.ApplicationResources, DorotiUiInvocation.Managed("WebViewSample.content"));
+            if (catalog.Resources.Any(resource => resource.Key == AppContentKey))
+            {
+                resources = new()
+                {
+                    ["/index.html"] = new(AppContentKey, "text/html"),
+                    ["/style.css"] = new("webview/style.css", "text/css"),
+                };
+            }
+        }
+        _hasAppPage = _browserPage is not null || resources is not null;
+        var origins = _browserPage is { } deployed
+            ? new[] { new Uri(deployed).GetLeftPart(UriPartial.Authority) }
+            : resources is not null ? new[] { "doroti-app://content" } : null;
+        var controller = new WebViewController(owner, new(InitialHtml,
+            browser ? WebViewProfile.BrowserDefault : profile, Resources: resources, MessageOrigins: origins));
+        _controller = controller;
+        _onWebViewChanged = value => WebViewChanged(controller, value);
+        controller.Changed += _onWebViewChanged;
+        _ = InitializeControllerAsync(controller, resumeUrl);
+    }
+
+    private async Task InitializeControllerAsync(WebViewController controller, string? resumeUrl)
     {
         try
         {
             await controller.Ready.ConfigureAwait(false);
-            var features = await controller
-                .ExecuteAsync(new(WebViewOperation.Features))
-                .ConfigureAwait(false);
-            var state = await controller
-                .ExecuteAsync(new(WebViewOperation.State))
-                .ConfigureAwait(false);
-            Update(() =>
+            var features = await controller.ExecuteAsync(new(WebViewOperation.Features)).ConfigureAwait(false);
+            await UpdateAsync(controller, () => _features ??= features.Features).ConfigureAwait(false);
+            if (resumeUrl is not null)
             {
-                _features = features.Features;
-                ApplyState(state);
-                _status = state.IsLoading ? "Loading" : "WebView ready · controller API";
-            });
+                await controller.NavigateAndWaitAsync(resumeUrl).ConfigureAwait(false);
+            }
+            await RefreshStateAsync(controller).ConfigureAwait(false);
         }
-        catch (ObjectDisposedException) { }
         catch (Exception exception)
         {
-            Update(() => _error = exception.Message);
+            await UpdateAsync(controller, () => _error = exception.Message).ConfigureAwait(false);
         }
     }
 
-    private void WebViewChanged(WebViewEvent value)
+    private async void WebViewChanged(WebViewController controller, WebViewEvent value)
     {
-        Update(() =>
+        if (value.Kind == WebViewEventKind.Message)
         {
-            _status = value.Kind switch
-            {
-                WebViewEventKind.Started => "Loading",
-                WebViewEventKind.Committed => "Document committed",
-                WebViewEventKind.Completed => "Loaded",
-                WebViewEventKind.Failed => "Navigation failed",
-                WebViewEventKind.ProcessFailed => "WebView process failed",
-                WebViewEventKind.Message => "Message received",
-                _ => value.Kind.ToString(),
-            };
-            _error = value.Error;
-        });
-        if (
-            value.Kind
-            is WebViewEventKind.Committed
-                or WebViewEventKind.Completed
-                or WebViewEventKind.Failed
-        )
-        {
-            _ = RefreshStateAsync();
-        }
-    }
-
-    private async Task RefreshStateAsync()
-    {
-        var controller = _controller;
-        if (controller is null)
-        {
+            if (value.MessageName == "settings-applied")
+                await UpdateAsync(controller, () => _status = "Page acknowledged settings").ConfigureAwait(false);
             return;
         }
+        await UpdateAsync(controller, () =>
+        {
+            _recovery = value.Recovery;
+            switch (value.Kind)
+            {
+                case WebViewEventKind.Started:
+                    if (_state is { } previous) _state = previous with { IsLoading = true };
+                    _status = "Loading";
+                    _error = null;
+                    break;
+                case WebViewEventKind.Committed:
+                    _status = "Document committed";
+                    break;
+                case WebViewEventKind.Completed:
+                    _status = "Loaded";
+                    _lastPageUrl = value.Url is { } url &&
+                        (url.StartsWith("https://", StringComparison.Ordinal)
+                        || url.StartsWith("http://", StringComparison.Ordinal)
+                        || url.StartsWith("doroti-app://", StringComparison.Ordinal)) ? url : null;
+                    break;
+                case WebViewEventKind.LoadUnverified:
+                    _status = "Frame load received. Page availability is unverified.";
+                    break;
+                case WebViewEventKind.Failed:
+                    _status = value.FailureCode == WebViewError.NavigationStopped ? "Navigation stopped" : "Navigation failed";
+                    break;
+                case WebViewEventKind.ProcessFailed:
+                    _status = "WebView process failed";
+                    break;
+                case WebViewEventKind.Diagnostic when value.Recovery == WebViewRecovery.Retry:
+                    _status = "WebView renderer is unresponsive";
+                    break;
+            }
+            if (value.Error is { } error && value.FailureCode != WebViewError.NavigationChanged)
+                _error = error;
+        }).ConfigureAwait(false);
+        await RefreshStateAsync(controller).ConfigureAwait(false);
+    }
 
+    private async Task RefreshStateAsync(WebViewController controller)
+    {
+        var query = Interlocked.Increment(ref _stateQuery);
         try
         {
-            var state = await controller
-                .ExecuteAsync(new(WebViewOperation.State))
-                .ConfigureAwait(false);
-            Update(() => ApplyState(state));
+            var state = await controller.ExecuteAsync(new(WebViewOperation.State)).ConfigureAwait(false);
+            await UpdateAsync(controller, () =>
+            {
+                if (query != Interlocked.Read(ref _stateQuery)) return;
+                _state = state;
+                if (state.Features is not null) _features = state.Features;
+                if (state.Recovery != WebViewRecovery.None) _recovery = state.Recovery;
+                if (!_addressFocus.hasFocus && !state.IsLoading && state.NavigationStateKnown &&
+                    !string.IsNullOrWhiteSpace(state.Url) && state.Url != "about:blank" &&
+                    !state.Url.StartsWith("data:", StringComparison.Ordinal))
+                    _address.text = state.Url;
+                if (_status is "Preparing WebView" or "Recovering WebView")
+                    _status = state.IsLoading ? "Loading" : state.DocumentReady == true ? "Loaded" : _status;
+            }).ConfigureAwait(false);
         }
-        catch (ObjectDisposedException) { }
         catch (Exception exception)
         {
-            Update(() => _error = exception.Message);
+            await UpdateAsync(controller, () =>
+            {
+                if (query == Interlocked.Read(ref _stateQuery)) _error = exception.Message;
+            }).ConfigureAwait(false);
         }
     }
 
-    private void ApplyState(WebViewResult value)
+    private async Task UpdateAsync(WebViewController controller, Action change)
     {
-        _state = value;
-        if (!string.IsNullOrWhiteSpace(value.Url) && value.Url != "about:blank")
-        {
-            _address.text = value.Url;
-        }
-    }
-
-    private void Update(Action change)
-    {
-        var owner = _owner;
-        if (owner is null)
-        {
-            return;
-        }
-
+        if (_owner is not { } owner) return;
+        var lifetime = CancellationToken.None;
         try
         {
-            owner.DispatchPlatformEvent(() =>
+            lifetime = owner.InvocationLifetime;
+            await owner.DispatchPlatformEventAsync(() =>
             {
-                if (mounted)
-                {
-                    setState(change);
-                }
-            });
+                if (mounted && context.mounted && ReferenceEquals(_controller, controller)) setState(change);
+            }, lifetime).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (ObjectDisposedException) { }
     }
 
     private async void Run(WebViewOperation operation, string? text = null)
     {
-        var controller = _controller;
-        if (controller is null || _busy)
+        if (_controller is not { } controller || _busy) return;
+        setState(() => _error = null);
+        try
         {
-            return;
+            if (operation == WebViewOperation.Stop)
+                await controller.ExecuteAsync(new(operation)).ConfigureAwait(false);
+            else
+                await controller.NavigateAndWaitAsync(new WebViewCommand(operation, text)).ConfigureAwait(false);
+            await RefreshStateAsync(controller).ConfigureAwait(false);
         }
+        catch (WebViewException error) when (error.Code == WebViewError.NavigationChanged) { }
+        catch (Exception error)
+        {
+            await UpdateAsync(controller, () => _error = error.Message).ConfigureAwait(false);
+        }
+    }
 
+    private async void OpenAppPage()
+    {
+        if (_controller is not { } controller || _busy) return;
+        setState(() => _error = null);
+        try
+        {
+            if (_browserPage is { } page) await controller.NavigateAndWaitAsync(page).ConfigureAwait(false);
+            else await controller.LoadAppContentAndWaitAsync(AppContentKey).ConfigureAwait(false);
+            await RefreshStateAsync(controller).ConfigureAwait(false);
+        }
+        catch (WebViewException error) when (error.Code == WebViewError.NavigationChanged) { }
+        catch (Exception error)
+        {
+            await UpdateAsync(controller, () => _error = error.Message).ConfigureAwait(false);
+        }
+    }
+
+    private async void RunScript(string? pageFunction = null, bool retire = false)
+    {
+        if (_controller is not { } controller || _busy) return;
+        var action = Interlocked.Increment(ref _scriptAction);
         setState(() =>
         {
-            _busy = true;
             _error = null;
             _scriptResult = null;
         });
         try
         {
-            var result = await controller.ExecuteAsync(new(operation, text)).ConfigureAwait(false);
-            Update(() =>
+            var document = await controller.WaitForDocumentAsync().ConfigureAwait(false);
+            var script = pageFunction is null
+                ? controller.EvaluateJavaScriptAsync("document.title", document)
+                : controller.CallPageAsync(pageFunction, """{"theme":"forest"}""", document);
+            if (retire)
             {
-                ApplyState(result);
-                if (operation == WebViewOperation.EvaluateJavaScript)
-                {
-                    _scriptResult = result.IsUndefined ? "undefined" : result.Json;
-                }
-
-                _busy = false;
-            });
+                if (script.IsCompleted) await script.ConfigureAwait(false);
+                await controller.NavigateAndWaitAsync(new WebViewCommand(WebViewOperation.LoadHtml, InitialHtml))
+                    .ConfigureAwait(false);
+            }
+            var result = await script.ConfigureAwait(false);
+            await UpdateAsync(controller, () =>
+            {
+                if (action != _scriptAction || _state?.DocumentGeneration > result.DocumentGeneration) return;
+                _scriptResult = result.IsUndefined ? "undefined" : result.Json;
+            }).ConfigureAwait(false);
         }
-        catch (Exception exception)
+        catch (WebViewException error) when (retire && error.Code == WebViewError.NavigationChanged)
         {
-            Update(() =>
+            await UpdateAsync(controller, () =>
             {
-                _error = exception.Message;
+                if (action == _scriptAction) _scriptResult = "Page call ended when the document changed.";
+            }).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            await UpdateAsync(controller, () =>
+            {
+                if (action == _scriptAction) _error = error.Message;
+            }).ConfigureAwait(false);
+        }
+    }
+
+    private async void Recover()
+    {
+        if (_controller is not { } controller || _busy) return;
+        var recovery = _recovery;
+        var resumeUrl = _lastPageUrl;
+        setState(() =>
+        {
+            _busy = true;
+            _error = null;
+            _status = "Recovering WebView";
+        });
+        try
+        {
+            if (recovery is WebViewRecovery.Reload or WebViewRecovery.Retry)
+            {
+                try
+                {
+                    await controller.NavigateAndWaitAsync(new WebViewCommand(WebViewOperation.Reload),
+                        TimeSpan.FromSeconds(8)).ConfigureAwait(false);
+                    await UpdateAsync(controller, () =>
+                    {
+                        _recovery = WebViewRecovery.None;
+                        _busy = false;
+                    }).ConfigureAwait(false);
+                    await RefreshStateAsync(controller).ConfigureAwait(false);
+                    return;
+                }
+                catch (WebViewException error) when (error.Code != WebViewError.Closed) { }
+            }
+            controller.Changed -= _onWebViewChanged;
+            await controller.DisposeAsync().ConfigureAwait(false);
+            await UpdateAsync(controller, () =>
+            {
+                _generation++;
+                _state = null;
+                _features = null;
+                _scriptResult = null;
+                _recovery = WebViewRecovery.None;
                 _busy = false;
-            });
+                _status = "Preparing WebView";
+                try { CreateController(resumeUrl); }
+                catch (Exception error) { _unavailable = error.Message; }
+            }).ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            await UpdateAsync(controller, () =>
+            {
+                _busy = false;
+                _error = error.Message;
+            }).ConfigureAwait(false);
         }
     }
 
@@ -357,6 +501,7 @@ internal sealed class WebViewSampleState : State<WebViewSample>
             return;
         }
         _address.text = uri.AbsoluteUri;
+        _addressFocus.unfocus();
         Run(WebViewOperation.Navigate, uri.AbsoluteUri);
     }
 
@@ -369,88 +514,87 @@ internal sealed class WebViewSampleState : State<WebViewSample>
 
     private Widget ControllerToolbar()
     {
-        var navigation = _features?.Navigation == true && !_busy;
-        return new Padding(
-            padding: EdgeInsets.CreateAll(12),
-            child: new Column(
-                mainAxisSize: MainAxisSize.min,
-                children:
-                [
-                    new Row(
-                        children:
-                        [
-                            new M.IconButton(
-                                tooltip: "Back",
-                                onPressed: navigation && _state?.CanGoBack == true
-                                    ? () => Run(WebViewOperation.Back)
-                                    : null,
-                                icon: new Icon(M.Icons.arrow_back)
-                            ),
-                            new M.IconButton(
-                                tooltip: "Forward",
-                                onPressed: navigation && _state?.CanGoForward == true
-                                    ? () => Run(WebViewOperation.Forward)
-                                    : null,
-                                icon: new Icon(M.Icons.arrow_forward)
-                            ),
-                            new M.IconButton(
-                                tooltip: "Reload",
-                                onPressed: navigation ? () => Run(WebViewOperation.Reload) : null,
-                                icon: new Icon(M.Icons.refresh)
-                            ),
-                            new M.IconButton(
-                                tooltip: "Local sample",
-                                onPressed: navigation
-                                    ? () => Run(WebViewOperation.LoadHtml, InitialHtml)
-                                    : null,
-                                icon: new Icon(M.Icons.home)
-                            ),
-                            new Expanded(
-                                child: new M.TextField(
-                                    controller: _address,
-                                    enabled: navigation,
-                                    textInputAction: TextInputAction.go,
-                                    onSubmitted: _ => Navigate(),
-                                    decoration: new M.InputDecoration(
-                                        labelText: "Address",
-                                        prefixIcon: new Icon(M.Icons.language),
-                                        border: new M.OutlineInputBorder()
-                                    )
-                                )
-                            ),
-                            new SizedBox(width: 8),
-                            new M.FilledButton(
-                                onPressed: navigation ? Navigate : null,
-                                child: new Text("Go")
-                            ),
-                        ]
-                    ),
-                    new SizedBox(height: 8),
-                    new Row(
-                        children:
-                        [
-                            new Expanded(
-                                child: new Text(
-                                    _state?.Title is { Length: > 0 } title ? title : _status,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis
-                                )
-                            ),
-                            new M.TextButton(
-                                onPressed: _features?.JavaScript == true
-                                && _state?.IsLoading != true
-                                && !_busy
-                                    ? () =>
-                                        Run(WebViewOperation.EvaluateJavaScript, "document.title")
-                                    : null,
-                                child: new Text("Read title with JS")
-                            ),
-                            .. _panelSupported ? new Widget[] { PanelToggle() } : [],
-                        ]
-                    ),
-                ]
-            )
-        );
+        var navigation = _features?.Navigation == true && !_busy &&
+            _recovery is not (WebViewRecovery.Recreate or WebViewRecovery.Reload);
+        var script = navigation && _features?.JavaScript == true &&
+            _state is { IsLoading: false, DocumentReady: not false };
+        var pageCalls = script && _features?.PageCalls == true && _state?.BridgeReady == true;
+        Widget Tool(string label, IconData icon, Action? action) =>
+            new M.IconButton(tooltip: label, onPressed: action, icon: new Icon(icon, semanticLabel: label));
+        Widget[] commands =
+        [
+            Tool("Back", M.Icons.arrow_back, navigation && _state?.CanGoBack == true
+                ? () => Run(WebViewOperation.Back) : null),
+            Tool("Forward", M.Icons.arrow_forward, navigation && _state?.CanGoForward == true
+                ? () => Run(WebViewOperation.Forward) : null),
+            Tool("Reload", M.Icons.refresh, navigation && _features?.Supports(WebViewOperation.Reload) == true &&
+                _state?.IsLoading == false ? () => Run(WebViewOperation.Reload) : null),
+            Tool("Stop loading", M.Icons.close, navigation && _features?.Supports(WebViewOperation.Stop) == true &&
+                _state?.IsLoading == true ? () => Run(WebViewOperation.Stop) : null),
+            Tool("Local sample", M.Icons.home, navigation ? () => Run(WebViewOperation.LoadHtml, InitialHtml) : null),
+        ];
+        Widget[] address =
+        [
+            new Expanded(child: new M.TextField(controller: _address, focusNode: _addressFocus, enabled: navigation,
+                textInputAction: TextInputAction.go, onSubmitted: _ => Navigate(),
+                decoration: new M.InputDecoration(labelText: "Address", prefixIcon: new Icon(M.Icons.language),
+                    border: new M.OutlineInputBorder()))),
+            new SizedBox(width: 8),
+            new M.FilledButton(onPressed: navigation ? Navigate : null, child: new Text("Go")),
+        ];
+        var status = _state is { IsLoading: false, NavigationStateKnown: true, Title: { Length: > 0 } title } &&
+            _status == "Loaded" ? title : _status;
+        Widget[] scriptActions =
+        [
+            new M.TextButton(onPressed: script ? () => RunScript() : null, child: new Text("Read title with JS")),
+            .. _panelSupported ? new Widget[] { PanelToggle() } : [],
+        ];
+        var actions = new List<Widget>();
+        if (_hasAppPage)
+        {
+            actions.Add(new M.TextButton(onPressed: navigation ? OpenAppPage : null, child: new Text("Open app page")));
+        }
+        if (_features?.PageCalls == true)
+        {
+            actions.Add(new M.TextButton(onPressed: pageCalls ? () => RunScript("applySettings") : null,
+                child: new Text("Send page settings")));
+            actions.Add(new M.TextButton(onPressed: pageCalls ? () => RunScript("fail") : null,
+                child: new Text("Page error")));
+            actions.Add(new M.TextButton(onPressed: pageCalls ? () => RunScript("slow", retire: true) : null,
+                child: new Text("Call then navigate")));
+        }
+        if (_recovery != WebViewRecovery.None)
+        {
+            actions.Add(new M.TextButton(onPressed: _busy ? null : Recover, child: new Text("Recover WebView")));
+        }
+        return new Padding(padding: EdgeInsets.CreateAll(12), child: new LayoutBuilder(builder: (_, limits) =>
+        {
+            var narrow = limits.maxWidth < 520;
+            return new Column(mainAxisSize: MainAxisSize.min, children:
+            [
+                narrow
+                    ? new Column(children:
+                    [
+                        new Wrap(children: commands.ToList()),
+                        new SizedBox(height: 4),
+                        new Row(children: address.ToList()),
+                    ])
+                    : new Row(children: [.. commands, .. address]),
+                new SizedBox(height: 8),
+                narrow
+                    ? new Column(crossAxisAlignment: CrossAxisAlignment.start, children:
+                    [
+                        new Text(status),
+                        new Wrap(children: scriptActions.ToList()),
+                    ])
+                    : new Row(children:
+                    [
+                        new Expanded(child: new Text(status, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        .. scriptActions,
+                    ]),
+                .. actions.Count > 0 ? new Widget[] { new Wrap(children: actions) } : [],
+            ]);
+        }));
     }
 
     private Widget FallbackToolbar() =>
@@ -801,6 +945,9 @@ internal sealed class WebViewSampleState : State<WebViewSample>
                                                                                                     new Text(
                                                                                                         "Drag the header to move this panel. The page remains interactive outside it."
                                                                                                     ),
+                                                                                                    .. _benchmarkCount.HasValue
+                                                                                                        ? new Widget[] { new SizedBox(height: 240) }
+                                                                                                        : [],
                                                                                                 ]
                                                                                             )
                                                                                         )
@@ -847,11 +994,24 @@ internal sealed class WebViewSampleState : State<WebViewSample>
             );
         }
 
-        var webView =
-            _controller is { } controller ? (Widget)new WebViewWidget(controller)
+        Widget webView =
+            _controller is { } controller ? (Widget)new WebViewWidget(controller, key: new ValueKey<int>(_generation))
             : _fallback is { } fallback && _owner is { } owner
                 ? new PlatformView(owner, fallback, key: new ValueKey<int>(_generation))
+            : _benchmarkCount == 0 ? new ColoredBox(color: new Color(0xffe5e7eb))
             : new Center(child: new M.CircularProgressIndicator());
+        if (_benchmarkCount == 4 && _owner is { } benchmarkOwner)
+        {
+            var descriptor = _benchmarkDescriptor ??= new PlatformViewDescriptor("doroti/webview",
+                new WebViewOptions(InitialHtml, WebViewProfile.BrowserDefault).Encode(),
+                PlatformViewStrategyPolicy.RequireRequested, PlatformViewComposition.InterleavedComposition);
+            Widget ViewSlot(int index) => new PlatformView(benchmarkOwner, descriptor, key: new ValueKey<int>(index));
+            webView = new Column(children:
+            [
+                new Expanded(child: new Row(children: [new Expanded(child: webView), new Expanded(child: ViewSlot(2))])),
+                new Expanded(child: new Row(children: [new Expanded(child: ViewSlot(3)), new Expanded(child: ViewSlot(4))])),
+            ]);
+        }
         // Toolbar/ink animations must not invalidate the surrounding app bar and
         // navigation raster while a native browser is interleaved with this page.
         return new RepaintBoundary(
@@ -899,13 +1059,17 @@ internal sealed class WebViewSampleState : State<WebViewSample>
 
     public override void dispose()
     {
-        if (_controller is { } controller)
+        var controller = _controller;
+        _controller = null;
+        _owner = null;
+        if (controller is not null)
         {
-            controller.Changed -= WebViewChanged;
+            controller.Changed -= _onWebViewChanged;
             _ = controller.DisposeAsync();
         }
         _panelOffset.dispose();
         _draggingPanel.dispose();
+        _addressFocus.dispose();
         _address.dispose();
         base.dispose();
     }

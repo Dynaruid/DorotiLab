@@ -1,4 +1,5 @@
 #if WINDOWS
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Doroti.Host.SharedWindows;
@@ -159,7 +160,7 @@ internal sealed class WindowsMauiPlatformViewFactory(
             return result;
         }
 
-        public ValueTask SetFocusAsync(bool focused)
+        public virtual ValueTask SetFocusAsync(bool focused)
         {
             Owner.Dispatcher.VerifyThread();
             if (focused && !_disabled && !_disposed && _slot.IsHitTestVisible)
@@ -220,10 +221,14 @@ internal sealed class WindowsMauiPlatformViewFactory(
             _session!.ExecuteAsync(command, token);
         public override ValueTask ApplyAsync(PlatformViewPlacement placement)
         {
+            if (_session?.BrowserUnavailable == true)
+                return base.ApplyAsync(placement with { Visible = false });
             var result = base.ApplyAsync(placement);
             if (placement.Visible) _session?.LoadInitial();
             return result;
         }
+        public override ValueTask SetFocusAsync(bool focused) =>
+            focused && _session?.BrowserUnavailable == true ? ValueTask.CompletedTask : base.SetFocusAsync(focused);
         public override ValueTask DisableInputAsync()
         {
             _session?.Close();
@@ -235,7 +240,8 @@ internal sealed class WindowsMauiPlatformViewFactory(
             {
                 _closed = true;
                 _session?.Close();
-                web.Close();
+                try { web.Close(); }
+                catch (COMException error) when (WindowsWebViewSession.IsClosedController(error)) { }
             }
             return base.DisposeAsync();
         }
@@ -264,8 +270,12 @@ internal sealed class WindowsMauiPlatformViewFactory(
         internal void Close()
         {
             CloseCommands();
-            Core.NavigationCompleted -= Completed;
-            Core.WebMessageReceived -= Message;
+            try
+            {
+                Core.NavigationCompleted -= Completed;
+                Core.WebMessageReceived -= Message;
+            }
+            catch (COMException error) when (IsClosedController(error)) { }
         }
     }
 }

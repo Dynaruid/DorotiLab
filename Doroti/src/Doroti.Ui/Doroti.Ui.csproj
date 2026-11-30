@@ -9,6 +9,11 @@
     <InternalsVisibleTo Include="Doroti.Framework.Rendering" />
     <InternalsVisibleTo Include="Doroti.Framework.Widgets" />
     <InternalsVisibleTo Include="Doroti.Hosting" />
+    <InternalsVisibleTo Include="Doroti.Host.Maui" />
+    <InternalsVisibleTo Include="Doroti.Host.WindowsAppSdk" />
+    <InternalsVisibleTo Include="Doroti.Host.Qt" />
+    <InternalsVisibleTo Include="Doroti.Framework.Services" />
+    <InternalsVisibleTo Include="Doroti.Scroll.Tests" />
     <InternalsVisibleTo Include="Doroti.Skia.Rendering" />
     <InternalsVisibleTo Include="Doroti.Skia.RuntimeEffects" />
     <ProjectReference Include="..\Doroti.Runtime\Doroti.Runtime.csproj" />

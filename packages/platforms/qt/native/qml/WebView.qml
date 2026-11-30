@@ -18,7 +18,7 @@ WebEngineView {
     onNavigationRequested: function(request) {
         if (!bridge.allows(request.url.toString())) request.reject()
     }
-    onLoadingChanged: function(info) { bridge.loading(info.status, info.errorString) }
+    onLoadingChanged: function(info) { bridge.loading(info.status, info.errorString, info.url) }
     onRenderProcessTerminated: function(status, code) { bridge.failed("Renderer terminated: " + status + "/" + code) }
     onPermissionRequested: function(permission) { permission.deny() }
     onCertificateError: function(error) { error.rejectCertificate() }

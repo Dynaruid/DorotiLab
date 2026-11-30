@@ -1,2 +1,27 @@
-<!doctype html><meta charset="utf-8"><title>App content</title>
-<link rel="stylesheet" href="style.css"><input value="앱 리소스"><div id="content">Manifest resource</div>
+<!doctype html>
+<meta charset="utf-8">
+<title>App content</title>
+<link rel="stylesheet" href="style.css">
+<label>App page input <input value="앱 리소스"></label>
+<p><a href="#content">Jump to content</a> · <button type="button" id="push">Add history entry</button></p>
+<div id="content">App resource</div>
+<output id="settings"></output>
+<script>
+  document.querySelector("#push").onclick = () => history.pushState({}, "", "?history=added");
+  window.addEventListener("doroti-ready", () => {
+    const bridge = window.doroti;
+    bridge.register("applySettings", async settings => {
+      await new Promise(resolve => setTimeout(resolve, 30));
+      const theme = settings.theme;
+      document.querySelector("#settings").textContent = "Theme: " + theme;
+      bridge.postMessage("settings-applied", { theme });
+      return { theme, title: document.title };
+    });
+    bridge.register("fail", () => { throw Error("Page settings rejected."); });
+    bridge.register("slow", async () => {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      return { completed: true };
+    });
+    bridge.ready();
+  });
+</script>

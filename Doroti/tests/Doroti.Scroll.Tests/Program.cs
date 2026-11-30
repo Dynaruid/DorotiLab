@@ -15,6 +15,12 @@ if (args is ["--cached-sections"])
     return;
 }
 
+if (args is ["--webview"])
+{
+    await WebViewRegression.RunAsync();
+    return;
+}
+
 if (args.Length == 1)
 {
     ReplayTrackpadReport(args[0]);
@@ -98,6 +104,7 @@ InheritedDependencyRegression.Run();
 ScrollSemanticsRegression.Run();
 BrowserSemanticsRegression.Run();
 CachedSectionRegression.Run();
+await WebViewRegression.RunAsync();
 Console.WriteLine("PASS: release velocity, ballistic continuation, semantic changes, native inertia lifecycle");
 
 static void Check(bool condition, string message)

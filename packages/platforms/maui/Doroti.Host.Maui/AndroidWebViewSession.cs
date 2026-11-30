@@ -6,6 +6,7 @@ using AndroidX.WebKit;
 using Doroti.Ui;
 using System.Text;
 using System.Text.Json;
+using NativePage = AndroidX.WebKit.Page;
 using NativeWebView = Android.Webkit.WebView;
 
 namespace Doroti.Host.Maui;
@@ -27,16 +28,23 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
     private readonly IProfile? _profile;
     private readonly CancellationTokenSource _closedToken = new();
     private CancellationTokenSource _documentToken = new();
-    private long _request,
-        _navigation,
-        _document;
+    private readonly WebViewNavigation _navigation;
+    private readonly WebViewPageBridge _bridge;
+    private readonly NativeNavigationListener? _nativeNavigation;
+    private readonly List<(long Id, string? Url)> _issued = [];
+    private long _request;
     private int _pending;
-    private bool _closed,
-        _failed,
-        _loading,
-        _disposed;
+    private bool _closed, _failed, _disposed;
     private Task? _disposal;
     private string? _expectedUrl;
+    private WebViewError _documentRetirement = WebViewError.NavigationChanged;
+    private Navigation? _activeNativeNavigation;
+    private NativePage? _committedPage;
+    private bool _legacyStarted;
+    private bool _legacyProbePending;
+    private bool _legacyProbeAgain;
+    private bool _legacyCanStayInDocument;
+    private string? _legacyMarker;
     internal NativeWebView View { get; }
 
     internal static WebViewOptions Parse(string parameters)
@@ -122,6 +130,9 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         _options = options;
         _content = content;
         _changed = changed;
+        _navigation = new(handle, Emit);
+        _bridge = new(() => _navigation.Emit(WebViewEventKind.BridgeReady));
+        _navigation.DocumentRetired += RetireDocument;
         var multiProfile = WebViewFeature.IsFeatureSupported(WebViewFeature.MultiProfile);
         if (options.Profile == WebViewProfile.Ephemeral && (!multiProfile || !CanClear))
         {
@@ -185,6 +196,11 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
             View.Settings.MediaPlaybackRequiresUserGesture = true;
             View.SetWebViewClient(_client);
             View.SetWebChromeClient(_chrome);
+            if (WebViewFeature.IsFeatureSupported(WebViewFeature.NavigationListener))
+            {
+                _nativeNavigation = new NativeNavigationListener(this);
+                WebViewCompat.AddNavigationListener(View, _nativeNavigation);
+            }
             if (options.MessageOrigins is { Length: > 0 } origins)
             {
                 _messages = new Messages(this);
@@ -205,7 +221,7 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
 
             Android.Util.Log.Info(
                 "DorotiWebView",
-                $"provider={WebViewCompat.GetCurrentWebViewPackage(context)?.VersionName} multiProfile={multiProfile} profile={options.Profile} clear={CanClear}"
+                $"provider={WebViewCompat.GetCurrentWebViewPackage(context)?.VersionName} multiProfile={multiProfile} profile={options.Profile} clear={CanClear} navigationListener={_nativeNavigation is not null}"
             );
         }
         catch
@@ -256,37 +272,219 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
 
     private bool CanClear => WebViewFeature.IsFeatureSupported(WebViewFeature.DeleteBrowsingData);
 
-    private void Advance(string? url)
+    private void RetireDocument(WebViewError error)
     {
-        _navigation++;
-        _document++;
-        _loading = true;
-        _expectedUrl = url;
+        _documentRetirement = error;
+        _bridge.Retire(error);
         _documentToken.Cancel();
         _documentToken.Dispose();
         _documentToken = new();
     }
 
-    private void NavigateHtml(string html)
+    private void Navigate(string? url, Action issue, long request = 0, bool canStayInDocument = false)
     {
-        Advance("about:blank");
-        View.LoadDataWithBaseURL("about:blank", html, "text/html", "UTF-8", null);
+        ResetNavigationObservations(url);
+        var id = _navigation.Begin(PublicUrl(url), request);
+        _legacyCanStayInDocument = canStayInDocument;
+        _issued.Add((id, url));
+        if (_issued.Count > 32) _issued.RemoveAt(0);
+        try
+        {
+            issue();
+        }
+        catch (Exception error)
+        {
+            _issued.RemoveAll(item => item.Id == id);
+            _navigation.Fail(WebViewError.NavigationFailed, error.Message);
+            throw;
+        }
     }
 
-    private void Emit(WebViewEventKind kind, string? error = null)
+    private void ResetNavigationObservations(string? url)
     {
-        if (_closed || (_failed && kind != WebViewEventKind.ProcessFailed))
+        _activeNativeNavigation = null;
+        _committedPage = null;
+        _legacyStarted = false;
+        _legacyProbePending = false;
+        _legacyProbeAgain = false;
+        _legacyCanStayInDocument = false;
+        _expectedUrl = url;
+    }
+
+    private void NavigateHtml(string html, long request = 0) =>
+        Navigate("about:blank", () => View.LoadDataWithBaseURL("about:blank", html, "text/html", "UTF-8", null), request);
+
+    private static bool Matches(string? expected, string? actual) =>
+        expected == actual || (Uri.TryCreate(expected, UriKind.Absolute, out var target) &&
+            Uri.TryCreate(actual, UriKind.Absolute, out var source) && target.AbsoluteUri == source.AbsoluteUri);
+
+    private bool AcceptStart(string? url, bool initiatedByPage)
+    {
+        var index = initiatedByPage ? -1 : _issued.FindIndex(item =>
+            item.Url is null || Matches(item.Url, url) || item.Url == "about:blank" &&
+                url?.StartsWith("data:text/html", StringComparison.Ordinal) == true);
+        if (index >= 0)
         {
+            var issued = _issued[index];
+            _issued.RemoveAt(index);
+            if (!_navigation.Loading || issued.Id != _navigation.Id)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            if (_issued.Any(item => item.Id == _navigation.Id && _navigation.Loading))
+            {
+                return false;
+            }
+            if (!_navigation.Loading || !_legacyStarted || initiatedByPage)
+            {
+                ResetNavigationObservations(url);
+                _navigation.Begin(PublicUrl(url));
+            }
+        }
+        _expectedUrl = url;
+        return true;
+    }
+
+    private bool Available => !_closed && !_failed;
+
+    private void NativeStarted(Navigation navigation)
+    {
+        if (!Available || !AcceptStart(navigation.Url, navigation.WasInitiatedByPage())) return;
+        _activeNativeNavigation = navigation;
+        TraceNavigation("native-started", navigation.Url, navigation);
+    }
+
+    private void NativeCompleted(Navigation navigation)
+    {
+        if (!Available) return;
+        if (!_navigation.Loading || !Equals(_activeNativeNavigation, navigation))
+        {
+            TraceNavigation("native-ignored-completion", navigation.Url, navigation);
+            return;
+        }
+        _activeNativeNavigation = null;
+        _expectedUrl = navigation.Url;
+        TraceNavigation("native-completed", navigation.Url, navigation);
+        if (!navigation.DidCommit() || navigation.DidCommitErrorPage())
+        {
+            if (navigation.DidCommitErrorPage()) _navigation.Commit(PublicUrl(navigation.Url));
+            var description = WebViewFeature.IsFeatureSupported(WebViewFeature.NavigationGetWebResourceError)
+                ? navigation.WebResourceError?.Description?.ToString()
+                : null;
+            _navigation.Fail(WebViewError.NavigationFailed, description ?? "Android WebView navigation failed.");
             return;
         }
 
+        if (navigation.IsSameDocument)
+        {
+            _navigation.Complete(PublicUrl(navigation.Url));
+            return;
+        }
+
+        _committedPage = navigation.Page;
+        _navigation.Commit(PublicUrl(navigation.Url));
+        // A cached page is already loaded and will not emit a new PageLoadEvent.
+        ProbeDocument(navigation.Url);
+    }
+
+    private sealed class NativeNavigationListener(AndroidWebViewSession owner)
+        : Java.Lang.Object, INavigationListener
+    {
+        public void OnNavigationStarted(Navigation? navigation)
+        {
+            if (navigation is not null) owner.NativeStarted(navigation);
+        }
+        public void OnNavigationRedirected(Navigation? navigation)
+        {
+            if (navigation is not null && Equals(owner._activeNativeNavigation, navigation))
+            {
+                owner._expectedUrl = navigation.Url;
+            }
+        }
+        public void OnNavigationCompleted(Navigation? navigation)
+        {
+            if (navigation is not null) owner.NativeCompleted(navigation);
+        }
+        public void OnPageLoadEvent(NativePage? page)
+        {
+            if (page is not null && owner.Available && owner._navigation.Loading &&
+                Equals(owner._committedPage, page))
+            {
+                owner.Complete(page.Url);
+            }
+        }
+    }
+
+    private void Complete(string? url, string? marker = null)
+    {
+        _legacyMarker = marker ?? Guid.NewGuid().ToString("N");
+        var script = $"window.__dorotiWebViewMarker = {WebViewScripts.Quote(_legacyMarker)};";
+        if (_messages is not null &&
+            Uri.TryCreate(View.Url, UriKind.Absolute, out var source) &&
+            _options.MessageOrigins?.Select(MapOrigin).Contains(source.GetLeftPart(UriPartial.Authority), StringComparer.Ordinal) == true)
+        {
+            script += _bridge.Install(_navigation.Generation, source.GetLeftPart(UriPartial.Authority),
+                "message => window.dorotiNative.postMessage(JSON.stringify(message))");
+        }
+        View.EvaluateJavascript(script, null);
+        _navigation.Complete(PublicUrl(url ?? View.Url));
+    }
+
+    private void ProbeDocument(string? url)
+    {
+        if (_legacyProbePending)
+        {
+            _legacyProbeAgain = true;
+            return;
+        }
+        var id = _navigation.Id;
+        _legacyProbePending = true;
+        var marker = Guid.NewGuid().ToString("N");
+        var previous = _nativeNavigation is null && _legacyMarker is { } last
+            ? WebViewScripts.Quote(last) : "null";
+        var script = $$"""
+            (() => {
+                if (document.readyState !== "complete" || location.protocol === "chrome-error:") return false;
+                if ({{previous}} !== null && {{previous}} === window.__dorotiWebViewMarker) return false;
+                window.__dorotiWebViewMarker = {{WebViewScripts.Quote(marker)}};
+                return true;
+            })()
+            """;
+        var callback = new ValueCallback(value =>
+        {
+            if (!Available || id != _navigation.Id) return;
+            _legacyProbePending = false;
+            var probeAgain = _legacyProbeAgain;
+            _legacyProbeAgain = false;
+            if (!_navigation.Loading || !Matches(url, _expectedUrl)) return;
+            if (value != "true")
+            {
+                if (probeAgain) ProbeDocument(url);
+                return;
+            }
+            _navigation.Commit(PublicUrl(url));
+            Complete(url, marker);
+        });
+        View.EvaluateJavascript(script, callback);
+    }
+
+    private void Emit(WebViewEvent value)
+    {
+        if (_closed) return;
+        if (value.Kind is WebViewEventKind.Completed or WebViewEventKind.Failed)
+        {
+            TraceNavigation(value.Kind.ToString(), value.Url, failure: value.FailureCode);
+        }
         try
         {
-            _changed(new(_handle, _navigation, _document, kind, PublicUrl(View.Url), error));
+            _changed(value);
         }
-        catch (Exception exception)
+        catch (Exception error)
         {
-            Android.Util.Log.Error("DorotiWebView", exception.ToString());
+            Android.Util.Log.Error("DorotiWebView", error.ToString());
         }
     }
 
@@ -314,32 +512,35 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         WebViewFeatures? features = null
     )
     {
-        Verify();
         return new(
             request,
-            _navigation,
-            _document,
+            _navigation.Id,
+            _navigation.Generation,
             json,
             undefined,
-            PublicUrl(View.Url),
-            View.Title,
-            _loading,
-            View.CanGoBack(),
-            View.CanGoForward(),
+            Available ? PublicUrl(View.Url) : _navigation.Url,
+            Available ? View.Title : null,
+            _navigation.Loading,
+            Available && View.CanGoBack(),
+            Available && View.CanGoForward(),
             features
-        );
+        ) { DocumentReady = _navigation.Ready, BridgeReady = _bridge.Ready, Recovery = _navigation.Recovery };
     }
 
     internal Task<WebViewResult> ExecuteAsync(WebViewCommand command, CancellationToken token)
     {
-        Verify();
+        AndroidPlatformViewDispatcher.VerifyThread();
         token.ThrowIfCancellationRequested();
+        if (_closed || _failed && command.Operation is not (WebViewOperation.State or WebViewOperation.Features))
+        {
+            Verify();
+        }
         if (!Enum.IsDefined(command.Operation))
         {
             throw new WebViewException(WebViewError.Unsupported, "Unknown WebView operation.");
         }
 
-        if (command.DocumentGeneration != 0 && command.DocumentGeneration != _document)
+        if (command.DocumentGeneration != 0 && command.DocumentGeneration != _navigation.Generation)
         {
             throw new WebViewException(
                 WebViewError.NavigationChanged,
@@ -368,7 +569,7 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                             CanClear,
                             ScriptMessages: _messages is not null,
                             AppContentScheme: _content.Count > 0
-                        ) { BackForward = true }
+                        ) { BackForward = true, PageCalls = _messages is not null }
                     )
                 );
             case WebViewOperation.State:
@@ -383,14 +584,13 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                     );
                 }
 
-                Advance(url);
-                View.LoadUrl(url);
+                Navigate(url, () => View.LoadUrl(url), command.NavigationRequestId, canStayInDocument: true);
                 break;
             case WebViewOperation.LoadHtml:
-                NavigateHtml(command.Text ?? "");
+                NavigateHtml(command.Text ?? "", command.NavigationRequestId);
                 break;
             case WebViewOperation.Reload:
-                if (_document == 0)
+                if (_navigation.Generation == 0)
                 {
                     throw new WebViewException(
                         WebViewError.NotReady,
@@ -398,12 +598,12 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                     );
                 }
 
-                Advance(View.Url);
-                View.Reload();
+                Navigate(View.Url, View.Reload, command.NavigationRequestId);
                 break;
             case WebViewOperation.Stop:
+                ResetNavigationObservations(null);
+                _navigation.Fail(WebViewError.NavigationStopped, "Navigation was stopped.");
                 View.StopLoading();
-                _loading = false;
                 break;
             case WebViewOperation.Back:
                 if (!View.CanGoBack())
@@ -414,8 +614,9 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                     );
                 }
 
-                Advance(null);
-                View.GoBack();
+                var back = View.CopyBackForwardList();
+                Navigate(back.GetItemAtIndex(back.CurrentIndex - 1)?.Url, View.GoBack,
+                    command.NavigationRequestId, canStayInDocument: true);
                 break;
             case WebViewOperation.Forward:
                 if (!View.CanGoForward())
@@ -426,11 +627,12 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                     );
                 }
 
-                Advance(null);
-                View.GoForward();
+                var forward = View.CopyBackForwardList();
+                Navigate(forward.GetItemAtIndex(forward.CurrentIndex + 1)?.Url, View.GoForward,
+                    command.NavigationRequestId, canStayInDocument: true);
                 break;
             case WebViewOperation.EvaluateJavaScript:
-                if (_loading || _document == 0)
+                if (_navigation.Loading || !_navigation.Ready)
                 {
                     throw new WebViewException(
                         WebViewError.NotReady,
@@ -438,7 +640,14 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
                     );
                 }
 
+                if (command.JavaScriptMode == WebViewJavaScriptMode.AwaitPromise)
+                {
+                    throw new WebViewException(WebViewError.Unsupported, "Android WebView evaluates immediate JavaScript results.");
+                }
                 return Evaluate(request, command.Text ?? "undefined", token);
+            case WebViewOperation.CallPage:
+                if (_messages is null) throw new WebViewException(WebViewError.Unsupported, "Page messaging is disabled.");
+                return CallPage(request, command, token);
             case WebViewOperation.ClearData:
                 return ClearData(request, token);
         }
@@ -450,40 +659,22 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         public void OnReceiveValue(Java.Lang.Object? value) => completed(value?.ToString());
     }
 
-    private async Task<WebViewResult> Evaluate(long request, string script, CancellationToken token)
+    private Task<string?> StartScript(string script)
     {
         if (_pending >= 16)
         {
-            throw new WebViewException(
-                WebViewError.Busy,
-                "At most 16 native operations may be pending."
-            );
+            throw new WebViewException(WebViewError.Busy, "At most 16 native operations may be pending.");
         }
 
-        var generation = _document;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(
-            token,
-            _closedToken.Token,
-            _documentToken.Token
-        );
-        timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        var completion = new TaskCompletionSource<string?>(
-            TaskCreationOptions.RunContinuationsAsynchronously
-        );
+        var completion = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var callback = new ValueCallback(value =>
         {
-            Interlocked.Decrement(ref _pending);
-            completion.TrySetResult(value);
+            if (completion.TrySetResult(value)) Interlocked.Decrement(ref _pending);
         });
-        var encoded = JsonEncodedText.Encode(script).ToString();
-        var wrapper =
-            "(()=>{try{const v=(0,eval)(\""
-            + encoded
-            + "\");if(v&&typeof v.then==='function')throw Error('Promise results are unsupported');if(v===undefined)return {undefined:true};const json=JSON.stringify(v);if(json===undefined)throw Error('Result is not JSON serializable');return {json};}catch(e){return {error:String(e)}}})()";
         Interlocked.Increment(ref _pending);
         try
         {
-            View.EvaluateJavascript(wrapper, callback);
+            View.EvaluateJavascript(script, callback);
         }
         catch
         {
@@ -491,51 +682,44 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
             callback.Dispose();
             throw;
         }
-        // A cancelled caller does not cancel Chromium. Hold the admission slot and
-        // callback peer until the real callback, including after document replacement.
         _ = completion.Task.ContinueWith(_ => callback.Dispose(), TaskScheduler.Default);
+        return completion.Task;
+    }
+
+    private async Task<WebViewResult> Evaluate(long request, string script, CancellationToken token)
+    {
+        var generation = _navigation.Generation;
+        using var wait = CancellationTokenSource.CreateLinkedTokenSource(token, _closedToken.Token, _documentToken.Token);
+        wait.CancelAfter(TimeSpan.FromSeconds(15));
         try
         {
-            var result = await completion.Task.WaitAsync(timeout.Token);
+            var result = await StartScript(WebViewScripts.Evaluate(script, documentMarker: _legacyMarker)).WaitAsync(wait.Token);
             Verify();
-            if (generation != _document)
+            if (generation != _navigation.Generation)
             {
-                throw new WebViewException(WebViewError.NavigationChanged, "Document changed.");
+                throw new WebViewException(_documentRetirement, "The target document was retired.");
             }
-
-            if (Encoding.UTF8.GetByteCount(result ?? "") > 2 * 1024 * 1024)
-            {
-                throw new WebViewException(WebViewError.JavaScript, "Result exceeds 2 MiB.");
-            }
-
-            using var json = JsonDocument.Parse(result ?? "null");
-            if (json.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                throw new WebViewException(WebViewError.JavaScript, "Invalid evaluation result.");
-            }
-
-            if (json.RootElement.TryGetProperty("error", out var error))
-            {
-                throw new WebViewException(
-                    WebViewError.JavaScript,
-                    error.GetString() ?? "Evaluation failed."
-                );
-            }
-
-            return json.RootElement.TryGetProperty("undefined", out _)
-                ? Snapshot(request, undefined: true)
-                : Snapshot(request, json.RootElement.GetProperty("json").GetString());
+            var value = WebViewScripts.ReadResult(result);
+            return Snapshot(request, value.Json, value.Undefined);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
-            throw new WebViewException(
-                _closed ? WebViewError.Closed
-                    : _failed ? WebViewError.ProcessFailed
-                    : generation != _document ? WebViewError.NavigationChanged
-                    : WebViewError.JavaScript,
-                "Evaluation invalidated or timed out."
-            );
+            throw new WebViewException(_closed ? WebViewError.Closed
+                    : generation != _navigation.Generation ? _documentRetirement : WebViewError.Timeout,
+                "Evaluation invalidated or timed out.");
         }
+    }
+
+    private async Task<WebViewResult> CallPage(long request, WebViewCommand command, CancellationToken token)
+    {
+        var generation = _navigation.Generation;
+        var value = await _bridge.CallAsync(request, command, async script => await StartScript(script) == "true", token);
+        Verify();
+        if (generation != _navigation.Generation)
+        {
+            throw new WebViewException(_documentRetirement, "The target document was retired.");
+        }
+        return Snapshot(request, value.Json, value.Undefined);
     }
 
     private async Task<WebViewResult> ClearData(long request, CancellationToken token)
@@ -587,118 +771,100 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
 
     private sealed class Client(AndroidWebViewSession owner) : WebViewClient
     {
-        public override bool ShouldOverrideUrlLoading(
-            NativeWebView? view,
-            IWebResourceRequest? request
-        ) => owner._closed || !owner.Allows(request?.Url?.ToString());
+        public override bool ShouldOverrideUrlLoading(NativeWebView? view, IWebResourceRequest? request)
+        {
+            var url = request?.Url?.ToString();
+            if (!owner.Available || !owner.Allows(url))
+            {
+                if (owner._nativeNavigation is null && request is { IsForMainFrame: true, IsRedirect: true } &&
+                    owner._legacyStarted)
+                {
+                    owner._navigation.Fail(WebViewError.NavigationFailed, "Redirect rejected by policy.");
+                }
+                return true;
+            }
+            if (owner._nativeNavigation is null && owner._legacyStarted &&
+                request is { IsForMainFrame: true, IsRedirect: true } && owner._navigation.Loading)
+            {
+                owner._expectedUrl = url;
+            }
+            return false;
+        }
 
         public override void OnPageStarted(NativeWebView? view, string? url, Bitmap? favicon)
         {
-            if (owner._closed || owner._failed)
-            {
-                return;
-            }
-
+            if (!owner.Available) return;
             owner.TraceNavigation("started", url);
-            // Ready is attachment readiness. A slow provider may deliver the
-            // constructor's blank-document callback after a command replaced it.
-            if (
-                owner._loading
-                && url == "about:blank"
-                && owner._expectedUrl is not (null or "about:blank")
-            )
-            {
-                return;
-            }
-
+            if (owner._nativeNavigation is not null) return;
             if (!owner.Allows(url))
             {
                 owner.View.StopLoading();
-                owner._loading = false;
-                owner.Emit(WebViewEventKind.Failed, "Navigation rejected.");
+                owner._navigation.Fail(WebViewError.NavigationFailed, "Navigation rejected.");
                 return;
             }
-            if (!owner._loading || (owner._expectedUrl is not null && owner._expectedUrl != url))
+            if (owner.AcceptStart(url, initiatedByPage: false)) owner._legacyStarted = true;
+        }
+
+        public override void DoUpdateVisitedHistory(NativeWebView? view, string? url, bool isReload)
+        {
+            if (!owner.Available || owner._nativeNavigation is not null) return;
+            if (!owner._navigation.Loading)
             {
-                owner.Advance(url);
+                if (owner._navigation.Ready) owner._navigation.Observe(owner.PublicUrl(url));
+                return;
             }
 
-            owner._expectedUrl = url;
-            owner.Emit(WebViewEventKind.Started);
+            if (isReload || owner._legacyStarted || !owner._legacyCanStayInDocument ||
+                !owner._navigation.Ready || !Matches(owner._expectedUrl, url) ||
+                owner._navigation.Url is not { } previous || url is null ||
+                previous.Split('#')[0] != owner.PublicUrl(url)?.Split('#')[0] || previous == owner.PublicUrl(url))
+            {
+                return;
+            }
+            owner._issued.RemoveAll(item => item.Id == owner._navigation.Id);
+            owner._navigation.Complete(owner.PublicUrl(url));
         }
 
         public override void OnPageCommitVisible(NativeWebView? view, string? url)
         {
-            if (!owner._closed && url == owner._expectedUrl)
+            if (owner.Available && owner._nativeNavigation is null && owner._navigation.Loading &&
+                owner._legacyStarted && Matches(owner._expectedUrl, url) && Matches(owner.View.Url, url))
             {
-                owner.Emit(WebViewEventKind.Committed);
+                owner._navigation.Commit(owner.PublicUrl(url));
             }
         }
 
         public override void OnPageFinished(NativeWebView? view, string? url)
         {
+            if (!owner.Available) return;
             owner.TraceNavigation("finished", url);
-            if (owner._closed || owner._failed || url != owner._expectedUrl)
+            if (owner._navigation.Loading && Matches(owner._expectedUrl, url) &&
+                (owner._nativeNavigation is null ? owner._legacyStarted : owner._navigation.Committed))
             {
-                return;
+                owner.ProbeDocument(url);
             }
-
-            owner._loading = false;
-            if (owner._messages is not null)
-            {
-                owner.View.EvaluateJavascript(
-                    "(()=>{let request=0;const generation="
-                        + owner._document.ToString(
-                            System.Globalization.CultureInfo.InvariantCulture
-                        )
-                        + ";window.doroti={postMessage:(name,payload)=>dorotiNative.postMessage(JSON.stringify({version:1,documentGeneration:generation,requestId:++request,name,payload}))}})()",
-                    null
-                );
-            }
-
-            owner.Emit(WebViewEventKind.Completed);
         }
 
-        public override void OnReceivedError(
-            NativeWebView? view,
-            IWebResourceRequest? request,
-            WebResourceError? error
-        )
+        public override void OnReceivedError(NativeWebView? view, IWebResourceRequest? request, WebResourceError? error)
         {
             if (request?.IsForMainFrame == true)
             {
-                owner._loading = false;
-                owner.Emit(WebViewEventKind.Failed, error?.Description?.ToString());
+                owner.LegacyError(request.Url?.ToString(), error?.Description?.ToString());
             }
         }
 
-        public override void OnReceivedSslError(
-            NativeWebView? view,
-            SslErrorHandler? handler,
-            Android.Net.Http.SslError? error
-        )
+        public override void OnReceivedSslError(NativeWebView? view, SslErrorHandler? handler, Android.Net.Http.SslError? error)
         {
+            // Keep the platform's certificate rejection. The main-frame terminal signal
+            // is the identified navigation failure or the main-frame WebResourceError.
             handler?.Cancel();
-            owner._loading = false;
-            owner.Emit(WebViewEventKind.Failed, "TLS validation failed.");
         }
 
-        public override bool OnRenderProcessGone(
-            NativeWebView? view,
-            RenderProcessGoneDetail? detail
-        )
+        public override bool OnRenderProcessGone(NativeWebView? view, RenderProcessGoneDetail? detail)
         {
-            if (owner._closed)
-            {
-                return true;
-            }
-
+            if (owner._closed || owner._failed) return true;
             owner._failed = true;
-            owner._loading = false;
-            owner._documentToken.Cancel();
-            owner.Emit(WebViewEventKind.ProcessFailed, "Android WebView renderer terminated.");
-            // The coordinator still owns attachment retirement. Prevent drawing the
-            // dead renderer until the application disposes/recreates its controller.
+            owner._navigation.ProcessIssue("Android WebView renderer terminated.", WebViewRecovery.Recreate, lostDocument: true);
             owner.View.Visibility = Android.Views.ViewStates.Invisible;
             return true;
         }
@@ -709,16 +875,40 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         ) => owner.Resource(request);
     }
 
-    private void TraceNavigation(string kind, string? url)
+    private void LegacyError(string? url, string? message)
+    {
+        if (!Available || _nativeNavigation is not null || !_legacyStarted ||
+            !_navigation.Loading || !Matches(_expectedUrl, url))
+        {
+            return;
+        }
+
+        var id = _navigation.Id;
+        // WebViewClient supplies no navigation identity on older providers. Let
+        // newer start/commit callbacks move the state before accepting an error.
+        View.Post(() =>
+        {
+            if (Available && _navigation.Id == id && _navigation.Loading &&
+                !_navigation.Committed && Matches(_expectedUrl, url) &&
+                (Matches(View.Url, url) || Matches(View.OriginalUrl, url) || View.Progress == 100))
+            {
+                _navigation.Fail(WebViewError.NavigationFailed, message);
+            }
+        });
+    }
+
+    private void TraceNavigation(string kind, string? url, Navigation? native = null, WebViewError? failure = null)
     {
         if (
-            !_closed
+            Available
             && Environment.GetEnvironmentVariable("DOROTI_ANDROID_WEBVIEW_EVIDENCE") is not null
         )
         {
             Android.Util.Log.Info(
                 "DorotiWebView",
-                $"{kind} instance={_handle.InstanceId} url={url} expected={_expectedUrl} progress={View.Progress}"
+                $"{kind} instance={_handle.InstanceId} navigation={_navigation.Id} request={_navigation.RequestId} " +
+                $"document={_navigation.Generation} native={native?.GetHashCode()} failure={failure} " +
+                $"url={url} expected={_expectedUrl} progress={View.Progress}"
             );
         }
     }
@@ -762,62 +952,14 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
             JavaScriptReplyProxy? reply
         )
         {
-            if (
-                owner._closed
-                || owner._failed
-                || owner._loading
-                || !mainFrame
-                || origin is null
-                || owner
-                    ._options.MessageOrigins?.Select(MapOrigin)
-                    .Contains(origin.ToString(), StringComparer.Ordinal) != true
-            )
+            if (!owner.Available || !mainFrame || origin?.ToString() is not { } source ||
+                message?.Data is not { } text || owner._bridge.Receive(text, source) is not { } received)
             {
                 return;
             }
-
-            var text = message?.Data;
-            if (text is null || Encoding.UTF8.GetByteCount(text) > 64 * 1024)
-            {
-                return;
-            }
-
-            try
-            {
-                using var json = JsonDocument.Parse(text);
-                var root = json.RootElement;
-                if (
-                    root.GetProperty("version").GetInt32() != 1
-                    || root.GetProperty("documentGeneration").GetInt64() != owner._document
-                )
-                {
-                    return;
-                }
-
-                var name = root.GetProperty("name").GetString();
-                var id = root.GetProperty("requestId").GetInt64();
-                if (string.IsNullOrEmpty(name) || name.Length > 128 || id <= 0)
-                {
-                    return;
-                }
-
-                owner._changed(
-                    new(
-                        owner._handle,
-                        owner._navigation,
-                        owner._document,
-                        WebViewEventKind.Message,
-                        owner.PublicUrl(owner.View.Url),
-                        MessageName: name,
-                        MessageJson: root.GetProperty("payload").GetRawText(),
-                        MessageRequestId: id
-                    )
-                );
-            }
-            catch (Exception exception)
-            {
-                Android.Util.Log.Info("DorotiWebView", "Rejected message: " + exception.Message);
-            }
+            owner.Emit(new(owner._handle, owner._navigation.Id, owner._navigation.Generation,
+                WebViewEventKind.Message, owner.PublicUrl(owner.View.Url), MessageName: received.Name,
+                MessageJson: received.Json, MessageRequestId: received.Id));
         }
     }
 
@@ -940,6 +1082,11 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         _closed = true;
         _closedToken.Cancel();
         _documentToken.Cancel();
+        _bridge.Retire(WebViewError.Closed);
+        if (_nativeNavigation is not null)
+        {
+            WebViewCompat.RemoveNavigationListener(View, _nativeNavigation);
+        }
         if (_messages is not null)
         {
             WebViewCompat.RemoveWebMessageListener(View, "dorotiNative");
@@ -964,6 +1111,7 @@ internal sealed class AndroidWebViewSession : IAsyncDisposable
         _client.Dispose();
         _chrome.Dispose();
         _messages?.Dispose();
+        _nativeNavigation?.Dispose();
         _documentToken.Dispose();
         _closedToken.Dispose();
     }

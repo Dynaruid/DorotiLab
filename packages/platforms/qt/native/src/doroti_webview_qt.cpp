@@ -98,9 +98,11 @@ if(location.origin==='doroti-app://content')new QWebChannel(qt.webChannelTranspo
   QPointer<QQuickItem> view;
   QJsonObject options;
   doroti_web_callback callback=nullptr;void* context=nullptr;
-  qint64 navigation=0,generation=0;
-  bool expectingStart=false,terminal=false,messages=false;
-  std::map<QString,qint64> pending;
+  qint64 navigation=0,generation=0,navigationRequest=0;
+  bool expectingStart=false,navigating=false,ready=false,terminal=false,messages=false;
+  QUrl expectedUrl;
+  struct PendingScript { qint64 generation; bool reported=false; };
+  std::map<QString,PendingScript> pending;
   explicit Bridge(const QJsonObject& config):options(config) {
     setObjectName("doroti");
     endpoint=new Transport(this);endpoint->deliver=[this](const QString& text){receive(text);};
@@ -147,15 +149,34 @@ if(location.origin==='doroti-app://content')new QWebChannel(qt.webChannelTranspo
   }
   QJsonObject snapshot() const {
     return {{"navigation",navigation},{"generation",generation},{"url",view?view->property("url").toUrl().toString():QString()},
-      {"title",view?view->property("title").toString():QString()},{"loading",expectingStart||(view&&view->property("loading").toBool())},
+      {"title",view?view->property("title").toString():QString()},{"loading",navigating},{"ready",ready},
+      {"navigationRequest",navigationRequest},
       {"back",view&&view->property("canGoBack").toBool()},{"forward",view&&view->property("canGoForward").toBool()}};
   }
   void result(const QString& id,int error=-1,const QString& text={},bool undefined=false) {
     auto value=snapshot();value["request"]=id;value["error"]=error;value["text"]=text;value["undefined"]=undefined;send(value);
   }
-  void event(int kind,const QString& error={}) { auto value=snapshot();value["event"]=kind;value["text"]=error;send(value); }
-  void cancel(int code,const QString& message) { auto copy=std::move(pending);pending.clear();for(auto&[id,g]:copy)result(id,code,message); }
-  void advance() { ++navigation;++generation;cancel(4,"Document changed."); }
+  void event(int kind,const QString& error={},int code=-1) {
+    auto value=snapshot();value["event"]=kind;value["text"]=error;
+    if(code>=0)value["failureCode"]=code;
+    send(value);
+  }
+  void failNavigation(int code,const QString& message) {
+    if(!navigating)return;
+    navigating=false;expectingStart=false;event(3,message,code);
+  }
+  void cancel(int code,const QString& message) {
+    for(auto& [id,script]:pending) {
+      if(script.reported)continue;
+      script.reported=true;
+      result(id,code,message);
+    }
+  }
+  void begin(qint64 request,const QUrl& target={}) {
+    failNavigation(4,"Navigation was replaced by a newer request.");
+    ++navigation;navigationRequest=request;navigating=true;expectingStart=true;expectedUrl=target;
+    event(0);
+  }
   Q_INVOKABLE bool allows(const QString& text) const {
     const QUrl url(text);
     if(text=="about:blank"||text.startsWith("data:text/html"))return true;
@@ -167,18 +188,26 @@ if(location.origin==='doroti-app://content')new QWebChannel(qt.webChannelTranspo
     if((url.scheme()=="https"&&url.port()==443)||(url.scheme()=="http"&&url.port()==80)) { auto canonical=url;canonical.setPort(-1);origin=canonical.adjusted(QUrl::RemovePath|QUrl::RemoveQuery|QUrl::RemoveFragment).toString(); }
     return options["AllowedOrigins"].toArray().contains(origin);
   }
-  Q_INVOKABLE void loading(int status,const QString& error) {
+  Q_INVOKABLE void loading(int status,const QString& error,const QUrl& url) {
     if(terminal)return;
-    if(status==0) { if(!expectingStart)advance();expectingStart=false;event(0); }
-    else if(status==2) {
-      // Replacing the initial HTML while it is loading may complete without
-      // another LoadStarted signal. Do not leave the admission latch set forever.
-      expectingStart=false;
+    if(status==0) {
+      if(!expectingStart)begin(0);
+      if(!expectedUrl.isEmpty()&&expectedUrl!=url)return;
+      expectingStart=false;ready=false;++generation;cancel(4,"Document changed.");
+    } else if(status==2&&navigating&&(!expectingStart||expectedUrl.isEmpty()||expectedUrl==url)) {
+      if(expectingStart) { ++generation;cancel(4,"Document changed."); }
+      expectingStart=false;navigating=false;ready=true;
       if(messages&&view)QMetaObject::invokeMethod(view,"installFacade",Q_ARG(QVariant,QVariant(generation)));
       event(2);
-    } else if(status==3) {expectingStart=false;event(3,error);}
+    } else if(!expectingStart&&status==1) {
+      failNavigation(11,"Navigation was stopped.");
+    } else if(status==3&&(!expectingStart||expectedUrl.isEmpty()||expectedUrl==url)) {
+      failNavigation(10,error);
+    }
   }
-  Q_INVOKABLE void failed(const QString& reason) { terminal=true;cancel(6,reason);event(4,reason); }
+  Q_INVOKABLE void failed(const QString& reason) {
+    terminal=true;ready=false;failNavigation(6,reason);cancel(6,reason);pending.clear();event(4,reason,6);
+  }
   Q_INVOKABLE void receive(const QString& text) {
     if(!messages||terminal||expectingStart||!view||view->property("loading").toBool()||text.toUtf8().size()>65536)return;
     auto url=view->property("url").toUrl();if(url.scheme()!="doroti-app"||url.host()!="content")return;
@@ -188,19 +217,23 @@ if(location.origin==='doroti-app://content')new QWebChannel(qt.webChannelTranspo
   }
   Q_INVOKABLE void scriptResult(const QString& id,const QVariant& value) {
     const auto it=pending.find(id);if(it==pending.end())return;
-    auto prior=it->second;pending.erase(it);
-    if(prior!=generation) {result(id,4,"Document changed.");return;}
+    auto script=it->second;pending.erase(it);
+    if(script.reported)return;
+    if(script.generation!=generation) {result(id,4,"Document changed.");return;}
     auto bytes=value.toString().toUtf8();auto json=QJsonDocument::fromJson(bytes).object();
-    if(bytes.size()>Limit||!json.contains("ok")||!json["ok"].toBool()) {result(id,5,json["error"].toString("Unsupported JavaScript result."));return;}
+    if(!json.contains("ok")||!json["ok"].toBool()) {
+      result(id,json["code"].toInt(5),json["error"].toString("Unsupported JavaScript result."));return;
+    }
+    if(json["json"].toString().toUtf8().size()>Limit) {result(id,8,"Result exceeds 2 MiB.");return;}
     result(id,-1,json["json"].toString(),json["undefined"].toBool());
   }
   int execute(const QByteArray& data) {
     auto command=QJsonDocument::fromJson(data).object();auto id=command["request"].toString();
     if(id.isEmpty())return DOROTI_QT_ERROR_INVALID_ARGUMENT;
     const auto op=command["operation"].toInt(-1);const auto text=command["text"].toString();
-    if(terminal) {result(id,6,"Recreate the failed WebView.");return 0;}
+    if(terminal&&op!=0&&op!=1) {result(id,6,"Recreate the failed WebView.");return 0;}
     if(command["generation"].toInteger()!=0&&command["generation"].toInteger()!=generation) {result(id,4,"Stale document.");return 0;}
-    if(op<0||op>9||op==9) {result(id,2,"Full profile storage deletion is not available in the public Quick API.");return 0;}
+    if(op<0||op>8) {result(id,2,"This operation is unavailable in the Quick WebView.");return 0;}
     if(text.toUtf8().size()>Limit) {result(id,3,"Command exceeds 2 MiB.");return 0;}
     if(op==0) {
       auto value=snapshot();value["request"]=id;value["error"]=-1;value["features"]=QJsonObject{{"messages",messages},{"content",!options["NativeResources"].toObject().isEmpty()}};send(value);return 0;
@@ -210,14 +243,24 @@ if(location.origin==='doroti-app://content')new QWebChannel(qt.webChannelTranspo
        (op==6&&!view->property("canGoBack").toBool())||(op==7&&!view->property("canGoForward").toBool())) {result(id,3,"Navigation rejected.");return 0;}
     QString script=text;
     if(op==8) {
-      if(expectingStart||view->property("loading").toBool()) {result(id,0,"Document is loading.");return 0;}
+      if(navigating||!ready) {result(id,0,"Wait for a loaded document.");return 0;}
+      if(command["scriptMode"].toInt()==2) {result(id,2,"Qt evaluates immediate JavaScript results.");return 0;}
       if(pending.size()>=32) {result(id,7,"32 script operations are already pending.");return 0;}
-      script="(()=>{try{let v=(0,eval)("+JsonString(text)+");if(v&&typeof v.then==='function')throw Error('Promise results are unsupported');let j=JSON.stringify(v);if(v!==undefined&&j===undefined)throw Error('Non-JSON result');return JSON.stringify({ok:true,undefined:v===undefined,json:j});}catch(e){return JSON.stringify({ok:false,error:String(e)});}})()";
-      pending[id]=generation;
-      QTimer::singleShot(15000,this,[this,id]{if(pending.erase(id))result(id,7,"JavaScript timed out.");});
-    } else if(op!=5) {advance();expectingStart=true;}
+      script="(()=>{let v;try{v=(0,eval)("+JsonString(text)+");if(v&&typeof v.then==='function'){Promise.resolve(v).catch(()=>{});return JSON.stringify({code:2,error:'Promise results are unsupported'});}}catch(e){return JSON.stringify({code:5,error:String(e)});}try{let j=JSON.stringify(v);if(v!==undefined&&j===undefined)throw Error('Value has no JSON representation');return JSON.stringify({ok:true,undefined:v===undefined,json:j});}catch(e){return JSON.stringify({code:8,error:String(e)});}})()";
+      pending[id]={generation};
+      QTimer::singleShot(15000,this,[this,id]{
+        auto it=pending.find(id);
+        if(it!=pending.end()&&!it->second.reported) {it->second.reported=true;result(id,9,"JavaScript timed out.");}
+      });
+    } else if(op==5) {
+      failNavigation(11,"Navigation was stopped.");
+    } else {
+      begin(command["navigationRequest"].toInteger(),op==2?QUrl(text):QUrl());
+    }
     if(!QMetaObject::invokeMethod(view,"dispatch",Q_ARG(QVariant,QVariant(op)),Q_ARG(QVariant,QVariant(script)),Q_ARG(QVariant,QVariant(id)))) {
-      pending.erase(id);result(id,2,"QML command adapter missing.");return 0;
+      pending.erase(id);
+      if(op!=8)failNavigation(2,"QML command adapter missing.");
+      result(id,2,"QML command adapter missing.");return 0;
     }
     if(op!=8)result(id);return 0;
   }

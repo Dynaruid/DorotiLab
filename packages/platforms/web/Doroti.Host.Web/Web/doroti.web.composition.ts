@@ -1,8 +1,11 @@
 import { DorotiPlatformViewDomRegistry, type NativeBatch, type NativeIdentity, type NativeBounds } from "./doroti.web.platform-views.js";
 import { BrowserWebView, WebViewFailure } from "./doroti.web.webview.js";
 
-export interface RasterPacket { order: number; bounds: NativeBounds; width: number; height: number; pixels: Uint8Array; bitmap?: ImageBitmap; }
-export interface CompositionPacket { batch: NativeBatch; rasters: RasterPacket[]; }
+export interface RasterPacket { order: number; bounds: NativeBounds; width: number; height: number; pixels: Uint8Array; bitmap?: ImageBitmap; captureMs?: number; }
+export interface CompositionPacket {
+  batch: NativeBatch & { rasterMetrics?: { reused: number; cpuDrawMs: number; rgbaMs: number; gpuDrawAndSubmitMs: number } };
+  rasters: RasterPacket[];
+}
 
 /** Owner-local DOM service. ACK means synchronous DOM/canvas acceptance, never physical presentation. */
 export class BrowserPlatformComposition {
@@ -54,6 +57,8 @@ export class BrowserPlatformComposition {
       for (const raster of packet.rasters) raster.bitmap?.close();
       return JSON.stringify({ accepted: false, reason: "Closed/stale composition frame." });
     }
+    const metrics = packet.batch.rasterMetrics;
+    const started = metrics ? performance.now() : 0;
     let bytes = 0, residentBytes = 0;
     const orders = new Set<number>([...packet.batch.views, ...packet.batch.shields, ...(packet.batch.effects ?? [])].map(p => p.order));
     const next: HTMLCanvasElement[] = [];
@@ -102,6 +107,17 @@ export class BrowserPlatformComposition {
       this.root.dataset.dorotiPlatformTotalBytes = String(this.#copiedBytes += bytes);
       this.root.dataset.dorotiPlatformCommits = String(++this.#commits);
       this.root.dataset.dorotiPlatformResidentBytes = String(residentBytes);
+      if (metrics) {
+        const bitmaps = packet.rasters.filter(raster => raster.bitmap);
+        this.root.dataset.dorotiPlatformMetrics = JSON.stringify({
+          ...metrics, bytes, residentBytes, views: packet.batch.views.length,
+          cpuSlices: packet.rasters.filter(raster => raster.pixels.byteLength).length,
+          bitmapSlices: bitmaps.length,
+          bitmapBytes: bitmaps.reduce((sum, raster) => sum + raster.width * raster.height * 4, 0),
+          captureMs: Math.max(0, ...bitmaps.map(raster => raster.captureMs ?? 0)),
+          domMs: performance.now() - started
+        });
+      }
       return JSON.stringify({ accepted: true, frame: packet.batch.frame, observation: "BackendAccepted", bytes });
     } catch (error) {
       for (const element of created) element.remove();
