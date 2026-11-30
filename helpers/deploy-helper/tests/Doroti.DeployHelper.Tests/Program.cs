@@ -135,6 +135,10 @@ if (OperatingSystem.IsWindows())
         {
             OnPublish = command =>
             {
+                Require(command.WorkingDirectory == Path.Combine(root, "Doroti") &&
+                    command.Environment?["DOTNET_HOST_PATH"] == dotnet &&
+                    command.UnsetEnvironment?.SequenceEqual(["MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildSDKsPath"]) == true,
+                    "Windows publish must resolve the Doroti SDK without the helper's MSBuild paths.");
                 var publish = command.Arguments.SkipWhile(argument => argument != "-o").Skip(1).First();
                 Directory.CreateDirectory(publish);
                 File.Copy(dotnet, Path.Combine(publish, "DorotiDemoApp.WindowsAppSdk.exe"));

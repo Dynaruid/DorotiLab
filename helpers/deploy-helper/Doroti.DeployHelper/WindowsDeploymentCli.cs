@@ -26,11 +26,15 @@ public sealed class WindowsDeploymentCli(string repositoryRoot, ICommandRunner r
         var artifacts = Path.Combine(repositoryRoot, "Doroti", "artifacts", "windows-aot-net10-release-x64");
         var publish = Path.Combine(artifacts, "publish", app.ArtifactSlug, Guid.NewGuid().ToString("N"));
         var executable = Path.Combine(publish, Path.GetFileNameWithoutExtension(project) + ".exe");
-        var command = new Command(Executables.Resolve(options.DotnetPath),
+        var dotnet = Executables.Resolve(options.DotnetPath);
+        // Clear paths exported by the helper's dotnet run so MSBuild uses the SDK selected by Doroti/global.json.
+        var command = new Command(dotnet,
             ["publish", project, "-c", "Release", "-r", Rid, "--self-contained", "--disable-build-servers", "-nr:false",
                 "--artifacts-path", Path.Combine(artifacts, "build"), "-o", publish,
                 "-p:DorotiCompilationMode=NativeAot", "-p:DorotiBuildNativeFromSource=true"],
-            Path.Combine(repositoryRoot, "Doroti"), Capture: false, TimeoutSeconds: 1200);
+            Path.Combine(repositoryRoot, "Doroti"), Capture: false, TimeoutSeconds: 1200,
+            Environment: new Dictionary<string, string> { ["DOTNET_HOST_PATH"] = dotnet },
+            UnsetEnvironment: ["MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildSDKsPath"]);
 
         ui.WriteLine($"\n.NET 10 / Release / Native AOT / {Rid}\nPublished executable: {executable}");
         if (options.DryRun)

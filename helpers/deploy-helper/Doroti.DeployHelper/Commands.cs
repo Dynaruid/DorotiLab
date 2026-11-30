@@ -7,7 +7,7 @@ public sealed class DeployException(string message) : Exception(message);
 
 public record Command(string FileName, IReadOnlyList<string> Arguments, string? WorkingDirectory = null,
     bool Capture = true, int? TimeoutSeconds = 60, IReadOnlyDictionary<string, string>? Environment = null,
-    bool CaptureFailureOutput = false)
+    bool CaptureFailureOutput = false, IReadOnlyList<string>? UnsetEnvironment = null)
 {
     public string Display => string.Join(" ", new[] { FileName }.Concat(Arguments).Select(Quote));
     private static string Quote(string value) => Regex.IsMatch(value, "^[A-Za-z0-9_./:=+-]+$")
@@ -47,6 +47,8 @@ public sealed class ProcessRunner(IUserInterface ui) : ICommandRunner
             WorkingDirectory = command.WorkingDirectory ?? System.Environment.CurrentDirectory,
         };
         foreach (var argument in command.Arguments) info.ArgumentList.Add(argument);
+        if (command.UnsetEnvironment is not null)
+            foreach (var key in command.UnsetEnvironment) info.Environment.Remove(key);
         if (command.Environment is not null)
             foreach (var (key, value) in command.Environment) info.Environment[key] = value;
         if (!command.Capture) ui.WriteLine("+ " + command.Display);

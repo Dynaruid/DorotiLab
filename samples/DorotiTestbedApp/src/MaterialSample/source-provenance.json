@@ -28,7 +28,8 @@
       "sha256": "d9865b671a09d683d13a863089d8825e0f61a37696ce5d7d448bc8023aa62453"
     },
     {
-      "path": "reference/flutter_sample_app/assets/images/mae-mu-9002s2VnOAY-unsplash.webp",
+      "path": "samples/DorotiTestbedApp/assets/images/mae-mu-9002s2VnOAY-unsplash.webp",
+      "relocatedFrom": "reference/flutter_sample_app/assets/images/mae-mu-9002s2VnOAY-unsplash.webp",
       "bytes": 680944,
       "sha256": "67d80a7d869c6983b4ecb79b26d62233473b74ffb3ca2f36267655c7274ca5a2"
     },
