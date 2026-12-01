@@ -64,7 +64,7 @@
   <Target Name="ValidateDorotiQtPublishMode" BeforeTargets="PrepareForBuild;PrepareForPublish"
           Condition="'$(DorotiHostKind)' == 'Qt'">
     <Error Code="DOROTIQT001" Condition="'$(PublishTrimmed)' == 'true'"
-           Text="Qt official Graphite requires the original SkiaSharp managed assembly for package provenance. PublishTrimmed is not supported; use an untrimmed publish." />
+           Text="Qt publishing requires untrimmed output. Set PublishTrimmed=false." />
   </Target>
   <!-- CMake owns dependency/toolchain discovery and its incremental native graph.
        Keep configuration outputs separate and do not replace it with an mtime stamp. -->

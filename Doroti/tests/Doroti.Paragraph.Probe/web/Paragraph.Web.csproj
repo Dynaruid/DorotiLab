@@ -11,8 +11,8 @@
   <Import Project="../Packages.props" />
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(RuntimeFrameworkVersion)" />
-    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.156.0" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="14.4.0.100" />
+    <PackageReference Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.158.0" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0" />
     <Content Include="$(ParagraphProbeFontDirectory)/*.ttf" Link="wwwroot/fonts/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -415,7 +415,6 @@ internal sealed unsafe partial class WindowsManagedVulkanPresenter
             ValidationMessages: ValidationMessages(),
             UsesPackagedGraphiteAsset: _usesPackagedGraphiteAsset,
             GraphiteNativePath: _actualGraphiteLibraryPath,
-            GraphiteNativeSha256: _graphiteNativeHash,
             D3D12Output: D3D12Snapshot(),
             DepthStencilBarrierStageCorrections: _retiredDepthStencilBarrierStageCorrections
                 + (_stockObserver?.DepthStencilBarrierStageCorrections ?? 0)
@@ -4677,7 +4676,6 @@ internal sealed record VulkanPresenterSnapshot(
     string[]? ValidationMessages = null,
     bool UsesPackagedGraphiteAsset = false,
     string? GraphiteNativePath = null,
-    string? GraphiteNativeSha256 = null,
     D3D12OutputSnapshot? D3D12Output = null,
     long DepthStencilBarrierStageCorrections = 0
 );

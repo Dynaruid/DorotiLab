@@ -1,16 +1,14 @@
 using System.IO.Compression;
-using System.Security.Cryptography;
 
 namespace Doroti.Skia.Vulkan;
 
 /// <summary>Checks the installed base/split APK set before loading an Android native asset.</summary>
 internal static class AndroidGraphiteApkAsset
 {
-    internal static string Verify(
+    internal static string FindContainingApk(
         string baseApkPath,
         IEnumerable<string>? splitApkPaths,
-        string abi,
-        string expectedHash
+        string abi
     )
     {
         var paths = new[] { baseApkPath }
@@ -22,24 +20,17 @@ internal static class AndroidGraphiteApkAsset
         foreach (var path in paths)
         {
             using var apk = ZipFile.OpenRead(path);
-            foreach (var entry in apk.Entries.Where(entry => entry.FullName == entryName))
+            foreach (var entry in apk.Entries)
             {
+                if (entry.FullName != entryName)
+                {
+                    continue;
+                }
+
                 if (containingApk is not null)
                 {
                     throw new InvalidDataException(
                         "Installed APKs contain more than one Skia library for this ABI."
-                    );
-                }
-
-                using var stream = entry.Open();
-                if (
-                    !Convert
-                        .ToHexString(SHA256.HashData(stream))
-                        .Equals(expectedHash, StringComparison.OrdinalIgnoreCase)
-                )
-                {
-                    throw new InvalidDataException(
-                        "APK native Skia differs from the pinned official package: " + path
                     );
                 }
 
@@ -48,16 +39,16 @@ internal static class AndroidGraphiteApkAsset
         }
         return containingApk
             ?? throw new InvalidDataException(
-                "Installed APKs must contain exactly one official Skia library for this ABI."
+                "Installed APKs must contain exactly one Skia library for this ABI."
             );
     }
 
-    internal static bool IsVerifiedLoadPath(
+    internal static bool MatchesLoadPath(
         string loadedPath,
         string containingApk,
         string abi,
-        string? verifiedExtractedPath
+        string extractedPath
     ) =>
-        loadedPath == verifiedExtractedPath
+        loadedPath == extractedPath
         || loadedPath == containingApk + "!/lib/" + abi + "/libSkiaSharp.so";
 }

@@ -7,7 +7,7 @@
   "defaultRenderer": "worker-direct-webgl",
   "graphicsBackend": "worker-direct-webgl2-or-worker-direct-webgpu-graphite-dawn",
   "blazorWebAssemblyVersion": "10.0.15",
-  "skiaSharpVersion": "4.156.0",
+  "skiaSharpVersion": "4.158.0",
   "skiaSharpManagedPackage": "SkiaSharp",
   "skiaSharpNativePackage": "SkiaSharp.NativeAssets.WebAssembly",
   "bootLoader": "_framework/dotnet.js",
@@ -63,7 +63,7 @@
     "trimmed-generated-product"
   ],
   "nativeSkiaPackage": "SkiaSharp.NativeAssets.WebAssembly",
-  "nativeSkiaVersion": "4.156.0",
+  "nativeSkiaVersion": "4.158.0",
   "nativeSkiaApi": "public-Graphite",
   "provider": "web",
   "providerVersion": "0.4.1-beta",

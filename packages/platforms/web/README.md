@@ -142,7 +142,7 @@ Use the system SDK explicitly without changing either repository SDK pin:
 System SDK 11 requires `wasm-tools` for net11 and `wasm-tools-net10` for net10.
 Child publishes/devserver builds invoke the parent's exact SDK, not `dotnet` SDK
 resolution from a different working directory. The current system pack is named
-Emscripten 6.0.2 but reports tool version 6.0.3. SkiaSharp 4.156.0 includes separate
+Emscripten 6.0.2 but reports tool version 6.0.3. SkiaSharp 4.158.0 includes separate
 3.1.56 and 6.0.2 native archives; native link and actual render-owner tests, not the
 SDK major or archive folder name, determine qualification.
 

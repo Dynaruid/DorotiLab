@@ -1,6 +1,6 @@
 # Paragraph shaping with the current SkiaSharp supply
 
-The Doroti renderer uses SkiaSharp 4.156.0. It offers an opt-in layout that combines Unicode analysis in C# with official HarfBuzz shaping. Its layout snapshot carries UTF-16 cluster ranges, positioned glyphs, line and word boundaries, and visual geometry into drawing and editing. [Renderer](../../src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs) · [Pinned SkiaSharp release](https://github.com/mono/SkiaSharp/releases/tag/v4.156.0)
+The Doroti renderer uses SkiaSharp 4.158.0. It offers an opt-in layout that combines Unicode analysis in C# with official HarfBuzz shaping. Its layout snapshot carries UTF-16 cluster ranges, positioned glyphs, line and word boundaries, and visual geometry into drawing and editing. [Renderer](../../src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs) · [Pinned SkiaSharp release](https://github.com/mono/SkiaSharp/releases/tag/v4.158.0)
 
 ## 2026-11-26 supply audit
 
@@ -20,7 +20,7 @@ The checks used `llvm-readobj --coff-exports` for Windows and `llvm-nm --defined
 
 ## Official HarfBuzz and managed layout
 
-The chosen P4 direction uses the published SkiaSharp and HarfBuzzSharp binaries for drawing and shaping. A managed layout assembles the bidirectional runs, line and word boundaries, and font fallback. It hands the same UTF-16 cluster ranges and positioned glyphs to Skia paint, caret and selection, and semantics. Web publish links the official archives with the .NET toolchain. The probe uses SkiaSharp 4.156.0 and HarfBuzzSharp 14.4.0.100. [SkiaSharp packages](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/packages.md) · [Pinned `SKShaper`](https://github.com/mono/SkiaSharp/blob/v4.156.0/source/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz/SKShaper.cs) · [HarfBuzzSharp Web assets](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.WebAssembly/14.4.0.100)
+The chosen P4 direction uses the published SkiaSharp and HarfBuzzSharp binaries for drawing and shaping. A managed layout assembles the bidirectional runs, line and word boundaries, and font fallback. It hands the same UTF-16 cluster ranges and positioned glyphs to Skia paint, caret and selection, and semantics. Web publish links the official archives with the .NET toolchain. The November 2026 probe used SkiaSharp 4.156.0 and HarfBuzzSharp 14.4.0.100. [SkiaSharp packages](https://github.com/mono/SkiaSharp/blob/main/documentation/dev/packages.md) · [Pinned `SKShaper`](https://github.com/mono/SkiaSharp/blob/v4.156.0/source/SkiaSharp.HarfBuzz/SkiaSharp.HarfBuzz/SKShaper.cs) · [HarfBuzzSharp Web assets](https://www.nuget.org/packages/HarfBuzzSharp.NativeAssets.WebAssembly/14.4.0.100)
 
 The same [C# probe](../../tests/Doroti.Paragraph.Probe/ParagraphProbe.cs) passed on Windows x64 and Chromium 158.0.8127.18 with net10/Mono 10.0.15 and Emscripten 3.1.56 in both Web modes.
 
@@ -114,13 +114,13 @@ The SDK 11.0.100 compatible Release/AOT product probe ran on net10.0.15 in Chrom
 
 ### Linux Qt Demo
 
-The Linux x64 Graphite configuration accepts the original managed assembly and Linux native binary from signed SkiaSharp 4.156.0. The .NET 10 Debug Demo ran against system Qt 6.10.2 under WSL with Xvfb and Mesa software Vulkan. The two starts used process-local `en_US.UTF-8` and `ko_KR.UTF-8` locales and a pinned OFL Noto Sans KR test font. The English and Korean screenshots show the matching application and Material captions and the English subtree label in both runs.
+The Linux x64 Graphite configuration used the managed assembly and Linux native binary from signed SkiaSharp 4.156.0 for this run. The .NET 10 Debug Demo ran against system Qt 6.10.2 under WSL with Xvfb and Mesa software Vulkan. The two starts used process-local `en_US.UTF-8` and `ko_KR.UTF-8` locales and a pinned OFL Noto Sans KR test font. The English and Korean screenshots show the matching application and Material captions and the English subtree label in both runs.
 
 The Qt 6.12.0 bundle uses the pinned Framework SDK with WebEngine disabled. The native window registers its accessibility root before the first managed tree arrives. The bundled Demo ran under WSL with Xvfb and Mesa software Vulkan in `en_US.UTF-8` and `ko_KR.UTF-8`. AT-SPI reported the application and Material captions in each locale and the fixed English subtree. In both runs it also applied text and caret changes and returned nonempty character bounds for the Arabic lam-alef, combining accent and ZWJ emoji. The text query used the UTF-16 offsets exposed by the Qt adaptor. [Qt runtime and SDK settings](../../../packages/platforms/qt/qt-runtime.md)
 
 ### Android Demo
 
-The .NET 10 MAUI runner aligns the Lifecycle and Ktx packages with the AndroidX Core and Collection versions selected by Window and WebKit. The accessibility bridge uses the integer checked state from that AndroidX binding. The APK and load-path integrity checks use SHA-256 pins from the signed SkiaSharp.NativeAssets.Android 4.156.0 package. Both ABI pins were verified against the official package. The ARM64 APK contained the exact Skia library and the ARM64 HarfBuzz library. [SkiaSharp Android package](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Android/4.156.0)
+The .NET 10 MAUI runner aligns the Lifecycle and Ktx packages with the AndroidX Core and Collection versions selected by Window and WebKit. The accessibility bridge uses the integer checked state from that AndroidX binding. This run verified both ABI hashes against the signed SkiaSharp.NativeAssets.Android 4.156.0 package. The ARM64 APK contained the exact Skia library and the ARM64 HarfBuzz library. [SkiaSharp Android package](https://www.nuget.org/packages/SkiaSharp.NativeAssets.Android/4.156.0)
 
 The opt-in .NET 10 Debug Demo ran on a Galaxy SM-S931N with Android API 37. The installed base APK matched the signed local APK. Changing the app locale from `en-US` to `ko-KR` updated the generated application caption and Material Cancel label while the `Localizations` override kept its English text. UI Automator and the captured screen confirmed the labels. The test package was removed. This run covers ARM64 startup and app language changes.
 

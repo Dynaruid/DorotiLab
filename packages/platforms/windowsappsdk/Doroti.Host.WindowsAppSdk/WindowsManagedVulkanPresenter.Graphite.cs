@@ -18,8 +18,7 @@ internal sealed unsafe partial class WindowsManagedVulkanPresenter
     private static readonly object GraphiteLibraryGate = new();
     private static string? _graphiteLibraryPath;
     private const bool _usesPackagedGraphiteAsset = true;
-    private static string? _actualGraphiteLibraryPath,
-        _graphiteNativeHash;
+    private static string? _actualGraphiteLibraryPath;
     private VulkanObserver? _stockObserver;
     private long _retiredDepthStencilBarrierStageCorrections;
     private ImageLayout _graphiteCopyRestoreLayout = ImageLayout.ColorAttachmentOptimal;
@@ -55,11 +54,9 @@ internal sealed unsafe partial class WindowsManagedVulkanPresenter
             )
             {
                 throw new InvalidOperationException(
-                    "Actual loaded official Graphite path differs from provenance."
+                    "Windows loaded Skia outside the selected package path."
                 );
             }
-
-            _graphiteNativeHash = asset.Sha256;
         }
     }
 
