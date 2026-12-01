@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Doroti.Framework.Foundation;
 using Doroti.Framework.Painting;
 using Doroti.Framework.Scheduler;
@@ -5,7 +6,24 @@ using Doroti.Framework.Widgets;
 using Doroti.Runtime;
 using Doroti.Ui;
 
-namespace DorotiCarouselApp;
+namespace DorotiCarouselApp.Views.Components;
+
+internal static class CarouselAssets
+{
+    private static readonly ConcurrentDictionary<string, MemoryImage> Images = new();
+
+    public static MemoryImage Image(string path) => Images.GetOrAdd(path, name =>
+    {
+        var assembly = typeof(App).Assembly;
+        var resource = assembly.GetManifestResourceNames().SingleOrDefault(n =>
+            n.Replace('\\', '/').Equals("CarouselAssets." + name, StringComparison.Ordinal));
+        using var source = resource is null ? null : assembly.GetManifestResourceStream(resource);
+        if (source is null) throw new InvalidOperationException($"Missing carousel image: {name}");
+        using var buffer = new MemoryStream();
+        source.CopyTo(buffer);
+        return new MemoryImage(new Uint8List(buffer.ToArray()));
+    });
+}
 
 // FittedBox changes the physical footprint without changing its child's layout size.
 internal sealed class CarouselImageScale(double scale, Widget child) : InheritedWidget(child: child)
@@ -26,7 +44,7 @@ internal sealed class CarouselImageProvider(CarouselImageKey key) : ImageProvide
     internal static IImageProvider For(BuildContext context, string path, double width, double height,
         BoxFit fit = BoxFit.cover)
     {
-        var source = Ui.Image(path);
+        var source = CarouselAssets.Image(path);
         if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0) return source;
         var scale = (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1) * CarouselImageScale.Of(context);
         return new CarouselImageProvider(new(source, Bucket(width * scale), Bucket(height * scale), fit));

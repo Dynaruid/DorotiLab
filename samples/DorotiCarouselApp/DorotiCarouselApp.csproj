@@ -10,6 +10,7 @@
     <ProjectReference Include="../../Doroti/src/Doroti.Hosting/Doroti.Hosting.csproj" />
     <ProjectReference Include="../../packages/Doroti.Material/Doroti.Material.csproj" />
     <ProjectReference Include="../../packages/Doroti.CustomCarousel/Doroti.CustomCarousel.csproj" />
+    <ProjectReference Include="../../packages/Doroti.Riverpod/Doroti.Riverpod.csproj" />
     <EmbeddedResource Include="assets/images/**/*.jpg;assets/images/**/*.png"
                       LogicalName="CarouselAssets.%(RecursiveDir)%(Filename)%(Extension)" />
     <DorotiLicense Include="assets/LICENSE.flutter_custom_carousel" />

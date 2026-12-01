@@ -114,6 +114,13 @@ public sealed class WindowsNativePointerInput : IDisposable
 
         var exists = _pointers.TryGetValue(id, out previous);
         var contact = (info.Flags & 4) != 0;
+        if (kind == PointerDeviceKind.touch && message == 0x0249 && contact)
+        {
+            // WM_POINTERENTER can carry INCONTACT just before WM_POINTERDOWN.
+            // Starting both would assign two gesture IDs to the same touch.
+            return;
+        }
+
         var change =
             (info.Flags & 0x8000) != 0
                 ? PointerChange.cancel

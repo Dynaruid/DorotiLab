@@ -1,13 +1,19 @@
 # Doroti Custom Carousel Sample
 
 [gskinnerTeam/flutter_custom_carousel](https://github.com/gskinnerTeam/flutter_custom_carousel)의 예제 앱을 Doroti C#으로 옮긴 독립 예제 앱입니다.
-재사용 캐러셀은 [packages/Doroti.CustomCarousel](../../packages/Doroti.CustomCarousel/README.md),
-화면 코드는 [src/App.cs](src/App.cs)에 있습니다.
+캐러셀은 Doroti.CustomCarousel을, 상태 바인딩은 Doroti.Riverpod를 사용합니다. [Doroti.CustomCarousel](../../packages/Doroti.CustomCarousel/README.md) · [Doroti.Riverpod](../../packages/Doroti.Riverpod/README.md)
+
+## 코드 구조
+
+- Models는 데모 목록, 사진, 토핑, 카드, 계좌, 앨범 데이터를 정의합니다. [CarouselCatalog.cs](src/Models/CarouselCatalog.cs)
+- ViewModels는 화면 전환과 항목 선택, 사진 상세, 토핑, 셔플 상태를 관리합니다. [GalleryViewModel.cs](src/ViewModels/GalleryViewModel.cs) · [DemoViewModel.cs](src/ViewModels/DemoViewModel.cs)
+- Views는 화면과 애니메이션을 렌더링하고 각 캐러셀 컨트롤러의 수명을 관리합니다. [CarouselGallery.cs](src/Views/CarouselGallery.cs)
+- Provider는 앱과 데모 범위의 ViewModel을 연결합니다. 갤러리 선택은 데모에서 돌아올 때 복원되며, 데모 상태는 다시 열 때 초기화됩니다. [CarouselProviders.cs](src/CarouselProviders.cs)
 
 ## 사용법
 
 홈의 미리보기를 세로로 드래그하거나 ↑/↓ 또는 하단 선택 표시로 선택한 뒤 **Open**을 누릅니다.
-밝은 오프화이트 배경과 큰 실제 이미지 미리보기, 간결한 타이포그래피로 구성하며 작은 화면에서는 제목과 조작부를 조정합니다.
+미리보기와 데모는 뷰포트를 채웁니다. 제목과 조작부는 화면 가장자리의 반투명 블러 패널에 배치되며 시스템 안전 영역을 따릅니다.
 각 데모에서 터치·마우스 드래그와 해당 축의 스크롤 입력을 사용합니다.
 가로 데모는 일반 세로 휠, 수평 wheel/trackpad 입력 또는 Shift+wheel을 사용할 수 있습니다.
 
@@ -16,7 +22,7 @@
 | Cover Slider | 세 개의 가로 루프 목록. 사진을 누르면 상세 보기 |
 | Circular Menu | 원형 배치, 거리별 scale/blur. 선택된 토핑을 눌러 버거에서 추가·제거 |
 | Card Deck | 비루프 카드 덱, sticky snapping, Previous/Next와 Shuffle |
-| Digital Wallet | 역방향 가로 입력과 카드 겹침·fade/blur, 선택 계좌 잔액 표시 |
+| Digital Wallet | 카드가 가로 스와이프를 따라 움직이며 왼쪽으로 밀면 다음 계좌가 나타납니다. 선택한 계좌의 잔액을 표시합니다 |
 | Record Box | 세로 루프, 깊이 방향으로 이어지는 9장 앨범과 원근 기울기. 드러난 앨범 가장자리를 눌러 선택 |
 
 ## 실행
