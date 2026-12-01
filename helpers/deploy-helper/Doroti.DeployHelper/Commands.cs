@@ -9,6 +9,22 @@ public record Command(string FileName, IReadOnlyList<string> Arguments, string? 
     bool Capture = true, int? TimeoutSeconds = 60, IReadOnlyDictionary<string, string>? Environment = null,
     bool CaptureFailureOutput = false, IReadOnlyList<string>? UnsetEnvironment = null)
 {
+    internal static Command DotnetBuild(string dotnet, IReadOnlyList<string> arguments, string workingDirectory, string? sdkDirectory = null)
+    {
+        // dotnet run can export the helper SDK's MSBuild paths. Let global.json
+        // or the explicitly selected SDK control all paths in the child build.
+        var environment = new Dictionary<string, string> { ["DOTNET_HOST_PATH"] = dotnet };
+        if (sdkDirectory is not null)
+        {
+            environment["MSBUILD_EXE_PATH"] = Path.Combine(sdkDirectory, "MSBuild.dll");
+            environment["MSBuildExtensionsPath"] = sdkDirectory;
+            environment["MSBuildSDKsPath"] = Path.Combine(sdkDirectory, "Sdks");
+        }
+        return new(dotnet, arguments, workingDirectory, Capture: false, TimeoutSeconds: 1200,
+            Environment: environment, CaptureFailureOutput: true,
+            UnsetEnvironment: ["MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildSDKsPath"]);
+    }
+
     public string Display => string.Join(" ", new[] { FileName }.Concat(Arguments).Select(Quote));
     private static string Quote(string value) => Regex.IsMatch(value, "^[A-Za-z0-9_./:=+-]+$")
         ? value : "'" + value.Replace("'", "'\\''", StringComparison.Ordinal) + "'";

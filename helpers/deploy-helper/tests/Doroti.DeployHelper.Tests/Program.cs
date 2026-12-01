@@ -37,28 +37,47 @@ Options WebOptions(int version = 10, string? mode = null) => new()
     Platform = "web", App = "Demo", DotnetVersion = version, Mode = mode, DotnetPath = dotnet, NoLaunch = true,
 };
 var demo = SampleApp.All.Single(app => app.Key == "Demo");
+var carousel = SampleApp.All.Single(app => app.Key == "Carousel");
 
 Test("iOS defaults to stable .NET 11 CoreCLR on Simulator and retains explicit .NET 10", async () =>
 {
-    var cli = new IosDeploymentCli(repository, new IosBuildRunner(repository), new TestUi());
+    var cli = new IosDeploymentCli(repository, new MobileBuildRunner(repository), new TestUi());
     var simulator = new IosTarget("simulator", "iPhone", "test-udid", "test-udid", "Shutdown", "27.2");
-    var plan = await cli.BuildPlanAsync(new Options(), demo, simulator, null, null, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(new Options(), carousel, simulator, null, null, dotnet, ct);
     Require(plan.Sdk == "11.0.100" && plan.Mode == "CoreClr" && plan.Configuration == "Debug" &&
-        plan.Command.WorkingDirectory == Path.GetDirectoryName(demo.Project(repository)) &&
+        plan.Command.WorkingDirectory == Path.GetDirectoryName(carousel.Project(repository)) &&
         plan.Command.Arguments.Contains("-p:DorotiIosTargetFramework=net11.0-ios") &&
         plan.Command.Arguments.Contains("-p:PublishAot=false"), "iOS Simulator did not select its stable .NET 11 profile.");
 
-    var legacy = await cli.BuildPlanAsync(Options.Parse(["--dotnet-version", "10"]), demo, simulator, null, null, dotnet, ct);
+    var legacy = await cli.BuildPlanAsync(Options.Parse(["--dotnet-version", "10"]), carousel, simulator, null, null, dotnet, ct);
     Require(legacy.Sdk == "10.0.403" && legacy.Mode == "Mono" && legacy.Command.WorkingDirectory == Path.Combine(repository, "Doroti") &&
-        legacy.Command.Arguments.Contains("-p:DorotiIosTargetFramework=net10.0-ios"), "Explicit .NET 10 iOS selection was lost.");
+        legacy.Command.Arguments.Contains("-p:DorotiIosTargetFramework=net10.0-ios") &&
+        legacy.Command.Environment?["DOTNET_HOST_PATH"] == dotnet &&
+        legacy.Command.UnsetEnvironment?.SequenceEqual(["MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildSDKsPath"]) == true,
+        "Explicit .NET 10 iOS selection or isolation from the helper SDK was lost.");
 
     var device = simulator with { Kind = "device" };
     var identity = new Identity("test-key", "Development");
     var profile = new ProvisionProfile("test-profile", new() { ["UUID"] = "test-uuid" });
-    var release = await cli.BuildPlanAsync(new Options(), demo, device, identity, profile, dotnet, ct);
+    var release = await cli.BuildPlanAsync(new Options(), carousel, device, identity, profile, dotnet, ct);
     Require(release.Sdk == "11.0.100" && release.Mode == "NativeAot" && release.Configuration == "Release" &&
         release.Command.Arguments[0] == "publish" && release.Command.Arguments.Contains("-p:CodesignProvision=test-uuid"),
         "Default iOS device build did not select .NET 11 NativeAOT and signing.");
+});
+
+Test("Carousel Android build uses the selected SDK without inheriting the helper's MSBuild paths", async () =>
+{
+    var cli = new AndroidDeploymentCli(repository, new MobileBuildRunner(repository), new TestUi());
+    var options = Options.Parse(["--platform", "android", "--app", "Carousel"]);
+    var plan = await cli.BuildPlanAsync(options, carousel, "android-arm64", dotnet, ct);
+
+    Require(plan.Sdk == "10.0.403" && plan.Command.WorkingDirectory == Path.Combine(repository, "Doroti") &&
+        plan.Command.Arguments.Contains(carousel.AndroidProject(repository)) &&
+        plan.Command.Arguments.Contains("-p:DorotiAndroidTargetFramework=net10.0-android"), "The default Android SDK or project was lost.");
+    Require(plan.Command.Environment?["DOTNET_HOST_PATH"] == dotnet &&
+        plan.Command.UnsetEnvironment?.SequenceEqual(["MSBUILD_EXE_PATH", "MSBuildExtensionsPath", "MSBuildSDKsPath"]) == true,
+        "Android build can inherit MSBuild paths from a different SDK.");
+    Require(!plan.Command.Capture && plan.Command.CaptureFailureOutput, "Android build must stream output and retain failure diagnostics.");
 });
 
 Test("Web CLI and mobile options stay separate", () =>
@@ -501,7 +520,7 @@ sealed class FakeRunner(string sdks) : ICommandRunner
     }
 }
 
-sealed class IosBuildRunner(string repository) : ICommandRunner
+sealed class MobileBuildRunner(string repository) : ICommandRunner
 {
     public Task<string> RunAsync(Command command, CancellationToken cancellationToken = default)
     {
@@ -509,7 +528,7 @@ sealed class IosBuildRunner(string repository) : ICommandRunner
         if (command.FileName == "sysctl") return Task.FromResult("1");
         if (command.Arguments.SequenceEqual(["--version"]))
             return Task.FromResult(command.WorkingDirectory == Path.Combine(repository, "Doroti") ? "10.0.403" : "11.0.100");
-        throw new Exception("Unexpected iOS command: " + command.Display);
+        throw new Exception("Unexpected mobile build command: " + command.Display);
     }
 }
 

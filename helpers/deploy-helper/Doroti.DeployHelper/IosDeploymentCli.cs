@@ -190,8 +190,7 @@ public sealed class IosDeploymentCli(string repositoryRoot, ICommandRunner runne
         }
         else args.AddRange(["-p:EnableCodeSigning=false", "-p:CodesignRequireProvisioningProfile=false"]);
         ui.WriteLine($"\nSDK {sdk} / {mode} / {configuration} / {rid}\nSDK working directory: {cwd}\nArtifacts: {artifacts}");
-        return new(new(dotnet, args, cwd, Capture: false, TimeoutSeconds: 1200,
-            Environment: new Dictionary<string, string> { ["DOTNET_HOST_PATH"] = dotnet }), artifacts, sdk, mode, configuration, rid);
+        return new(Command.DotnetBuild(dotnet, args, cwd), artifacts, sdk, mode, configuration, rid);
     }
 
     public async Task<string> FindAppBundleAsync(string artifacts, SampleApp app, CancellationToken ct)
