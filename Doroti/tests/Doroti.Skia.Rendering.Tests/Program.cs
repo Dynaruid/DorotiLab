@@ -80,6 +80,7 @@ foreach (var (text, letter, word, italic) in new (string, float, float, bool)[]
 }
 Console.WriteLine($"PASS: {count} exact spaced-text pixel comparisons, Unicode/fallback/spacing/transforms, zero-allocation replay and native cache retirement");
 ShadowPictureRegression.Run();
+ImageRasterRegression.Run();
 SkiaFontVariations.Key(null); SkiaFontVariations.Normalize(null);
 var emptyBytes = GC.GetAllocatedBytesForCurrentThread();
 for (var i = 0; i < 20; i++)

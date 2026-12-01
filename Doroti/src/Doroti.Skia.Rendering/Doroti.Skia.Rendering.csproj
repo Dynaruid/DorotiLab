@@ -8,6 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Doroti.Skia.Rendering.Tests" />
     <DorotiLicense Include="../../LICENSES/Flutter-LICENSE.md" />
     <EmbeddedResource Include="Shaders\variable_blur.sksl" LogicalName="Doroti.Skia.Rendering.Shaders.variable_blur.sksl" />
     <EmbeddedResource Include="Shaders\kawase_blur.sksl" LogicalName="Doroti.Skia.Rendering.Shaders.kawase_blur.sksl" />
@@ -29,7 +30,6 @@
                    TargetPath="licenses/Doroti.Skia.Rendering/Apache-2.0.txt" />
     <EmbeddedResource Include="Unicode/*dict.txt.gz" LogicalName="Doroti.Skia.Rendering.Unicode.%(Filename)%(Extension)" />
     <None Include="../../docs/localization/paragraph-unicode-provenance.json" Pack="true" PackagePath="provenance/" />
-    <InternalsVisibleTo Include="Doroti.Skia.Rendering.Tests" />
   </ItemGroup>
   <ItemGroup Condition="'$(DorotiShapedParagraphs)' != 'true'">
     <Compile Remove="Unicode/**/*.cs;ShapedText/**/*.cs" />

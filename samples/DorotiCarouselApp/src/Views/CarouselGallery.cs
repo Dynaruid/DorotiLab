@@ -32,7 +32,7 @@ public sealed class CarouselGallery : StatelessWidget
         var page = demo is null
             ? new HomeCarouselView(gallery.Home, gallery.OpenDemo)
             : (Widget)new ProviderScope(
-                child: new Consumer((_, demoRef) => BuildDemo(demoRef.Watch(CarouselProviders.CurrentDemo))),
+                child: BuildDemo(demo),
                 overrides: [CarouselProviders.CurrentDemo.OverrideWithValue(demo)]);
 
         return new Stack(fit: StackFit.expand, children:
@@ -57,7 +57,8 @@ public sealed class CarouselGallery : StatelessWidget
 
     private static Widget BuildDemo(DemoViewModel demo) => demo switch
     {
-        CoverSliderViewModel cover => new CoverSliderView(cover),
+        CoverSliderViewModel => new Consumer((_, reference) =>
+            new CoverSliderView((CoverSliderViewModel)reference.Watch(CarouselProviders.CurrentDemo))),
         CircularMenuViewModel menu => new CircularMenuView(menu),
         CardDeckViewModel deck => new CardDeckView(deck),
         DigitalWalletViewModel wallet => new DigitalWalletView(wallet),

@@ -29,8 +29,9 @@ internal static class CarouselAssets
 internal sealed class CarouselImageScale(double scale, Widget child) : InheritedWidget(child: child)
 {
     internal double Scale { get; } = scale;
-    internal static double Of(BuildContext context) =>
-        context.dependOnInheritedWidgetOfExactType<CarouselImageScale>()?.Scale ?? 1;
+    internal static double PhysicalScaleOf(BuildContext context) =>
+        (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1)
+        * (context.dependOnInheritedWidgetOfExactType<CarouselImageScale>()?.Scale ?? 1);
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
         Scale != ((CarouselImageScale)oldWidget).Scale;
 }
@@ -46,7 +47,7 @@ internal sealed class CarouselImageProvider(CarouselImageKey key) : ImageProvide
     {
         var source = CarouselAssets.Image(path);
         if (!double.IsFinite(width) || !double.IsFinite(height) || width <= 0 || height <= 0) return source;
-        var scale = (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1) * CarouselImageScale.Of(context);
+        var scale = CarouselImageScale.PhysicalScaleOf(context);
         return new CarouselImageProvider(new(source, Bucket(width * scale), Bucket(height * scale), fit));
     }
 

@@ -36,17 +36,15 @@ internal sealed class HomeCarouselView(HomeCarouselViewModel viewModel, Action<i
             base.dispose();
         }
 
-        public override Widget build(BuildContext context) => new Consumer((_, reference) =>
-            BuildCarousel(reference.Watch(CarouselProviders.Home)));
-
-        private Widget BuildCarousel(HomeCarouselViewModel model) => new LayoutBuilder(builder: (_, viewport) =>
+        public override Widget build(BuildContext context) => new LayoutBuilder(builder: (_, viewport) =>
         {
+            var model = widget.ViewModel;
             var width = Math.Min(viewport.maxWidth * 0.98, viewport.maxHeight * 1.16);
             var height = Math.Min(width * 0.86, viewport.maxHeight * 0.78);
             return new Stack(fit: StackFit.expand, children:
             [
-                new AnimatedContainer(duration: Duration.Create(milliseconds: 320), curve: Curves.easeOut,
-                    decoration: CarouselArtwork.Stage(model.SelectedDemo.Kind)),
+                new Consumer((_, reference) => new AnimatedContainer(duration: Duration.Create(milliseconds: 320),
+                    curve: Curves.easeOut, decoration: CarouselArtwork.Stage(reference.Watch(CarouselProviders.Home).SelectedDemo.Kind))),
                 new ClipRect(child: new Carousel(controller: _controller, loop: true,
                     alignment: CarouselArtwork.Center, itemCountBefore: 2, itemCountAfter: 2, scrollSpeed: 1.8,
                     depthOrder: DepthOrder.selectedInFront,
@@ -61,7 +59,8 @@ internal sealed class HomeCarouselView(HomeCarouselViewModel viewModel, Action<i
                     children: model.Demos.Select((demo, index) => (Widget)new MouseRegion(cursor: SystemMouseCursors.click,
                         child: new GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => widget.Open(index),
                             child: new SizedBox(width: width, height: height, child: CarouselArtwork.Preview(demo.Kind))))).ToArray())),
-                CarouselChrome.Dock(new LayoutBuilder(builder: (_, dock) => Controls(model, dock.maxWidth >= 516))),
+                CarouselChrome.Dock(new LayoutBuilder(builder: (_, dock) => new Consumer((_, reference) =>
+                    Controls(reference.Watch(CarouselProviders.Home), dock.maxWidth >= 516)))),
             ]);
         });
 

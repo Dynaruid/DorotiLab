@@ -9,7 +9,8 @@ namespace DorotiCarouselApp.Views.Demos;
 
 internal sealed class RecordBoxView(RecordBoxViewModel viewModel) : StatelessWidget
 {
-    public override Widget build(BuildContext context) => new CarouselDemoView(viewModel, BuildArtwork, direction: Axis.vertical);
+    public override Widget build(BuildContext context) => new CarouselDemoView(viewModel, BuildArtwork,
+        direction: Axis.vertical, artworkDependsOnModel: false);
 
     private Widget BuildArtwork(CustomCarouselScrollController controller, double width, double height)
     {

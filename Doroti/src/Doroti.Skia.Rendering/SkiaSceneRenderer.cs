@@ -1838,10 +1838,17 @@ public sealed partial class SkiaSceneRenderer
                         using (var filter = ToColorFilter(color.Filter))
                         using (var paint = new SKPaint { ColorFilter = filter })
                         {
-                            canvas.SaveLayer(paint);
+                            if (color.Filter is { Kind: ColorFilterKind.mode, BlendMode: BlendMode.srcATop }
+                                && TrySaveBoundedTint(canvas, paint, source, commandIndex, sourceEnd))
+                            {
+                                restoreCounts.Push(2);
+                            }
+                            else
+                            {
+                                canvas.SaveLayer(paint);
+                                restoreCounts.Push(1);
+                            }
                         }
-
-                        restoreCounts.Push(1);
                         break;
                     case "shaderMask" when command.HostPayload is SceneShaderMaskPayload mask:
                     {
@@ -2255,7 +2262,7 @@ public sealed partial class SkiaSceneRenderer
             || (
                 !payload.IsComplexHint
                 && commands.Count < PictureRasterComplexityThreshold
-                && !HasDownscaledImage(commands)
+                && !HasDownscaledImage(canvas, commands)
             )
             || !SkiaGpuSurfaces.IsGpu(canvas)
             || !PictureCanCompositeOverBackground(commands)
@@ -2487,14 +2494,53 @@ public sealed partial class SkiaSceneRenderer
         canvas.Restore();
     }
 
-    private static bool HasDownscaledImage(IReadOnlyList<PathCommand> commands) =>
-        commands.Any(command =>
-            command.HostPayload is CanvasImagePayload image
-            && (
-                image.Source.width > image.Destination.width * 2
-                || image.Source.height > image.Destination.height * 2
-            )
-        );
+    private static bool HasDownscaledImage(SKCanvas canvas, IReadOnlyList<PathCommand> commands)
+    {
+        // Only short, otherwise cheap pictures reach this heuristic. Compare the
+        // sampled source with physical edge lengths, including picture-local scale.
+        if (!commands.Any(static command => command.HostPayload is CanvasImagePayload)) return false;
+        var matrix = canvas.TotalMatrix;
+        Span<SKMatrix> saved = stackalloc SKMatrix[PictureRasterComplexityThreshold];
+        var depth = 0;
+        foreach (var command in commands)
+        {
+            switch (command.Operation)
+            {
+                case "save" or "saveLayer":
+                    saved[depth++] = matrix;
+                    break;
+                case "restore":
+                    if (depth == 0) return false;
+                    matrix = saved[--depth];
+                    break;
+                case "scale":
+                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateScale((float)command.Arguments[0], (float)command.Arguments[1]));
+                    break;
+                case "rotate":
+                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateRotation((float)command.Arguments[0]));
+                    break;
+                case "transform":
+                    matrix = SKMatrix.Concat(matrix, ToMatrix(command.Arguments));
+                    break;
+                case "translate":
+                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateTranslation((float)command.Arguments[0], (float)command.Arguments[1]));
+                    break;
+                case "drawImage" or "drawImageRect" when command.HostPayload is CanvasImagePayload image:
+                    if (IsDownscaledImage(matrix, image.Source, image.Destination)) return true;
+                    break;
+            }
+        }
+        return false;
+    }
+
+    internal static bool IsDownscaledImage(SKMatrix matrix, Rect source, Rect destination)
+    {
+        if (matrix.Persp0 != 0 || matrix.Persp1 != 0 || matrix.Persp2 != 1) return false;
+        var width = destination.width * double.Hypot(matrix.ScaleX, matrix.SkewY);
+        var height = destination.height * double.Hypot(matrix.SkewX, matrix.ScaleY);
+        return width > 0 && height > 0 && double.IsFinite(width) && double.IsFinite(height)
+            && (source.width > 2 * width || source.height > 2 * height);
+    }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
         object,

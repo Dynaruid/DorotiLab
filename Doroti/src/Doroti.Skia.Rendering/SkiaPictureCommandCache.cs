@@ -203,6 +203,8 @@ public sealed partial class SkiaSceneRenderer
         internal readonly SKMatrix? DeviceBasis = deviceBasis;
         internal readonly double ShadowDeviceScale = shadowDeviceScale;
         internal SKPicture? Picture;
+        internal SKRect? TintBounds;
+        internal bool TintBoundsChecked;
         internal long Bytes;
     }
 

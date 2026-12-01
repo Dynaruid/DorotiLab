@@ -193,7 +193,6 @@ public class Cubic : Curve
     public virtual double b { get; private set; } = default!;
     public virtual double c { get; private set; } = default!;
     public virtual double d { get; private set; } = default!;
-    internal const double _cubicErrorBound = 0.001;
 
     public Cubic(double a, double b, double c, double d)
     {
@@ -223,26 +222,40 @@ public class Cubic : Curve
         {
             return 1.0;
         }
+        // Invert x(u) to subpixel precision before evaluating y(u). A coarse
+        // tolerance on x produces plateaus followed by jumps during slow motion.
+        const double parameterTolerance = 1e-9;
         var start = 0.0;
         var end = 1.0;
-        while (true)
+        var u = 0.5;
+        var newtonSteps = a is >= 0 and <= 1 && c is >= 0 and <= 1 ? 6 : 0;
+        while (end - start > parameterTolerance)
         {
-            double midpoint = (start + end) / 2L;
-            double estimate = _evaluateCubic(a, c, midpoint);
-            if ((t - estimate).abs() < _cubicErrorBound)
+            var error = _evaluateCubic(a, c, u) - t;
+            if (error == 0) break;
+            if (error < 0) start = u;
+            else end = u;
+
+            if (newtonSteps > 0)
             {
-                return _evaluateCubic(b, d, midpoint);
+                newtonSteps--;
+                var v = 1 - u;
+                var slope = 3 * (a * v * v + 2 * (c - a) * v * u + (1 - c) * u * u);
+                if (slope > 0)
+                {
+                    var next = u - error / slope;
+                    if (next > start && next < end)
+                    {
+                        if (Math.Abs(next - u) <= parameterTolerance)
+                            return _evaluateCubic(b, d, next);
+                        u = next;
+                        continue;
+                    }
+                }
             }
-            if (estimate < t)
-            {
-                start = midpoint;
-            }
-            else
-            {
-                end = midpoint;
-            }
+            u = (start + end) / 2;
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return _evaluateCubic(b, d, u);
     }
 
     public override string ToString()

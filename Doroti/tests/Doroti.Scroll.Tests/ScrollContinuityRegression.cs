@@ -1,3 +1,4 @@
+using Doroti.Framework.Animation;
 using Doroti.Framework.Scheduler;
 using Doroti.Framework.Painting;
 using Doroti.Framework.Widgets;
@@ -8,6 +9,7 @@ internal static class ScrollContinuityRegression
 {
     internal static void Run()
     {
+        CheckCubicPrecision();
         // Drive the production AnimationController/Ticker/Scheduler, rather
         // than merely sampling the simulation formula in isolation.
         foreach (var hz in new[] { 60, 120 })
@@ -84,6 +86,27 @@ internal static class ScrollContinuityRegression
             position.dispose();
         }
         Console.WriteLine("PASS: production ticker at 60/120 Hz, missed pulses, fractional offsets, semantic boundaries");
+    }
+
+    private static void CheckCubicPrecision()
+    {
+        // Generate reference (x,y) pairs from the Bezier parameter, independent
+        // of the inverse solver. Adjacent inputs represent a slowing scroll.
+        static double Coordinate(double u, double p, double q)
+            => u * (3 * p + u * (3 * q - 6 * p + u * (1 + 3 * p - 3 * q)));
+        foreach (var curve in new[] { Curves.easeIn, new Cubic(0, 0.8, 0, 1.2), new Cubic(1, -0.2, 0, 1.3) })
+        foreach (var u in new[] { 0.0001, 0.198, 0.5, 0.87321, 0.87322, 0.9999 })
+        {
+            var input = Coordinate(u, curve.a, curve.c);
+            var expected = Coordinate(u, curve.b, curve.d);
+            Check(Math.Abs(curve.transform(input) - expected) < 1e-8, "fractional cubic position follows its Bezier curve");
+        }
+        // On both sides of a two-part curve join, y=x must also hold for
+        // nearby inputs instead of alternating between plateaus and jumps.
+        var identity = new ThreePointCubic(new Offset(.05, .05), new Offset(.16, .16),
+            new Offset(.2, .2), new Offset(.35, .35), new Offset(.6, .6));
+        foreach (var input in new[] { 0, .19999, .2, .20001, .94440, .94441, 1 })
+            Check(Math.Abs(identity.transform(input) - input) < 1e-8, "continuous two-part scroll curve");
     }
 
     private static void Check(bool condition, string message)

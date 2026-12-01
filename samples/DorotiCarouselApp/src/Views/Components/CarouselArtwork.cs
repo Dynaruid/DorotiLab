@@ -1,5 +1,4 @@
 using Doroti.Framework;
-using Doroti.Framework.Animation;
 using Doroti.Framework.Foundation;
 using Doroti.Framework.Painting;
 using Doroti.Framework.Rendering;
@@ -13,7 +12,8 @@ namespace DorotiCarouselApp.Views.Components;
 
 internal static class CarouselArtwork
 {
-    private static readonly Color RecordBackground = new(0xff231b32);
+    private static readonly Color RecordBackground = new(RecordSleevePose.TintColor);
+    private static readonly BorderRadius RecordCorners = BorderRadius.CreateCircular(RecordSleevePose.Radius);
     public static readonly Alignment Center = new(0, -0.16);
 
     public static BoxDecoration Stage(DemoKind demo)
@@ -75,11 +75,19 @@ internal static class CarouselArtwork
             Move(PreviewTile(CarouselCatalog.WalletAccounts[0].ImagePath, 330, 206,
                 child: WalletFace(CarouselCatalog.WalletAccounts[0], 0)), 0, 33),
         ],
-        DemoKind.RecordBox => Enumerable.Range(-4, 9).Select(distance =>
-            RecordLayer(RecordSleeve(CarouselCatalog.Albums[(distance + CarouselCatalog.Albums.Count + 1) % CarouselCatalog.Albums.Count], 226),
-                distance / 4.5, 226, 330)).ToList(),
+        DemoKind.RecordBox => [new Builder(builder: RecordPreview)],
         _ => throw new ArgumentOutOfRangeException(nameof(demo)),
     };
+
+    private static Widget RecordPreview(BuildContext context)
+    {
+        var pixels = RecordPreviewAsset.Width * CarouselImageScale.PhysicalScaleOf(context);
+        var cacheWidth = Math.Min(RecordPreviewAsset.Width * RecordPreviewAsset.PixelsPerUnit,
+            CarouselImageProvider.Bucket(pixels));
+        return new Image(image: new ResizeImage(CarouselAssets.Image(RecordPreviewAsset.Path), width: cacheWidth),
+            width: RecordPreviewAsset.Width, height: RecordPreviewAsset.Height, fit: BoxFit.contain,
+            gaplessPlayback: true);
+    }
 
     public static Widget Burger(IEnumerable<BurgerLayer> layers, double size) => new SizedBox(width: size, height: size,
         child: new Stack(fit: StackFit.expand, children: layers.Select(layer => Picture(layer.ImagePath)).ToList()));
@@ -107,28 +115,29 @@ internal static class CarouselArtwork
             child: Photo(path, width, height, radius, child));
 
     // Bound the nearest edge's projective magnification, even on tall/wide viewports.
-    public static double PerspectiveImageScale(double extent) => 1 / Math.Max(0.25, 1 - extent * 0.0015 / 2);
+    public static double PerspectiveImageScale(double extent) =>
+        1 / Math.Max(0.25, 1 - extent * RecordSleevePose.Perspective / 2);
 
-    public static Widget RecordSleeve(string path, double size) => Photo(path, size, size, 12,
-        child: new ClipRRect(borderRadius: BorderRadius.CreateCircular(12), child: new Container(
+    public static Widget RecordSleeve(string path, double size) => Photo(path, size, size, RecordSleevePose.Radius,
+        child: new ClipRRect(borderRadius: RecordCorners, child: new Container(
             decoration: new BoxDecoration(
-                border: new Border(top: new BorderSide(color: new Color(0x62ffffff), width: 2))))),
+                border: new Border(top: new BorderSide(color: new Color(RecordSleevePose.BorderColor), width: RecordSleevePose.BorderWidth))))),
         imageScale: PerspectiveImageScale(size));
 
     public static Widget RecordLayer(Widget child, double ratio, double size, double height)
     {
-        var progress = Math.Clamp((ratio + 1) / 2, 0, 1);
-        var scale = 0.75 + 0.25 * Curves.fastEaseInToSlowEaseOut.transform(progress);
-        var y = (height - size) * (Curves.easeIn.transform(progress) - 0.5) + size * 0.5 * progress;
-        // Keep each cover on the visible side of the projection plane.
-        var pitch = Math.Clamp((-0.15 + 0.65 * progress) * Math.PI, -0.15 * Math.PI, 82 * Math.PI / 180);
-        var camera = Matrix4.identity();
-        camera.setEntry(3, 2, 0.0015);
-        camera.rotateX(pitch);
-        return Transform.CreateTranslate(offset: new Offset(0, y), child: Transform.CreateScale(scale: scale,
-            child: new Transform(transform: camera, alignment: Alignment.center,
-                child: new ColorFiltered(colorFilter: ColorFilter.mode(
-                    RecordBackground.withOpacity(0.5 * (1 - progress)), BlendMode.srcATop), child: child))));
+        var pose = RecordSleevePose.At(ratio, size, height);
+        // T(y) * S(scale) * perspective * Rx(pitch), around the same sleeve center.
+        var transform = Matrix4.diagonal3Values(pose.Scale, pose.Scale, 1);
+        transform.setEntry(3, 2, RecordSleevePose.Perspective);
+        transform.rotateX(pose.Pitch);
+        transform.leftTranslateByDouble(0, pose.Y, 0, 1);
+        // Each sleeve is an opaque JPEG. Painting the tint over its rounded
+        // face also tints the highlight without an offscreen ColorFilter layer.
+        return new Transform(transform: transform, alignment: Alignment.center,
+            child: new DecoratedBox(position: DecorationPosition.foreground, child: child,
+                decoration: new BoxDecoration(color: RecordBackground.withOpacity(pose.TintOpacity),
+                    borderRadius: RecordCorners)));
     }
 
     public static Widget Move(Widget child, double x, double y, double scale = 1, double rotate = 0) =>

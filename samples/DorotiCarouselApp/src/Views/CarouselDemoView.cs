@@ -3,6 +3,7 @@ using Doroti.Framework.Painting;
 using Doroti.Framework.Rendering;
 using Doroti.Framework.Widgets;
 using Doroti.Material;
+using Doroti.Riverpod;
 using Doroti.Ui;
 using DorotiCarouselApp.ViewModels;
 using DorotiCarouselApp.Views.Components;
@@ -13,11 +14,13 @@ internal sealed class CarouselDemoView(
     CarouselSelectionViewModel viewModel,
     Func<CustomCarouselScrollController, double, double, Widget> buildArtwork,
     Axis direction = Axis.horizontal,
-    Func<CustomCarouselScrollController, bool, Widget>? buildExtraAction = null) : StatefulWidget
+    Func<CustomCarouselScrollController, bool, Widget>? buildExtraAction = null,
+    bool artworkDependsOnModel = true) : StatefulWidget
 {
     private CarouselSelectionViewModel ViewModel { get; } = viewModel;
     private Func<CustomCarouselScrollController, double, double, Widget> BuildArtwork { get; } = buildArtwork;
     private Axis Direction { get; } = direction;
+    private bool ArtworkDependsOnModel { get; } = artworkDependsOnModel;
     private Func<CustomCarouselScrollController, bool, Widget>? BuildExtraAction { get; } = buildExtraAction;
 
     public override IState createState() => new DemoState();
@@ -42,9 +45,17 @@ internal sealed class CarouselDemoView(
             fit: StackFit.expand, children:
             [
                 new DecoratedBox(decoration: CarouselArtwork.Stage(widget.ViewModel.Demo.Kind)),
-                new ClipRect(child: widget.BuildArtwork(_controller, box.maxWidth, box.maxHeight)),
-                CarouselChrome.Dock(new LayoutBuilder(builder: (_, dock) => Controls(dock.maxWidth >= 380))),
+                new ClipRect(child: widget.ArtworkDependsOnModel
+                    ? WatchDemo(() => widget.BuildArtwork(_controller, box.maxWidth, box.maxHeight))
+                    : widget.BuildArtwork(_controller, box.maxWidth, box.maxHeight)),
+                CarouselChrome.Dock(new LayoutBuilder(builder: (_, dock) => WatchDemo(() => Controls(dock.maxWidth >= 380)))),
             ]));
+
+        private static Widget WatchDemo(Func<Widget> build) => new Consumer((_, reference) =>
+        {
+            reference.Watch(CarouselProviders.CurrentDemo);
+            return build();
+        });
 
         private Widget Controls(bool showLabels)
         {
