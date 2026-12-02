@@ -17,6 +17,11 @@ Doroti is independently implemented. Reference checkouts are not runtime depende
 - License: BSD 3-Clause; see [the retained license](LICENSES/Flutter-LICENSE.md).
 - Source checksums and adaptations: [widget-provenance.json](docs/localization/widget-provenance.json).
 
+## Riverpod
+
+`Doroti.Riverpod` uses Riverpod as a reference for its provider and widget APIs.
+The package retains Riverpod's MIT license and copyright notice. [Riverpod notice](../packages/Doroti.Riverpod/THIRD-PARTY-NOTICES.md)
+
 ## CLDR cardinal plural rules
 
 - Unicode CLDR 49, revision `96e54b273d2da4ec6fbad350ba19ff23fa24a588`.

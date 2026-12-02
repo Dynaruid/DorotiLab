@@ -30,7 +30,7 @@ sealed class Counter : Notifier<int>
 - `Ref.OnDispose`로 값을 다시 만들거나 컨테이너를 닫을 때 실행할 정리를 등록합니다. `ChangeNotifierProvider`가 만든 `IDisposable` 객체는 범위가 해제할 때 함께 정리됩니다. 값 오버라이드로 전달한 객체는 호출자가 소유합니다.
 - Provider 연산과 변경 알림은 같은 실행 컨텍스트에서 호출합니다. Doroti 앱에서는 UI 스레드가 이를 담당합니다.
 
-현재 지원 범위는 동기 `Provider<T>`, `NotifierProvider<TNotifier, T>`, `ChangeNotifierProvider<T>` 및 위젯 바인딩입니다. 원본 고지는 [LICENSE](LICENSE)에 있습니다.
+현재 지원 범위는 동기 `Provider<T>`, `NotifierProvider<TNotifier, T>`, `ChangeNotifierProvider<T>` 및 위젯 바인딩입니다.
 
 ## 샘플과 검증
 
@@ -39,3 +39,9 @@ sealed class Counter : Notifier<int>
 ```powershell
 python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project packages/Doroti.Riverpod/tests/Doroti.Riverpod.Tests
 ```
+
+## 라이선스
+
+Doroti가 작성한 C# 코드에는 BSD 3-Clause 라이선스가 적용됩니다. [패키지 라이선스](LICENSE)
+
+Riverpod에서 가져온 부분에는 원본의 MIT 라이선스가 적용됩니다. 패키지는 배포 시 Riverpod의 저작권 고지와 MIT 원문을 함께 제공합니다. [서드파티 고지](THIRD-PARTY-NOTICES.md)
