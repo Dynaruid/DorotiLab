@@ -46,7 +46,8 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         var execution = options.WebExecutionMode ?? "threaded";
         var buildId = Guid.NewGuid().ToString("N");
         var artifacts = Path.Combine(RepositoryRoot, "Doroti", "artifacts",
-            $"{app.ArtifactSlug}-web-{(mode == "MonoAot" ? "aot" : "mono")}-net{options.DotnetVersion}-{configuration.ToLowerInvariant()}-{execution}");
+            $"{app.ArtifactSlug}-web-{(mode == "MonoAot" ? "aot" : "mono")}-net{options.DotnetVersion}-{configuration.ToLowerInvariant()}-{execution}" +
+            (options.WebAction == "tunnel" ? "-tunnel" : ""));
         var publish = Path.Combine(artifacts, "publish");
         var arguments = new List<string>
         {
@@ -136,16 +137,37 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         }
         var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.All, item => item.Folder, "--app / -App", ct,
             options.App, (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
+        options.WebAction ??= ui.IsInteractive
+            ? await new Selector(ui).SelectAsync("Web deployment", new[] { "localhost", "tunnel", "build" },
+                value => value switch
+                {
+                    "localhost" => "Localhost preview",
+                    "tunnel" => "Cloudflare Quick Tunnel (public HTTPS)",
+                    _ => "Build only (publish files)",
+                }, "--web-action / -WebAction", ct, defaultIndex: 0)
+            : "localhost";
         var plan = await BuildPlanAsync(options, app, dotnet, ct);
         if (options.DryRun)
         {
             ui.WriteLine("\nDry run: " + plan.Command.Display);
-            ui.WriteLine($"After a successful publish: serve {plan.WebRoot} on 127.0.0.1:{(options.Port is null or 0 ? "<automatic>" : options.Port.Value.ToString())}" +
-                (options.NoLaunch ? "." : "; open the default browser.") + " Stop the server with Ctrl+C to exit deploy-helper.");
+            ui.WriteLine(options.WebAction switch
+            {
+                "tunnel" => $"After a successful publish: share {plan.WebRoot} over a Cloudflare Quick Tunnel." +
+                    (options.NoLaunch ? "" : " Open the HTTPS URL in the default browser."),
+                "build" => $"Build only: publish to {plan.WebRoot} and exit.",
+                _ => $"After a successful publish: serve {plan.WebRoot} on 127.0.0.1:{(options.Port is null or 0 ? "<automatic>" : options.Port.Value.ToString())}" +
+                    (options.NoLaunch ? "." : "; open the default browser.") + " Stop the server with Ctrl+C to exit deploy-helper.",
+            });
+            return;
+        }
+        if (options.WebAction == "tunnel")
+        {
+            await new WebTunnel(RepositoryRoot, runner, ui).PublishAndStartAsync(plan, options.Port, !options.NoLaunch, ct);
             return;
         }
         await runner.RunAsync(plan.Command, ct);
         ValidatePublish(plan);
-        await server.RunAsync(plan.WebRoot, options.Port ?? 0, plan.ExecutionMode != "compatible", !options.NoLaunch, ct);
+        if (options.WebAction == "build") ui.WriteLine($"Web publish complete: {plan.WebRoot}");
+        else await server.RunAsync(plan.WebRoot, options.Port ?? 0, plan.ExecutionMode != "compatible", !options.NoLaunch, ct);
     }
 }

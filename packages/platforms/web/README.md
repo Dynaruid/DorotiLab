@@ -227,6 +227,9 @@ explicitly selects non-AOT; `Ctrl+C` stops the server and helper together. The h
 includes widget/rendering/runtime assemblies in AOT (`DorotiWebInterpretWidgetTree=false`);
 direct sample publishes can retain their separate Safari mixed-AOT settings.
 
+The shared Web build interprets `SkiaSharp.dll` for .NET 10 Mono WASM AOT
+publishes on Windows hosts to avoid a Mono cross-compiler assertion.
+
 ## File selection
 
 Wrap file-selection buttons in `Doroti.Framework.Widgets.FilePickerActivation`
@@ -250,11 +253,10 @@ new FilePickerActivation(options: options,
 Sample2 defaults `DorotiWebInterpretWidgetTree=true`. Safari's Worker
 stack overflows during its deep recursive Cupertino widget mount under full AOT.
 This opt-in interprets `Doroti.Framework.Widgets`, `Doroti.Framework.Rendering`
-and `Doroti.Runtime` (including Dart async continuations), while keeping AOT for
-Skia, web interop and the remaining assemblies. It trades
+and `Doroti.Runtime` (including Dart async continuations). It trades
 some widget/layout execution speed for a smaller native call stack; it does not
 change widget lifecycle or render quality. Other applications can opt in to the
-same property; `-p:DorotiWebInterpretWidgetTree=false` restores full AOT.
+same property. `-p:DorotiWebInterpretWidgetTree=false` restores AOT for those assemblies.
 The WebCIL cache tracks this setting, AOT/interpreter mode and assembly content
 so a later interpreted publish does not reuse stripped method bodies.
 

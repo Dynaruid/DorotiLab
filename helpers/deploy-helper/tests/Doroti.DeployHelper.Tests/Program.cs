@@ -82,15 +82,16 @@ Test("Carousel Android build uses the selected SDK without inheriting the helper
 
 Test("Web CLI and mobile options stay separate", () =>
 {
-    var parsed = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--mode", "MonoAot", "--web-execution-mode", "compatible", "--port", "5192"]);
+    var parsed = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--mode", "MonoAot", "--web-action", "tunnel", "--web-execution-mode", "compatible", "--port", "5192"]);
     parsed.ValidateForPlatform("web");
-    Require(parsed.Port == 5192 && parsed.WebExecutionMode == "compatible", "Web options were lost.");
+    Require(parsed.Port == 5192 && parsed.WebExecutionMode == "compatible" && parsed.WebAction == "tunnel", "Web options were lost.");
     foreach (var args in new[]
     {
         new[] { "--platform", "web", "--mode", "NativeAot" },
         new[] { "--platform", "web", "--mode", "MonoAot", "--configuration", "Debug" },
         new[] { "--platform", "web", "--device", "mobile" },
         new[] { "--platform", "android", "--port", "5192" },
+        new[] { "--platform", "android", "--web-action", "build" },
         new[] { "--platform", "ios", "--web-execution-mode", "compatible" },
         new[] { "--platform", "ios", "--mode", "Mono" },
         new[] { "--platform", "ios", "--dotnet-version", "10", "--mode", "CoreClr" },
@@ -245,7 +246,7 @@ Test("Interactive SDK selection only uses installed supported versions", async (
 
 Test("Cancelling a Web build menu never publishes or starts a server", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Demo", "--web-action", "localhost"]);
     options.DotnetPath = dotnet;
     var runner = new FakeRunner(sdkOutput);
     var server = new FakeServer();
@@ -359,6 +360,79 @@ Test("Dry run never publishes, serves or opens a browser", async () =>
     Require(runner.Publishes == 0 && server.Calls == 0, "Dry run started publish/preview.");
 });
 
+Test("The Web deployment menu offers localhost, tunnel and build only", async () =>
+{
+    foreach (var (answer, action) in new[] { ("", "localhost"), ("2", "tunnel"), ("3", "build") })
+    {
+        var options = WebOptions(mode: "Mono");
+        options.Configuration = "Release";
+        options.WebExecutionMode = "threaded";
+        options.DryRun = true;
+        var ui = new ScriptedUi(answer);
+        var runner = new FakeRunner(sdkOutput);
+        var server = new FakeServer();
+        await new WebDeploymentCli(root, runner, ui, server).RunAsync(options, ct);
+        Require(ui.ReadCount == 1 && options.WebAction == action && runner.Publishes == 0 && server.Calls == 0,
+            "The Web deployment choice was ignored or the dry run started work.");
+    }
+});
+
+Test("Web build only validates a publish and exits before starting a server", async () =>
+{
+    var options = WebOptions(mode: "Mono");
+    options.WebAction = "build";
+    var runner = new FakeRunner(sdkOutput);
+    var ui = new TestUi();
+    var server = new FakeServer();
+    var cli = new WebDeploymentCli(root, runner, ui, server);
+    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    runner.OnPublish = command => WritePublish(plan with { BuildId = PublishBuildId(command) });
+    await cli.RunAsync(options, ct);
+    Require(runner.Publishes == 1 && server.Calls == 0 && ui.Lines.Contains($"Web publish complete: {plan.WebRoot}"),
+        "Build only did not report its validated publish or started a local preview.");
+});
+
+Test("The Web tunnel mounts the current validated publish", async () =>
+{
+    var helper = Path.Combine(root, "helpers", "deploy-helper");
+    Directory.CreateDirectory(Path.Combine(helper, "cloudflared"));
+    File.WriteAllText(Path.Combine(helper, "deploy-tunnel.ps1"), "# Command fixture");
+    var options = WebOptions(mode: "Mono");
+    options.WebAction = "tunnel";
+    options.Port = 5192;
+    var runner = new FakeRunner(sdkOutput);
+    var server = new FakeServer();
+    var cli = new WebDeploymentCli(root, runner, new TestUi(), server);
+    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var steps = new List<string>();
+    runner.OnPublish = command =>
+    {
+        steps.Add("publish");
+        WritePublish(plan with { BuildId = PublishBuildId(command) });
+    };
+    runner.OnTunnel = command =>
+    {
+        var action = command.Arguments[3];
+        steps.Add(action);
+        if (action == "start")
+            Require(command.Arguments.Skip(4).SequenceEqual(["-CallerOwnsLock", "-SkipPublish", "-PublishRoot", plan.WebRoot, "-Port", "5192"]),
+                "The tunnel command lost the publish root or preview settings.");
+    };
+    await cli.RunAsync(options, ct);
+    Require(steps.SequenceEqual(["stop", "publish", "start"]) && plan.WebRoot.Contains("-tunnel", StringComparison.Ordinal) && server.Calls == 0,
+        "The tunnel did not replace its previous preview using its own publish output.");
+
+    steps.Clear();
+    runner.OnPublish = _ => steps.Add("publish");
+    try
+    {
+        await cli.RunAsync(options, ct);
+        throw new Exception("The tunnel accepted an earlier publish generation.");
+    }
+    catch (DeployException) { }
+    Require(steps.SequenceEqual(["stop", "publish"]), "The tunnel started with a stale publish.");
+});
+
 Test("Publish failure never serves an older output", async () =>
 {
     var runner = new FakeRunner(sdkOutput);
@@ -418,7 +492,7 @@ Test("Helper awaits the server and exits when the server completes", async () =>
     var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
     runner.OnPublish = command => WritePublish(plan with
     {
-        BuildId = command.Arguments.Single(argument => argument.StartsWith("-p:DorotiWebBuildId=", StringComparison.Ordinal))["-p:DorotiWebBuildId=".Length..],
+        BuildId = PublishBuildId(command),
     });
     var run = cli.RunAsync(options, ct);
     if (await Task.WhenAny(server.Started.Task, run).WaitAsync(ct) == run) await run;
@@ -493,6 +567,12 @@ foreach (var (name, run) in checks)
 Console.WriteLine($"{checks.Count - failures}/{checks.Count} deploy-helper checks passed. Fixtures: {root}");
 return failures == 0 ? 0 : 1;
 
+static string PublishBuildId(Command command)
+{
+    const string prefix = "-p:DorotiWebBuildId=";
+    return command.Arguments.Single(argument => argument.StartsWith(prefix, StringComparison.Ordinal))[prefix.Length..];
+}
+
 void WritePublish(WebPublishPlan plan)
 {
     Directory.CreateDirectory(plan.WebRoot);
@@ -509,10 +589,16 @@ sealed class FakeRunner(string sdks) : ICommandRunner
 {
     public int Publishes { get; private set; }
     public Action<Command>? OnPublish { get; set; }
+    public Action<Command>? OnTunnel { get; set; }
     public Task<string> RunAsync(Command command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (command.Arguments.Contains("--list-sdks")) return Task.FromResult(sdks);
+        if (command.FileName == "pwsh" && OnTunnel is { } tunnel)
+        {
+            tunnel(command);
+            return Task.FromResult("");
+        }
         if (!command.Arguments.Contains("publish")) throw new Exception("Unexpected command: " + command.Display);
         Publishes++;
         OnPublish?.Invoke(command);

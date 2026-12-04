@@ -31,6 +31,7 @@ param(
     [switch]$DryRun,
     [string]$DotnetPath = 'dotnet',
     [string]$AdbPath,
+    [ValidateSet('localhost', 'tunnel', 'build')][string]$WebAction,
     [ValidateSet('threaded', 'compatible', 'auto')][string]$WebExecutionMode,
     [ValidateRange(0, 65535)][int]$Port,
     [switch]$Help
@@ -55,6 +56,7 @@ if ($Help) {
     if ($CodesignKey) { $arguments += @('--codesign-key', $CodesignKey) }
     if ($CodesignProvision) { $arguments += @('--codesign-provision', $CodesignProvision) }
     if ($AdbPath) { $arguments += @('--adb-path', $AdbPath) }
+    if ($WebAction) { $arguments += @('--web-action', $WebAction) }
     if ($WebExecutionMode) { $arguments += @('--web-execution-mode', $WebExecutionMode) }
     if ($PSBoundParameters.ContainsKey('Port')) { $arguments += @('--port', "$Port") }
     foreach ($entry in $Environment) { $arguments += @('--env', $entry) }

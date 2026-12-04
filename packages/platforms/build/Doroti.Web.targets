@@ -4,6 +4,10 @@
     <DorotiMono11PthreadsLibrary Condition="'$(DorotiMono11PthreadsLibrary)' == '' and Exists('$(MSBuildThisFileDirectory)../web/Doroti.Target.Web.browser-wasm/build/DorotiMono11Pthreads.js')">$(MSBuildThisFileDirectory)../web/Doroti.Target.Web.browser-wasm/build/DorotiMono11Pthreads.js</DorotiMono11PthreadsLibrary>
     <_DorotiWebCilBuildHook>_ResolveWasmOutputs</_DorotiWebCilBuildHook>
     <_DorotiWebCilBuildHook Condition="'$(TargetFramework)' == 'net11.0'">_ConvertBuildDllsToWebcil</_DorotiWebCilBuildHook>
+    <!-- The Windows .NET 10 Mono WASM cross-compiler can assert while compiling SkiaSharp. -->
+    <_DorotiWebInterpretSkiaSharp
+        Condition="'$(DorotiTarget)' == 'Web' and '$(RuntimeIdentifier)' == 'browser-wasm' and '$(TargetFramework)' == 'net10.0'
+                   and '$(RunAOTCompilation)' == 'true' and '$(UseMonoRuntime)' != 'false' and $([MSBuild]::IsOSPlatform('Windows'))">true</_DorotiWebInterpretSkiaSharp>
   </PropertyGroup>
   <!-- Emscripten 3.1.56 implicitly uses STACK_FIRST at -O0 unless GLOBAL_BASE
        is explicit. That puts the main pthread stack's lower bound at zero,
@@ -33,12 +37,18 @@
     <ItemGroup><_WasmLinkDependencies Include="$(DorotiMono11PthreadsLibrary)" /></ItemGroup>
   </Target>
 
+  <Target Name="DorotiConfigureWebSkiaSharpAot" BeforeTargets="_WasmAotCompileApp"
+          Condition="'$(_DorotiWebInterpretSkiaSharp)' == 'true'">
+    <ItemGroup>
+      <_WasmAssembliesInternal AOT_InternalForceToInterpret="true" Condition="'%(_WasmAssembliesInternal.Filename)' == 'SkiaSharp'" />
+    </ItemGroup>
+  </Target>
+
   <!-- Opt-in for deep widget trees on Safari's limited Worker stack. Interpret
        the Dart async layer too: sustained Safari runs stop responding with a
-       ThreadPool continuation stuck inside AOT ObserveTaskAsync. Keep Skia
-       renderer/interop AOT compiled. Recursive mount/layout and async frames use
-       the interpreter's managed execution stack and suspension checkpoints.
-       This metadata is the .NET 10 WASM SDK's assembly interpretation contract. -->
+       ThreadPool continuation stuck inside AOT ObserveTaskAsync. Recursive
+       mount/layout and async frames use the interpreter's managed stack and
+       suspension checkpoints. -->
   <Target Name="DorotiConfigureWebWidgetTreeAot"
           BeforeTargets="_WasmAotCompileApp"
           Condition="'$(DorotiTarget)' == 'Web' and '$(RunAOTCompilation)' == 'true' and '$(DorotiWebInterpretWidgetTree)' == 'true'">
@@ -77,6 +87,8 @@
            the public opt-in flag are identical to an earlier AOT publish. -->
       <_DorotiWebDependencyIdentity Include="widget-tree-policy|Widgets,Rendering,Runtime"
           Condition="'$(DorotiWebInterpretWidgetTree)' == 'true'" />
+      <_DorotiWebDependencyIdentity Include="skia-aot-policy|SkiaSharp-interpreted"
+          Condition="'$(_DorotiWebInterpretSkiaSharp)' == 'true' and @(_DorotiWebDependencyAssembly->AnyHaveMetadataValue('Filename', 'SkiaSharp'))" />
       <_DorotiWebDependencyIdentity Include="@(_DorotiWebDependencyHashedAssembly->'%(FullPath)|%(FileHash)')" />
     </ItemGroup>
     <ReadLinesFromFile File="$(_DorotiWebDependencyIdentityFile)" Condition="Exists('$(_DorotiWebDependencyIdentityFile)')">

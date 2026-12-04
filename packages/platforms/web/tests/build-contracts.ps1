@@ -24,6 +24,7 @@ $artifactRoot = Join-Path $repository 'Doroti\artifacts\web-qualification'
 $fixture = Join-Path $artifactRoot ('cache-contracts-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory((Join-Path $fixture 'obj\linked')) | Out-Null
 [IO.File]::WriteAllText((Join-Path $fixture 'input.dll'), 'unchanged assembly content')
+[IO.File]::WriteAllText((Join-Path $fixture 'SkiaSharp.dll'), 'SkiaSharp fixture')
 [IO.File]::WriteAllText((Join-Path $fixture 'obj\linked\Link.semaphore'), 'previous linked output')
 foreach ($kind in @('for-build', 'for-publish')) {
     $native = Join-Path $fixture "obj\wasm\$kind"
@@ -34,7 +35,7 @@ $project = Join-Path $fixture 'cache.proj'
 $xml = @'
 <Project>
   <PropertyGroup>
-    <DorotiTarget>Web</DorotiTarget><PublishTrimmed>true</PublishTrimmed><TargetFramework>net10.0</TargetFramework>
+    <DorotiTarget>Web</DorotiTarget><PublishTrimmed>true</PublishTrimmed><RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
     <IntermediateOutputPath>__ROOT__\obj\</IntermediateOutputPath>
     <_LinkSemaphore>__ROOT__\obj\linked\Link.semaphore</_LinkSemaphore>
     <TargetPath>__ROOT__\input.dll</TargetPath>
@@ -43,9 +44,17 @@ $xml = @'
   <Target Name="_ResolveWasmOutputs" /><Target Name="ProcessPublishFilesForWasm" />
   <Target Name="_GenerateManagedToNative" />
   <ItemGroup>
+    <ReferenceCopyLocalPaths Include="__ROOT__\SkiaSharp.dll" />
+    <_WasmAssembliesInternal Include="__ROOT__\input.dll;__ROOT__\SkiaSharp.dll" />
     <NativeBindingCache Include="__ROOT__\obj\wasm\for-build\runtime-icall-table.h;__ROOT__\obj\wasm\for-build\m2n_cache.txt;__ROOT__\obj\wasm\for-publish\runtime-icall-table.h;__ROOT__\obj\wasm\for-publish\m2n_cache.txt" />
   </ItemGroup>
   <Import Project="__TARGETS__" />
+  <Target Name="_WasmAotCompileApp" DependsOnTargets="PrepareForILLink">
+    <PropertyGroup>
+      <_InterpretedAssemblies>@(_WasmAssembliesInternal->WithMetadataValue('AOT_InternalForceToInterpret', 'true')->'%(Filename)')</_InterpretedAssemblies>
+    </PropertyGroup>
+    <Error Condition="'$(_InterpretedAssemblies)' != '$(ExpectedInterpretedAssembly)'" Text="Expected interpreted assemblies '$(ExpectedInterpretedAssembly)', found '$(_InterpretedAssemblies)'." />
+  </Target>
   <Target Name="PrepareForILLink">
     <Error Condition="'$(ExpectedState)' == 'invalidated' and Exists('$(_LinkSemaphore)')" Text="Old linker semaphore survived an execution identity change." />
     <Error Condition="'$(ExpectedState)' == 'retained' and !Exists('$(_LinkSemaphore)')" Text="Unchanged execution identity invalidated the linker cache." />
@@ -61,15 +70,26 @@ $xml = $xml.Replace('__TARGETS__', [Security.SecurityElement]::Escape((Join-Path
 [IO.File]::WriteAllText($project, $xml)
 try {
     $step = 0
-    foreach ($case in @(@{ Threads = 'true'; State = 'invalidated' }, @{ Threads = 'true'; State = 'retained' },
-        @{ Threads = 'false'; State = 'invalidated' }, @{ Threads = 'false'; State = 'retained' })) {
+    foreach ($case in @(
+        @{ Framework = 'net10.0'; Aot = 'true'; Threads = 'true'; State = 'invalidated'; Interpreter = 'SkiaSharp' },
+        @{ Framework = 'net10.0'; Aot = 'true'; Threads = 'true'; State = 'retained'; Interpreter = 'SkiaSharp' },
+        @{ Framework = 'net10.0'; Aot = 'true'; Threads = 'false'; State = 'invalidated'; Interpreter = 'SkiaSharp' },
+        @{ Framework = 'net10.0'; Aot = 'true'; Threads = 'false'; State = 'retained'; Interpreter = 'SkiaSharp' },
+        @{ Framework = 'net10.0'; Aot = 'false'; Threads = 'false'; State = 'invalidated'; Interpreter = '' },
+        @{ Framework = 'net11.0'; Aot = 'true'; Threads = 'false'; State = 'invalidated'; Interpreter = '' }
+    )) {
         $step++
         & (Join-Path $PSScriptRoot 'run-validation.ps1') -Executable $dotnet -Arguments @(
-            (Join-Path $env:ProgramFiles 'dotnet\sdk\10.0.403\dotnet.dll'), 'msbuild', $project, '-t:PrepareForILLink',
-            "-p:WasmEnableThreads=$($case.Threads)", "-p:ExpectedState=$($case.State)", '--nologo', '-v:quiet') `
+            (Join-Path $env:ProgramFiles 'dotnet\sdk\10.0.403\dotnet.dll'), 'msbuild', $project, '-t:_WasmAotCompileApp',
+            "-p:TargetFramework=$($case.Framework)", "-p:RunAOTCompilation=$($case.Aot)", "-p:WasmEnableThreads=$($case.Threads)",
+            "-p:ExpectedState=$($case.State)", "-p:ExpectedInterpretedAssembly=$($case.Interpreter)", '--nologo', '-v:quiet') `
             -LogPath (Join-Path $artifactRoot "build-contract-cache-$step.log") -WorkingDirectory $repository
         if ($LASTEXITCODE) { throw "Linker execution cache contract failed at step $step." }
-        Write-Host "PASS linker/native caches: threads=$($case.Threads); $($case.State) before PrepareForILLink."
+        $identity = Get-Content -LiteralPath (Join-Path $fixture 'obj\doroti-webcil-dependencies.identity')
+        if (('skia-aot-policy|SkiaSharp-interpreted' -in $identity) -ne ($case.Interpreter -eq 'SkiaSharp')) {
+            throw "SkiaSharp interpretation did not match the cache identity at step $step."
+        }
+        Write-Host "PASS $($case.Framework) AOT=$($case.Aot) threads=$($case.Threads): cache $($case.State), interpreter=$($case.Interpreter)."
     }
 } finally {
     $resolved = [IO.Path]::GetFullPath($fixture)

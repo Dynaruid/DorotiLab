@@ -222,15 +222,15 @@ dotnet publish ./samples/DorotiCupertinoApp2/web/DorotiCupertinoApp2.Web.csproj 
 python Doroti/eng/serve-isolated-web.py ./samples/DorotiCupertinoApp2/.doroti/publish/web/wwwroot --port 5226
 ```
 
-브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../tools/doroti-cloudflared/README.md)로 HTTPS 공유도 가능합니다.
+브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../helpers/deploy-helper/cloudflared/README.md)로 HTTPS 공유도 가능합니다.
 
 ```powershell
 # Default Release WASM AOT
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
 # Non-AOT Release
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiCupertinoApp2 -DisableAot
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2 -DisableAot
 # Non-AOT Release + Obfuscar
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiCupertinoApp2 -DisableAot -Obfuscate
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2 -DisableAot -Obfuscate
 ```
 
 `-DisableAot`·`-Obfuscate`는 `-SkipPublish`와 함께 사용할 수 없습니다.
@@ -421,7 +421,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/Doro
 ```
 
 종료는 `pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop`을 사용합니다.
-필수 도구와 관리 명령은 [터널 안내](../../tools/doroti-cloudflared/README.md)를 참고하세요.
+필수 도구와 관리 명령은 [터널 안내](../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
 
 기본 웹 폰트는 CDN에서 로드합니다. 외부 폰트 요청 없이 Fonts 탭을 실행하려면 `Assets` 모드를 사용합니다.
 

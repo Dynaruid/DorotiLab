@@ -199,15 +199,15 @@ dotnet publish ./samples/DorotiTestbedApp/web/DorotiTestbedApp.Web.csproj -c Rel
 python Doroti/eng/serve-isolated-web.py ./samples/DorotiTestbedApp/.doroti/publish/web/wwwroot --port 5226
 ```
 
-Open `http://127.0.0.1:5226`. With Docker Desktop ready, use [Quick Tunnel](../../tools/doroti-cloudflared/README.md) for HTTPS sharing.
+Open `http://127.0.0.1:5226`. With Docker Desktop ready, use [Quick Tunnel](../../helpers/deploy-helper/cloudflared/README.md) for HTTPS sharing.
 
 ```powershell
 # Default Release WASM AOT
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp
 # Non-AOT Release
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot
 # Non-AOT Release + Obfuscar
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot -Obfuscate
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot -Obfuscate
 ```
 
 `-DisableAot` and `-Obfuscate` cannot be combined with `-SkipPublish`.

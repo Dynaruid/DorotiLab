@@ -22,6 +22,7 @@ public sealed class Options
     public string? CodesignProvision { get; set; }
     public string DotnetPath { get; set; } = "dotnet";
     public string AdbPath { get; set; } = "adb";
+    public string? WebAction { get; set; }
     public string? WebExecutionMode { get; set; }
     public int? Port { get; set; }
     public Dictionary<string, string> Extras { get; } = new(StringComparer.Ordinal);
@@ -63,6 +64,7 @@ public sealed class Options
                 case "--codesign-provision": options.CodesignProvision = Value(); break;
                 case "--dotnet-path": options.DotnetPath = Value(); break;
                 case "--adb-path": options.AdbPath = Value(); break;
+                case "--web-action": options.WebAction = Choice("localhost", "tunnel", "build"); break;
                 case "--web-execution-mode": options.WebExecutionMode = Choice("threaded", "compatible", "auto"); break;
                 case "--port":
                     if (!int.TryParse(Value(), out var port) || port is < 0 or > 65535)
@@ -96,8 +98,8 @@ public sealed class Options
 
     public void ValidateForPlatform(string platform)
     {
-        if (platform != "web" && (WebExecutionMode is not null || Port is not null))
-            throw new DeployException("--web-execution-mode and --port are only available for Web.");
+        if (platform != "web" && (WebAction is not null || WebExecutionMode is not null || Port is not null))
+            throw new DeployException("--web-action, --web-execution-mode and --port are only available for Web.");
         if (platform == "ios")
         {
             if (Target == "emulator" || Mode is not (null or "Mono" or "NativeAot" or "CoreClr") || Extras.Count > 0 || AdbPath != "adb")
@@ -124,11 +126,13 @@ public sealed class Options
         {
             if (Target != "auto" || Device is not null || Extras.Count > 0 || Environment.Count > 0 ||
                 AdbPath != "adb" || CodesignKey is not null || CodesignProvision is not null || SkipXcodeValidation)
-                throw new DeployException("Web publishes and serves locally; device, signing, adb, extra and launch environment options are unavailable.");
+                throw new DeployException("Use device, signing, adb, extra and launch environment options with the platform they apply to.");
             if (Mode is not (null or "Mono" or "MonoAot"))
                 throw new DeployException("Web uses --mode Mono (non-AOT) or MonoAot (Mono WASM AOT). CoreCLR/NativeAOT WASM are unavailable.");
             if (Configuration == "Debug" && Mode == "MonoAot")
                 throw new DeployException("Web MonoAot requires Release. Use --mode Mono for a Debug publish.");
+            if (WebAction is not (null or "localhost" or "tunnel" or "build"))
+                throw new DeployException("Web requires --web-action localhost|tunnel|build.");
             if (WebExecutionMode is not (null or "threaded" or "compatible" or "auto") || Port is < 0 or > 65535)
                 throw new DeployException("Web requires --web-execution-mode threaded|compatible|auto and --port 0..65535.");
         }
@@ -148,8 +152,8 @@ public sealed class Options
 
         From helpers/deploy-helper, run dotnet run --project Doroti.DeployHelper -- [options]
 
-        Web: omitted build options open selection menus in an interactive terminal.
-        Press Enter for defaults: .NET 10 / Release / MonoAot / threaded. AOT takes longer to publish.
+        Web: omitted options open selection menus in an interactive terminal.
+        Press Enter for defaults: localhost / .NET 10 / Release / MonoAot / threaded. AOT takes longer to publish.
         Redirected input uses the defaults below; explicit options skip their menus.
 
           --platform ios|android|web|windows  Omit to select interactively; iOS requires macOS.
@@ -164,8 +168,9 @@ public sealed class Options
                                           Web: Mono|MonoAot; Release defaults to MonoAot, Debug to Mono. Publish only.
                                           Windows: .NET 10 / Release / NativeAot / win-x64. Publishes and launches the EXE.
           --configuration Debug|Release    Default: iOS device/Android/Web Release; iOS simulator Debug.
+          --web-action localhost|tunnel|build  Web only; default: localhost. Tunnel requires PowerShell 7 and Docker Compose.
           --web-execution-mode threaded|compatible|auto  Web only; default: threaded.
-          --port 0..65535                  Web loopback server port; default: 0 (automatic).
+          --port 0..65535                  Web preview port (0: automatic). Localhost defaults to 0; tunnel defaults to 5089.
           --codesign-key NAME_OR_SHA1      Exact development identity; omit to select.
           --codesign-provision UUID_OR_NAME  Compatible development profile; omit to select.
           --dotnet-path PATH               dotnet executable for app builds.

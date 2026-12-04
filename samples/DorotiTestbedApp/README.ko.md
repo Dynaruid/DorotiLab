@@ -197,15 +197,15 @@ dotnet publish ./samples/DorotiTestbedApp/web/DorotiTestbedApp.Web.csproj -c Rel
 python Doroti/eng/serve-isolated-web.py ./samples/DorotiTestbedApp/.doroti/publish/web/wwwroot --port 5226
 ```
 
-브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../tools/doroti-cloudflared/README.md)로 HTTPS 공유도 가능합니다.
+브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../helpers/deploy-helper/cloudflared/README.md)로 HTTPS 공유도 가능합니다.
 
 ```powershell
 # Default Release WASM AOT
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp
 # Non-AOT Release
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot
 # Non-AOT Release + Obfuscar
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot -Obfuscate
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiTestbedApp -DisableAot -Obfuscate
 ```
 
 `-DisableAot`·`-Obfuscate`는 `-SkipPublish`와 함께 사용할 수 없습니다.

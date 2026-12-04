@@ -1,3 +1,12 @@
+#requires -Version 7.0
+<#
+.SYNOPSIS
+Start or manage the deploy helper's Cloudflare Quick Tunnel.
+.EXAMPLE
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 status
+.EXAMPLE
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
+#>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
@@ -16,21 +25,31 @@ param(
     [string] $App = './samples/DorotiTestbedApp',
 
     [string] $PublishRoot,
+    [ValidateRange(0, 65535)]
+    [int] $Port,
 
     [ValidateRange(15, 600)]
-    [int] $TimeoutSeconds = 120
+    [int] $TimeoutSeconds = 120,
+
+    [switch] $OpenBrowser,
+
+    [Parameter(DontShow)]
+    [switch] $CallerOwnsLock
 )
 
 $ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $false
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$composePath = Join-Path $PSScriptRoot 'compose.yaml'
-$urlPath = Join-Path $PSScriptRoot 'generated-url.txt'
+$composeDirectory = Join-Path $PSScriptRoot 'cloudflared'
+$composePath = Join-Path $composeDirectory 'compose.yaml'
+$urlPath = Join-Path $composeDirectory 'generated-url.txt'
+$previewPort = if ($PSBoundParameters.ContainsKey('Port')) { $Port.ToString([Globalization.CultureInfo]::InvariantCulture) }
 $appRoot = if ([IO.Path]::IsPathFullyQualified($App)) {
     [IO.Path]::GetFullPath($App)
 } else {
     [IO.Path]::GetFullPath((Join-Path $repositoryRoot $App))
 }
-$webRoot = if ($PublishRoot) { [IO.Path]::GetFullPath($PublishRoot) } else { Join-Path $appRoot 'web/bin/Release/net10.0/publish/wwwroot' }
+$webRoot = if ($PublishRoot) { [IO.Path]::GetFullPath($PublishRoot, $PWD.ProviderPath) } else { Join-Path $appRoot 'web/bin/Release/net10.0/publish/wwwroot' }
 if ([IO.Path]::GetFileName($webRoot.TrimEnd('\', '/')) -ne 'wwwroot') { throw 'PublishRoot must name a published wwwroot directory.' }
 
 function Get-PublishedRuntimeRoots {
@@ -97,15 +116,18 @@ function Get-PublishedRuntimeRoots {
 
 function Invoke-Compose {
     $previousWebRoot = $env:DOROTI_PREVIEW_WEBROOT
+    $previousPort = $env:DOROTI_PREVIEW_PORT
     try {
         $env:DOROTI_PREVIEW_WEBROOT = $webRoot.Replace('\', '/')
-        & docker compose --project-name doroti-web-tunnel --project-directory $PSScriptRoot -f $composePath @args
+        if ($null -ne $previewPort) { $env:DOROTI_PREVIEW_PORT = $previewPort }
+        & docker compose --project-name doroti-web-tunnel --project-directory $composeDirectory -f $composePath @args
         if ($LASTEXITCODE -ne 0) {
             throw "Docker Compose failed (exit $LASTEXITCODE): $args"
         }
     }
     finally {
         $env:DOROTI_PREVIEW_WEBROOT = $previousWebRoot
+        $env:DOROTI_PREVIEW_PORT = $previousPort
     }
 }
 
@@ -124,31 +146,30 @@ function Save-TunnelUrl([string] $Url) {
     Write-Host "URL file: $urlPath"
 }
 
+function Stop-Tunnel {
+    Invoke-Compose down
+    Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+}
+
+function Open-TunnelUrl([string] $Url) {
+    if ($OpenBrowser) {
+        try { Start-Process -FilePath $Url }
+        catch { Write-Warning "Could not open the browser. Open the HTTPS URL manually. $($_.Exception.Message)" }
+    }
+}
+
 if ($SkipPublish -and $Command -ne 'start') {
     throw '-SkipPublish is supported only by start.'
 }
 if (($Obfuscate -or $DisableAot) -and ($Command -ne 'start' -or $SkipPublish)) {
     throw '-Obfuscate and -DisableAot require start without -SkipPublish so the selected build settings are applied.'
 }
+if ($OpenBrowser -and $Command -notin @('start', 'url')) {
+    throw '-OpenBrowser is supported only by start or url.'
+}
 
-switch ($Command) {
-    'validate' { Get-PublishedRuntimeRoots | ConvertTo-Json -Depth 6 }
-    'stop' {
-        Invoke-Compose down
-        Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
-        Write-Host 'Doroti web and Quick Tunnel stopped.'
-    }
-    'status' { Invoke-Compose ps }
-    'logs' { Invoke-Compose logs --follow --tail 100 }
-    'url' {
-        $url = Get-TunnelUrl
-        if (-not $url) {
-            Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
-            throw 'No running Quick Tunnel URL found. Run tunnel.ps1 start first.'
-        }
-        Save-TunnelUrl $url
-    }
-    'start' {
+function Start-Tunnel {
+    if (-not $SkipPublish) {
         if (-not (Test-Path -LiteralPath (Join-Path $appRoot 'doroti-workspace.json') -PathType Leaf)) {
             throw "Missing Doroti workspace: $appRoot"
         }
@@ -162,73 +183,102 @@ switch ($Command) {
         if (-not (Test-Path -LiteralPath $webProject -PathType Leaf)) {
             throw "Missing web runner: $webProject"
         }
-        # Check Docker before spending time publishing the app.
-        & docker info --format '{{.ServerVersion}}'
-        if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers first.' }
-        Invoke-Compose version
+    }
+    # Check Docker before spending time publishing the app.
+    & docker info --format '{{.ServerVersion}}'
+    if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers first.' }
+    Invoke-Compose version
 
-        if (-not $SkipPublish) {
-            # Stop an older preview before overwriting its mounted publish files.
-            Invoke-Compose down
-            Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
-            Push-Location $repositoryRoot
-            try {
-                # Publish the declared web runner even for samples that only
-                # provide a subset of the workspace CLI's platform aliases.
-                $publishArguments = @('publish', $webProject, '-c', 'Release', '--nologo', '-p:UseSharedCompilation=false', "-p:DorotiWebExecutionMode=$ExecutionMode")
-                if ($PublishRoot) { $publishArguments += "-p:PublishDir=$([IO.Path]::GetDirectoryName($webRoot))/" }
-                if ($Obfuscate) { $publishArguments += '-p:DorotiObfuscate=true' }
-                if ($DisableAot) { $publishArguments += '-p:RunAOTCompilation=false' }
-                & dotnet @publishArguments
-                if ($LASTEXITCODE -ne 0) { throw 'Doroti web Release publish failed.' }
-            }
-            finally { Pop-Location }
-        }
-
-        $runtimeRoots = @(Get-PublishedRuntimeRoots)
-
-        Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+    if (-not $SkipPublish) {
+        # Stop an older preview before overwriting its mounted publish files.
+        Stop-Tunnel
+        Push-Location $repositoryRoot
         try {
-            Invoke-Compose up --detach --wait --wait-timeout $TimeoutSeconds
-            $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-            $lastFailure = 'Waiting for the Quick Tunnel URL.'
-            do {
-                $url = Get-TunnelUrl
-                if ($url) {
-                    try {
-                        $response = Invoke-WebRequest -Uri "$url/index.html" -TimeoutSec 10
-                        if ($response.StatusCode -ne 200 -or
-                            $response.Content -notmatch 'doroti_bootstrap\.js' -or
-                            $response.Headers['Cross-Origin-Opener-Policy'] -notcontains 'same-origin' -or
-                            $response.Headers['Cross-Origin-Embedder-Policy'] -notcontains 'require-corp') {
-                            throw 'Public response is missing the Doroti page or COOP/COEP headers.'
-                        }
-                        foreach ($runtimeRoot in $runtimeRoots) {
-                          foreach ($runtimeAsset in $runtimeRoot.Assets) {
+            $publishArguments = @('publish', $webProject, '-c', 'Release', '--nologo', '-p:UseSharedCompilation=false', "-p:DorotiWebExecutionMode=$ExecutionMode")
+            if ($PublishRoot) { $publishArguments += "-p:PublishDir=$([IO.Path]::GetDirectoryName($webRoot))/" }
+            if ($Obfuscate) { $publishArguments += '-p:DorotiObfuscate=true' }
+            if ($DisableAot) { $publishArguments += '-p:RunAOTCompilation=false' }
+            & dotnet @publishArguments
+            if ($LASTEXITCODE -ne 0) { throw 'Doroti web Release publish failed.' }
+        }
+        finally { Pop-Location }
+    }
+
+    $runtimeRoots = @(Get-PublishedRuntimeRoots)
+    Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+    try {
+        Invoke-Compose up --detach --wait --wait-timeout $TimeoutSeconds
+        $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+        $lastFailure = 'Waiting for the Quick Tunnel URL.'
+        do {
+            $url = Get-TunnelUrl
+            if ($url) {
+                try {
+                    $response = Invoke-WebRequest -Uri "$url/index.html" -TimeoutSec 10
+                    if ($response.StatusCode -ne 200 -or
+                        $response.Content -notmatch 'doroti_bootstrap\.js' -or
+                        $response.Headers['Cross-Origin-Opener-Policy'] -notcontains 'same-origin' -or
+                        $response.Headers['Cross-Origin-Embedder-Policy'] -notcontains 'require-corp') {
+                        throw 'Public response is missing the Doroti page or COOP/COEP headers.'
+                    }
+                    foreach ($runtimeRoot in $runtimeRoots) {
+                        foreach ($runtimeAsset in $runtimeRoot.Assets) {
                             $assetResponse = Invoke-WebRequest -Method Head -Uri "$url/$($runtimeRoot.Relative)/$($runtimeAsset.Name)" -TimeoutSec 10
                             if ($assetResponse.Headers['Content-Type'] -notcontains $runtimeAsset.Mime -or
                                 $assetResponse.Headers['Cross-Origin-Embedder-Policy'] -notcontains 'require-corp') {
                                 throw "Incorrect runtime MIME/isolation headers: $($runtimeAsset.Name)"
                             }
-                          }
                         }
-                        Save-TunnelUrl $url
-                        Write-Host 'HTTPS page, COOP/COEP headers and worker/WASM MIME types verified. Open this URL on the other device.'
-                        Write-Host 'Stop: pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 stop'
-                        return
                     }
-                    catch { $lastFailure = $_.Exception.Message }
+                    Save-TunnelUrl $url
+                    Write-Host 'HTTPS page, COOP/COEP headers and worker/WASM MIME types verified. Open this URL on the other device.'
+                    Write-Host 'Stop: pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop'
+                    Open-TunnelUrl $url
+                    return
                 }
-                Start-Sleep -Seconds 3
-            } while ([DateTime]::UtcNow -lt $deadline)
-            throw "Quick Tunnel was not ready within $TimeoutSeconds seconds. $lastFailure"
-        }
-        catch {
-            Write-Warning 'Startup did not complete; stopping the preview and tunnel.'
-            Invoke-Compose logs --no-color --tail 40
-            Invoke-Compose down
-            Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
-            throw
-        }
+                catch { $lastFailure = $_.Exception.Message }
+            }
+            Start-Sleep -Seconds 3
+        } while ([DateTime]::UtcNow -lt $deadline)
+        throw "Quick Tunnel was not ready within $TimeoutSeconds seconds. $lastFailure"
     }
+    catch {
+        Write-Warning 'Startup did not complete; stopping the preview and tunnel.'
+        try { Invoke-Compose logs --no-color --tail 40 }
+        catch { Write-Warning $_.Exception.Message }
+        try { Stop-Tunnel }
+        catch { Write-Warning $_.Exception.Message }
+        throw
+    }
+}
+
+if (-not $CallerOwnsLock -and $Command -in @('start', 'stop', 'url')) {
+    $lockPath = Join-Path $composeDirectory 'operation.lock'
+    try { $operation = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None') }
+    catch { throw "Cannot acquire the Quick Tunnel lock at ${lockPath}: $($_.Exception.Message)" }
+} else { $operation = $null }
+
+try {
+    switch ($Command) {
+        'validate' { Get-PublishedRuntimeRoots | ConvertTo-Json -Depth 6 }
+        'stop' {
+            Stop-Tunnel
+            Write-Host 'Doroti web and Quick Tunnel stopped.'
+        }
+        'status' { Invoke-Compose ps }
+        'logs' { Invoke-Compose logs --follow --tail 100 }
+        'url' {
+            $url = Get-TunnelUrl
+            if (-not $url) {
+                Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+                throw 'No running Quick Tunnel URL found. Start a preview with deploy-web.ps1 -WebAction tunnel.'
+            }
+            Save-TunnelUrl $url
+            Open-TunnelUrl $url
+        }
+        'start' { Start-Tunnel }
+    }
+}
+finally {
+    if ($null -ne $operation) { $operation.Dispose() }
 }

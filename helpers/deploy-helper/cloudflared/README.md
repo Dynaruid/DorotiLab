@@ -1,32 +1,31 @@
 # Doroti 웹 HTTPS Quick Tunnel
 
-DorotiTestbedApp을 Release로 게시하고 Docker의 Nginx와 Cloudflare 익명
-Quick Tunnel로 제공합니다. 다른 기기는 출력된 HTTPS 주소를 열면 됩니다.
-Cloudflare 계정, 도메인, 토큰, 공유기 포트 포워딩, 기기별 인증서 설치는 필요 없습니다.
-
-참고: `C:\Users\parti\Labo\my_sudoku_v2\habitat-cloudflared`의 익명 터널 실행과
-로그 기반 URL 추출 방식. 여기서는 Docker Compose가 두 서비스를 직접 관리합니다.
+Doroti Web 게시본을 Docker의 Nginx와 Cloudflare Quick Tunnel로 공유합니다.
+다른 기기에서 터미널에 표시된 공개 HTTPS 주소를 열 수 있습니다.
+Cloudflare 계정이나 도메인 없이 임시 주소를 발급받을 수 있습니다.
 
 ## 시작
 
-필수: PowerShell 7, Docker Desktop의 Linux containers, 기존 Doroti 웹 빌드용
-.NET SDK 및 WASM 도구. 빌드는 호스트에서 앱의 `doroti-workspace.json`에 선언된
-웹 프로젝트를 `dotnet publish -c Release`로 게시하고, Docker는 게시된 정적 파일과 터널을 실행합니다.
+PowerShell 7, Linux 컨테이너를 실행하는 Docker Compose, Doroti Web 빌드용 .NET SDK와 WASM 도구가 필요합니다.
+샘플은 `deploy-web.ps1`의 배포 방식 메뉴에서 **Cloudflare Quick Tunnel**을 선택하거나
+`-WebAction tunnel`로 시작합니다. SDK·게시 구성·AOT·실행 모드는 Web 도우미에서 선택합니다.
 
 저장소 루트에서 실행합니다.
 
 ```powershell
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -WebAction tunnel
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -WebAction tunnel -NoLaunch
 ```
 
-다른 샘플은 저장소 루트 기준 앱 폴더를 `-App`으로 지정합니다.
+워크스페이스 경로를 지정해 Release로 게시할 때는 `deploy-tunnel.ps1 start`를 사용합니다.
+이 경로는 `doroti-workspace.json`에 선언된 Web 프로젝트를 게시하며 기본 앱은 `DorotiTestbedApp`입니다.
 
 ```powershell
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
 ```
 
-기본 앱은 `DorotiTestbedApp`입니다. `-SkipPublish`로 재실행할 때도 같은 `-App`을
-지정하세요. 이 도구는 한 번에 하나의 앱을 공유하며, 앱을 바꾸면 기존 공유를 대체합니다.
+한 번에 하나의 앱을 공유하며, 앱을 바꾸면 기존 공유를 대체합니다.
+`-SkipPublish`로 재실행할 때는 이전 `-App` 또는 해당 게시본의 `-PublishRoot`를 지정하세요.
 
 `-ExecutionMode auto`는 두 variant 전체를 게시하고, `compatible`은 비공유 Worker
 하나를 게시합니다. 두 모드는 같은 root의 manifest에서 선택합니다. `-PublishRoot`
@@ -34,7 +33,7 @@ pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -App ./samples
 Docker나 공개 터널을 시작하지 않고 게시 구조만 확인하려면 다음을 실행합니다.
 
 ```powershell
-pwsh -File tools/doroti-cloudflared/tunnel.ps1 validate -PublishRoot C:/path/to/publish/wwwroot
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 validate -PublishRoot C:/path/to/publish/wwwroot
 ```
 
 검사는 양 variant의 build ID/runtime/thread 설정과 실제 loader를 확인합니다.
@@ -45,31 +44,31 @@ Mono 10의 별도 pthread `.mjs`와 Mono 11의 loader-entry Worker를 구분하�
 앱 DLL 난독화를 사용하려면 WASM AOT를 끄고 게시합니다.
 
 ```powershell
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -Obfuscate -DisableAot
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -Obfuscate -DisableAot
 ```
 
 `-Obfuscate`는 Obfuscar 2.2.50으로 공용 앱 DLL의 내부 이름을 변경합니다.
 `-DisableAot`는 이 게시 명령에만 `RunAOTCompilation=false`를 전달합니다.
 기본 Release AOT 설정은 유지하며, AOT 경로에서는 난독화를 건너뜁니다.
-두 옵션은 `-SkipPublish`와 함께 사용할 수 없습니다. 매핑 파일과 원본 DLL은
-공개 `wwwroot`에 복사하지 않습니다. 플랫폼별 사용법과 예외 규칙은
+두 옵션을 사용하려면 새 게시본을 생성해야 합니다.
 
 스크립트는 게시 → Nginx 상태 확인 → 익명 터널 연결 → 공개 HTTPS 페이지와
-COOP/COEP 헤더 및 워커/WASM MIME 확인 후 주소를 출력합니다. 주소는 이 폴더의
-`generated-url.txt`에도 저장됩니다. 컨테이너는 명령이 끝나도 실행됩니다.
+COOP/COEP 헤더 및 워커/WASM MIME 확인 후 주소를 출력합니다. 주소는
+`helpers/deploy-helper/cloudflared/generated-url.txt`에도 저장됩니다. 컨테이너는 명령이 끝나도 실행됩니다.
 시작이 실패하면 이 도구의 컨테이너를 정리합니다.
 
 ```powershell
 # 이미 게시된 Release 파일을 재사용 (소스 변경을 반영하지 않음)
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 start -SkipPublish
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -SkipPublish
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -SkipPublish -PublishRoot C:/path/to/publish/wwwroot
 
 # 현재 주소 / 컨테이너 상태 / 실시간 로그
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 url
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 status
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 logs
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 url
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 status
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 logs
 
 # 공유 종료: 웹 서버, 터널, 전용 네트워크와 URL 파일 정리
-pwsh -NoProfile -File ./tools/doroti-cloudflared/tunnel.ps1 stop
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
 ```
 
 소스 수정 후에는 `start`를 다시 실행합니다. 기존 미리보기를 중지하고 다시
@@ -94,7 +93,7 @@ WebGL2를 사용합니다. Android에서 WebGPU API·어댑터를 사용할 수 
   → https://<임의 이름>.trycloudflare.com
   → Docker cloudflared
   → Docker Nginx:80
-  → samples/DorotiTestbedApp/web/bin/Release/net10.0/publish/wwwroot
+  → 게시된 wwwroot
 ```
 
 - Nginx는 게시 결과를 읽기 전용으로 마운트합니다.
@@ -106,8 +105,7 @@ WebGL2를 사용합니다. Android에서 WebGPU API·어댑터를 사용할 수 
   파일은 요청의 `Accept-Encoding`에 따라 제공됩니다.
 - 로컬 확인 주소는 `http://localhost:5089`입니다. 기존 `doroti.ps1 run`의
   5088 포트 및 `launchSettings.json`과 독립적입니다.
-- 호스트 포트 충돌 시 `$env:DOROTI_PREVIEW_PORT = '5090'`을 설정하고 실행합니다.
-  같은 환경에서 후속 관리 명령을 실행하세요.
+- 다른 호스트 포트를 쓰려면 `-Port 5090` 또는 `$env:DOROTI_PREVIEW_PORT = '5090'`을 지정합니다.
 - 이미지: `nginx:1.29-alpine`, `cloudflare/cloudflared`(태그 미지정).
   cloudflared는 UDP 통신 환경에 영향을 덜 받도록 HTTP/2를 사용합니다.
 - 시작 시 공개 HTTP 응답만 자동 확인합니다. 실제 기기의 렌더링·터치·브라우저

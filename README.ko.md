@@ -78,6 +78,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed
 
 Release AOT를 기본·권장으로 사용하며 첫 게시에는 시간이 더 걸립니다.
 helper가 브라우저와 게시본 서버를 열고, `Ctrl+C`로 서버와 helper를 함께 종료합니다.
+공개 HTTPS로 공유하려면 `-WebAction tunnel`, 게시만 하려면 `-WebAction build`를 지정합니다. [Web 배포 도우미](helpers/deploy-helper/README.md#web)
 
 ## 동작 구조
 

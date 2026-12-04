@@ -78,6 +78,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed
 
 Release AOT is the recommended default; the first publish takes longer. The helper
 opens the browser and serves the published app until `Ctrl+C` stops both server and helper.
+Choose `-WebAction tunnel` for public HTTPS sharing or `-WebAction build` to publish files and exit. [Web deploy helper](helpers/deploy-helper/README.md#web)
 
 ## How it works
 

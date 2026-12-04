@@ -50,7 +50,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/Doro
 
 Release 게시 후 접속 주소가 출력되고 브라우저가 열립니다. 종료는
 `pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop`을 사용합니다.
-필수 도구와 관리 명령은 [터널 안내](../../../tools/doroti-cloudflared/README.md)를 참고하세요.
+필수 도구와 관리 명령은 [터널 안내](../../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
 
 웹 글꼴은 `web/WebFonts.cs`의 `PreloadLanguages = ["ko", "en"]` 힌트에 따라 첫 화면 전에
 CDN에서 Roboto와 전체 Noto Sans KR을 로드합니다. 한글 자모와 11,172개 음절을 입력 전에

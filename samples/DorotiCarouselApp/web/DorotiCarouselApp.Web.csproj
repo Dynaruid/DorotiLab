@@ -20,13 +20,6 @@
     <DorotiSkiaInteropLibrary>$(MSBuildThisFileDirectory)../../../packages/platforms/web/Doroti.Target.Web.browser-wasm/build/DorotiSkiaInterop.js</DorotiSkiaInteropLibrary>
     <DorotiProviderBootstrapTargets>$(MSBuildProjectDirectory)/../../../packages/platforms/web/bootstrap/Doroti.Provider.Bootstrap.targets</DorotiProviderBootstrapTargets>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(RunAOTCompilation)' == 'true' and '$(TargetFramework)' == 'net10.0' and $([MSBuild]::IsOSPlatform('Windows'))">
-    <!-- The .NET 10 Windows Mono cross-compiler asserts when compiling Carousel's linked SkiaSharp. -->
-    <_CarouselInterpretSkiaSharp>true</_CarouselInterpretSkiaSharp>
-  </PropertyGroup>
-  <ItemGroup Condition="'$(_CarouselInterpretSkiaSharp)' == 'true'">
-    <_DorotiWebDependencyIdentity Include="carousel-aot-policy|SkiaSharp-interpreted" />
-  </ItemGroup>
   <ItemGroup>
     <EmccExportedFunction Include="_wgpuDeviceRelease;_wgpuQueueRelease;_wgpuInstanceRelease" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(DorotiWebRuntimeVersion)" />
@@ -36,9 +29,4 @@
     <ProjectReference Include="../../../packages/platforms/web/Doroti.Target.Web.browser-wasm/Doroti.Target.Web.browser-wasm.csproj" />
   </ItemGroup>
   <Import Project="../../../Doroti/src/Doroti.Runner.Sdk/Sdk/Sdk.targets" />
-  <Target Name="CarouselInterpretSkiaSharp" BeforeTargets="_WasmAotCompileApp" Condition="'$(_CarouselInterpretSkiaSharp)' == 'true'">
-    <ItemGroup>
-      <_WasmAssembliesInternal AOT_InternalForceToInterpret="true" Condition="'%(_WasmAssembliesInternal.Filename)' == 'SkiaSharp'" />
-    </ItemGroup>
-  </Target>
 </Project>

@@ -13,7 +13,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop
 .NOTES
 Requires Docker Desktop (Linux containers), Python, and the Doroti .NET/WASM SDK.
 Containers remain running after this command returns. Use stop to end sharing.
-The existing tools/doroti-cloudflared configuration and images are reused.
+The deploy helper manages the tunnel and its containers.
 #>
 [CmdletBinding()]
 param(
@@ -34,9 +34,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$tunnelScript = Join-Path $repositoryRoot 'tools/doroti-cloudflared/tunnel.ps1'
+$tunnelScript = Join-Path $repositoryRoot 'helpers/deploy-helper/deploy-tunnel.ps1'
 $timeoutRunner = Join-Path $repositoryRoot 'Doroti/eng/run-with-timeout.py'
-$urlFile = Join-Path $repositoryRoot 'tools/doroti-cloudflared/generated-url.txt'
+$urlFile = Join-Path $repositoryRoot 'helpers/deploy-helper/cloudflared/generated-url.txt'
 
 if ($SkipPublish -and $Command -ne 'start') {
     throw '-SkipPublish is supported only by start.'
