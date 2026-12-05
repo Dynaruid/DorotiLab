@@ -420,7 +420,7 @@ AOT·비-AOT 게시물과 WebGL2·WebGPU 렌더러를 비교하는 명령은 [We
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -OpenBrowser
 ```
 
-종료는 `pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop`을 사용합니다.
+공유를 종료하려면 실행한 터미널에서 `Ctrl+C`를 누릅니다.
 필수 도구와 관리 명령은 [터널 안내](../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
 
 기본 웹 폰트는 CDN에서 로드합니다. 외부 폰트 요청 없이 Fonts 탭을 실행하려면 `Assets` 모드를 사용합니다.

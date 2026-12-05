@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-Start or manage the deploy helper's Cloudflare Quick Tunnel.
+Run the deploy helper's Cloudflare Quick Tunnel until Ctrl+C, or manage a running preview.
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 status
 .EXAMPLE
@@ -34,7 +34,10 @@ param(
     [switch] $OpenBrowser,
 
     [Parameter(DontShow)]
-    [switch] $CallerOwnsLock
+    [switch] $CallerOwnsLock,
+
+    [Parameter(DontShow)]
+    [switch] $ReleaseSample
 )
 
 $ErrorActionPreference = 'Stop'
@@ -115,12 +118,25 @@ function Get-PublishedRuntimeRoots {
 }
 
 function Invoke-Compose {
+    param([switch] $AsProcess)
     $previousWebRoot = $env:DOROTI_PREVIEW_WEBROOT
     $previousPort = $env:DOROTI_PREVIEW_PORT
     try {
         $env:DOROTI_PREVIEW_WEBROOT = $webRoot.Replace('\', '/')
         if ($null -ne $previewPort) { $env:DOROTI_PREVIEW_PORT = $previewPort }
-        & docker compose --project-name doroti-web-tunnel --project-directory $composeDirectory -f $composePath @args
+        $composeArgs = @('compose', '--project-name', 'doroti-web-tunnel', '--project-directory', $composeDirectory, '-f', $composePath) + $args
+        if ($AsProcess) {
+            $info = [Diagnostics.ProcessStartInfo]::new('docker')
+            $info.UseShellExecute = $false
+            $info.WorkingDirectory = $composeDirectory
+            # Keep the URL visible. Container output is available through the logs command.
+            $info.RedirectStandardOutput = $true
+            foreach ($argument in $composeArgs) { $info.ArgumentList.Add($argument) }
+            $process = [Diagnostics.Process]::Start($info)
+            $process.BeginOutputReadLine()
+            return $process
+        }
+        & docker @composeArgs
         if ($LASTEXITCODE -ne 0) {
             throw "Docker Compose failed (exit $LASTEXITCODE): $args"
         }
@@ -140,18 +156,22 @@ function Get-TunnelUrl {
     return $null
 }
 
-function Save-TunnelUrl([string] $Url) {
-    [IO.File]::WriteAllText($urlPath, "$Url`n", [Text.UTF8Encoding]::new($false))
-    Write-Host "Doroti HTTPS: $Url"
-    Write-Host "URL file: $urlPath"
-}
-
 function Stop-Tunnel {
     Invoke-Compose down
     Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
 }
 
-function Open-TunnelUrl([string] $Url) {
+function Show-TunnelUrl([string] $Url) {
+    if ($Url -notmatch '\Ahttps://[a-z0-9-]+\.trycloudflare\.com/?\z') { throw 'Invalid Quick Tunnel URL.' }
+    Write-Host "Doroti HTTPS: $Url"
+    Write-Host "URL file: $urlPath"
+    if ($ReleaseSample) {
+        $Url = $Url.TrimEnd('/') + '/'
+        if ((Split-Path -Leaf $appRoot.TrimEnd('\', '/')) -eq 'DorotiTestbedApp') {
+            $Url += '?dorotiTestbedMode=sample'
+        }
+        Write-Host "Doroti Release sample: $Url" -ForegroundColor Green
+    }
     if ($OpenBrowser) {
         try { Start-Process -FilePath $Url }
         catch { Write-Warning "Could not open the browser. Open the HTTPS URL manually. $($_.Exception.Message)" }
@@ -198,19 +218,27 @@ function Start-Tunnel {
             if ($PublishRoot) { $publishArguments += "-p:PublishDir=$([IO.Path]::GetDirectoryName($webRoot))/" }
             if ($Obfuscate) { $publishArguments += '-p:DorotiObfuscate=true' }
             if ($DisableAot) { $publishArguments += '-p:RunAOTCompilation=false' }
-            & dotnet @publishArguments
+            if ($ReleaseSample) {
+                & python (Join-Path $repositoryRoot 'Doroti/eng/run-with-timeout.py') dotnet @publishArguments
+            } else {
+                & dotnet @publishArguments
+            }
             if ($LASTEXITCODE -ne 0) { throw 'Doroti web Release publish failed.' }
         }
         finally { Pop-Location }
     }
 
     $runtimeRoots = @(Get-PublishedRuntimeRoots)
+    if ($SkipPublish -and -not $CallerOwnsLock) { Stop-Tunnel }
     Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+    $composeProcess = $null
     try {
-        Invoke-Compose up --detach --wait --wait-timeout $TimeoutSeconds
+        $composeProcess = Invoke-Compose -AsProcess up --abort-on-container-exit
         $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
         $lastFailure = 'Waiting for the Quick Tunnel URL.'
+        $verifiedUrl = $null
         do {
+            if ($composeProcess.HasExited) { throw "Docker Compose exited before the tunnel was ready (exit $($composeProcess.ExitCode))." }
             $url = Get-TunnelUrl
             if ($url) {
                 try {
@@ -230,51 +258,84 @@ function Start-Tunnel {
                             }
                         }
                     }
-                    Save-TunnelUrl $url
-                    Write-Host 'HTTPS page, COOP/COEP headers and worker/WASM MIME types verified. Open this URL on the other device.'
-                    Write-Host 'Stop: pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop'
-                    Open-TunnelUrl $url
-                    return
+                    $verifiedUrl = $url
+                    break
                 }
                 catch { $lastFailure = $_.Exception.Message }
             }
             Start-Sleep -Seconds 3
         } while ([DateTime]::UtcNow -lt $deadline)
-        throw "Quick Tunnel was not ready within $TimeoutSeconds seconds. $lastFailure"
+        if (-not $verifiedUrl) { throw "Quick Tunnel was not ready within $TimeoutSeconds seconds. $lastFailure" }
+        [IO.File]::WriteAllText($urlPath, "$verifiedUrl`n")
+        Show-TunnelUrl $verifiedUrl
+        Write-Host 'Press Ctrl+C in this terminal to stop the Quick Tunnel and web server.'
+        if (-not $composeProcess.HasExited) { Wait-Process -InputObject $composeProcess }
+        if ($composeProcess.ExitCode -ne 0) { throw "Docker Compose exited with code $($composeProcess.ExitCode)." }
     }
     catch {
-        Write-Warning 'Startup did not complete; stopping the preview and tunnel.'
         try { Invoke-Compose logs --no-color --tail 40 }
-        catch { Write-Warning $_.Exception.Message }
-        try { Stop-Tunnel }
         catch { Write-Warning $_.Exception.Message }
         throw
     }
+    finally {
+        try {
+            if ($null -ne $composeProcess -and -not $composeProcess.HasExited) {
+                $composeProcess.Kill($true)
+                $composeProcess.WaitForExit()
+            }
+        }
+        finally {
+            if ($null -ne $composeProcess) { $composeProcess.Dispose() }
+            Stop-Tunnel
+        }
+    }
 }
 
+$operation = $null
+$activeSession = $false
 if (-not $CallerOwnsLock -and $Command -in @('start', 'stop', 'url')) {
     $lockPath = Join-Path $composeDirectory 'operation.lock'
     try { $operation = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None') }
-    catch { throw "Cannot acquire the Quick Tunnel lock at ${lockPath}: $($_.Exception.Message)" }
-} else { $operation = $null }
+    catch [IO.IOException] {
+        # Windows sharing/lock violations and Unix EAGAIN/EWOULDBLOCK indicate an active owner.
+        if ($Command -eq 'start' -or ($_.Exception.GetBaseException().HResult -band 0xffff) -notin @(11, 32, 33, 35)) {
+            throw "Cannot acquire the Quick Tunnel lock at ${lockPath}: $($_.Exception.Message)"
+        }
+        $activeSession = $true
+    }
+}
 
 try {
     switch ($Command) {
         'validate' { Get-PublishedRuntimeRoots | ConvertTo-Json -Depth 6 }
         'stop' {
-            Stop-Tunnel
+            if ($activeSession) {
+                # Stop this specific container. Its foreground owner tears down the project under the lock.
+                $container = Invoke-Compose ps --status running -q cloudflared
+                $sessionUrl = Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue
+                if (-not $sessionUrl) { throw 'Tunnel startup or shutdown is in progress. Use Ctrl+C in its terminal.' }
+                if ($container) {
+                    & docker stop $container
+                    if ($LASTEXITCODE -ne 0) { throw 'Could not stop the active Quick Tunnel container.' }
+                }
+                $deadline = [DateTime]::UtcNow.AddSeconds(60)
+                while ((Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue) -eq $sessionUrl) {
+                    if ([DateTime]::UtcNow -ge $deadline) { throw 'Timed out waiting for the tunnel session to shut down.' }
+                    Start-Sleep -Milliseconds 500
+                }
+            } else { Stop-Tunnel }
             Write-Host 'Doroti web and Quick Tunnel stopped.'
         }
         'status' { Invoke-Compose ps }
         'logs' { Invoke-Compose logs --follow --tail 100 }
         'url' {
-            $url = Get-TunnelUrl
+            $url = if ($activeSession) { Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue } else { Get-TunnelUrl }
             if (-not $url) {
-                Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
+                if (-not $activeSession) { Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue }
                 throw 'No running Quick Tunnel URL found. Start a preview with deploy-web.ps1 -WebAction tunnel.'
             }
-            Save-TunnelUrl $url
-            Open-TunnelUrl $url
+            if (-not $activeSession) { [IO.File]::WriteAllText($urlPath, "$url`n") }
+            Show-TunnelUrl $url
         }
         'start' { Start-Tunnel }
     }

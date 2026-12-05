@@ -141,10 +141,12 @@ dotnet run --project Doroti.DeployHelper -c Release -- --platform web --app Demo
 
 PowerShell 7과 Linux 컨테이너를 실행할 수 있는 Docker Compose가 필요합니다.
 `tunnel`을 선택하면 도우미가 게시본을 Nginx와 cloudflared를 통해 공개 HTTPS URL로 제공합니다.
-터널은 명령이 끝난 후에도 실행되며 `stop`으로 종료합니다. 터널용 게시 폴더에는 `-tunnel` 접미사가 붙습니다.
+HTTPS 주소가 표시된 뒤에도 도우미는 같은 터미널에서 실행됩니다. **`Ctrl+C`를 누르면 터널과 웹 서버가 함께 종료됩니다.** 터널용 게시 폴더에는 `-tunnel` 접미사가 붙습니다.
 
 ```powershell
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -WebAction tunnel
+
+# 다른 터미널에서 주소 확인 또는 종료
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 url
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
 ```

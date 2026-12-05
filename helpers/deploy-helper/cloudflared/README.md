@@ -24,7 +24,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -WebAc
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
 ```
 
-한 번에 하나의 앱을 공유하며, 앱을 바꾸면 기존 공유를 대체합니다.
+다른 앱을 공유하려면 현재 터널을 `Ctrl+C`로 종료한 뒤 새 앱을 선택하세요.
 `-SkipPublish`로 재실행할 때는 이전 `-App` 또는 해당 게시본의 `-PublishRoot`를 지정하세요.
 
 `-ExecutionMode auto`는 두 variant 전체를 게시하고, `compatible`은 비공유 Worker
@@ -54,15 +54,16 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -Obfuscate
 
 스크립트는 게시 → Nginx 상태 확인 → 익명 터널 연결 → 공개 HTTPS 페이지와
 COOP/COEP 헤더 및 워커/WASM MIME 확인 후 주소를 출력합니다. 주소는
-`helpers/deploy-helper/cloudflared/generated-url.txt`에도 저장됩니다. 컨테이너는 명령이 끝나도 실행됩니다.
-시작이 실패하면 이 도구의 컨테이너를 정리합니다.
+`helpers/deploy-helper/cloudflared/generated-url.txt`에도 저장됩니다. 주소가 표시되면 터미널을 열어 두세요.
+**같은 터미널에서 `Ctrl+C`를 누르면** 도우미가 Nginx, cloudflared, 전용 네트워크와 URL 파일을 정리하고 종료합니다.
+컨테이너 하나가 종료되거나 시작에 실패해도 나머지 컨테이너를 함께 정리합니다.
 
 ```powershell
 # 이미 게시된 Release 파일을 재사용 (소스 변경을 반영하지 않음)
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -SkipPublish
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -SkipPublish -PublishRoot C:/path/to/publish/wwwroot
 
-# 현재 주소 / 컨테이너 상태 / 실시간 로그
+# 다른 터미널에서 현재 주소 / 컨테이너 상태 / 실시간 로그 확인
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 url
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 status
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 logs
@@ -71,9 +72,8 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 logs
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
 ```
 
-소스 수정 후에는 `start`를 다시 실행합니다. 기존 미리보기를 중지하고 다시
-게시하므로 잠시 연결이 끊기며 새 터널 주소가 발급됩니다. `-SkipPublish`는
-기존 컨테이너가 정상 실행 중이면 그대로 재사용합니다.
+소스 수정 후에는 실행 중인 터미널에서 `Ctrl+C`를 누른 뒤 `start`로 다시 게시합니다.
+새 세션은 새 터널 주소를 발급받습니다. 기존 게시 파일을 공유하려면 `-SkipPublish`를 사용하세요.
 
 ## 기기별 렌더러 선택
 

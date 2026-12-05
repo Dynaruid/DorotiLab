@@ -12,7 +12,7 @@ internal sealed class WebTunnel(string repositoryRoot, ICommandRunner runner, IU
 
         // Keep the previously served files off the network while publishing into the same directory.
         using var operation = AcquireLock(Path.Combine(helper, "cloudflared", "operation.lock"));
-        Command TunnelCommand(string action, IReadOnlyList<string> arguments, int timeout) => new("pwsh",
+        Command TunnelCommand(string action, IReadOnlyList<string> arguments, int? timeout) => new("pwsh",
             ["-NoProfile", "-File", script, action, "-CallerOwnsLock", .. arguments], repositoryRoot,
             Capture: false, TimeoutSeconds: timeout, CaptureFailureOutput: true);
 
@@ -26,7 +26,8 @@ internal sealed class WebTunnel(string repositoryRoot, ICommandRunner runner, IU
         if (launchBrowser) startArguments.Add("-OpenBrowser");
         try
         {
-            await runner.RunAsync(TunnelCommand("start", startArguments, 360), ct);
+            // The script bounds startup, then owns the preview until Ctrl+C or a container exit.
+            await runner.RunAsync(TunnelCommand("start", startArguments, null), ct);
         }
         catch (Exception error) when (error is OperationCanceledException or DeployException)
         {

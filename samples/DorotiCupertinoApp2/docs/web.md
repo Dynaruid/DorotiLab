@@ -48,8 +48,8 @@ Docker 기반 익명 HTTPS 터널로 다른 기기에서 열려면 다음을 실
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -OpenBrowser
 ```
 
-Release 게시 후 접속 주소가 출력되고 브라우저가 열립니다. 종료는
-`pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop`을 사용합니다.
+Release 게시 후 접속 주소가 출력되고 브라우저가 열립니다. 실행한 터미널에서
+`Ctrl+C`를 누르면 터널과 웹 서버가 함께 종료됩니다.
 필수 도구와 관리 명령은 [터널 안내](../../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
 
 웹 글꼴은 `web/WebFonts.cs`의 `PreloadLanguages = ["ko", "en"]` 힌트에 따라 첫 화면 전에

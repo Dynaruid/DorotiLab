@@ -153,7 +153,8 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
             ui.WriteLine(options.WebAction switch
             {
                 "tunnel" => $"After a successful publish: share {plan.WebRoot} over a Cloudflare Quick Tunnel." +
-                    (options.NoLaunch ? "" : " Open the HTTPS URL in the default browser."),
+                    (options.NoLaunch ? "" : " Open the HTTPS URL in the default browser.") +
+                    " Press Ctrl+C to stop the tunnel and web server.",
                 "build" => $"Build only: publish to {plan.WebRoot} and exit.",
                 _ => $"After a successful publish: serve {plan.WebRoot} on 127.0.0.1:{(options.Port is null or 0 ? "<automatic>" : options.Port.Value.ToString())}" +
                     (options.NoLaunch ? "." : "; open the default browser.") + " Stop the server with Ctrl+C to exit deploy-helper.",

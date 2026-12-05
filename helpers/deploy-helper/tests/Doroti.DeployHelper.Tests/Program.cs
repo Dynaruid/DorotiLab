@@ -392,7 +392,7 @@ Test("Web build only validates a publish and exits before starting a server", as
         "Build only did not report its validated publish or started a local preview.");
 });
 
-Test("The Web tunnel mounts the current validated publish", async () =>
+Test("The Web tunnel owns the current validated publish until cancellation", async () =>
 {
     var helper = Path.Combine(root, "helpers", "deploy-helper");
     Directory.CreateDirectory(Path.Combine(helper, "cloudflared"));
@@ -410,17 +410,35 @@ Test("The Web tunnel mounts the current validated publish", async () =>
         steps.Add("publish");
         WritePublish(plan with { BuildId = PublishBuildId(command) });
     };
-    runner.OnTunnel = command =>
+    var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    runner.OnTunnel = async (command, token) =>
     {
         var action = command.Arguments[3];
         steps.Add(action);
         if (action == "start")
+        {
             Require(command.Arguments.Skip(4).SequenceEqual(["-CallerOwnsLock", "-SkipPublish", "-PublishRoot", plan.WebRoot, "-Port", "5192"]),
                 "The tunnel command lost the publish root or preview settings.");
+            Require(command.TimeoutSeconds is null, "A startup timeout also limits the live preview.");
+            ready.SetResult();
+            await Task.Delay(Timeout.Infinite, token);
+        }
+        return "";
     };
-    await cli.RunAsync(options, ct);
+    using var session = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    var serving = cli.RunAsync(options, session.Token);
+    await Task.WhenAny(ready.Task, serving).WaitAsync(ct);
+    if (serving.IsCompleted)
+    {
+        await serving;
+        throw new Exception("The helper exited before the tunnel session ended.");
+    }
     Require(steps.SequenceEqual(["stop", "publish", "start"]) && plan.WebRoot.Contains("-tunnel", StringComparison.Ordinal) && server.Calls == 0,
         "The tunnel did not replace its previous preview using its own publish output.");
+    session.Cancel();
+    try { await serving; throw new Exception("Tunnel cancellation was ignored."); }
+    catch (OperationCanceledException) { }
+    Require(steps.SequenceEqual(["stop", "publish", "start", "stop"]), "Cancellation did not clean up the tunnel.");
 
     steps.Clear();
     runner.OnPublish = _ => steps.Add("publish");
@@ -589,16 +607,13 @@ sealed class FakeRunner(string sdks) : ICommandRunner
 {
     public int Publishes { get; private set; }
     public Action<Command>? OnPublish { get; set; }
-    public Action<Command>? OnTunnel { get; set; }
+    public Func<Command, CancellationToken, Task<string>>? OnTunnel { get; set; }
     public Task<string> RunAsync(Command command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (command.Arguments.Contains("--list-sdks")) return Task.FromResult(sdks);
         if (command.FileName == "pwsh" && OnTunnel is { } tunnel)
-        {
-            tunnel(command);
-            return Task.FromResult("");
-        }
+            return tunnel(command, cancellationToken);
         if (!command.Arguments.Contains("publish")) throw new Exception("Unexpected command: " + command.Display);
         Publishes++;
         OnPublish?.Invoke(command);
