@@ -34,6 +34,13 @@
       "sha256": "67d80a7d869c6983b4ecb79b26d62233473b74ffb3ca2f36267655c7274ca5a2"
     },
     {
+      "path": "samples/DorotiTestbedApp/assets/images/mae-mu-9002s2VnOAY-unsplash-1280.webp",
+      "derivedFrom": "samples/DorotiTestbedApp/assets/images/mae-mu-9002s2VnOAY-unsplash.webp",
+      "transform": "1280x1920 Lanczos resize, WebP quality 87, method 6",
+      "bytes": 136812,
+      "sha256": "aa33bb60aea04ae6d641806278147489b3e4e665881a1ba0c781a0cc7be075ce"
+    },
+    {
       "path": "reference/flutter_sample_app/lib/differential_main.dart",
       "bytes": 7415,
       "sha256": "082d6b9c970abcd5235c05df562cd2592505c74bf1bddcb107038b27298f1b81"

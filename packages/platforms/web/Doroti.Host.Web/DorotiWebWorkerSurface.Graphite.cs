@@ -7,6 +7,7 @@ namespace Doroti.Host.Web;
 
 public static partial class DorotiWebWorkerSurface
 {
+    private const int GraphiteResourceCacheBytes = 256 * 1024 * 1024;
     private static SKGraphiteContext? _graphiteContext;
     private static SKGraphiteRecorder? _graphiteRecorder;
     private static int _graphiteOwner;
@@ -41,13 +42,13 @@ public static partial class DorotiWebWorkerSurface
                     WgpuDevice = handles.GetPropertyAsInt32("device"),
                     WgpuQueue = handles.GetPropertyAsInt32("queue"),
                 },
-                new SKGraphiteContextOptions { GpuBudgetInBytes = ResourceCacheBytes }
+                new SKGraphiteContextOptions { GpuBudgetInBytes = GraphiteResourceCacheBytes }
             ) ?? throw new InvalidOperationException("Skia Dawn context creation failed.");
-        _graphiteContext.MaxBudgetedBytes = ResourceCacheBytes;
+        _graphiteContext.MaxBudgetedBytes = GraphiteResourceCacheBytes;
         _graphiteImages = new SKGraphiteImageCache();
         _graphiteRecorder =
             _graphiteContext.CreateRecorder(
-                ResourceCacheBytes,
+                GraphiteResourceCacheBytes,
                 (recorder, image, mipmapped) =>
                 {
                     _graphiteImageRequests++;

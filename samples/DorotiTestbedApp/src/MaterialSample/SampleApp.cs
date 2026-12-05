@@ -592,9 +592,14 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
                     .ToList()
         );
 
-    private static Widget ThemeImage(int i) =>
+    // The 48px padded menu item and the settings grid show at most 40 logical pixels.
+    private const double ThemeThumbnailWidth = 40;
+
+    private Widget ThemeImage(int i) =>
         Image.CreateNetwork(
             SampleConstants.ImageUrl(i),
+            width: ThemeThumbnailWidth,
+            cacheWidth: Math.Max(1, (long)Math.Ceiling(ThemeThumbnailWidth * MediaQuery.devicePixelRatioOf(context))),
             errorBuilder: (_, _, _) => new Icon(M.Icons.broken_image)
         );
 

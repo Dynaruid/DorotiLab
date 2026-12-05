@@ -18,15 +18,14 @@ internal sealed class SampleImageDemo : StatefulWidget
 internal sealed class SampleImageDemoState : State<SampleImageDemo>
 {
     private const string Url = "https://plus.unsplash.com/premium_photo-1734210255965-0a721514a34e";
-    private static readonly Lazy<Uint8List> LocalBytes = new(() =>
-    {
-        using var stream =
-            typeof(SampleImageDemo).Assembly.GetManifestResourceStream("MaterialSample.image.webp")
-            ?? throw new InvalidOperationException("Material sample image resource is missing.");
-        using var bytes = new MemoryStream();
-        stream.CopyTo(bytes);
-        return new Uint8List(bytes.ToArray());
-    });
+    private const double PreviewHeight = 240;
+    private const int PreviewAssetWidth = 1280;
+    private static readonly Lazy<MemoryImage> LocalOriginal = new(() =>
+        ReadPhoto("MaterialSample.image.webp")
+    );
+    private static readonly Lazy<MemoryImage> LocalPreview = new(() =>
+        ReadPhoto("MaterialSample.image-1280.webp")
+    );
     private bool _url,
         _cover,
         _loading;
@@ -36,8 +35,36 @@ internal sealed class SampleImageDemoState : State<SampleImageDemo>
     private M.ColorScheme? _light,
         _dark;
 
-    private IImageProvider Provider() =>
-        _url ? new NetworkImageIo(Url) : new MemoryImage(LocalBytes.Value);
+    private static MemoryImage ReadPhoto(string resource)
+    {
+        using var stream = typeof(SampleImageDemo).Assembly.GetManifestResourceStream(resource)
+            ?? throw new InvalidOperationException($"Missing photo resource {resource}.");
+        var bytes = new byte[checked((int)stream.Length)];
+        stream.ReadExactly(bytes);
+        return new MemoryImage(new ByteBuffer(bytes).asUint8List());
+    }
+
+    private IImageProvider PreviewProvider(double width, double pixelRatio)
+    {
+        // Both photos are 2:3 portraits. Cover also needs the rows outside the visible crop.
+        var widthAtCardHeight = PreviewHeight * 2 / 3;
+        var paintedWidth = _cover
+            ? Math.Max(width, widthAtCardHeight)
+            : Math.Min(width, widthAtCardHeight);
+        var originalWidth = _url ? 4000 : 3648;
+        // Adjacent layout sizes share one cache entry. Scrolling does not affect the key.
+        var pixels = (int)
+            Math.Clamp(Math.Ceiling(paintedWidth * pixelRatio / 32) * 32, 1, originalWidth);
+        if (_url)
+        {
+            return new NetworkImageIo($"{Url}?w={pixels}");
+        }
+
+        return new ResizeImage(
+            pixels <= PreviewAssetWidth ? LocalPreview.Value : LocalOriginal.Value,
+            width: pixels
+        );
+    }
 
     private void SelectSource(bool url)
     {
@@ -56,10 +83,10 @@ internal sealed class SampleImageDemoState : State<SampleImageDemo>
         });
     }
 
-    private async void RetryImage()
+    private async void RetryImage(IImageProvider provider)
     {
         var revision = _revision;
-        await Provider().evict(configuration: ImageConfiguration.empty);
+        await provider.evict(configuration: ImageConfiguration.empty);
         if (mounted && revision == _revision)
         {
             setState(() => _reload++);
@@ -78,7 +105,7 @@ internal sealed class SampleImageDemoState : State<SampleImageDemo>
         });
         try
         {
-            var provider = Provider();
+            IImageProvider provider = _url ? new NetworkImageIo(Url) : LocalOriginal.Value;
             var light = await M.ColorScheme.fromImageProvider(provider);
             var dark = await M.ColorScheme.fromImageProvider(provider, brightness: Brightness.dark);
             if (mounted && revision == _revision)
@@ -138,30 +165,13 @@ internal sealed class SampleImageDemoState : State<SampleImageDemo>
                                 color: M.Theme.of(context).colorScheme.surfaceContainerHighest,
                                 child: new SizedBox(
                                     width: double.PositiveInfinity,
-                                    height: 240,
-                                    child: new Image(
-                                        key: new Doroti.Framework.Foundation.ValueKey<int>(_reload),
-                                        image: Provider(),
-                                        fit: _cover ? BoxFit.cover : BoxFit.contain,
-                                        semanticLabel: _url
-                                            ? "Photo loaded from the Unsplash image URL"
-                                            : "Local Unsplash photo by Mae Mu",
-                                        frameBuilder: (_, child, frame, synchronous) =>
-                                            frame is not null || synchronous
-                                                ? child
-                                                : new Center(child: new Text("Loading image…")),
-                                        errorBuilder: (_, _, _) =>
-                                            new Center(
-                                                child: new Column(
-                                                    mainAxisSize: MainAxisSize.min,
-                                                    children:
-                                                    [
-                                                        new Text("Image could not be loaded."),
-                                                        new M.TextButton(
-                                                            child: new Text("Retry image"),
-                                                            onPressed: RetryImage
-                                                        ),
-                                                    ]
+                                    height: PreviewHeight,
+                                    child: new LayoutBuilder(
+                                        builder: (ctx, constraints) =>
+                                            BuildPreview(
+                                                PreviewProvider(
+                                                    constraints.maxWidth,
+                                                    MediaQuery.devicePixelRatioOf(ctx)
                                                 )
                                             )
                                     )
@@ -212,6 +222,33 @@ internal sealed class SampleImageDemoState : State<SampleImageDemo>
                     ]
                 )
             )
+        );
+
+    private Widget BuildPreview(IImageProvider provider) =>
+        new Image(
+            key: new Doroti.Framework.Foundation.ValueKey<int>(_reload),
+            image: provider,
+            fit: _cover ? BoxFit.cover : BoxFit.contain,
+            semanticLabel: _url
+                ? "Photo loaded from the Unsplash image URL"
+                : "Local Unsplash photo by Mae Mu",
+            frameBuilder: (_, child, frame, synchronous) =>
+                frame is not null || synchronous
+                    ? child
+                    : new Center(child: new Text("Loading image…")),
+            errorBuilder: (_, _, _) =>
+                new Center(
+                    child: new Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children:
+                        [
+                            new Text("Image could not be loaded."),
+                            new M.TextButton(child: new Text("Retry image"), onPressed: () =>
+                                RetryImage(provider)
+                            ),
+                        ]
+                    )
+                )
         );
 
     private static Widget Palette(BuildContext context, string title, M.ColorScheme scheme)

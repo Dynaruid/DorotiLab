@@ -13,7 +13,6 @@ namespace Doroti.Host.Web;
 [SupportedOSPlatform("browser")]
 public static partial class DorotiWebWorkerSurface
 {
-    private static int ResourceCacheBytes = 256 * 1024 * 1024;
     internal static long PictureRasterCachePixels { get; private set; } = 16L * 1024 * 1024;
     internal static long FilterSurfaceCachePixels { get; private set; } = 32L * 1024 * 1024;
     internal static int FilterCaptureAlignment { get; private set; } = 1;
@@ -27,11 +26,8 @@ public static partial class DorotiWebWorkerSurface
                 "Memory profile must be selected before renderer creation."
             );
         _mobileMemoryProfile = mobile;
-        // The 64MiB/16MiB mobile trial increased Graphite frame latency and
-        // did not bound its active native working set. Keep its established
-        // budgets until that backend has independent performance evidence.
+        // These limits cover Doroti's intermediate surfaces. Ganesh uses Skia's default GPU cache budget.
         var compact = mobile && !webgpu;
-        ResourceCacheBytes = (compact ? 64 : 256) * 1024 * 1024;
         PictureRasterCachePixels = (compact ? 4L : 16L) * 1024 * 1024;
         FilterSurfaceCachePixels = (compact ? 8L : 32L) * 1024 * 1024;
         FilterCaptureAlignment = compact ? 32 : 1;
@@ -146,7 +142,8 @@ public static partial class DorotiWebWorkerSurface
                 totalAllocatedBytes,
                 managedHeapBytes = GC.GetTotalMemory(false),
                 memoryProfile = _mobileMemoryProfile ? "mobile" : "desktop",
-                nativeCacheBudgetBytes = ResourceCacheBytes,
+                nativeCacheBudgetBytes = _context?.GetResourceCacheLimit()
+                    ?? _graphiteContext?.MaxBudgetedBytes,
                 filterCaptureAlignment = FilterCaptureAlignment,
                 graphiteContextBudgetedBytes = _graphiteContext?.CurrentBudgetedBytes,
                 graphiteContextLimitBytes = _graphiteContext?.MaxBudgetedBytes,
@@ -347,7 +344,6 @@ public static partial class DorotiWebWorkerSurface
                 ?? throw new InvalidOperationException(
                     "Doroti could not create the worker WebGL Skia context."
                 );
-            _context.SetResourceCacheLimit(ResourceCacheBytes);
             _contextGeneration = contextGeneration;
         }
         var size = new SKSizeI(width, height);
