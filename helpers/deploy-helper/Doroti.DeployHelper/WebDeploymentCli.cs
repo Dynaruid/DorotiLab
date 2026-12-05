@@ -10,7 +10,7 @@ public sealed record WebSdk(string Version, string Directory, int Major)
 }
 
 public sealed record WebPublishPlan(Command Command, string WebRoot, string Sdk, int DotnetVersion,
-    string Mode, string Configuration, string ExecutionMode, string BuildId);
+    string Mode, string Configuration, string ExecutionMode, string BuildId, bool InterpretWidgetTree);
 
 public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runner, IUserInterface ui, IWebPreviewServer server)
 {
@@ -44,6 +44,10 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         var configuration = options.Configuration ?? "Release";
         var mode = options.Mode ?? (configuration == "Release" ? "MonoAot" : "Mono");
         var execution = options.WebExecutionMode ?? "threaded";
+        // A shared tunnel can be opened on Safari, whose worker stack is too
+        // small for the recursive AOT widget mount. Local AOT comparisons
+        // still include the widget assemblies.
+        var interpretWidgetTree = options.WebAction == "tunnel" && mode == "MonoAot";
         var buildId = Guid.NewGuid().ToString("N");
         var artifacts = Path.Combine(RepositoryRoot, "Doroti", "artifacts",
             $"{app.ArtifactSlug}-web-{(mode == "MonoAot" ? "aot" : "mono")}-net{options.DotnetVersion}-{configuration.ToLowerInvariant()}-{execution}" +
@@ -59,15 +63,13 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
             // keeps their runtime profiles and the final validator in one generation.
             $"-p:DorotiWebBuildId={buildId}",
             $"-p:RunAOTCompilation={(mode == "MonoAot" ? "true" : "false")}",
-            // Desktop preview includes widget/rendering/runtime assemblies in AOT.
-            // Sample defaults can otherwise opt those assemblies into interpretation.
-            "-p:DorotiWebInterpretWidgetTree=false",
+            $"-p:DorotiWebInterpretWidgetTree={(interpretWidgetTree ? "true" : "false")}",
         };
         if (options.DotnetVersion == 11) arguments.Add("-p:DorotiWebQualificationProbe=true");
         ui.WriteLine($"\nSDK {sdk.Version} / net{options.DotnetVersion}.0 / {mode} / {configuration} / {execution}\nPublished files: {publish}");
         if (options.DotnetVersion == 11) ui.WriteLine(".NET 11 Web is a local qualification preview; product support remains gated.");
         return new(Command.DotnetBuild(dotnet, arguments, RepositoryRoot, sdk.VersionDirectory),
-            Path.Combine(publish, "wwwroot"), sdk.Version, options.DotnetVersion, mode, configuration, execution, buildId);
+            Path.Combine(publish, "wwwroot"), sdk.Version, options.DotnetVersion, mode, configuration, execution, buildId, interpretWidgetTree);
     }
 
     private async Task SelectBuildOptionsAsync(Options options, CancellationToken ct)
@@ -112,7 +114,7 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
             profile.TryGetProperty("provenance", out var provenance) &&
             Text(provenance, "sdk") == plan.Sdk && Text(provenance, "targetFramework") == $"net{plan.DotnetVersion}.0" &&
             Text(provenance, "configuration") == plan.Configuration && Text(provenance, "aot") == (plan.Mode == "MonoAot" ? "true" : "false") &&
-            Text(provenance, "interpretWidgetTree") == "false";
+            Text(provenance, "interpretWidgetTree") == (plan.InterpretWidgetTree ? "true" : "false");
         if (plan.ExecutionMode == "auto")
             valid = valid && profile.TryGetProperty("variants", out var variants) && variants.ValueKind == JsonValueKind.Object &&
                 variants.TryGetProperty("threaded", out _) && variants.TryGetProperty("compatible", out _);

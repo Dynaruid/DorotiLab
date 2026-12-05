@@ -224,8 +224,8 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo
 
 Enter accepts the marked .NET 10 / Release / AOT / threaded defaults. `-Mode Mono`
 explicitly selects non-AOT; `Ctrl+C` stops the server and helper together. The helper
-includes widget/rendering/runtime assemblies in AOT (`DorotiWebInterpretWidgetTree=false`);
-direct sample publishes can retain their separate Safari mixed-AOT settings.
+includes the widget, rendering and runtime assemblies in AOT for `localhost` and
+`build`. AOT tunnel publishes use `DorotiWebInterpretWidgetTree=true` for Safari.
 
 The shared Web build interprets `SkiaSharp.dll` for .NET 10 Mono WASM AOT
 publishes on Windows hosts to avoid a Mono cross-compiler assertion.
@@ -250,8 +250,8 @@ new FilePickerActivation(options: options,
 
 ## Safari and memory configuration
 
-Sample2 defaults `DorotiWebInterpretWidgetTree=true`. Safari's Worker
-stack overflows during its deep recursive Cupertino widget mount under full AOT.
+Sample2 and Testbed default to `DorotiWebInterpretWidgetTree=true`. Deep
+recursive widget mounts under full AOT can exhaust Safari's worker call stack.
 This opt-in interprets `Doroti.Framework.Widgets`, `Doroti.Framework.Rendering`
 and `Doroti.Runtime` (including Dart async continuations). It trades
 some widget/layout execution speed for a smaller native call stack; it does not

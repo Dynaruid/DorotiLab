@@ -445,8 +445,9 @@ non-AOT 비교 버전은 다른 터미널에서 다음과 같이 실행하고 �
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -DotnetVersion 10 -Configuration Release -Mode Mono -WebExecutionMode threaded -Port 5209
 ```
 
-helper는 위젯·렌더링·런타임 어셈블리를 AOT에 포함하며, SDK 직접 게시에서 사용하는
-샘플의 Safari mixed-AOT 설정과 구분합니다. AOT는 게시 시간이 늘고 배포 파일이 커집니다. CoreCLR NativeAOT와는
+helper의 `localhost`와 `build`는 위젯·렌더링·런타임 어셈블리도 AOT에 포함합니다.
+터널과 SDK 직접 게시에서는 Safari의 Worker 스택 안에서 Material 첫 화면을 구성할 수 있도록
+이 세 어셈블리를 인터프리터로 실행합니다. AOT는 게시 시간이 늘고 배포 파일이 커집니다. CoreCLR NativeAOT와는
 다르며 일부 메서드는 인터프리터 경로를 사용합니다. Debug 개발 프로필은 비-AOT로 유지합니다.
 
 ## 화면과 렌더러 설정

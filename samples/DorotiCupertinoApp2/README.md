@@ -401,8 +401,8 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -Port 
 
 브라우저가 자동으로 열리며 `http://127.0.0.1:5089`에 직접 접속할 수도 있습니다.
 서버는 WASM threads에 필요한 COOP/COEP 헤더를 제공합니다. `Ctrl+C`로 서버와 helper를 함께 종료합니다.
-non-AOT 비교는 `-Mode Mono`로 명시합니다. helper는 위젯·렌더링·런타임도 AOT에 포함하며
-SDK 직접 게시의 Safari mixed-AOT 설정과 구분합니다.
+non-AOT 비교는 `-Mode Mono`로 명시합니다. 로컬 미리보기는 위젯·렌더링·런타임 어셈블리도 AOT에 포함합니다.
+터널과 SDK 직접 게시에서는 Safari용 mixed-AOT 설정을 사용합니다.
 일반 `dotnet run -c Release`는 AOT 게시물을 사용하지 않습니다.
 
 스플래시는 [web/src/doroti_bootstrap.ts](web/src/doroti_bootstrap.ts)의 `startDoroti({ splash: true, ... })`에서 설정합니다.

@@ -13,6 +13,7 @@
     <DorotiNativeEntryKind>Managed-Main</DorotiNativeEntryKind>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <WasmBuildNative>true</WasmBuildNative>
+    <DorotiWebInterpretWidgetTree Condition="'$(DorotiWebInterpretWidgetTree)' == ''">true</DorotiWebInterpretWidgetTree>
     <WasmEnableThreads Condition="'$(WasmEnableThreads)' == ''">true</WasmEnableThreads>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefineConstants>$(DefineConstants);DOROTI_BROWSER</DefineConstants>

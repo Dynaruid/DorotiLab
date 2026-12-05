@@ -11,8 +11,8 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2
 
 빌드 메뉴에서 Enter로 .NET 10 / Release / AOT / threaded를 선택합니다. 첫 AOT 게시에는 시간이 더 걸립니다.
 helper가 브라우저와 게시본 서버를 열고 `Ctrl+C`로 서버와 helper를 함께 종료합니다.
-non-AOT 비교는 `-Mode Mono`로 명시합니다. helper는 위젯·렌더링·런타임 어셈블리도 AOT에 포함하며,
-SDK 직접 게시의 Safari mixed-AOT 설정과 구분합니다.
+non-AOT 비교는 `-Mode Mono`로 명시합니다. 로컬 미리보기는 위젯·렌더링·런타임 어셈블리도 AOT에 포함합니다.
+터널과 SDK 직접 게시에서는 Safari용 mixed-AOT 설정을 사용합니다.
 
 ## WASM AOT 비교 실행
 

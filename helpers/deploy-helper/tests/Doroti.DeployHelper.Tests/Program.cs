@@ -397,13 +397,15 @@ Test("The Web tunnel owns the current validated publish until cancellation", asy
     var helper = Path.Combine(root, "helpers", "deploy-helper");
     Directory.CreateDirectory(Path.Combine(helper, "cloudflared"));
     File.WriteAllText(Path.Combine(helper, "deploy-tunnel.ps1"), "# Command fixture");
-    var options = WebOptions(mode: "Mono");
+    var options = WebOptions(mode: "MonoAot");
+    options.App = "Testbed";
     options.WebAction = "tunnel";
     options.Port = 5192;
     var runner = new FakeRunner(sdkOutput);
     var server = new FakeServer();
     var cli = new WebDeploymentCli(root, runner, new TestUi(), server);
-    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(options, SampleApp.All.Single(app => app.Key == options.App), dotnet, ct);
+    Require(plan.Command.Arguments.Contains("-p:DorotiWebInterpretWidgetTree=true"), "Tunnel AOT can overflow the Safari worker stack.");
     var steps = new List<string>();
     runner.OnPublish = command =>
     {
@@ -449,6 +451,16 @@ Test("The Web tunnel owns the current validated publish until cancellation", asy
     }
     catch (DeployException) { }
     Require(steps.SequenceEqual(["stop", "publish"]), "The tunnel started with a stale publish.");
+
+    steps.Clear();
+    runner.OnPublish = command =>
+    {
+        steps.Add("publish");
+        WritePublish(plan with { BuildId = PublishBuildId(command), InterpretWidgetTree = false });
+    };
+    try { await cli.RunAsync(options, ct); throw new Exception("The tunnel accepted the desktop AOT profile."); }
+    catch (DeployException) { }
+    Require(steps.SequenceEqual(["stop", "publish"]), "The tunnel served a mismatched widget AOT profile.");
 });
 
 Test("Publish failure never serves an older output", async () =>
@@ -599,7 +611,7 @@ void WritePublish(WebPublishPlan plan)
     {
         schemaVersion = 1, buildId = plan.BuildId, threads = plan.ExecutionMode == "threaded", runtimeContract = $"mono-{plan.DotnetVersion}",
         provenance = new { sdk = plan.Sdk, targetFramework = $"net{plan.DotnetVersion}.0", configuration = plan.Configuration,
-            aot = plan.Mode == "MonoAot" ? "true" : "false", interpretWidgetTree = "false" },
+            aot = plan.Mode == "MonoAot" ? "true" : "false", interpretWidgetTree = plan.InterpretWidgetTree ? "true" : "false" },
     }));
 }
 

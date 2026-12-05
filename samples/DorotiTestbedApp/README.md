@@ -452,8 +452,9 @@ For a non-AOT baseline, run this in another terminal and compare the same scene 
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -DotnetVersion 10 -Configuration Release -Mode Mono -WebExecutionMode threaded -Port 5209
 ```
 
-The helper includes widget/rendering/runtime assemblies in AOT; direct SDK sample
-publishes can retain their separate Safari mixed-AOT settings. AOT increases publish
+The helper includes the widget, rendering and runtime assemblies in AOT for
+`localhost` and `build`. Tunnel and direct SDK publishes interpret these three
+assemblies so the Material sample can mount within Safari's worker stack. AOT increases publish
 time and deployment size. This is Mono WASM AOT;
 some methods still use interpreter paths. Debug development remains non-AOT.
 

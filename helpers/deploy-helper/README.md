@@ -119,8 +119,9 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 | `-List` / `-DryRun` / `-Help` | 앱·SDK 목록 / 게시·서버 계획 확인 / 도움말 |
 | `-DotnetPath <경로>` | 사용할 dotnet 실행 파일 |
 
-이 helper는 `DorotiWebInterpretWidgetTree=false`를 지정해 MonoAot에서 위젯·렌더링·런타임
-어셈블리를 AOT에 포함합니다. 샘플의 Safari용 부분 해석 기본값과 구분해 데스크톱에서 비교합니다.
+MonoAot 터널 게시에서는 Safari의 Worker 스택에 맞춰 위젯·렌더링·런타임 어셈블리를
+인터프리터로 실행합니다(`DorotiWebInterpretWidgetTree=true`). 데스크톱 성능 비교용
+`localhost`와 `build` 게시에서는 이 세 어셈블리도 AOT로 컴파일합니다.
 .NET 11 선택은 로컬 확인용으로 `DorotiWebQualificationProbe=true`를 전달하며,
 기존 제품 빌드의 net11 지원 차단은 유지합니다.
 
