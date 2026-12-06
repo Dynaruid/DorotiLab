@@ -64,8 +64,8 @@ public sealed class AndroidDeploymentCli(string repositoryRoot, ICommandRunner r
         var mode = options.Mode ?? (options.DotnetVersion == 11 ? "CoreClrR2R" : configuration == "Release" ? "MonoAot" : "Mono");
         var cwd = options.DotnetVersion == 10 ? Path.Combine(RepositoryRoot, "Doroti") : Path.Combine(RepositoryRoot, "samples/DorotiCupertinoApp2/android/sdk/net11");
         var sdk = (await runner.RunAsync(new(dotnet, ["--version"], cwd), ct)).Trim();
-        if (!Version.TryParse(sdk, out var version) || version.Major != options.DotnetVersion)
-            throw new DeployException($"Expected a stable .NET {options.DotnetVersion} SDK, but {cwd}/global.json selected {sdk}.");
+        if (!Version.TryParse(sdk, out var version) || version.Major < options.DotnetVersion || version.Major > 11)
+            throw new DeployException($"The SDK selected by {cwd}/global.json ({sdk}) cannot build the .NET {options.DotnetVersion} Android profile. Use a compatible stable SDK and Android workload.");
         var artifactMode = mode switch { "MonoAot" => "aot", "CoreClrJit" => "jit", "CoreClrR2R" => "r2r", _ => "mono" };
         // Keep Windows aapt2 resource paths short while isolating every variant.
         var artifacts = Path.Combine(RepositoryRoot, "Doroti/artifacts",

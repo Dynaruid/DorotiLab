@@ -160,7 +160,8 @@ public sealed class Options
           --app Sample2|Testbed|Carousel|Demo  Omit to select the sample interactively.
           --target auto|device|simulator|emulator  Default: combined targets; simulator is iOS, emulator is Android.
           --device ID, --serial ID          iOS UDID/CoreDevice ID or exact adb serial.
-          --dotnet-version 10|11           App build SDK. Default: 11 for iOS, 10 elsewhere.
+          --dotnet-version 10|11           App target framework. Default: 11 for iOS, 10 elsewhere.
+                                          Web .NET 10 uses SDK 10 with wasm-tools or SDK 11 with wasm-tools-net10.
           --mode MODE                     iOS: CoreClr|NativeAot with .NET 11, Mono|NativeAot with .NET 10.
                                           iOS defaults: device Release NativeAot, other builds CoreClr (.NET 11) or Mono (.NET 10).
                                           Android: Mono|MonoAot|CoreClrJit|CoreClrR2R.

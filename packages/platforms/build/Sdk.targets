@@ -251,7 +251,9 @@
   <Target Name="DorotiApplyIosCompilationProfileToRestore" BeforeTargets="_FilterRestoreGraphProjectInputItems" Condition="'$(DorotiTarget)' == 'iOS'">
     <PropertyGroup>
       <_GenerateRestoreGraphProjectEntryInputProperties>$(_GenerateRestoreGraphProjectEntryInputProperties);DorotiIosTargetFramework=$(DorotiIosTargetFramework);DorotiIosMauiVersion=$(DorotiIosMauiVersion);DorotiHostTargetFrameworks=$(DorotiHostTargetFrameworks)</_GenerateRestoreGraphProjectEntryInputProperties>
-      <_GenerateRestoreGraphProjectEntryInputProperties Condition="'$(DorotiCompilationMode)' == 'NativeAot'">$(_GenerateRestoreGraphProjectEntryInputProperties);DorotiCompilationMode=$(DorotiCompilationMode);RuntimeIdentifier=$(RuntimeIdentifier);ArtifactsPath=$(ArtifactsPath)</_GenerateRestoreGraphProjectEntryInputProperties>
+      <!-- Restore the MAUI host into the same RID-specific obj directory used by the build. -->
+      <_GenerateRestoreGraphProjectEntryInputProperties Condition="'$(DorotiIosDevelopment)' != 'true' and '$(RuntimeIdentifier)' != ''">$(_GenerateRestoreGraphProjectEntryInputProperties);RuntimeIdentifier=$(RuntimeIdentifier)</_GenerateRestoreGraphProjectEntryInputProperties>
+      <_GenerateRestoreGraphProjectEntryInputProperties Condition="'$(DorotiCompilationMode)' == 'NativeAot'">$(_GenerateRestoreGraphProjectEntryInputProperties);DorotiCompilationMode=$(DorotiCompilationMode);ArtifactsPath=$(ArtifactsPath)</_GenerateRestoreGraphProjectEntryInputProperties>
     </PropertyGroup>
   </Target>
   <ItemGroup Condition="'$(DorotiCompilationMode)' == 'NativeAot' and '$(DorotiTarget)' == 'iOS'">

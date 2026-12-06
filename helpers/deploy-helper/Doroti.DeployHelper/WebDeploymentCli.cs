@@ -27,17 +27,20 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
     {
         options.ValidateForPlatform("web");
         var sdks = ParseSdks(await runner.RunAsync(new(dotnet, ["--list-sdks"], RepositoryRoot), ct));
+        var sdkForNet11 = sdks.FirstOrDefault(sdk => sdk.Major == 11);
+        var sdkForNet10 = sdks.FirstOrDefault(sdk => sdk.Major == 10) ?? sdkForNet11;
+        var available = new List<(int FrameworkVersion, WebSdk Sdk)>();
+        if (sdkForNet10 is not null) available.Add((10, sdkForNet10));
+        if (sdkForNet11 is not null) available.Add((11, sdkForNet11));
         if (ui.IsInteractive && !options.DotnetVersionSpecified)
         {
-            var available = sdks.GroupBy(sdk => sdk.Major).Select(group => group.First()).OrderBy(sdk => sdk.Major).ToArray();
-            var defaultSdk = Array.FindIndex(available, sdk => sdk.Major == 10);
-            var selected = await new Selector(ui).SelectAsync("Web .NET version", available,
-                sdk => $".NET {sdk.Major} / SDK {sdk.Version}" + (sdk.Major == 11 ? " (qualification preview)" : ""),
-                "--dotnet-version / -DotnetVersion", ct, defaultIndex: defaultSdk >= 0 ? defaultSdk : null);
-            options.DotnetVersion = selected.Major;
+            var selected = await new Selector(ui).SelectAsync("Web .NET target framework", available,
+                choice => $".NET {choice.FrameworkVersion} / SDK {choice.Sdk.Version}" + (choice.FrameworkVersion == 11 ? " (qualification preview)" : ""),
+                "--dotnet-version / -DotnetVersion", ct, defaultIndex: available.Count == 0 ? null : 0);
+            options.DotnetVersion = selected.FrameworkVersion;
         }
-        var sdk = sdks.FirstOrDefault(sdk => sdk.Major == options.DotnetVersion)
-                  ?? throw new DeployException($"A stable .NET {options.DotnetVersion} SDK is required. Install it with its wasm-tools workload, or select another --dotnet-version.");
+        var sdk = available.SingleOrDefault(choice => choice.FrameworkVersion == options.DotnetVersion).Sdk
+                  ?? throw new DeployException($"No compatible stable SDK is installed for net{options.DotnetVersion}.0 Web builds.");
         if (!File.Exists(sdk.EntryPoint)) throw new DeployException($"SDK entry point not found: {sdk.EntryPoint}");
         await SelectBuildOptionsAsync(options, ct);
         options.ValidateForPlatform("web");

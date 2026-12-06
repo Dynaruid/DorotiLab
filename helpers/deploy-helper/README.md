@@ -6,7 +6,7 @@ iOS·Android에 설치하고 실행하거나, Web에 게시하거나, Windows Na
 [Doroti.DeployHelper](Doroti.DeployHelper/Doroti.DeployHelper.csproj)는 외부 NuGet 패키지가 없는
 .NET 11 콘솔 CLI입니다. Web 로컬 미리보기는 .NET SDK의 ASP.NET Core 공유 런타임을 사용하며,
 공개 HTTPS 터널은 Docker Compose로 실행합니다. CLI의 SDK는 [global.json](global.json)이 선택하며,
-앱 빌드 SDK는 플랫폼과 `-DotnetVersion`으로 결정합니다.
+`-DotnetVersion`으로 앱의 대상 .NET 버전을 선택합니다. 플랫폼과 대상에 맞는 SDK로 빌드합니다.
 
 ```text
 helpers/deploy-helper/
@@ -67,14 +67,15 @@ Web 배포는 `dotnet publish`로 `wwwroot`를 생성하고 런타임 프로필�
 게시 전에 **로컬 미리보기**, **공개 HTTPS 터널**, **게시만 수행** 중에서 선택합니다.
 Web 실행 확인의 기본·권장 프로필은 **Release / Mono WASM AOT**입니다.
 첫 AOT 게시에는 시간이 더 걸리고 WASM 파일이 커질 수 있으며, 빠른 non-AOT 비교는 `-Mode Mono`로 명시합니다.
-터미널에서는 **앱 → 배포 방식 → .NET 버전 → 게시 구성 → AOT 여부 → 실행 모드**를 번호로 선택합니다.
-명령 옵션으로 지정한 항목은 다시 묻지 않으며, SDK는 설치된 .NET 10·11 중에서 선택합니다.
+터미널에서는 **앱 → 배포 방식 → 대상 .NET 버전 → 게시 구성 → AOT 여부 → 실행 모드**를 번호로 선택합니다.
+명령 옵션으로 지정한 항목은 다시 묻지 않습니다.
 Debug 게시에는 non-AOT만, AOT를 미리 지정한 경우에는 Release만 표시합니다.
 Web 메뉴에는 `(default)`를 표시하며 **Enter로 로컬 미리보기 / .NET 10 / Release / AOT / threaded 기본값을 선택**합니다.
 선택지가 하나면 자동 사용하며, `q`·입력 종료 또는 `Ctrl+C`로 취소합니다.
 입력을 리디렉션한 비대화형 실행에서는 생략한 옵션에
 **로컬 미리보기 / .NET 10 / Release / Mono WASM AOT / threaded** 기본값을 사용합니다.
-선택한 SDK의 `wasm-tools` workload가 필요합니다.
+기본 `net10.0` 대상은 .NET 10 SDK의 `wasm-tools` 워크로드를 사용합니다. SDK 11만 설치된 환경에서는
+SDK 11의 `wasm-tools-net10` 워크로드를 사용합니다. `net11.0` 대상에는 SDK 11의 `wasm-tools`가 필요합니다.
 
 2026-11-16 사용자가 Release AOT와 non-AOT(Mono)를 직접 비교해 AOT가 훨씬 부드럽고
 빌드는 더 오래 걸린다고 확인했습니다. 이 기본값의 근거로 정성적인 사용자 확인을 기록합니다.
@@ -110,7 +111,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 | --- | --- |
 | `-App Sample2\|Testbed\|Carousel\|Demo` | 생략하면 앱 선택 |
 | `-WebAction localhost\|tunnel\|build` | 로컬 미리보기, Cloudflare Quick Tunnel, 게시만 수행. Enter 기본값은 `localhost` |
-| `-DotnetVersion 10\|11` | 설치된 SDK에서 메뉴 선택; Enter 기본값은 `10`, 해당 major의 최신 stable SDK 사용 |
+| `-DotnetVersion 10\|11` | 대상 .NET 버전. Enter 기본값은 `10`. 호환되는 정식 SDK를 선택해 빌드 |
 | `-Mode MonoAot\|Mono` | Release 메뉴의 Enter 기본값은 `MonoAot`; `Mono`는 AOT를 끈 비교용 게시본 |
 | `-Configuration Release\|Debug` | 메뉴의 Enter 기본값은 `Release`; Debug는 `Mono` 게시만 허용 |
 | `-WebExecutionMode threaded\|compatible\|auto` | 메뉴의 Enter 기본값은 `threaded`; auto는 두 variant를 모두 게시 |
@@ -168,7 +169,7 @@ try {
 ## Android
 
 Windows·macOS·Linux에서 사용할 수 있습니다. 앱 빌드에 선택한 .NET SDK와 Android/MAUI 워크로드,
-Android SDK와 JDK 17이 필요합니다. 앱 빌드 기본값은 `Doroti/global.json`이 선택하는 .NET 10입니다.
+Android SDK와 JDK 17이 필요합니다. 기본 대상은 `net10.0-android`입니다. `Doroti/global.json`은 SDK 10을 우선 선택하고, SDK 10이 없으면 SDK 11을 선택할 수 있습니다.
 PowerShell 진입점에는 PowerShell 7이 필요하고, 네이티브 바인딩은 프로젝트의 Gradle wrapper로 빌드합니다.
 CLI는 Python 없이 명령의 시간 제한과 취소를 처리합니다.
 
@@ -204,14 +205,14 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 | `-App Sample2\|Testbed\|Carousel\|Demo` | 생략 시 앱 선택 |
 | `-Target auto\|device\|emulator` | 기본 `auto`; 실기기와 실행 중인 에뮬레이터 목록 |
 | `-Device <serial>` / `-Serial <serial>` | `adb devices -l`의 정확한 시리얼 |
-| `-DotnetVersion 10\|11` | 기본 `10`; 저장소의 `global.json`을 수정하지 않고 앱 SDK 선택 |
+| `-DotnetVersion 10\|11` | 대상 .NET 버전. 기본값은 `10` |
 | `-Configuration Debug\|Release` | 기본 `Release` |
 | `-Mode Mono\|MonoAot\|CoreClrJit\|CoreClrR2R` | 아래 런타임 표 참고 |
 | `-Extra 'KEY=VALUE'` | 문자열 Intent extra 전달; 해당 앱이 처리하는 키 사용 |
 | `-AdbPath <경로>` / `-DotnetPath <경로>` | 별도 설치한 실행 파일 |
 | `-List` / `-DryRun` / `-NoLaunch` / `-Help` | 목록 / 명령 확인 / 실행 생략 / 도움말 |
 
-| 모드 | 런타임 / 사전 컴파일 설정 | SDK |
+| 모드 | 런타임 / 사전 컴파일 설정 | 대상 .NET 버전 |
 | --- | --- | --- |
 | `Mono` | Mono JIT; Mono AOT와 R2R 비활성화 | .NET 10 |
 | `MonoAot` | Mono, `RunAOTCompilation=true`, `AndroidEnableProfiledAot=true`; Release 전용 | .NET 10 |
@@ -380,8 +381,8 @@ dotnet run --project Doroti.DeployHelper -c Release -- --platform ios --app Test
 PowerShell 진입점은 helper 폴더의 .NET 11 SDK로 CLI를 빌드·실행합니다. `-DotnetPath`는 앱 빌드에 사용할
 별도 dotnet 실행 파일을 지정합니다. `-List`와 `-DryRun`은 CLI 실행과 기기 조회만 수행합니다.
 
-iOS 앱 빌드는 각 샘플의 `ios/global.json`에서 .NET 11을 선택합니다. `-DotnetVersion 10`을 지정하면
-`Doroti/global.json`의 SDK에서 `net10.0-ios`와 MAUI `10.0.110`을 사용합니다. iOS 플랫폼 버전은 선택된 워크로드의 기본값을 따릅니다.
+iOS 앱 빌드는 각 샘플의 `ios/global.json`에서 .NET 11을 선택합니다. `-DotnetVersion 10`을 지정한 호환 빌드에는
+.NET 10 SDK가 필요하며, `net10.0-ios`와 MAUI `10.0.110`을 사용합니다. iOS 플랫폼 버전은 선택된 워크로드의 기본값을 따릅니다.
 Xcode 버전 검사는 기본적으로 활성화되어 있습니다. [Xcode 요구 사항](https://learn.microsoft.com/en-us/dotnet/ios/troubleshooting/xcode-requirement)
 
 실기기 Release NativeAOT는 `dotnet publish`를 사용합니다. **Debug**와 **시뮬레이터**는 .NET 11 CoreCLR로

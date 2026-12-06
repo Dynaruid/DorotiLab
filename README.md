@@ -45,11 +45,11 @@ Web auto selection prefers WebGL2 on desktop/iOS and WebGPU on Android, with ini
 The sample application is the starting point for exploring Doroti. Prepare these dependencies on the build host:
 
 - **Windows, macOS, and Linux:** Install [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6) to run the repository scripts.
-- **.NET SDK.** Install .NET 11.0.100 or a compatible patch for the deploy helper and iOS. .NET 10 builds use the 10.0.400 feature band.
+- **.NET SDK.** .NET 11.0.100 or a compatible patch can build the managed solution and is the default SDK for the deploy helper and iOS.
 - **Platform tools:** The default Windows runner needs the Windows C++ build tools in the [platform prerequisites](Doroti/README.md#platform-prerequisites). See that guide for workloads and native tools for other targets.
 - **Custom WGSL effects:** Apps declaring `DorotiGpuEffect` inputs need the optional [WGSL compiler](tools/Doroti.Wgsl/README.md). The current Testbed does not declare these inputs.
 
-Clone the repository and run the sample from its root:
+After cloning, run `dotnet build ./Doroti/Doroti.Editor.slnx` from the repository root to build the managed solution. Run the Windows sample from the same directory.
 
 ```powershell
 git clone https://github.com/Dynaruid/DorotiLab.git
@@ -70,7 +70,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Testbed
 ```
 
 For Web runtime checks, use the [publish and preview helper](helpers/deploy-helper/README.md#web).
-Accept the marked defaults with Enter for .NET 10 / Release / Mono WASM AOT / threaded:
+Accept the marked defaults with Enter to target .NET 10 with Release / Mono WASM AOT / threaded. With SDK 11, install the `wasm-tools-net10` workload.
 
 ```powershell
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed

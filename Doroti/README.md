@@ -28,15 +28,15 @@ See the [platform implementation table](../README.md#platforms) for the host and
 ### Shared tools and SDK selection
 
 - Install [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6) on Windows, macOS, or Linux to run repository scripts such as `eng/doroti.ps1`. Start the commands below in PowerShell at the **repository root, `DorotiLab`**.
-- **.NET 10 builds.** Use a compatible 10.0.400 feature-band SDK. The deploy helper selects this SDK for .NET 10 builds from [Doroti/global.json](global.json).
-- **iOS and the deploy helper.** Use .NET SDK 11.0.100 or a compatible stable patch. The sample `ios/global.json` files and the deploy helper pin this feature band. [Deploy helper](../helpers/deploy-helper/README.md#ios)
-- Restore the platform workloads and NuGet packages for the selected SDK. The .NET 10 paths use the project-pinned 10.0.11 runtime packs, restored as needed for each target.
+- **Managed builds, iOS, and the deploy helper.** Use .NET SDK 11.0.100 or a compatible stable patch. The repository root, sample `ios/global.json` files, and deploy helper select this feature band.
+- **Builds started under `Doroti/`.** [Doroti/global.json](global.json) prefers a compatible SDK 10.0.400 or later in the .NET 10 series and can select SDK 11 when SDK 10 is unavailable.
+- Restore NuGet packages and the workloads for the selected SDK and target. The managed solution builds with the SDK and NuGet restore alone.
 
 `dotnet` searches upward from the **current working directory** for `global.json`. Pointing `--project` at an iOS project does not change SDK selection. Run direct iOS commands from `samples/DorotiTestbedApp/ios`, and other platform commands from the repository root. The workspace CLI's `build/run/publish -App ./samples/DorotiTestbedApp -Platform ios` uses the iOS directory automatically.
 
 The iOS default is `net11.0-ios` with MAUI `11.0.10`. The sample workspace `ios` aliases select the Apple Silicon simulator
 (`iossimulator-arm64`). Debug and simulator builds use CoreCLR. The deploy helper uses NativeAOT for device Release and supports
-`-DotnetVersion 10` for iOS compatibility builds.
+`-DotnetVersion 10` for iOS compatibility builds with SDK 10.
 
 Use Xcode 27.2 and .NET 11 workload set `11.0.100.1`. [Official iOS workload release](https://github.com/dotnet/macios/releases/tag/dotnet-11.0.1xx-xcode27.2.11039)
 
@@ -50,16 +50,18 @@ Prepare the tools for the selected platform. Workload names identify .NET instal
 | Windows MAUI (optional) / `win-x64` | Windows x64 | 10 / `maui-windows` | Windows SDK and MAUI Windows build tools. Select the declared `-Platform windows-maui` sample alias. |
 | macOS AppKit / `osx-arm64` | Apple Silicon Mac | 10 / `macos` | **macOS 14 or later**, a full Xcode installation compatible with the workload, and Metal support. Xcode also builds the app-owned Swift/Objective-C binding. |
 | Mac Catalyst / `maccatalyst-arm64` | Apple Silicon Mac | 10 / `maui-maccatalyst` | A full Xcode installation compatible with the workload, the Mac Catalyst SDK, and Metal support. This is a separate runner from AppKit. |
-| Android / `android-arm64`, `android-x64` | Windows or macOS | 10 / `maui-android` | Android SDK Platforms, Build Tools, Platform Tools (`adb`), and **OpenJDK 17–21**. Install the SDK required by the .NET workload plus **API 34** for the native bridge. Use an Android 7.0/API 24 or later device or an emulator with the matching ABI and Vulkan 1.2 support. |
+| Android / `android-arm64`, `android-x64` | Windows or macOS | 10 or 11 / `maui-android` | Android SDK Platforms, Build Tools, Platform Tools (`adb`), and **OpenJDK 17–21**. Install the SDK required by the .NET workload plus **API 34** for the native bridge. Use an Android 7.0/API 24 or later device or an emulator with the matching ABI and Vulkan 1.2 support. |
 | iOS / `ios-arm64`, `iossimulator-arm64`, `iossimulator-x64` | macOS + Xcode | 11 / `maui-ios` | A full Xcode installation compatible with the workload and the iOS SDK. Simulators need the matching Simulator runtime; devices need **iOS 15 or later**, a signing certificate, and a provisioning profile. Release NativeAOT targets `ios-arm64`. |
 | Linux Qt / `linux-x64` | Linux x64 | 10 / no separate MAUI workload | Default Quick: **Qt 6.6 or later** Core/Gui/Widgets/Quick/Qml/QuickControls2 and runtime QML modules. Testbed WebView additionally requires **Qt 6.8 or later** WebEngineQuick/WebChannel. Also **CMake 3.24 or later**, a C/C++20 compiler, `pkg-config`, Wayland client development files, `wayland-scanner`, Vulkan headers, and fontconfig. Runtime requires `wayland` or `xcb` QPA and Vulkan 1.2. See the [native host guide](../packages/platforms/qt/native/README.md) for comparison backends. |
-| Web / `browser-wasm` | Windows, macOS, or Linux | 10 / `wasm-tools` | Android prefers WebGPU when available; other platforms use WebGL2. The Testbed's main-owned runtime also requires WASM threads and COOP/COEP isolation. Explicit `worker-direct-webgpu` requires a hardware WebGPU adapter. |
+| Web / `browser-wasm` | Windows, macOS, or Linux | 10 / `wasm-tools` or 11 / `wasm-tools-net10` for the default `net10.0` target | Android prefers WebGPU when available; other platforms use WebGL2. The Testbed's main-owned runtime also requires WASM threads and COOP/COEP isolation. Explicit `worker-direct-webgpu` requires a hardware WebGPU adapter. |
 
 Windows App SDK 2.4 is restored through NuGet and deployed with the target; a separate machine-wide Windows App Runtime installation is not required. The Android native bridge uses the repository's Gradle 8.10.2 wrapper and AGP 8.6.1. Set `JAVA_HOME` to a supported JDK and add `adb` to `PATH`. On Apple hosts, check the selected Xcode with `xcode-select -p` and `xcodebuild -version`.
 
 Linux also accepts software Vulkan devices such as llvmpipe when they satisfy the API requirements. Web runners restore `Microsoft.TypeScript.MSBuild` 7.0.1; application builds do not require Node, npm, or Bun.
 
 ### Check installations and restore workloads
+
+Build the managed solution with `dotnet build ./Doroti/Doroti.Editor.slnx`. Use `Doroti.Product.slnx` to work on Windows App SDK projects and platform runners with their required tools.
 
 ```powershell
 # Repository root: check the selected SDK
@@ -167,7 +169,7 @@ The [deployment helper](../helpers/deploy-helper/README.md#web) publishes and se
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed
 ```
 
-Accept the marked Web build defaults with Enter for .NET 10 / Release / AOT / threaded.
+Accept the marked Web build defaults with Enter to target .NET 10 with Release / AOT / threaded.
 Use `-Mode Mono` for an explicit non-AOT comparison. `Ctrl+C` stops the server and helper.
 Ordinary `run -Configuration Release` uses build output and does not run the AOT publish output.
 

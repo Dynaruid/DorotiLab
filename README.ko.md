@@ -45,11 +45,11 @@ Web 자동 선택은 desktop/iOS에서 WebGL2, Android에서 WebGPU를 우선하
 샘플 앱으로 Doroti를 살펴볼 수 있습니다. 빌드 호스트에 다음 의존성을 준비하세요:
 
 - **Windows·macOS·Linux 공통:** 저장소 스크립트 실행용 [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6)을 설치합니다.
-- **.NET SDK.** 배포 도구와 iOS는 .NET 11.0.100 계열의 정식 SDK를 사용합니다. .NET 10 빌드는 10.0.400 계열 SDK를 사용합니다.
+- **.NET SDK.** .NET 11.0.100 계열 SDK로 관리 코드 솔루션을 빌드할 수 있습니다. 배포 도구와 iOS도 이 SDK를 기본으로 사용합니다.
 - **플랫폼별 도구:** 기본 Windows runner에는 [플랫폼별 준비 사항](Doroti/README.ko.md)의 Windows C++ 빌드 도구가 필요합니다. 다른 대상의 workload와 네이티브 도구도 해당 안내를 참고하세요.
 - **사용자 정의 WGSL 효과:** `DorotiGpuEffect` 입력을 선언한 앱에는 선택적 [WGSL 컴파일러](tools/Doroti.Wgsl/README.md)가 필요합니다. 현재 Testbed는 이 입력을 선언하지 않습니다.
 
-저장소를 복제한 뒤 루트 디렉터리에서 샘플을 실행합니다.
+관리 코드 솔루션을 빌드하려면 저장소 루트에서 `dotnet build ./Doroti/Doroti.Editor.slnx`를 실행합니다. Windows 샘플은 저장소를 복제한 뒤 루트에서 다음과 같이 실행합니다.
 
 ```powershell
 git clone https://github.com/Dynaruid/DorotiLab.git
@@ -70,7 +70,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Testbed
 ```
 
 Web 실행 확인은 [게시·미리보기 helper](helpers/deploy-helper/README.md#web)를 사용합니다.
-메뉴에서 Enter를 누르면 .NET 10 / Release / Mono WASM AOT / threaded 기본값을 선택합니다.
+메뉴에서 Enter를 누르면 .NET 10 대상에 Release / Mono WASM AOT / threaded 설정을 사용합니다. SDK 11에서는 `wasm-tools-net10` 워크로드가 필요합니다.
 
 ```powershell
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed

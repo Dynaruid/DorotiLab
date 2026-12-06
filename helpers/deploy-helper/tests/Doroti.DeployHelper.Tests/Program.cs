@@ -80,6 +80,14 @@ Test("Carousel Android build uses the selected SDK without inheriting the helper
     Require(!plan.Command.Capture && plan.Command.CaptureFailureOutput, "Android build must stream output and retain failure diagnostics.");
 });
 
+Test("Android can use SDK 11 for the default .NET 10 Mono profile", async () =>
+{
+    var cli = new AndroidDeploymentCli(repository, new MobileBuildRunner(repository, "11.0.100"), new TestUi());
+    var plan = await cli.BuildPlanAsync(new Options { Configuration = "Debug" }, carousel, "android-arm64", dotnet, ct);
+    Require(plan.Sdk == "11.0.100" && plan.Mode == "Mono", "Selecting SDK 11 changed the default runtime mode.");
+    Require(plan.Command.Arguments.Contains("-p:DorotiAndroidTargetFramework=net10.0-android"), "Selecting SDK 11 changed the default target framework.");
+});
+
 Test("Web CLI and mobile options stay separate", () =>
 {
     var parsed = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--mode", "MonoAot", "--web-action", "tunnel", "--web-execution-mode", "compatible", "--port", "5192"]);
@@ -235,13 +243,25 @@ Test("Redirected input preserves omitted Web defaults", async () =>
     Require(!options.DotnetVersionSpecified && plan.DotnetVersion == 10 && plan.Configuration == "Release" && plan.Mode == "MonoAot" && plan.ExecutionMode == "threaded", "Noninteractive defaults changed or requested input.");
 });
 
-Test("Interactive SDK selection only uses installed supported versions", async () =>
+Test("Interactive Web defaults use the .NET 11 SDK for .NET 10 when needed", async () =>
 {
     var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
-    var ui = new ScriptedUi("1", "1", "1");
+    var ui = new ScriptedUi("", "", "", "");
     var available = $"11.0.100 [{sdkRoot}]\n12.0.100 [{sdkRoot}]\n10.0.500-preview.1 [{sdkRoot}]";
     var plan = await new WebDeploymentCli(root, new FakeRunner(available), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
-    Require(plan.DotnetVersion == 11 && ui.ReadCount == 3, "A missing/default, preview or unsupported SDK was selected.");
+    Require(plan.Sdk == "11.0.100" && plan.DotnetVersion == 10 && ui.ReadCount == 4, "Enter must select the .NET 10 target with the supported stable SDK.");
+    Require(plan.Command.Arguments.Contains("-p:DorotiWebTargetFramework=net10.0"), "The SDK fallback changed the target framework.");
+    Require(!plan.Command.Arguments.Contains("-p:DorotiWebQualificationProbe=true"), "A .NET 10 build opted into .NET 11 runtime qualification.");
+});
+
+Test("Noninteractive Web builds keep the .NET 10 target with only SDK 11", async () =>
+{
+    var cli = new WebDeploymentCli(root, new FakeRunner($"11.0.100 [{sdkRoot}]"), new TestUi(), new FakeServer());
+    foreach (var options in new[] { new Options(), WebOptions(10) })
+    {
+        var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+        Require(plan.Sdk == "11.0.100" && plan.DotnetVersion == 10, "The .NET 10 target should build with SDK 11.");
+    }
 });
 
 Test("Cancelling a Web build menu never publishes or starts a server", async () =>
@@ -633,14 +653,14 @@ sealed class FakeRunner(string sdks) : ICommandRunner
     }
 }
 
-sealed class MobileBuildRunner(string repository) : ICommandRunner
+sealed class MobileBuildRunner(string repository, string repositorySdk = "10.0.403") : ICommandRunner
 {
     public Task<string> RunAsync(Command command, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (command.FileName == "sysctl") return Task.FromResult("1");
         if (command.Arguments.SequenceEqual(["--version"]))
-            return Task.FromResult(command.WorkingDirectory == Path.Combine(repository, "Doroti") ? "10.0.403" : "11.0.100");
+            return Task.FromResult(command.WorkingDirectory == Path.Combine(repository, "Doroti") ? repositorySdk : "11.0.100");
         throw new Exception("Unexpected mobile build command: " + command.Display);
     }
 }
