@@ -25,7 +25,7 @@ function Check-Runner([string] $Name, [string] $Project, [string[]] $Extra) {
     if ($LASTEXITCODE -eq 0 -or (Get-Content -LiteralPath $log -Raw) -notmatch 'DOROTIWEB042') { throw "Thread override conflict was not rejected: $Name" }
     Write-Host "PASS runner ${Name}: conflicting raw thread override rejected."
 }
-foreach ($app in @('DorotiTestbedApp', 'DorotiCupertinoApp2', 'DorotiDemoApp', 'DorotiCarouselApp')) {
+foreach ($app in @('DorotiTestbedApp', 'DorotiCupertinoApp2', 'DorotiCarouselApp')) {
     Check-Runner $app (Join-Path $repository "samples/$app/web/$app.Web.csproj") @()
 }
 # Keep SDK resolution and package caches local to this generated template fixture.
@@ -48,5 +48,5 @@ try {
 } finally {
     if ($null -eq $previousPackages) { Remove-Item Env:NUGET_PACKAGES -ErrorAction SilentlyContinue } else { $env:NUGET_PACKAGES = $previousPackages }
 }
-Write-Host '20 runner/template mode contracts passed. This is MSBuild configuration validation, not a template browser publish.'
+Write-Host '16 runner/template mode contracts passed. This is MSBuild configuration validation, not a template browser publish.'
 exit 0

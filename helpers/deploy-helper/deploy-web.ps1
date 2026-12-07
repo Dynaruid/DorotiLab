@@ -2,9 +2,9 @@
 .SYNOPSIS
 Publish a Doroti Web sample for localhost, a Cloudflare Quick Tunnel, or build output only.
 .EXAMPLE
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel
 .EXAMPLE
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -DotnetVersion 11
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -DotnetVersion 11
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -Mode Mono -Port 5192
 .EXAMPLE
@@ -12,7 +12,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Testbed -WebAc
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Sample2', 'Testbed', 'Carousel', 'Demo')][string]$App,
+    [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
     [ValidateSet(10, 11)][int]$DotnetVersion = 10,
     [ValidateSet('Mono', 'MonoAot')][string]$Mode,
     [ValidateSet('Debug', 'Release')][string]$Configuration,

@@ -106,7 +106,6 @@ Dart-to-C# 컴파일러는 필요한 소스를 가져오거나 동작을 비교�
 | [샘플 앱 가이드](samples/DorotiTestbedApp/README.ko.md) | 플랫폼별 실행, 샘플 화면, 렌더러 옵션, 문제 해결 |
 | [Cupertino 샘플](samples/DorotiCupertinoApp2/README.md) | Windows / Web의 Cupertino 위젯, 프로필 입력, 테마 설정 |
 | [Custom Carousel 샘플](samples/DorotiCarouselApp/README.md) | 스냅·루프·변형 효과·컨트롤러를 사용하는 다섯 캐러셀 데모 |
-| [Material 컴포넌트 데모](samples/DorotiDemoApp/README.ko.md) | Testbed의 Components 페이지를 복사한 독립 데모 앱 |
 | [위젯 현지화](Doroti/docs/localization/widget-packages.md) | Widgets, Cupertino, Material 번역 패키지와 로케일 선택 |
 | [ARB 현지화 생성기](tools/Doroti.Localization.Generator/README.md) | 타입이 지정된 앱 리소스, 복수형, .NET 포맷 |
 | [iOS / Android / Web / Windows 도구](helpers/deploy-helper/README.md) | 모바일 설치·실행, Web Release AOT 미리보기 및 Windows Native AOT 게시·실행 |

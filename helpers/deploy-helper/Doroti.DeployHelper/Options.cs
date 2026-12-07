@@ -157,7 +157,7 @@ public sealed class Options
         Redirected input uses the defaults below; explicit options skip their menus.
 
           --platform ios|android|web|windows  Omit to select interactively; iOS requires macOS.
-          --app Sample2|Testbed|Carousel|Demo  Omit to select the sample interactively.
+          --app Sample2|Testbed|Carousel  Omit to select the sample interactively.
           --target auto|device|simulator|emulator  Default: combined targets; simulator is iOS, emulator is Android.
           --device ID, --serial ID          iOS UDID/CoreDevice ID or exact adb serial.
           --dotnet-version 10|11           App target framework. Default: 11 for iOS, 10 elsewhere.

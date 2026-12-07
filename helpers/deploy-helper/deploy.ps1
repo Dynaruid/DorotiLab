@@ -8,14 +8,14 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform ios -App Samp
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform android -App Carousel
 .EXAMPLE
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Demo -DotnetVersion 11
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Carousel -DotnetVersion 11
 .EXAMPLE
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Demo
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Carousel
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('ios', 'android', 'web', 'windows')][string]$Platform,
-    [ValidateSet('Sample2', 'Testbed', 'Carousel', 'Demo')][string]$App,
+    [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
     [ValidateSet('auto', 'device', 'simulator', 'emulator')][string]$Target = 'auto',
     [Alias('Serial')][string]$Device,
     [ValidateSet(10, 11)][int]$DotnetVersion,

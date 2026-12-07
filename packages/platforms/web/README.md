@@ -184,7 +184,7 @@ a publish-time regression or improvement.
 `browser-features.mjs` uses Testbed's actual navigation, input and plugin scenes
 for concurrent pages, synthetic Korean DOM text commit, iframe lifecycle, file
 selection/cancel, context loss and owner shutdown. `runner-contracts.ps1` checks
-the four sample runners and a generated template's three mode settings and raw
+the three sample runners and a generated template's three mode settings and raw
 thread-override conflicts; this configuration check is not a template browser
 publish. The feature, texture and Sample2 fixtures also accept `--firefox`.
 Firefox 159 headless filechooser interception emits `cancel` before injected
@@ -219,7 +219,7 @@ For repository samples, the [deployment helper](../../../helpers/deploy-helper/R
 publishes and serves the result without a separate server dependency:
 
 ```powershell
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel
 ```
 
 Enter accepts the marked .NET 10 / Release / AOT / threaded defaults. `-Mode Mono`

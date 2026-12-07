@@ -124,7 +124,7 @@ The .NET 10 MAUI runner aligns the Lifecycle and Ktx packages with the AndroidX 
 
 The opt-in .NET 10 Debug Demo ran on a Galaxy SM-S931N with Android API 37. The installed base APK matched the signed local APK. Changing the app locale from `en-US` to `ko-KR` updated the generated application caption and Material Cancel label while the `Localizations` override kept its English text. UI Automator and the captured screen confirmed the labels. The test package was removed. This run covers ARM64 startup and app language changes.
 
-From the repository root, use the SDK selected by `Doroti/global.json` and a short artifacts path for Android packaging. The probe uses its own application ID.
+This run used `DorotiDemoApp` before it was removed. To reproduce it, use a revision containing that sample. The command uses the SDK selected by `Doroti/global.json`, a short artifacts path and a separate application ID.
 
 ```powershell
 $repo = (Get-Location).Path
@@ -244,7 +244,7 @@ The browser verifier accepts `firefox` or `webkit` as the fourth argument after 
 
 SDK 10.0.403 and 11.0.100 each published against .NET 10.0.15 in both Web modes. The Debug and Release/AOT outputs passed in Chromium 158.0.8127.18, Firefox 159.0, and WebKit 27.2. These 24 outputs produced the same PNG SHA-256 `cf8ebe36fce85d33a5018071c607693747350a3603a6f9031f8039a46c475f13`. The first SDK 10 threaded Release run in WebKit timed out. The same build passed on retry.
 
-For the Web Demo from the SDK 10 directory, pass `-p:DorotiShapedParagraphs=true`, `-p:DorotiIntlProbe=localizations`, `-p:DorotiWebExecutionMode=compatible` or `threaded`, and `-p:BlazorWebAssemblyLoadAllGlobalizationData=true` to the Demo runner publish. Pass an explicit 32-digit `DorotiWebBuildId` to pin the deployment generation across evaluations. The Demo passed the locale switch and DOM input language checks at `/demo/` in both modes. With `browser-widget-localization.mjs <wwwroot> <mode> /demo/ --icu-errors`, the same profiles reported a missing or corrupt ICU boot asset before producing a first frame. The fetch keeps the runtime's integrity hash.
+Before its removal, the Web Demo was published from the SDK 10 directory with `-p:DorotiShapedParagraphs=true`, `-p:DorotiIntlProbe=localizations`, `-p:DorotiWebExecutionMode=compatible` or `threaded`, and `-p:BlazorWebAssemblyLoadAllGlobalizationData=true`. An explicit 32-digit `DorotiWebBuildId` pinned the deployment generation across evaluations. The Demo passed the locale switch and DOM input language checks at `/demo/` in both modes. With `browser-widget-localization.mjs <wwwroot> <mode> /demo/ --icu-errors`, the same profiles reported a missing or corrupt ICU boot asset before producing a first frame. The fetch keeps the runtime's integrity hash.
 
 ```powershell
 python Doroti/eng/run-with-timeout.py python Doroti/eng/import-paragraph-unicode.py Doroti/artifacts/work2-paragraph/unicode-sources --fetch --check

@@ -1,8 +1,8 @@
 # 모바일 배포·Web 게시 및 미리보기·Windows Native AOT CLI
 
-`DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`을 선택해
+`DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`을 선택해
 iOS·Android에 설치하고 실행하거나, Web에 게시하거나, Windows Native AOT 실행 파일로 확인합니다.
-`-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`·`Demo`이며, 생략하면 메뉴에서 선택합니다.
+`-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`이며, 생략하면 메뉴에서 선택합니다.
 [Doroti.DeployHelper](Doroti.DeployHelper/Doroti.DeployHelper.csproj)는 외부 NuGet 패키지가 없는
 .NET 11 콘솔 CLI입니다. Web 로컬 미리보기는 .NET SDK의 ASP.NET Core 공유 런타임을 사용하며,
 공개 HTTPS 터널은 Docker Compose로 실행합니다. CLI의 SDK는 [global.json](global.json)이 선택하며,
@@ -27,13 +27,13 @@ helpers/deploy-helper/
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform android -App Testbed -List
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform ios -App Sample2 -Target simulator
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Demo
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Demo
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Carousel
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Carousel
 ```
 
 ## Windows Native AOT
 
-네 샘플의 `windowsappsdk` 프로젝트를 **.NET 10 / Release / Native AOT / `win-x64`**로 게시하고
+세 샘플의 `windowsappsdk` 프로젝트를 **.NET 10 / Release / Native AOT / `win-x64`**로 게시하고
 출력된 EXE를 실행합니다. Windows App SDK와 네이티브 라이브러리가 포함된 게시 폴더를 함께 사용하세요.
 Windows, 앱 빌드용 .NET 10 SDK, PowerShell 7, Visual Studio의 **Desktop development with C++** 워크로드,
 Windows SDK `10.0.26100.0`이 필요합니다. 기본 Graphite 렌더러는 Vulkan 1.2를 사용합니다. [Microsoft Native AOT 빌드 요건](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/?tabs=windows)
@@ -42,8 +42,8 @@ Windows SDK `10.0.26100.0`이 필요합니다. 기본 Graphite 렌더러는 Vulk
 # 앱 선택 메뉴
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1
 
-# Demo를 게시하고 실행
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Demo
+# Carousel을 게시하고 실행
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Carousel
 
 # Testbed의 입력 샘플을 실행
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Testbed -Environment 'DOROTI_SAMPLE=input'
@@ -85,19 +85,19 @@ SDK 11의 `wasm-tools-net10` 워크로드를 사용합니다. `net11.0` 대상�
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1
 
 # 앱·.NET 11을 고정하고 나머지 빌드 옵션은 메뉴에서 선택
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -DotnetVersion 11
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -DotnetVersion 11
 
 # 선택 메뉴 없이 .NET 11 / Release / AOT / threaded로 바로 게시
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -WebAction localhost -DotnetVersion 11 -Configuration Release -Mode MonoAot -WebExecutionMode threaded
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -WebAction localhost -DotnetVersion 11 -Configuration Release -Mode MonoAot -WebExecutionMode threaded
 
 # non-AOT 또는 compatible을 고정하고 나머지는 메뉴에서 선택
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -Mode Mono
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -WebExecutionMode compatible
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -Mode Mono
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -WebExecutionMode compatible
 
 # 고정 포트 / 브라우저 자동 열기 생략 / 게시 명령만 확인
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -Port 5192 -NoLaunch
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -WebAction build
-pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Demo -DotnetVersion 11 -DryRun
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -Port 5192 -NoLaunch
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -WebAction build
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel -DotnetVersion 11 -DryRun
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 ```
 
@@ -109,7 +109,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 
 | Web 옵션 | 동작 |
 | --- | --- |
-| `-App Sample2\|Testbed\|Carousel\|Demo` | 생략하면 앱 선택 |
+| `-App Sample2\|Testbed\|Carousel` | 생략하면 앱 선택 |
 | `-WebAction localhost\|tunnel\|build` | 로컬 미리보기, Cloudflare Quick Tunnel, 게시만 수행. Enter 기본값은 `localhost` |
 | `-DotnetVersion 10\|11` | 대상 .NET 버전. Enter 기본값은 `10`. 호환되는 정식 SDK를 선택해 빌드 |
 | `-Mode MonoAot\|Mono` | Release 메뉴의 Enter 기본값은 `MonoAot`; `Mono`는 AOT를 끈 비교용 게시본 |
@@ -136,7 +136,7 @@ MonoAot 터널 게시에서는 Safari의 Worker 스택에 맞춰 위젯·렌더�
 
 ```sh
 cd helpers/deploy-helper
-dotnet run --project Doroti.DeployHelper -c Release -- --platform web --app Demo --web-action build --dotnet-version 11
+dotnet run --project Doroti.DeployHelper -c Release -- --platform web --app Carousel --web-action build --dotnet-version 11
 ```
 
 ### Cloudflare Quick Tunnel
@@ -202,7 +202,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 
 | Android 옵션 | 동작 |
 | --- | --- |
-| `-App Sample2\|Testbed\|Carousel\|Demo` | 생략 시 앱 선택 |
+| `-App Sample2\|Testbed\|Carousel` | 생략 시 앱 선택 |
 | `-Target auto\|device\|emulator` | 기본 `auto`; 실기기와 실행 중인 에뮬레이터 목록 |
 | `-Device <serial>` / `-Serial <serial>` | `adb devices -l`의 정확한 시리얼 |
 | `-DotnetVersion 10\|11` | 대상 .NET 버전. 기본값은 `10` |
@@ -222,7 +222,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 모드 생략 시 .NET 10 Release는 `MonoAot`, .NET 10 Debug는 `Mono`, .NET 11은 `CoreClrR2R`입니다.
 .NET 10 Android CoreCLR은 실험적 기능입니다. .NET 11은
 [DorotiCupertinoApp2의 SDK 선택 파일](../../samples/DorotiCupertinoApp2/android/sdk/net11/global.json)의
-`11.0.100` 정식 SDK와 MAUI `11.0.10`을 네 앱에 공통으로 사용합니다.
+`11.0.100` 정식 SDK와 MAUI `11.0.10`을 세 앱에 공통으로 사용합니다.
 해당 SDK의 Android/MAUI workload를 미리 설치하세요. Android NativeAOT는 이 도구에서 제공하지 않습니다.
 
 연결·디버깅 권한·부팅 완료를 확인하고 `arm64-v8a`는 `android-arm64`, `x86_64`는 `android-x64`로 빌드합니다.
@@ -259,7 +259,7 @@ ADB 명령은 [Android 공식 문서](https://developer.android.com/tools/adb),
 
 ## iOS
 
-[deploy-ios.ps1](deploy-ios.ps1)은 `DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiDemoApp`의 iOS 빌드,
+[deploy-ios.ps1](deploy-ios.ps1)은 `DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`의 iOS 빌드,
 기기 설치와 실행을 처리합니다. 기본 빌드는 .NET 11 SDK, `net11.0-ios`, MAUI `11.0.10`을 사용합니다.
 
 ### 준비
@@ -330,7 +330,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-ios.ps1 -App Testbed -DryRu
 
 | PowerShell 옵션 | 동작 |
 | --- | --- |
-| `-App Sample2\|Testbed\|Carousel\|Demo` | 생략 시 앱 선택 |
+| `-App Sample2\|Testbed\|Carousel` | 생략 시 앱 선택 |
 | `-Target auto\|device\|simulator` | 기본 `auto`: 실기기와 시뮬레이터 통합 목록 |
 | `-Device <ID>` | `-List`에 표시된 기기 UDID, CoreDevice ID 또는 시뮬레이터 UDID |
 | `-DotnetVersion 10\|11` | 기본 `11` |

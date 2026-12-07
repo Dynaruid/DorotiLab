@@ -133,12 +133,13 @@ The final Linux verification SDK is cached under `/home/parti/.cache/doroti/intl
 the system SDK and repository pins were not changed. Its SDK/ILCompiler cohort avoids suppressing the older
 10.0.400 toolchain's audit failure or mixing incompatible compiler packages.
 
-The runtime-only probe's DOM timing is not a Doroti frame. The Demo opt-in page provides a
-separate real-renderer comparison using the same layout/font setup and English strings with
-legacy/default formatting versus the new adapter. `DorotiIntlProbe=baseline|adapter` selects
-that page; omitting it keeps the Components gallery. Korean output on that page tests explicit
-formatting and font drawing; translated framework delegates and resolved locale propagation
-remain P1/P2 work. Headless canvas commits are not physical scanout or hardware acceptance.
+The runtime-only probe measured DOM timing separately from the application renderer.
+The removed Demo sample's opt-in page compared legacy/default formatting and the new
+adapter using the same renderer, layout, font and English strings. The sample opened the
+Components gallery by default. `DorotiIntlProbe=baseline|adapter` selected the comparison
+page. Korean output on that page tested explicit formatting and font drawing. Translated
+framework delegates and resolved locale propagation remain P1/P2 work. The recorded
+headless canvas commits measure software rendering.
 
 For this specific SDK10/net10 compatible Debug profile, the shipped and requested CJK shard
 passed English startup and Korean switching in both the runtime probe and actual Demo page.

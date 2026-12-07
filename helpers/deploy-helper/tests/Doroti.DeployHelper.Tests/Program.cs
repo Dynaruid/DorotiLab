@@ -34,9 +34,8 @@ void Require(bool condition, string message)
 }
 Options WebOptions(int version = 10, string? mode = null) => new()
 {
-    Platform = "web", App = "Demo", DotnetVersion = version, Mode = mode, DotnetPath = dotnet, NoLaunch = true,
+    Platform = "web", App = "Carousel", DotnetVersion = version, Mode = mode, DotnetPath = dotnet, NoLaunch = true,
 };
-var demo = SampleApp.All.Single(app => app.Key == "Demo");
 var carousel = SampleApp.All.Single(app => app.Key == "Carousel");
 
 Test("iOS defaults to stable .NET 11 CoreCLR on Simulator and retains explicit .NET 10", async () =>
@@ -90,7 +89,7 @@ Test("Android can use SDK 11 for the default .NET 10 Mono profile", async () =>
 
 Test("Web CLI and mobile options stay separate", () =>
 {
-    var parsed = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--mode", "MonoAot", "--web-action", "tunnel", "--web-execution-mode", "compatible", "--port", "5192"]);
+    var parsed = Options.Parse(["--platform", "web", "--app", "Carousel", "--dotnet-version", "11", "--mode", "MonoAot", "--web-action", "tunnel", "--web-execution-mode", "compatible", "--port", "5192"]);
     parsed.ValidateForPlatform("web");
     Require(parsed.Port == 5192 && parsed.WebExecutionMode == "compatible" && parsed.WebAction == "tunnel", "Web options were lost.");
     foreach (var args in new[]
@@ -156,7 +155,7 @@ if (OperatingSystem.IsWindows())
 {
     Test("Windows rejects an apphost with a managed runner before launch", async () =>
     {
-        var project = demo.WindowsProject(root);
+        var project = carousel.WindowsProject(root);
         Directory.CreateDirectory(Path.GetDirectoryName(project)!);
         File.WriteAllText(project, "project fixture");
         var runner = new FakeRunner("")
@@ -169,14 +168,15 @@ if (OperatingSystem.IsWindows())
                     "Windows publish must resolve the Doroti SDK without the helper's MSBuild paths.");
                 var publish = command.Arguments.SkipWhile(argument => argument != "-o").Skip(1).First();
                 Directory.CreateDirectory(publish);
-                File.Copy(dotnet, Path.Combine(publish, "DorotiDemoApp.WindowsAppSdk.exe"));
-                File.WriteAllText(Path.Combine(publish, "DorotiDemoApp.WindowsAppSdk.dll"), "managed entry fixture");
+                var runnerName = Path.GetFileNameWithoutExtension(project);
+                File.Copy(dotnet, Path.Combine(publish, runnerName + ".exe"));
+                File.WriteAllText(Path.Combine(publish, runnerName + ".dll"), "managed entry fixture");
                 File.WriteAllText(Path.Combine(publish, "doroti_windows_appsdk_host_v1.dll"), "native host fixture");
             },
         };
         try
         {
-            await new WindowsDeploymentCli(root, runner, new TestUi()).RunAsync(new() { App = "Demo", DotnetPath = dotnet }, ct);
+            await new WindowsDeploymentCli(root, runner, new TestUi()).RunAsync(new() { App = "Carousel", DotnetPath = dotnet }, ct);
             throw new Exception("The Windows apphost was accepted as Native AOT.");
         }
         catch (DeployException error)
@@ -197,10 +197,10 @@ Test("SDK discovery excludes previews and unsupported majors", () =>
 
 Test("Interactive Web choices reach the publish command", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
     var ui = new ScriptedUi("2", "1", "2", "3");
     var cli = new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer());
-    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
     Require(ui.ReadCount == 4, "Expected SDK, configuration, compilation and execution menus.");
     Require(plan.DotnetVersion == 11 && plan.Configuration == "Release" && plan.Mode == "Mono" && plan.ExecutionMode == "auto", "Menu selections were replaced by defaults.");
     Require(plan.Command.Arguments.Contains("-p:DorotiWebTargetFramework=net11.0") &&
@@ -210,9 +210,9 @@ Test("Interactive Web choices reach the publish command", async () =>
 
 Test("Explicit .NET 10 and AOT skip their menus and constrain configuration", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "10", "--mode", "MonoAot"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel", "--dotnet-version", "10", "--mode", "MonoAot"]);
     var ui = new ScriptedUi("2");
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(options.DotnetVersionSpecified && ui.ReadCount == 1, "Explicit default-valued options were treated as missing.");
     Require(plan.DotnetVersion == 10 && plan.Configuration == "Release" && plan.Mode == "MonoAot" && plan.ExecutionMode == "compatible", "Explicit options or the remaining menu selection changed.");
     Require(!ui.Lines.Any(line => line.Contains("Debug (non-AOT publish)", StringComparison.Ordinal)), "AOT was offered an invalid Debug configuration.");
@@ -220,9 +220,9 @@ Test("Explicit .NET 10 and AOT skip their menus and constrain configuration", as
 
 Test("Interactive Debug publish only offers non-AOT", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
     var ui = new ScriptedUi("1", "2", "2");
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(ui.ReadCount == 3 && plan.DotnetVersion == 10 && plan.Configuration == "Debug" && plan.Mode == "Mono" && plan.ExecutionMode == "compatible", "Debug selection did not constrain compilation.");
     Require(!ui.Lines.Any(line => line.Contains("Mono WASM AOT", StringComparison.Ordinal)), "Debug offered AOT.");
     Require(plan.Command.Arguments.Contains("publish") && plan.Command.Arguments.Contains("-p:RunAOTCompilation=false"), "Debug opened development mode instead of publishing.");
@@ -230,25 +230,25 @@ Test("Interactive Debug publish only offers non-AOT", async () =>
 
 Test("Fully specified Web options never ask build questions", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--configuration", "Release", "--mode", "MonoAot", "--web-execution-mode", "threaded"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel", "--dotnet-version", "11", "--configuration", "Release", "--mode", "MonoAot", "--web-execution-mode", "threaded"]);
     var ui = new ScriptedUi();
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(ui.ReadCount == 0 && plan.DotnetVersion == 11 && plan.Mode == "MonoAot" && plan.ExecutionMode == "threaded", "Explicit options opened menus or changed values.");
 });
 
 Test("Redirected input preserves omitted Web defaults", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), new TestUi(), new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), new TestUi(), new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(!options.DotnetVersionSpecified && plan.DotnetVersion == 10 && plan.Configuration == "Release" && plan.Mode == "MonoAot" && plan.ExecutionMode == "threaded", "Noninteractive defaults changed or requested input.");
 });
 
 Test("Interactive Web defaults use the .NET 11 SDK for .NET 10 when needed", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
     var ui = new ScriptedUi("", "", "", "");
     var available = $"11.0.100 [{sdkRoot}]\n12.0.100 [{sdkRoot}]\n10.0.500-preview.1 [{sdkRoot}]";
-    var plan = await new WebDeploymentCli(root, new FakeRunner(available), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(available), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(plan.Sdk == "11.0.100" && plan.DotnetVersion == 10 && ui.ReadCount == 4, "Enter must select the .NET 10 target with the supported stable SDK.");
     Require(plan.Command.Arguments.Contains("-p:DorotiWebTargetFramework=net10.0"), "The SDK fallback changed the target framework.");
     Require(!plan.Command.Arguments.Contains("-p:DorotiWebQualificationProbe=true"), "A .NET 10 build opted into .NET 11 runtime qualification.");
@@ -259,14 +259,14 @@ Test("Noninteractive Web builds keep the .NET 10 target with only SDK 11", async
     var cli = new WebDeploymentCli(root, new FakeRunner($"11.0.100 [{sdkRoot}]"), new TestUi(), new FakeServer());
     foreach (var options in new[] { new Options(), WebOptions(10) })
     {
-        var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+        var plan = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
         Require(plan.Sdk == "11.0.100" && plan.DotnetVersion == 10, "The .NET 10 target should build with SDK 11.");
     }
 });
 
 Test("Cancelling a Web build menu never publishes or starts a server", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo", "--web-action", "localhost"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel", "--web-action", "localhost"]);
     options.DotnetPath = dotnet;
     var runner = new FakeRunner(sdkOutput);
     var server = new FakeServer();
@@ -281,25 +281,25 @@ Test("Cancelling a Web build menu never publishes or starts a server", async () 
 
 Test("Enter accepts the recommended Release AOT defaults", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
     var ui = new ScriptedUi("", "", "", "");
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(ui.ReadCount == 4 && plan.DotnetVersion == 10 && plan.Configuration == "Release" && plan.Mode == "MonoAot" && plan.ExecutionMode == "threaded", "Enter did not select the documented Web defaults.");
     Require(plan.Command.Arguments.Contains("-p:RunAOTCompilation=true") && ui.Lines.Contains("  1. AOT (Mono WASM AOT; longer publish) (default)"), "AOT was not marked or applied as the default.");
 });
 
 Test("Explicit non-AOT survives accepting other Web defaults", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo", "--dotnet-version", "11", "--mode", "Mono"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel", "--dotnet-version", "11", "--mode", "Mono"]);
     var ui = new ScriptedUi("", "");
-    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await new WebDeploymentCli(root, new FakeRunner(sdkOutput), ui, new FakeServer()).BuildPlanAsync(options, carousel, dotnet, ct);
     Require(ui.ReadCount == 2 && plan.DotnetVersion == 11 && plan.Configuration == "Release" && plan.Mode == "Mono" && plan.ExecutionMode == "threaded", "Defaults overrode explicit non-AOT or SDK selection.");
     Require(plan.Command.Arguments.Contains("-p:RunAOTCompilation=false"), "Non-AOT opt-in was lost.");
 });
 
 Test("End of input cancels instead of accepting a Web default", async () =>
 {
-    var options = Options.Parse(["--platform", "web", "--app", "Demo"]);
+    var options = Options.Parse(["--platform", "web", "--app", "Carousel"]);
     options.DotnetPath = dotnet;
     var runner = new FakeRunner(sdkOutput);
     var server = new FakeServer();
@@ -326,7 +326,7 @@ foreach (var mode in new[] { "MonoAot", "Mono" })
     {
         var runner = new FakeRunner(sdkOutput);
         var cli = new WebDeploymentCli(root, runner, new TestUi(), new FakeServer());
-        var plan = await cli.BuildPlanAsync(WebOptions(version, mode), demo, dotnet, ct);
+        var plan = await cli.BuildPlanAsync(WebOptions(version, mode), carousel, dotnet, ct);
         var args = plan.Command.Arguments;
         var sdkDirectory = Path.Combine(sdkRoot, version == 10 ? "10.0.403" : "11.0.100");
         Require(args[0] == Path.Combine(sdkDirectory, "dotnet.dll"), "SDK pin was used instead of the selected SDK.");
@@ -351,9 +351,9 @@ Test("Default Release uses AOT and Debug still publishes without AOT", async () 
 {
     var cli = new WebDeploymentCli(root, new FakeRunner(sdkOutput), new TestUi(), new FakeServer());
     var options = WebOptions();
-    Require((await cli.BuildPlanAsync(options, demo, dotnet, ct)).Mode == "MonoAot", "Release must default to AOT.");
+    Require((await cli.BuildPlanAsync(options, carousel, dotnet, ct)).Mode == "MonoAot", "Release must default to AOT.");
     options.Configuration = "Debug";
-    var debug = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var debug = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
     Require(debug.Mode == "Mono" && debug.Command.Arguments.Contains("publish"), "Debug switched into a development server.");
 });
 
@@ -405,7 +405,7 @@ Test("Web build only validates a publish and exits before starting a server", as
     var ui = new TestUi();
     var server = new FakeServer();
     var cli = new WebDeploymentCli(root, runner, ui, server);
-    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
     runner.OnPublish = command => WritePublish(plan with { BuildId = PublishBuildId(command) });
     await cli.RunAsync(options, ct);
     Require(runner.Publishes == 1 && server.Calls == 0 && ui.Lines.Contains($"Web publish complete: {plan.WebRoot}"),
@@ -489,7 +489,7 @@ Test("Publish failure never serves an older output", async () =>
     var server = new FakeServer();
     var cli = new WebDeploymentCli(root, runner, new TestUi(), server);
     var options = WebOptions();
-    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
     WritePublish(plan);
     runner.OnPublish = _ => throw new DeployException("Publish fixture failed.");
     try
@@ -522,7 +522,7 @@ Test("Live publish failure preserves diagnostics from both output streams", asyn
 Test("Published runtime metadata must match the requested AOT/runtime", async () =>
 {
     var cli = new WebDeploymentCli(root, new FakeRunner(sdkOutput), new TestUi(), new FakeServer());
-    var plan = await cli.BuildPlanAsync(WebOptions(11), demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(WebOptions(11), carousel, dotnet, ct);
     WritePublish(plan);
     WebDeploymentCli.ValidatePublish(plan);
     foreach (var changed in new[] { plan with { Mode = "Mono" }, plan with { DotnetVersion = 10 }, plan with { ExecutionMode = "compatible" }, plan with { Sdk = "11.0.999" }, plan with { BuildId = Guid.NewGuid().ToString("N") } })
@@ -539,7 +539,7 @@ Test("Helper awaits the server and exits when the server completes", async () =>
     var cli = new WebDeploymentCli(root, runner, new TestUi(), server);
     var options = WebOptions(11);
     options.WebExecutionMode = "compatible";
-    var plan = await cli.BuildPlanAsync(options, demo, dotnet, ct);
+    var plan = await cli.BuildPlanAsync(options, carousel, dotnet, ct);
     runner.OnPublish = command => WritePublish(plan with
     {
         BuildId = PublishBuildId(command),
