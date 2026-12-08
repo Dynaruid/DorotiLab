@@ -6,6 +6,7 @@ public sealed record SampleApp(string Key, string Folder, string BundleId, strin
     public string AndroidProject(string root) => Path.Combine(root, "samples", Folder, "android", Folder + ".Android.csproj");
     public string WebProject(string root) => Path.Combine(root, "samples", Folder, "web", Folder + ".Web.csproj");
     public string WindowsProject(string root) => Path.Combine(root, "samples", Folder, "windowsappsdk", Folder + ".WindowsAppSdk.csproj");
+    public string WindowsMauiProject(string root) => Path.Combine(root, "samples", Folder, "windows", Folder + ".Windows.csproj");
     public static readonly SampleApp[] All =
     [
         new("Sample2", "DorotiCupertinoApp2", "dev.doroti.sample2", "sample2"),

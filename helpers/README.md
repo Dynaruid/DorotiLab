@@ -1,3 +1,3 @@
 # Helpers
 
-- [deploy-helper](deploy-helper/README.md)로 `Sample2`, `Testbed`, `Carousel`를 iOS/Android에 배포하거나 Web 및 Windows Native AOT 게시본을 실행합니다.
+- 샘플을 iOS/Android에 배포하고 Web을 미리 보거나 Windows App SDK와 Windows MAUI 게시본을 실행합니다. [deploy-helper](deploy-helper/README.md)

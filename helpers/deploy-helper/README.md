@@ -1,7 +1,7 @@
-# 모바일 배포·Web 게시 및 미리보기·Windows Native AOT CLI
+# 모바일 배포·Web 미리보기·Windows 샘플 실행 CLI
 
 `DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`을 선택해
-iOS·Android에 설치하고 실행하거나, Web에 게시하거나, Windows Native AOT 실행 파일로 확인합니다.
+iOS·Android에 설치하거나 Web에 게시하고, Windows에서는 App SDK 또는 MAUI 게시본을 실행합니다.
 `-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`이며, 생략하면 메뉴에서 선택합니다.
 [Doroti.DeployHelper](Doroti.DeployHelper/Doroti.DeployHelper.csproj)는 외부 NuGet 패키지가 없는
 .NET 11 콘솔 CLI입니다. Web 로컬 미리보기는 .NET SDK의 ASP.NET Core 공유 런타임을 사용하며,
@@ -21,6 +21,7 @@ helpers/deploy-helper/
 
 아래 명령은 저장소 루트 `DorotiLab` 기준입니다. PowerShell 스크립트는 파일 위치로 저장소를 찾으므로
 다른 작업 폴더에서도 실행할 수 있습니다. 공통 진입점에서 `-Platform`을 생략하면 플랫폼을 번호로 선택합니다.
+Windows 메뉴는 **Windows App SDK**와 **Windows MAUI**로 나뉩니다.
 비대화형 실행에서는 플랫폼·앱과 모바일 기기를 명시하세요. 선택지가 하나면 해당 항목을 자동 사용합니다.
 
 ```powershell
@@ -29,10 +30,12 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform android -App 
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform ios -App Sample2 -Target simulator
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Carousel
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Carousel
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -App Testbed
 ```
 
 ## Windows Native AOT
 
+플랫폼 메뉴의 **Windows App SDK**는 `-Platform windows` 또는 `deploy-windows.ps1`로 선택할 수 있습니다.
 세 샘플의 `windowsappsdk` 프로젝트를 **.NET 10 / Release / Native AOT / `win-x64`**로 게시하고
 출력된 EXE를 실행합니다. Windows App SDK와 네이티브 라이브러리가 포함된 게시 폴더를 함께 사용하세요.
 Windows, 앱 빌드용 .NET 10 SDK, PowerShell 7, Visual Studio의 **Desktop development with C++** 워크로드,
@@ -60,6 +63,21 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -List
 `-Environment`는 실행할 앱에 전달되며, 여러 값은 PowerShell 세션에서 배열로 지정합니다.
 이 로컬 확인용 프로필에서는 트리밍과 AOT 경고를 게시 출력에 남깁니다. CLR COM에 의존하는 Windows 파일 선택기와
 OS 드래그 앤 드롭, 동적 로드 방식의 D3D12 진단 프리젠터는 CoreCLR 실행에서 사용할 수 있습니다.
+
+## Windows MAUI
+
+**Windows MAUI** 또는 `-Platform windows-maui`를 선택하면 `Sample2`, `Testbed`, `Carousel`의 `windows` 프로젝트를
+**.NET 10 / Release / CoreCLR JIT / `win-x64`**로 게시합니다. .NET 10 SDK의 `maui-windows` 워크로드와
+Windows 빌드 도구가 필요합니다. 게시 폴더에는 .NET과 Windows App SDK 런타임이 포함됩니다.
+
+```powershell
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -App Carousel
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -App Sample2 -NoLaunch
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -List
+```
+
+게시 경로는 `Doroti/artifacts/windows-maui-jit-net10-release-x64/publish/<sample>/<id>/`입니다.
+`-DryRun`으로 게시 명령을 확인하고 `-Environment`로 실행할 앱에 환경변수를 전달할 수 있습니다.
 
 ## Web
 
@@ -157,7 +175,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
 
 ### 회귀 검사
 
-Web 배포 방식·게시·임시 서버와 iOS SDK·런타임 선택을 확인합니다.
+Windows 백엔드별 프로젝트·게시 옵션, Web 배포 방식·임시 서버, 모바일 SDK·런타임 선택을 확인합니다.
 
 ```powershell
 Push-Location ./helpers/deploy-helper

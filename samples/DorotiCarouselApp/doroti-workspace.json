@@ -78,6 +78,17 @@
       "profile": "default:win-x64",
       "targetFramework": "net10.0-windows10.0.19041.0",
       "runtimeIdentifier": "win-x64"
+    },
+    "windows-maui": {
+      "provider": "maui",
+      "providerManifest": "../../packages/platforms/maui/doroti-provider.json",
+      "target": "Windows",
+      "targetPackage": "Doroti.Target.Windows.Maui.win-x64",
+      "runner": "windows/DorotiCarouselApp.Windows.csproj",
+      "backend": "Maui",
+      "profile": "default:win-x64",
+      "targetFramework": "net10.0-windows10.0.19041.0",
+      "runtimeIdentifier": "win-x64"
     }
   }
 }

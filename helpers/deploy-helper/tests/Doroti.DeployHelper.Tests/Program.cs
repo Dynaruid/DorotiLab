@@ -133,20 +133,51 @@ Test("Windows dry run resolves all sample runners and requests Native AOT publis
     }
 });
 
-Test("Windows rejects mobile, Web and incompatible build options", () =>
+Test("Windows MAUI lists all sample runners and plans the Carousel publish", async () =>
 {
-    foreach (var arguments in new[]
+    var options = Options.Parse(["--platform", "windows-maui", "--list"]);
+    var runner = new FakeRunner("");
+    var inventory = new TestUi();
+    await new WindowsDeploymentCli(repository, runner, inventory).RunAsync(options, ct);
+    Require(inventory.Lines[0].Contains("Windows MAUI", StringComparison.Ordinal) &&
+        inventory.Lines.Skip(1).SequenceEqual(SampleApp.All.Select(app => $"  {app.Key}: {app.WindowsMauiProject(repository)}")) &&
+        SampleApp.All.All(app => File.Exists(app.WindowsMauiProject(repository))), "Unexpected Windows MAUI inventory.");
+
+    options.List = false;
+    options.DryRun = true;
+    options.DotnetPath = dotnet;
+    var ui = new ScriptedUi("3");
+    await new WindowsDeploymentCli(repository, runner, ui).RunAsync(options, ct);
+    var plan = ui.Lines.Single(line => line.StartsWith("Dry run:", StringComparison.Ordinal));
+    Require(ui.ReadCount == 1 && plan.Contains(carousel.WindowsMauiProject(repository), StringComparison.Ordinal) &&
+        plan.Contains("-p:PublishAot=false", StringComparison.Ordinal) &&
+        plan.Contains("-p:PublishReadyToRun=false", StringComparison.Ordinal) &&
+        plan.Contains("windows-maui-jit-net10-release-x64", StringComparison.Ordinal) && runner.Publishes == 0,
+        "Unexpected Windows MAUI publish plan.");
+});
+
+Test("Windows backends reject mobile, Web and incompatible build options", () =>
+{
+    foreach (var (platform, mode, otherMode) in new[]
     {
-        new[] { "--target", "device" }, new[] { "--port", "5192" }, new[] { "--dotnet-version", "11" },
-        new[] { "--mode", "CoreClrJit" }, new[] { "--configuration", "Debug" },
+        ("windows", "NativeAot", "CoreClrJit"),
+        ("windows-maui", "CoreClrJit", "NativeAot"),
     })
     {
-        try
+        Options.Parse(["--platform", platform, "--mode", mode]).ValidateForPlatform(platform);
+        foreach (var arguments in new[]
         {
-            Options.Parse(arguments).ValidateForPlatform("windows");
-            throw new Exception("Invalid Windows options were accepted: " + string.Join(' ', arguments));
+            new[] { "--target", "device" }, new[] { "--port", "5192" }, new[] { "--dotnet-version", "11" },
+            new[] { "--mode", "CoreClrR2R" }, new[] { "--mode", otherMode }, new[] { "--configuration", "Debug" },
+        })
+        {
+            try
+            {
+                Options.Parse(arguments).ValidateForPlatform(platform);
+                throw new Exception($"Invalid options were accepted for {platform}: " + string.Join(' ', arguments));
+            }
+            catch (DeployException) { }
         }
-        catch (DeployException) { }
     }
     return Task.CompletedTask;
 });

@@ -3,7 +3,7 @@
   "applicationAssembly": "DorotiTestbedApp.Web.dll",
   "entrypoint": "MaterialDemoEntrypoint",
   "resources": ["assets/doroti-mark.txt", "locales/en-US.json"],
-  "plugins": ["doroti.example/echo"]
+  "plugins": ["doroti.example/echo", "doroti.example/runtime-status"]
 }
 
 

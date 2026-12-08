@@ -34,6 +34,7 @@ internal static class SampleConstants
         "Platform views",
         "WebView",
         "Texture",
+        "Settings",
     ];
     internal static readonly IconData[] DestinationIcons =
     [
@@ -44,6 +45,7 @@ internal static class SampleConstants
         M.Icons.web_asset_outlined,
         M.Icons.language,
         M.Icons.image,
+        M.Icons.settings_outlined,
     ];
     internal static readonly IconData[] SelectedDestinationIcons =
     [
@@ -54,6 +56,7 @@ internal static class SampleConstants
         M.Icons.web_asset,
         M.Icons.language,
         M.Icons.image,
+        M.Icons.settings,
     ];
     internal static readonly (string Label, Color Color)[] Seeds =
     [
@@ -592,7 +595,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
                     .ToList()
         );
 
-    // The 48px padded menu item and the settings grid show at most 40 logical pixels.
+    // The 48px padded menu item and the theme grid show at most 40 logical pixels.
     private const double ThemeThumbnailWidth = 40;
 
     private Widget ThemeImage(int i) =>
@@ -631,9 +634,8 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             )
         );
 
-    private Widget Settings()
-    {
-        Widget body = new Container(
+    private Widget RailThemeControls() =>
+        new Container(
             width: 250,
             padding: EdgeInsets.CreateSymmetric(horizontal: 30),
             child: new Column(
@@ -708,27 +710,20 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
                 ]
             )
         );
-        return new Align(
-            alignment: Alignment.bottomCenter,
-            child: MediaQuery.heightOf(context) > 740
-                ? body
-                : new SingleChildScrollView(child: body)
-        );
-    }
 
     private Widget? _home;
     private SampleHome? _homeWidget;
     private M.ThemeData? _homeTheme;
     private bool _homeWide,
         _homeExtended,
-        _homeShort;
+        _homeRailControlsAtBottom;
     private TextDirection _homeDirection;
     private int _homeDestination;
 
     public override Widget build(BuildContext context)
     {
         var theme = M.Theme.of(context);
-        var shortWindow = MediaQuery.heightOf(context) <= 740;
+        var railControlsAtBottom = MediaQuery.heightOf(context) > (_extended ? 955 : 705);
         var direction = Directionality.of(context);
         // Pixel-size changes still flow through render constraints. Rebuild the
         // navigation configuration only when its actual inputs change; its
@@ -739,7 +734,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             || !Equals(_homeTheme, theme)
             || _homeWide != _wide
             || _homeExtended != _extended
-            || _homeShort != shortWindow
+            || _homeRailControlsAtBottom != railControlsAtBottom
             || _homeDestination != _destination
             || _homeDirection != direction
         )
@@ -748,10 +743,10 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             _homeTheme = theme;
             _homeWide = _wide;
             _homeExtended = _extended;
-            _homeShort = shortWindow;
+            _homeRailControlsAtBottom = railControlsAtBottom;
             _homeDestination = _destination;
             _homeDirection = direction;
-            _home = BuildAnimatedHome();
+            _home = BuildAnimatedHome(railControlsAtBottom);
         }
         // Basic native hosts cannot composite foreground tooltip/menu entries.
         return new M.TooltipVisibility(visible: !BasicNativePage, child: _home);
@@ -765,7 +760,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             _ => false,
         };
 
-    private Widget BuildAnimatedHome()
+    private Widget BuildAnimatedHome(bool railControlsAtBottom)
     {
         Widget body = _destination switch
         {
@@ -776,6 +771,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             4 => new PlatformViewsPage(),
             5 => new WebViewSample(),
             6 => new TextureSample(),
+            7 => new SettingsPage(),
             _ => throw new ArgumentOutOfRangeException(nameof(_destination)),
         };
         var appBar = new M.AppBar(
@@ -805,7 +801,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
                     new Expanded(
                         child: new Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [Rail(), new Expanded(child: body)]
+                            children: [Rail(railControlsAtBottom), new Expanded(child: body)]
                         )
                     ),
                 ]
@@ -868,7 +864,7 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
             }
         );
 
-    private Widget Rail()
+    private Widget Rail(bool railControlsAtBottom)
     {
         var direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
         return new AnimatedBuilder(
@@ -888,22 +884,16 @@ internal sealed class SampleHomeState : State<SampleHome>, Doroti.Framework.Sche
                             )
                     )
                     .ToList(),
-                trailing: new Expanded(
-                    child: new Padding(
-                        padding: EdgeInsets.CreateOnly(bottom: 20),
-                        child: _extended
-                            ? Settings()
-                            : new Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children:
-                                [
-                                    new Flexible(child: BrightnessAction()),
-                                    new Flexible(child: AcrylicAction()),
-                                    new Flexible(child: SeedAction()),
-                                    new Flexible(child: ImageAction()),
-                                ]
-                            )
-                    )
+                scrollable: true,
+                trailingAtBottom: railControlsAtBottom,
+                trailing: new Padding(
+                    padding: EdgeInsets.CreateOnly(bottom: 20),
+                    child: _extended
+                        ? RailThemeControls()
+                        : new Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [BrightnessAction(), AcrylicAction(), SeedAction(), ImageAction()]
+                        )
                 )
             ),
             builder: (_, child) =>

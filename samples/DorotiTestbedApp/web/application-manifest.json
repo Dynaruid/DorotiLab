@@ -19,6 +19,19 @@
         "abiVersion": "doroti.browser-js-plugin/v1",
         "handlerType": "generated-js-registration"
       }
+    },
+    {
+      "id": "runtime-status",
+      "channel": "doroti.example/runtime-status",
+      "codec": "json",
+      "capabilityId": "platform-messaging",
+      "nativePackage": {
+        "rid": "browser-wasm",
+        "packageId": "doroti.browser-js-plugin",
+        "version": "1",
+        "abiVersion": "doroti.browser-js-plugin/v1",
+        "handlerType": "generated-js-registration"
+      }
     }
   ]
 }

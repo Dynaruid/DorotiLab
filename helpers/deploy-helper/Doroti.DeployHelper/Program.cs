@@ -19,8 +19,13 @@ internal static class Program
                 return 0;
             }
             var ui = new ConsoleUi();
-            var platform = await new Selector(ui).SelectAsync("Platform", new[] { "ios", "android", "web", "windows" },
-                item => item, "--platform / -Platform", cancellation.Token, options.Platform, (item, value) => item == value);
+            var platform = await new Selector(ui).SelectAsync("Platform", Options.Platforms,
+                item => item switch
+                {
+                    "windows" => "Windows App SDK",
+                    "windows-maui" => "Windows MAUI",
+                    _ => item,
+                }, "--platform / -Platform", cancellation.Token, options.Platform, (item, value) => item == value);
             options.Platform = platform;
             options.ValidateForPlatform(platform);
             var runner = new ProcessRunner(ui);
@@ -33,7 +38,7 @@ internal static class Program
             }
             else if (platform == "android")
                 await new AndroidDeploymentCli(repository, runner, ui).RunAsync(options, cancellation.Token);
-            else if (platform == "windows")
+            else if (platform is "windows" or "windows-maui")
                 await new WindowsDeploymentCli(repository, runner, ui).RunAsync(options, cancellation.Token);
             else
                 await new WebDeploymentCli(repository, runner, ui, new WebPreviewServer(ui)).RunAsync(options, cancellation.Token);

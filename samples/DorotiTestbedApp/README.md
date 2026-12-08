@@ -20,6 +20,11 @@ and a counter. Hosts exposing the WebView command adapter also show URL navigati
 reload, local-content reset, and JavaScript evaluation controls; attachment-only hosts keep the
 interactive local page and a reset action.
 
+Select **Settings** to inspect the current runtime. On Web, the page shows browser and worker
+isolation, secure-context status, `SharedArrayBuffer` availability, the WASM execution mode and
+heap, and the requested and active renderers. Native runners show the OS, .NET runtime, process
+architecture, host target, and active renderer.
+
 - [Prerequisites](#prerequisites)
 - [Platform builds and option cases](#platform-builds-and-option-cases)
 - [Platform sample commands](#material-sample-mode)

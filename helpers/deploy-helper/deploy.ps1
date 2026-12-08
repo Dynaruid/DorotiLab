@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Deploy a Doroti iOS/Android sample, preview a Web sample, or run a Windows Native AOT sample.
+Deploy a Doroti iOS/Android sample, preview a Web sample, or run a Windows App SDK or Windows MAUI sample.
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform android -App Testbed
 .EXAMPLE
@@ -11,10 +11,12 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform android -App 
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform web -App Carousel -DotnetVersion 11
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows -App Carousel
+.EXAMPLE
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -App Testbed
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('ios', 'android', 'web', 'windows')][string]$Platform,
+    [ValidateSet('ios', 'android', 'web', 'windows', 'windows-maui')][string]$Platform,
     [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
     [ValidateSet('auto', 'device', 'simulator', 'emulator')][string]$Target = 'auto',
     [Alias('Serial')][string]$Device,

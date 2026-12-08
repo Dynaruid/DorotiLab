@@ -30,6 +30,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="$(DorotiWebRuntimeVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" PrivateAssets="all" />
     <DorotiJavaScriptPlugin Include="echo" Channel="doroti.example/echo" ExportName="invoke" ModuleUrl="./plugins/echo.js" />
+    <DorotiJavaScriptPlugin Include="runtime-status" Channel="doroti.example/runtime-status" ExportName="read" ModuleUrl="./plugins/runtime-status.js" />
   </ItemGroup>
   <Import Project="../../../Doroti/src/Doroti.Runner.Sdk/Sdk/Sdk.targets" />
   <Target Name="DorotiSelectExperimentalAotCompiler" BeforeTargets="_WasmAotCompileApp" Condition="'$(DorotiAotCompilerPath)' != ''">

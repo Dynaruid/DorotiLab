@@ -39,6 +39,12 @@ WebAssembly 빌드에는 `wasm-tools` 워크로드가 필요합니다.
 # Windows App SDK
 pwsh -File Doroti/eng/doroti.ps1 run --app samples/DorotiCarouselApp --platform windows
 
+# Windows MAUI
+pwsh -File Doroti/eng/doroti.ps1 run --app samples/DorotiCarouselApp --platform windows-maui
+
+# Windows MAUI Release 게시 및 실행
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui -App Carousel
+
 # Web 기본·권장 Release AOT 게시와 로컬 미리보기
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Carousel
 ```
@@ -64,7 +70,7 @@ WASM threads에 필요한 COOP/COEP 헤더를 제공하며 `Ctrl+C`로 서버와
 non-AOT 비교는 `-Mode Mono`로 명시합니다. 빠른 Debug 개발은
 `dotnet run --project samples/DorotiCarouselApp/web/DorotiCarouselApp.Web.csproj -c Debug`를 사용합니다.
 
-워크스페이스는 `windows`, `web`, `android`, `ios`, `linux`, `macos`, `maccatalyst`를 선언합니다.
+워크스페이스는 `windows`, `windows-maui`, `web`, `android`, `ios`, `linux`, `macos`, `maccatalyst`를 선언합니다.
 다른 플랫폼은 해당 호스트와 SDK에서 같은 CLI의 `--platform` 값을 바꿔 실행합니다.
 예: `pwsh -File Doroti/eng/doroti.ps1 run --app samples/DorotiCarouselApp --platform android`.
 
@@ -72,13 +78,14 @@ non-AOT 비교는 `-Mode Mono`로 명시합니다. 빠른 Debug 개발은
 
 아래는 **저장소 루트의 PowerShell**에서 실행하는 직접 .NET 명령입니다. 대상 OS와 빌드 케이스에 맞는 명령을 선택하세요. `build`는 컴파일, `publish`는 배포 산출물 생성입니다. 기기 설치·실행은 별도이며 공용 앱 `.csproj` 대신 플랫폼 러너를 지정합니다.
 
-[플랫폼 도구 준비](../../Doroti/README.ko.md)를 먼저 확인하세요. 루트 `global.json`은 .NET 10을 선택합니다. .NET 11 예제는 아래 지정 폴더에서 SDK를 선택합니다. 프로젝트 경로만 바꿔도 SDK가 바뀌지는 않습니다. 런타임·난독화 같은 MSBuild 옵션은 아래 `dotnet` 명령에 전달합니다.
+`dotnet`을 실행한 위치에서 적용되는 `global.json`이 SDK를 선택합니다. 런타임·난독화 같은 MSBuild 옵션은 아래 `dotnet` 명령에 전달합니다. [플랫폼 도구 준비](../../Doroti/README.ko.md)
 
 ### 기본 빌드와 Release 기본값
 
 | 플랫폼 | 빌드 호스트 / RID | Debug 빌드 | 직접 빌드의 Release 기본값 |
 | --- | --- | --- | --- |
 | Windows App SDK | Windows / `win-x64` | `dotnet build ./samples/DorotiCarouselApp/windowsappsdk/DorotiCarouselApp.WindowsAppSdk.csproj -c Debug` | CoreCLR JIT |
+| Windows MAUI | Windows / `win-x64` | `dotnet build ./samples/DorotiCarouselApp/windows/DorotiCarouselApp.Windows.csproj -c Debug` | CoreCLR JIT |
 | Android | Windows, macOS / `android-arm64`, `android-x64` | `dotnet build ./samples/DorotiCarouselApp/android/DorotiCarouselApp.Android.csproj -c Debug -r android-arm64` | Mono profiled AOT (ARM64) |
 | iOS | macOS + Xcode / `ios-arm64`, `iossimulator-arm64`, `iossimulator-x64` | `dotnet build ./samples/DorotiCarouselApp/ios/DorotiCarouselApp.iOS.csproj -c Debug -r iossimulator-arm64 -p:DorotiCompilationMode=Mono -p:PublishAot=false` | Mono / .NET 10 / `iossimulator-arm64` |
 | Linux Qt | Linux x64 + Qt / `linux-x64` | `dotnet build ./samples/DorotiCarouselApp/linux/DorotiCarouselApp.Linux.csproj -c Debug -r linux-x64` | CoreCLR JIT |
@@ -86,7 +93,7 @@ non-AOT 비교는 `-Mode Mono`로 명시합니다. 빠른 Debug 개발은
 | Mac Catalyst | Apple Silicon Mac + Xcode / `maccatalyst-arm64` | `dotnet build ./samples/DorotiCarouselApp/macos/DorotiCarouselApp.MacCatalyst.csproj -c Debug -r maccatalyst-arm64` | Mono AOT |
 | Web | Windows, macOS, Linux + `wasm-tools` / `browser-wasm` | `dotnet build ./samples/DorotiCarouselApp/web/DorotiCarouselApp.Web.csproj -c Debug` | Mono WASM AOT (`publish`) |
 
-이 샘플에는 Windows MAUI 러너가 없습니다. Windows는 Windows App SDK를 사용합니다.
+Windows MAUI 빌드에는 .NET 10 SDK의 `maui-windows` 워크로드가 필요합니다.
 
 Android x64 에뮬레이터는 `-r android-x64`, Intel Mac의 iOS 시뮬레이터는 `-r iossimulator-x64`로 바꿉니다. iOS Release NativeAOT에는 아래 별도의 .NET 11 **publish** 절차를 사용하세요.
 

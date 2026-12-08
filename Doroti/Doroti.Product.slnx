@@ -53,6 +53,7 @@
     <Project Path="../samples/DorotiTestbedApp/DorotiTestbedApp.csproj" />
     <Project Path="../samples/DorotiCarouselApp/DorotiCarouselApp.csproj" />
     <Project Path="../samples/DorotiCarouselApp/windowsappsdk/DorotiCarouselApp.WindowsAppSdk.csproj" />
+    <Project Path="../samples/DorotiCarouselApp/windows/DorotiCarouselApp.Windows.csproj" />
     <Project Path="../samples/DorotiCarouselApp/web/DorotiCarouselApp.Web.csproj" />
     <Project Path="../samples/DorotiCarouselApp/android/DorotiCarouselApp.Android.csproj" />
     <Project Path="../samples/DorotiCarouselApp/ios/DorotiCarouselApp.iOS.csproj" />

@@ -4,6 +4,8 @@ namespace Doroti.DeployHelper;
 
 public sealed class Options
 {
+    internal static readonly string[] Platforms = ["ios", "android", "web", "windows", "windows-maui"];
+
     public string? Platform { get; set; }
     public string? App { get; set; }
     public string Target { get; set; } = "auto";
@@ -53,7 +55,7 @@ public sealed class Options
             }
             switch (option)
             {
-                case "--platform": options.Platform = Choice("ios", "android", "web", "windows"); break;
+                case "--platform": options.Platform = Choice(Platforms); break;
                 case "--app": options.App = Choice(SampleApp.All.Select(app => app.Key).ToArray()); break;
                 case "--target": options.Target = Choice("auto", "device", "simulator", "emulator"); break;
                 case "--device": case "--serial": options.Device = Value(); break;
@@ -136,19 +138,20 @@ public sealed class Options
             if (WebExecutionMode is not (null or "threaded" or "compatible" or "auto") || Port is < 0 or > 65535)
                 throw new DeployException("Web requires --web-execution-mode threaded|compatible|auto and --port 0..65535.");
         }
-        else if (platform == "windows")
+        else if (platform is "windows" or "windows-maui")
         {
             if (Target != "auto" || Device is not null || Extras.Count > 0 || AdbPath != "adb" ||
                 CodesignKey is not null || CodesignProvision is not null || SkipXcodeValidation)
                 throw new DeployException("Windows publishes and runs locally. Device, signing, adb and Android extras are unavailable.");
-            if (GetDotnetVersion(platform) != 10 || Configuration is not (null or "Release") || Mode is not (null or "NativeAot"))
-                throw new DeployException("Windows uses .NET 10, Release and NativeAot (win-x64).");
+            var mode = platform == "windows-maui" ? "CoreClrJit" : "NativeAot";
+            if (GetDotnetVersion(platform) != 10 || Configuration is not (null or "Release") || (Mode is not null && Mode != mode))
+                throw new DeployException($"{platform} uses .NET 10, Release and {mode} (win-x64).");
         }
         else throw new DeployException($"Unknown platform: {platform}.");
     }
 
     public const string HelpText = """
-        Select and deploy Doroti samples on iOS/Android, publish Web previews, or run Windows Native AOT samples.
+        Select and deploy Doroti samples on iOS/Android, publish Web previews, or run Windows App SDK and Windows MAUI samples.
 
         From helpers/deploy-helper, run dotnet run --project Doroti.DeployHelper -- [options]
 
@@ -156,7 +159,8 @@ public sealed class Options
         Press Enter for defaults: localhost / .NET 10 / Release / MonoAot / threaded. AOT takes longer to publish.
         Redirected input uses the defaults below; explicit options skip their menus.
 
-          --platform ios|android|web|windows  Omit to select interactively; iOS requires macOS.
+          --platform ios|android|web|windows|windows-maui  Omit to select interactively.
+                                          'windows' selects Windows App SDK. iOS requires macOS.
           --app Sample2|Testbed|Carousel  Omit to select the sample interactively.
           --target auto|device|simulator|emulator  Default: combined targets; simulator is iOS, emulator is Android.
           --device ID, --serial ID          iOS UDID/CoreDevice ID or exact adb serial.
@@ -167,7 +171,8 @@ public sealed class Options
                                           Android: Mono|MonoAot|CoreClrJit|CoreClrR2R.
                                           Android defaults: .NET 10 Release MonoAot/Debug Mono, .NET 11 CoreClrR2R.
                                           Web: Mono|MonoAot; Release defaults to MonoAot, Debug to Mono. Publish only.
-                                          Windows: .NET 10 / Release / NativeAot / win-x64. Publishes and launches the EXE.
+                                          Windows App SDK: .NET 10 / Release / NativeAot / win-x64.
+                                          Windows MAUI: .NET 10 / Release / CoreClrJit / win-x64.
           --configuration Debug|Release    Default: iOS device/Android/Web Release; iOS simulator Debug.
           --web-action localhost|tunnel|build  Web only; default: localhost. Tunnel requires PowerShell 7 and Docker Compose.
           --web-execution-mode threaded|compatible|auto  Web only; default: threaded.
