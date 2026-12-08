@@ -803,13 +803,18 @@ internal sealed class MauiHostAdapter
             }
             _invalidatePending = true;
         }
-        DispatchPendingFrame(timestamp);
-        if (_surface is DorotiWindowsDxgiSurface preparedSurface) preparedSurface.RecordPreparedPulse();
-        Interlocked.Increment(ref _invalidationsRequested);
-        _surface.InvalidateSurface();
-        // Raster coalesces its own latest request. A full GPU queue must not
-        // retain this UI pulse's flag and suppress the next framework pulse.
-        lock (_gate) { _invalidatePending = false; }
+        try
+        {
+            // Scene submission already wakes the raster worker. A second wake
+            // here can replay the same scene if the worker took the first one.
+            DispatchPendingFrame(timestamp);
+            if (_surface is DorotiWindowsDxgiSurface preparedSurface) preparedSurface.RecordPreparedPulse();
+        }
+        finally
+        {
+            lock (_gate) { _invalidatePending = false; }
+            UnsubscribeFromCompositionVsync();
+        }
     }
 #endif
 

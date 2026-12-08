@@ -7,9 +7,9 @@ using Doroti.Ui;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Hosting;
 using SkiaSharp;
-using Windows.Foundation;
 using Windows.Graphics;
 using static Doroti.Graphics.DirectX.DirectX;
+using Box = Silk.NET.Direct3D12.Box;
 using CommandListType = Silk.NET.Direct3D12.CommandListType;
 using CommandQueueFlags = Silk.NET.Direct3D12.CommandQueueFlags;
 using DeviceCreationFlags = Silk.NET.Direct3D11.CreateDeviceFlag;
@@ -96,14 +96,14 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
     private SpriteVisual? _visual;
     private DorotiWindowsDxgiHost? _attachedHost;
     private WindowsCompositionSurfaceSlot? _front;
+    private long _frontGeneration;
     private ulong _nextFenceValue;
     private long _commitSerial;
     private long _completedCommitSerial;
     private int _pendingCommitCount;
-    private int _slotWaiter;
+    private bool _slotWaiter;
     private Exception? _asyncCommitFailure;
     private string _adapterDescription = "uninitialized";
-    private bool _uiTeardown;
     private bool _disposed;
 
     internal WindowsCompositionSurfacePresenter(
@@ -136,7 +136,6 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
     internal long GraphiteDeviceCreationCount { get; private set; }
     internal long CommitRequestCount { get; private set; }
     internal long CommitCompletionCount { get; private set; }
-    internal long CommitBatchCompletionCount { get; private set; }
     internal int CheckedOutResourceCount { get; private set; }
     internal int OpenDrawCount { get; private set; }
     internal string AdapterDescription => _adapterDescription;
@@ -165,38 +164,45 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
 
         EnsureDeviceAndVisual(host);
         _graphite?.ReleaseD3D12Frame();
-        if (
-            _graphite is not null
-            && _backingStore is not null
-            && (_backingStore.Width != width || _backingStore.Height != height)
-        )
-        {
-            // Retire the imported images before resizing their D3D allocation.
-            // Recreating the Vulkan device/Graphite session here makes every
-            // pixel of a live resize pay device and shader warm-up costs.
-            _graphite.ReleaseD3D12Resource();
-            _graphiteSurface = null;
-        }
         _backingStore ??= new WindowsD3D12BackingStore(_device12!, _skiaContext);
-        SurfaceChanged = _backingStore.EnsureSize(width, height);
-        if (_graphite is not null)
-        {
-            if (SurfaceChanged)
-            {
-                var handle = _device12!.CreateSharedHandle(_backingStore.Resource, null, null!);
-                try
-                {
-                    _graphite.ImportD3D12Resource(handle, width, height);
-                }
-                finally
-                {
-                    CloseGraphiteHandle(handle);
-                }
-            }
-            _graphiteSurface = _graphite.BeginD3D12Frame();
-        }
+        SurfaceChanged = EnsureBackingStore(_backingStore, width, height);
+        _graphiteSurface = _graphite?.BeginD3D12Frame();
         Width = width;
         Height = height;
+    }
+
+    private bool EnsureBackingStore(WindowsD3D12BackingStore backing, int width, int height)
+    {
+        if (_graphite is null)
+        {
+            return backing.EnsureSize(width, height);
+        }
+        if (backing.Width >= width && backing.Height >= height)
+        {
+            return false;
+        }
+
+        // Keep the imported image across small size changes. Raster and the
+        // output copy still use the exact viewport within this allocation.
+        const int capacityQuantum = 256;
+        var capacityWidth = checked(
+            (width + capacityQuantum - 1) / capacityQuantum * capacityQuantum
+        );
+        var capacityHeight = checked(
+            (height + capacityQuantum - 1) / capacityQuantum * capacityQuantum
+        );
+        _graphite.ReleaseD3D12Resource();
+        backing.EnsureSize(capacityWidth, capacityHeight);
+        var handle = _device12!.CreateSharedHandle(backing.Resource, null, null!);
+        try
+        {
+            _graphite.ImportD3D12Resource(handle, capacityWidth, capacityHeight);
+        }
+        finally
+        {
+            CloseGraphiteHandle(handle);
+        }
+        return true;
     }
 
     internal void Flush(bool asynchronous = false)
@@ -217,6 +223,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
         DorotiResizeEpoch target,
         Func<long> latestTargetGeneration,
         Action onCommitStarting,
+        bool requiresUiCommit,
         out long observedTargetGeneration
     )
     {
@@ -268,10 +275,25 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
             return committed;
         }
         ThrowAsyncCommitFailure();
+        if (!requiresUiCommit && _frontGeneration == target.Generation && _front is { } front)
+        {
+            // EndDraw publishes the update to the attached surface. Its brush,
+            // clip and scale only need a WinUI commit when the viewport changes.
+            observedTargetGeneration = latestTargetGeneration();
+            if (observedTargetGeneration != target.Generation)
+            {
+                SupersededCount++;
+                return false;
+            }
+
+            onCommitStarting();
+            CopyBackingToSurface(front);
+            return true;
+        }
+
         var slot = TryAcquireSlot();
         if (slot is null)
         {
-            Interlocked.Exchange(ref _slotWaiter, 1);
             observedTargetGeneration = latestTargetGeneration();
             SupersededCount++;
             return false;
@@ -305,41 +327,25 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
                 }
                 slot.Transition(WindowsCompositionSurfaceSlotState.Front);
                 _front = slot;
+                _frontGeneration = target.Generation;
                 FrontAdoptedCount++;
             }
             _brush!.Surface = slot.Surface;
             var reciprocalScale = (float)(1.0 / target.DeviceScaleX);
             _brush.Scale = new Vector2(reciprocalScale, reciprocalScale);
-            _visual!.Offset = System.Numerics.Vector3.Zero;
-            _visual.Size = new Vector2((float)target.LogicalWidth, (float)target.LogicalHeight);
-            _visual.Clip = _compositor.CreateInsetClip();
+            _visual!.Size = new Vector2((float)target.LogicalWidth, (float)target.LogicalHeight);
             onCommitStarting();
-            var animation = _compositor.CreateScalarKeyFrameAnimation();
-            animation.Duration = TimeSpan.FromMilliseconds(1);
-            animation.InsertKeyFrame(1, 1);
-            var batch = _compositor.GetCommitBatch(CompositionBatchTypes.Animation);
-            var batchCompletion = new TaskCompletionSource(
-                TaskCreationOptions.RunContinuationsAsynchronously
-            );
-            TypedEventHandler<object, CompositionBatchCompletedEventArgs>? handler = null;
-            handler = (_, _) => batchCompletion.TrySetResult();
-            batch.Completed += handler;
-            _visual.StartAnimation("Opacity", animation);
             var commitTask = _compositor.RequestCommitAsync().AsTask();
-            CommitRequestCount++;
-            if (Interlocked.Increment(ref _pendingCommitCount) == 1)
+            lock (_poolGate)
             {
-                _noPendingCommits.Reset();
+                CommitRequestCount++;
+                if (++_pendingCommitCount == 1)
+                {
+                    _noPendingCommits.Reset();
+                }
             }
 
-            _ = CompleteCommitAsync(
-                requestSerial,
-                commitTask,
-                batchCompletion.Task,
-                batch,
-                animation,
-                handler
-            );
+            _ = CompleteCommitAsync(requestSerial, commitTask);
             adopted = true;
         });
 
@@ -353,40 +359,28 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
         return true;
     }
 
-    private async Task CompleteCommitAsync(
-        long requestSerial,
-        Task commitTask,
-        Task batchTask,
-        CompositionCommitBatch batch,
-        ScalarKeyFrameAnimation animation,
-        TypedEventHandler<object, CompositionBatchCompletedEventArgs> handler
-    )
+    private async Task CompleteCommitAsync(long requestSerial, Task commitTask)
     {
         try
         {
             // RequestCommitAsync is the dispatch barrier used for bounded
             // retirement. A retired front additionally waits for a later
-            // request serial before reuse. The animation commit batch remains
-            // tracked to terminal completion, but it must not throttle raster
-            // admission: on some WinUI/DWM paths its Completed event arrives
-            // several composition frames after the request action.
+            // request serial before reuse.
             await commitTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-            var releasedSlot = false;
+            bool wakeRaster;
             lock (_poolGate)
             {
                 CommitCompletionCount++;
                 _completedCommitSerial = Math.Max(_completedCommitSerial, requestSerial);
-                releasedSlot = ReleaseEligibleRetiredSlotsLocked();
+                wakeRaster = ReleaseEligibleRetiredSlotsLocked() && _slotWaiter;
+                if (wakeRaster)
+                {
+                    _slotWaiter = false;
+                }
             }
-            if (releasedSlot && Interlocked.Exchange(ref _slotWaiter, 0) == 1)
+            if (wakeRaster)
             {
                 _frontSlotAvailable();
-            }
-
-            await batchTask.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
-            lock (_poolGate)
-            {
-                CommitBatchCompletionCount++;
             }
         }
         catch (Exception exception)
@@ -398,43 +392,12 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
         }
         finally
         {
-            try
+            lock (_poolGate)
             {
-                void CleanupCompositionObjects()
+                if (--_pendingCommitCount == 0)
                 {
-                    if (!_uiTeardown)
-                    {
-                        _visual?.StopAnimation("Opacity");
-                    }
-
-                    try { batch.Completed -= handler; }
-                    catch (ObjectDisposedException) when (batchTask.IsCompletedSuccessfully)
-                    {
-                        // WinUI can close the native commit batch after delivering Completed.
-                        // Only a confirmed terminal notification permits this cleanup case.
-                    }
-                    animation.Dispose();
-                    batch.Dispose();
+                    _noPendingCommits.Set();
                 }
-                if (_uiTeardown)
-                {
-                    CleanupCompositionObjects();
-                }
-                else
-                {
-                    _invokeOnUiThread(CleanupCompositionObjects);
-                }
-            }
-            catch (Exception exception)
-            {
-                lock (_poolGate)
-                {
-                    _asyncCommitFailure ??= exception;
-                }
-            }
-            if (Interlocked.Decrement(ref _pendingCommitCount) == 0)
-            {
-                _noPendingCommits.Set();
             }
         }
     }
@@ -482,7 +445,12 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
                 checked((uint)draw.Offset.Y),
                 0,
                 new TextureCopyLocation(_backingStore.Resource, 0),
-                null
+                new Box
+                {
+                    Right = checked((uint)slot.Width),
+                    Bottom = checked((uint)slot.Height),
+                    Back = 1,
+                }
             );
             _copyCommandList.ResourceBarrier([
                 ResourceBarrier.BarrierTransition(
@@ -593,6 +561,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
 
             if (_slots.Count >= MaximumSurfaceSlots)
             {
+                _slotWaiter = true;
                 return null;
             }
 
@@ -718,6 +687,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
             _brush.VerticalAlignmentRatio = 0;
             _visual = _compositor.CreateSpriteVisual();
             _visual.Brush = _brush;
+            _visual.Clip = _compositor.CreateInsetClip();
             _visual.Opacity = 1;
         }
 
@@ -731,7 +701,6 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
                 }
 
                 ElementCompositionPreview.SetElementChildVisual(host.CompositionTarget, _visual);
-                _uiTeardown = false;
             });
             _attachedHost = host;
         }
@@ -777,7 +746,6 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
             ElementCompositionPreview.SetElementChildVisual(host.CompositionTarget, null);
         }
         _attachedHost = null;
-        _uiTeardown = true;
     }
 
     private void WaitForFence(ulong fenceValue)
@@ -843,6 +811,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
             _graphicsDevice = null;
         });
         _front = null;
+        _frontGeneration = 0;
         _graphite?.Dispose();
         _graphite = null;
         _graphiteSurface = null;
@@ -879,7 +848,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter : IDisposable
         _commitSerial = 0;
         _completedCommitSerial = 0;
         _pendingCommitCount = 0;
-        _slotWaiter = 0;
+        _slotWaiter = false;
         _asyncCommitFailure = null;
         _adapterDescription = "uninitialized";
     }

@@ -568,6 +568,7 @@ public static unsafe partial class DorotiWindowsAppSdkRunner
             }
 
             var capabilities = new DorotiViewCapabilities(target, _sharedFramework.Capabilities)
+                { HostDisplayName = "Windows App SDK" }
                 .Register<IViewHostCapability>(DorotiCapabilityIds.WindowLifecycle, host)
                 .Register<IViewHostCapability>(DorotiCapabilityIds.ViewLifecycleMetrics, host)
                 .Register<IFrameHostCapability>(DorotiCapabilityIds.ViewFrameDispatch, host)

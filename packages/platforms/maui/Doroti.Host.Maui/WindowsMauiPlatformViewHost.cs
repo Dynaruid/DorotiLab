@@ -35,6 +35,7 @@ internal sealed class WindowsMauiPlatformViewHost : IDisposable
     }
 
     internal bool Enabled => _enabled && !_disposed;
+    internal bool RequiresUiCommit { get; private set; }
     internal Canvas Container
     {
         get
@@ -130,7 +131,9 @@ internal sealed class WindowsMauiPlatformViewHost : IDisposable
         DorotiFrameDescriptor descriptor, int width, int height)
     {
         var frame = Interlocked.Increment(ref _frame);
-        if (Volatile.Read(ref _visible).Length == 0 && !WindowsPlatformSceneInspection.HasPlatformCommands(commands))
+        RequiresUiCommit = Volatile.Read(ref _visible).Length != 0
+            || WindowsPlatformSceneInspection.HasPlatformCommands(commands);
+        if (!RequiresUiCommit)
         {
             renderer.DrawPlatformRasterSegment(canvas, commands, width, height);
             return;

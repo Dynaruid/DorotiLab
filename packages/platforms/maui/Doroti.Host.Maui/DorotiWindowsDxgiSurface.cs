@@ -1508,11 +1508,12 @@ internal sealed class DorotiWindowsDxgiSurface : IMauiSkiaSurface, IMauiGraphite
                             Record(
                                 "visual-mutation",
                                 target,
-                                "Composition surface/size/scale single commit cycle",
+                                "Composition surface update",
                                 surfaceWidth: surfaceWidth,
                                 surfaceHeight: surfaceHeight,
                                 detail: $"logical={target.LogicalWidth}x{target.LogicalHeight}; physical={target.PhysicalWidth}x{target.PhysicalHeight}; scale={target.DeviceScaleX}; slotHighWater={compositionPresenter.SurfacePoolHighWater}"
                             ),
+                        PlatformViews?.RequiresUiCommit == true,
                         out nativeCommitGeneration
                     );
                 }
@@ -1578,7 +1579,7 @@ internal sealed class DorotiWindowsDxgiSurface : IMauiSkiaSurface, IMauiGraphite
                     detail: compositionCandidate && compositionPresenter!.UsesNativeOutput
                             ? $"prePresentTargetGeneration={prePresentGeneration}; presentedGeneration={target.Generation}; postPresentObservedGeneration={postPresentGeneration}; {compositionPresenter.NativeOutputDiagnostics}"
                         : compositionCandidate
-                            ? $"prePresentTargetGeneration={prePresentGeneration}; presentedGeneration={target.Generation}; postPresentObservedGeneration={postPresentGeneration}; beginDraw={compositionPresenter!.BeginDrawCount}; endDraw={compositionPresenter.EndDrawCount}; gpuFences={compositionPresenter.GpuFenceCount}; commitRequests={compositionPresenter.CommitRequestCount}; commitActionCompletions={compositionPresenter.CommitCompletionCount}; commitBatchCompletions={compositionPresenter.CommitBatchCompletionCount}; frontAdoptions={compositionPresenter.FrontAdoptedCount}; retirements={compositionPresenter.RetirementCount}; checkedOut={compositionPresenter.CheckedOutResourceCount}; openDraw={compositionPresenter.OpenDrawCount}"
+                            ? $"prePresentTargetGeneration={prePresentGeneration}; presentedGeneration={target.Generation}; postPresentObservedGeneration={postPresentGeneration}; beginDraw={compositionPresenter!.BeginDrawCount}; endDraw={compositionPresenter.EndDrawCount}; gpuFences={compositionPresenter.GpuFenceCount}; commitRequests={compositionPresenter.CommitRequestCount}; commitActionCompletions={compositionPresenter.CommitCompletionCount}; frontAdoptions={compositionPresenter.FrontAdoptedCount}; retirements={compositionPresenter.RetirementCount}; checkedOut={compositionPresenter.CheckedOutResourceCount}; openDraw={compositionPresenter.OpenDrawCount}"
                         : $"prePresentTargetGeneration={prePresentGeneration}; presentedGeneration={target.Generation}; postPresentObservedGeneration={postPresentGeneration}; swapChainResized={presenter.LastCommitResized}"
                 );
                 if (postPresentGeneration != target.Generation)

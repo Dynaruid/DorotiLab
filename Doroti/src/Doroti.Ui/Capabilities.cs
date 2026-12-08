@@ -125,6 +125,8 @@ public sealed class DorotiViewCapabilities : IDisposable
 
     internal bool HasApplicationLifetime => _lifetime is not null;
     public string TargetIdentity { get; }
+    /// <summary>The active platform host's display name, when supplied by the host.</summary>
+    public string? HostDisplayName { get; init; }
     public IDorotiCapabilityRegistrar Registrar => new CapabilityRegistrar(this);
 
     public IReadOnlyCollection<string> RegisteredIds

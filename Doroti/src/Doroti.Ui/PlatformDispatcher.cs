@@ -1022,6 +1022,7 @@ public sealed class DorotiView : IDisposable
     public DorotiFrameTrace FrameTrace => _dispatcher.frameTrace;
 
     public string targetIdentity => _capabilities.TargetIdentity;
+    public string? hostDisplayName => _capabilities.HostDisplayName;
 
     public IReadOnlyCollection<string> registeredCapabilityIds => _capabilities.RegisteredIds;
 

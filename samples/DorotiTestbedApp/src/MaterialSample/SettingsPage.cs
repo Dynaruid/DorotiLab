@@ -86,6 +86,7 @@ internal sealed class SettingsPage : StatefulWidget
         return SettingsList(
             [
                 Heading(context, "Native runtime"),
+                Status("Host", view.hostDisplayName ?? "Unavailable"),
                 Status("Operating system", RuntimeInformation.OSDescription),
                 Status(".NET runtime", RuntimeInformation.FrameworkDescription),
                 Status("Process architecture", RuntimeInformation.ProcessArchitecture.ToString()),

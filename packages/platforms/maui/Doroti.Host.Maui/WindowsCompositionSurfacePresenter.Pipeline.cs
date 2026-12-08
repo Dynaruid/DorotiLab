@@ -46,13 +46,7 @@ internal sealed partial class WindowsCompositionSurfacePresenter
         _graphite!.SelectD3D12Slot(index);
         bank.Store ??= new WindowsD3D12BackingStore(_device12!, null);
         _backingStore = bank.Store;
-        SurfaceChanged = _backingStore.EnsureSize(target.PhysicalWidth, target.PhysicalHeight);
-        if (SurfaceChanged)
-        {
-            var handle = _device12!.CreateSharedHandle(_backingStore.Resource, null, null!);
-            try { _graphite.ImportD3D12Resource(handle, target.PhysicalWidth, target.PhysicalHeight); }
-            finally { CloseGraphiteHandle(handle); }
-        }
+        SurfaceChanged = EnsureBackingStore(bank.Store, target.PhysicalWidth, target.PhysicalHeight);
         Width = target.PhysicalWidth;
         Height = target.PhysicalHeight;
         _graphiteSurface = _graphite.BeginD3D12Frame();

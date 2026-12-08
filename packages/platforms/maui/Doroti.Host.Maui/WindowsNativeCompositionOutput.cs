@@ -205,7 +205,12 @@ internal sealed unsafe class WindowsNativeCompositionOutput : IDisposable
                     0,
                     0,
                     new TextureCopyLocation(source, 0),
-                    null
+                    new D3D.Box
+                    {
+                        Right = checked((uint)width),
+                        Bottom = checked((uint)height),
+                        Back = 1,
+                    }
                 );
                 _commands.ResourceBarrier([
                     ResourceBarrier.BarrierTransition(

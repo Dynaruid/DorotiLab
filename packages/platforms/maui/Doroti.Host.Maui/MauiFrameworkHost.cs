@@ -17,6 +17,19 @@ namespace Doroti.Host.Maui;
 
 public sealed class MauiFrameworkHost : IDisposable
 {
+    private const string HostDisplayName =
+#if WINDOWS
+        "Windows MAUI";
+#elif MACCATALYST
+        "Mac Catalyst";
+#elif IOS
+        "iOS MAUI";
+#elif ANDROID
+        "Android MAUI";
+#elif MACOS
+        "macOS AppKit";
+#endif
+
     // Inspect only known assembly metadata; do not report stale hardcoded SDK/package versions.
     private static readonly string BuildFrameworkIdentity =
         (
@@ -201,7 +214,10 @@ public sealed class MauiFrameworkHost : IDisposable
         var contextMenus = new MauiUIKitContextMenuChannel(messages, textInput);
         messages = contextMenus;
 #endif
-        var capabilities = new DorotiViewCapabilities(_targetIdentity, sharedFramework?.Capabilities);
+        var capabilities = new DorotiViewCapabilities(_targetIdentity, sharedFramework?.Capabilities)
+        {
+            HostDisplayName = HostDisplayName,
+        };
         DorotiView? view = null;
         try
         {

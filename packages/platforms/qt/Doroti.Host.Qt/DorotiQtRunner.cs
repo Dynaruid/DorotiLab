@@ -358,6 +358,7 @@ public static unsafe partial class DorotiQtRunner
                     ? "linux-x64/qt6-vulkan/graphite"
                     : "linux-x64/qt6-opengl/skia-gl", _sharedFramework.Capabilities
             )
+                { HostDisplayName = "Linux Qt" }
                 .Register<IViewHostCapability>(DorotiCapabilityIds.WindowLifecycle, host)
                 .Register<IWindowTitlebarHostCapability>(
                     DorotiCapabilityIds.WindowTitlebar,
