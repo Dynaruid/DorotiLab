@@ -442,17 +442,10 @@ class ProductHost final {
           minimized_ = false;
           EmitLifecycle(1);
         }
-        if (child_ != nullptr) {
+        if (!composition_active_ && child_ != nullptr) {
           const auto width = static_cast<uint32_t>(LOWORD(lparam));
           const auto height = static_cast<uint32_t>(HIWORD(lparam));
           if (width > 0 && height > 0) {
-            if (composition_active_) {
-              // The top-level HWND is both shell geometry and raster clip.
-              // Admit the actual extent and hold this WM_SIZE through the
-              // matching Presentation plus DWM commit boundary.
-              ApplyCompositionResize(width, height);
-              return 0;
-            }
             if (retained_oversized_child_surface_) {
               // Vulkan Win32 WSI couples swapchain extent to the surface HWND.
               // Keep that child at a retained capacity and let the parent clip
@@ -517,32 +510,17 @@ class ProductHost final {
         if (composition_active_ && lparam != 0 && moving_key_)
           CommitMovingFrame(*reinterpret_cast<const WINDOWPOS*>(lparam), false);
         if (interactive_move_) interactive_move_dirty_ = true;
-        if (composition_active_ && child_ != nullptr) {
-          RECT client{};
-          bool capacity_changed = false;
-          if (GetClientRect(top_, &client)) {
-            const auto width = static_cast<uint32_t>(
-                std::max(0L, client.right - client.left));
-            const auto height = static_cast<uint32_t>(
-                std::max(0L, client.bottom - client.top));
-            if (width > 0 && height > 0 &&
-                !EnsureRetainedChildSurfaceCapacity(
-                    width, height, &capacity_changed)) {
-              fatal_ = true;
-              PostMessageW(top_, WM_CLOSE, 0, 0);
-              return 0;
-            }
-          }
-          // The hidden child is only a retained-capacity probe. A monitor
-          // transition can grow it without changing the top-level extent, so
-          // republish the current metrics once when its capacity changes.
-          if (capacity_changed && RepublishCurrentMetrics()) QueueRender();
+        if (composition_active_) {
+          // DefWindowProc delivers any WM_SIZE lifecycle changes first. Use the
+          // committed client even when that size notification is omitted.
+          const auto result = DefWindowProcW(window, message, wparam, lparam);
+          ApplyCompositionResize();
+          return result;
         }
         // WM_DPICHANGED can arrive while the shell window still straddles two
         // monitors. Wait until the committed window rectangle is wholly on a
         // different monitor before rebuilding the fixed-size EGL surface.
-        if (!composition_active_ && interactive_move_ &&
-            EnteredDifferentMonitor() &&
+        if (interactive_move_ && EnteredDifferentMonitor() &&
             RepublishCurrentMetrics())
           QueueRender();
         break;
@@ -559,17 +537,7 @@ class ProductHost final {
         // origin. Programmatic/mismatched geometry still renders exactly in
         // ApplyCompositionResize before this final settle.
         if (composition_active_) {
-          RECT client{};
-          if (GetClientRect(top_, &client)) {
-            const auto width = static_cast<uint32_t>(
-                std::max(0L, client.right - client.left));
-            const auto height = static_cast<uint32_t>(
-                std::max(0L, client.bottom - client.top));
-            if (width > 0 && height > 0) {
-              ApplyCompositionResize(width, height);
-              FlushPresentedResizeToDwm();
-            }
-          }
+          if (ApplyCompositionResize()) FlushPresentedResizeToDwm();
         } else if (RepublishCurrentMetrics()) {
           const auto generation = current_generation_;
           if (post_present_dwm_flush_ && !interactive_move_)
@@ -590,11 +558,17 @@ class ProductHost final {
                        suggested->right - suggested->left,
                        suggested->bottom - suggested->top,
                        SWP_NOZORDER | SWP_NOACTIVATE);
-        PublishMetrics();
+        if (composition_active_)
+          ApplyCompositionResize();
+        else
+          PublishMetrics();
         return 0;
       }
       case WM_DISPLAYCHANGE:
-        if (PublishMetrics()) QueueRender();
+        if (composition_active_)
+          ApplyCompositionResize();
+        else if (PublishMetrics())
+          QueueRender();
         return 0;
       case kEnvironmentChanged:
         CaptureEnvironment();
@@ -1448,15 +1422,31 @@ class ProductHost final {
     }
   }
 
-  void ApplyCompositionResize(uint32_t width, uint32_t height) {
+  bool ApplyCompositionResize() {
+    if (!render_worker_started_ || IsIconic(top_)) return false;
+    RECT client{};
+    if (!GetClientRect(top_, &client) || client.right <= client.left ||
+        client.bottom <= client.top)
+      return false;
+    const auto width = static_cast<uint32_t>(client.right - client.left);
+    const auto height = static_cast<uint32_t>(client.bottom - client.top);
+    bool capacity_changed = false;
+    if (!EnsureRetainedChildSurfaceCapacity(width, height, &capacity_changed)) {
+      fatal_ = true;
+      PostMessageW(top_, WM_CLOSE, 0, 0);
+      return false;
+    }
     const auto scale = static_cast<double>(GetDpiForWindow(top_)) / 96.0;
     // An interactive WM_SIZING already published and submitted this exact
     // viewport. Preserve that revision so the next ordinary app frame cannot
     // accidentally inherit a post-geometry display wait. Programmatic, DPI,
     // and otherwise mismatched geometry still take the exact fallback below.
-    if (!composition_force_exact_ && current_generation_ != 0 && current_width_ == width &&
-        current_height_ == height && current_scale_ == scale)
-      return;
+    if (!composition_force_exact_ && current_generation_ != 0 &&
+        current_width_ == width && current_height_ == height &&
+        current_scale_ == scale) {
+      if (capacity_changed && RepublishCurrentMetrics()) QueueRender();
+      return true;
+    }
     ResizeCompositionViewport(
         width, height, composition_sizing_edge_,
         DOROTI_WINDOWS_COMPOSITION_RESIZE_POST_GEOMETRY_V1);
@@ -1473,6 +1463,7 @@ class ProductHost final {
       // create a second frame.
       WaitForExactResize(generation, causal);
     }
+    return true;
   }
 
   SIZE ResolveRetainedChildSurfaceCapacity(uint32_t width,
