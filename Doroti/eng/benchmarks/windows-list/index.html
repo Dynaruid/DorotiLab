@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>ListBench</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 14px "Segoe UI", sans-serif; }
+input { height: 56px; flex: none; font: inherit; }
+main { overflow-y: auto; }
+article { display: flex; gap: 12px; height: 64px; align-items: center; }
+img { width: 64px; height: 64px; object-fit: cover; }
+</style>
+<input aria-label="Search" placeholder="Search"><main></main>
+<script>
+const list = document.querySelector("main");
+for (let i = 1; i <= 100; i++) {
+  const row = document.createElement("article");
+  const image = document.createElement("img");
+  image.src = "thumbnail.jpg";
+  image.alt = "";
+  row.append(image, document.createTextNode("Album " + i));
+  list.append(row);
+}
+</script></html>

@@ -136,7 +136,7 @@ retargeted. CoreCLR/NativeAOT WASM are explicitly unsupported.
 Use the system SDK explicitly without changing either repository SDK pin:
 
 ```powershell
-& 'C:\Program Files\dotnet\dotnet.exe' 'C:\Program Files\dotnet\sdk\11.0.100\dotnet.dll' publish samples\DorotiTestbedApp\web\DorotiTestbedApp.Web.csproj -p:DorotiWebExecutionMode=auto
+& 'C:\Program Files\dotnet\dotnet.exe' 'C:\Program Files\dotnet\sdk\11.0.101\dotnet.dll' publish samples\DorotiTestbedApp\web\DorotiTestbedApp.Web.csproj -p:DorotiWebExecutionMode=auto
 ```
 
 System SDK 11 requires `wasm-tools` for net11 and `wasm-tools-net10` for net10.

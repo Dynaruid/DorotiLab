@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "doroti.qt-sdk-lock/v1",
+  "architecture": "linux-x64",
+  "kind": "framework",
+  "version": "6.12.1",
+  "frameworkVersion": "6.12.1",
+  "payloadPrefix": ".",
+  "archives": [
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.addons.qtpositioning.linux_gcc_64/6.12.1-0-202611180427qtpositioning-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "1fae32c57e8705fdd89b599dbadee8e532bfc517f2a58b9816aed5327ce82757",
+      "format": "7z"
+    },
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.addons.qtwebchannel.linux_gcc_64/6.12.1-0-202611180427qtwebchannel-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "6ad2d82d50b13cb01fc10f19a347e6dfb4a79df2282173c87b7598297fccc338",
+      "format": "7z"
+    },
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtbase-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "4d788ab11c38af56f0d6fead23cf6e133e5fb9c8c31ffe41bfc1df2a21c1dc39",
+      "format": "7z"
+    },
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtsvg-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "7f1be015cf4adb403e671410931605da3ec4d446cd18407fdac16199dab2e75e",
+      "format": "7z"
+    },
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtdeclarative-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "f1099a9debf5c610ea4d59504dda85b62536febc62e68f47e47cb65c870f08d5",
+      "format": "7z"
+    },
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427icu-linux-Rhel8.6-x86_64.7z",
+      "sha256": "5e2f2e0016e4c3264a2eb38073e65f4a39b7aea8d48424e205551b3ac44c5937",
+      "format": "7z",
+      "destination": "lib"
+    }
+  ]
+}

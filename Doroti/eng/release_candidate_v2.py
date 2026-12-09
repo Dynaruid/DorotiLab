@@ -9,8 +9,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import uuid
 import xml.etree.ElementTree as ET
 import zipfile
@@ -33,6 +35,96 @@ def package_metadata(package):
                                   if name.startswith('runtimes/') and '/native/' in name})
 
 
+def qualify_pristine_windows(dotnet, feed, hive, output, metadata, target_id, record, command):
+    with tempfile.TemporaryDirectory(prefix='doroti-pristine-') as temp:
+        scratch = Path(temp).resolve()
+        if scratch.is_relative_to(ROOT):
+            raise RuntimeError('The pristine consumer needs a temporary directory outside the repository')
+        app = scratch / 'app'
+        env = os.environ | dict(NUGET_PACKAGES=str(scratch / 'nuget'), NUGET_HTTP_CACHE_PATH=str(scratch / 'http'),
+                                MSBUILDDISABLENODEREUSE='1', DOTNET_CLI_USE_MSBUILD_SERVER='0', UseSharedCompilation='false')
+        config = ET.Element('configuration')
+        sources = ET.SubElement(config, 'packageSources')
+        ET.SubElement(sources, 'clear')
+        ET.SubElement(sources, 'add', key='candidate', value=str(feed))
+        ET.SubElement(sources, 'add', key='nuget', value='https://api.nuget.org/v3/index.json')
+        mapping = ET.SubElement(config, 'packageSourceMapping')
+        for key, pattern in [('candidate', 'Doroti.*'), ('nuget', '*')]:
+            ET.SubElement(ET.SubElement(mapping, 'packageSource', key=key), 'package', pattern=pattern)
+        ET.ElementTree(config).write(scratch / 'NuGet.Config', encoding='utf-8', xml_declaration=True)
+        command('pristine-create', [dotnet, 'new', 'doroti-app', '-n', 'MaterialApp', '-o', app,
+                                    '--design', 'material', '--debug:custom-hive', hive], cwd=scratch, env=env)
+        runner = app / json.loads((app / 'doroti-workspace.json').read_text())['platforms']['windows']['runner']
+        destination = output / 'pristine-windows'
+        aot_artifacts = '-p:ArtifactsPath=' + str(scratch / 'nativeaot')
+        command('pristine-publish', [dotnet, 'publish', runner, '-c', 'Release', '-p:DorotiCompilationMode=NativeAot', aot_artifacts,
+                                     '-o', destination], cwd=app, env=env)
+        model = json.loads(command('pristine-profile', [dotnet, 'msbuild', runner, '-p:Configuration=Release',
+            '-p:DorotiCompilationMode=NativeAot', aot_artifacts, '-getProperty:ProjectAssetsFile,NETCoreSdkVersion,TargetFramework,RuntimeIdentifier,PublishAot'], cwd=app, env=env))
+        props = model['Properties']
+        libraries = json.loads(Path(props['ProjectAssetsFile']).read_text())['libraries']
+        expected = ET.parse(ROOT / 'packages/platforms/windowsappsdk/native/Doroti.NativeVersions.props')
+        sdk_version = expected.findtext('.//DorotiMicrosoftWindowsAppSdkVersion')
+        windows_graph = {identity: value for identity, value in (key.split('/') for key in libraries)
+                         if identity.startswith('Microsoft.WindowsAppSDK') or identity == 'Microsoft.Web.WebView2'}
+        for identity in ('Microsoft.WindowsAppSDK', 'Microsoft.WindowsAppSDK.InteractiveExperiences',
+                         'Microsoft.WindowsAppSDK.Foundation', 'Microsoft.WindowsAppSDK.Runtime'):
+            if windows_graph.get(identity) != sdk_version:
+                raise RuntimeError('Pristine Windows dependency mismatch: ' + identity)
+        if windows_graph.get('Microsoft.Web.WebView2') != expected.findtext('.//DorotiWebView2SdkVersion'):
+            raise RuntimeError('Pristine WebView2 SDK dependency mismatch')
+        if props['PublishAot'] != 'true' or not (destination / 'MaterialApp.Windows.exe').is_file():
+            raise RuntimeError('Pristine NativeAOT publish did not produce the Windows executable')
+        target_details = next(item for item in metadata.values() if item['id'] == target_id)
+        for name, digest in target_details['nativeAssets'].items():
+            if hashlib.sha256((destination / Path(name).name).read_bytes()).hexdigest() != digest:
+                raise RuntimeError('Pristine native payload mismatch: ' + name)
+        record['pristineWindows'] = dict(profile={k: v for k, v in props.items() if k != 'ProjectAssetsFile'}, packages=windows_graph, nativeAssets=target_details['nativeAssets'],
+                                         adapter='HwndExactCpp', executable='MaterialApp.Windows.exe')
+        identity = ET.parse(app / 'Directory.Build.props')
+        version = identity.findtext('.//ApplicationDisplayVersion') + '.' + identity.findtext('.//ApplicationVersion')
+        bundle = output / ('MaterialApp-' + version + '.msix')
+        command('pristine-bundle', ['pwsh', '-NoProfile', '-File', ROOT / 'Doroti/eng/new-windows-candidate-bundle.ps1',
+            '-PublishDirectory', destination, '-Executable', 'MaterialApp.Windows.exe',
+            '-Identity', identity.findtext('.//ApplicationId'), '-Version', version, '-Output', bundle])
+        record['windowsInstaller'] = dict(file=bundle.name, sha256=hashlib.sha256(bundle.read_bytes()).hexdigest(),
+                                          version=version, signing='unsigned', cleanMachineUpgrade='notVerified')
+        probe = scratch / 'sliver-probe'
+        probe.mkdir()
+        for name in ('Program.cs', 'SliverClipProbe.csproj'):
+            shutil.copy2(ROOT / 'samples/SliverClipProbe' / name, probe / name)
+        command('external-sliver-test', [dotnet, 'run', '-c', 'Release', '--project', probe], cwd=probe, env=env)
+        example = scratch / 'file-picker'
+        command('file-picker-create', [dotnet, 'new', 'doroti-app', '-n', 'PickerApp', '-o', example,
+            '--design', 'material', '--filePicker', 'true', '--debug:custom-hive', hive], cwd=scratch, env=env)
+        command('file-picker-publish', [dotnet, 'publish', example / 'windows/PickerApp.Windows.csproj',
+            '-c', 'Release', '-o', output / 'file-picker-windows'], cwd=example, env=env)
+        unsupported = scratch / 'unsupported-picker'
+        command('unsupported-create', [dotnet, 'new', 'console', '-f', 'net10.0', '--no-restore', '-o', unsupported],
+                cwd=scratch, env=env)
+        shutil.copy2(ROOT / 'Doroti/eng/probes/UnsupportedFilePicker.cs', unsupported / 'Program.cs')
+        plugin = next(item for item in metadata.values() if item['id'] == 'Doroti.Plugins')
+        command('unsupported-reference', [dotnet, 'add', 'package', plugin['id'], '--version', plugin['version'],
+                                          '--no-restore'], cwd=unsupported, env=env)
+        command('unsupported-picker', [dotnet, 'run', '-c', 'Release'], cwd=unsupported, env=env)
+
+        testbed = ROOT / 'samples/DorotiTestbedApp/windowsappsdk/DorotiTestbedApp.WindowsAppSdk.csproj'
+        testbed_artifacts = '-p:ArtifactsPath=' + str(scratch / 'testbed-build')
+        publish = scratch / 'testbed-publish'
+        command('testbed-windows-publish', [dotnet, 'publish', testbed, '-c', 'Release', testbed_artifacts,
+            '-p:DorotiCompilationMode=NativeAot', '-o', publish], cwd=ROOT, env=env)
+        receipt = json.loads(command('testbed-windows-profile', [dotnet, 'msbuild', testbed, '-p:Configuration=Release',
+            testbed_artifacts, '-p:DorotiCompilationMode=NativeAot', '-getProperty:ProjectAssetsFile,PublishAot'], cwd=ROOT, env=env))
+        assets = json.loads(Path(receipt['Properties']['ProjectAssetsFile']).read_text())['libraries']
+        for identity, version in windows_graph.items():
+            if identity + '/' + version not in assets:
+                raise RuntimeError('Windows Testbed dependency differs from generated app: ' + identity)
+        for name, digest in target_details['nativeAssets'].items():
+            if hashlib.sha256((publish / Path(name).name).read_bytes()).hexdigest() != digest:
+                raise RuntimeError('Windows Testbed native payload differs from generated app: ' + name)
+        record['pristineWindows']['testbedMatches'] = True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dotnet', default='dotnet')
@@ -44,9 +136,13 @@ def main():
     parser.add_argument('--cupertino-version', default='1.0.0-alpha.1')
     parser.add_argument('--provider-version', action='append', default=[], metavar='PROVIDER=VERSION')
     parser.add_argument('--web-font-preset', choices=['Default', 'Offline'], default='Offline')
+    parser.add_argument('--pristine-windows', action='store_true',
+                        help='Publish an unmodified generated Material app outside the repository from an empty package cache.')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--build-root', type=Path, help='Optional disposable build cache; published candidate payloads remain separate and immutable.')
     args = parser.parse_args()
+    if args.pristine_windows and ('windows' not in args.targets or args.design != 'material'):
+        parser.error('--pristine-windows requires --targets windows and --design material')
     overrides = {}
     for entry in args.provider_version:
         if entry.count('=') != 1: parser.error('--provider-version uses provider=version')
@@ -101,6 +197,8 @@ def main():
             return matches[0]
         properties = ['-p:DorotiCoreVersion=' + args.core_version, '-p:DorotiMaterialVersion=' + args.material_version,
                       '-p:DorotiCupertinoVersion=' + args.cupertino_version, '-p:ArtifactsPath=' + str(build_root / 'source')]
+        if 'windows' in args.targets:
+            properties.append('-p:DorotiBuildNativeFromSource=true')
         roots = [(source_project(identity), None) for identity in ('Doroti.Framework.Widgets', 'Doroti.Plugins', 'Doroti.App.Sdk', 'Doroti.Runner.Sdk')]
         if args.design != 'widgets': roots.append((source_project('Doroti.' + args.design.title()), None))
         selected = {}; profiles = {}
@@ -160,10 +258,12 @@ def main():
         digest = hashlib.sha256()
         for name in sorted(set(subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0'))):
             path = ROOT / name
-            if name.startswith(('Doroti/src/', 'packages/', 'Doroti/eng/', 'Doroti/templates/', 'tools/Doroti.IconTools/')) and path.is_file():
+            if (name.startswith(('Doroti/src/', 'packages/', 'Doroti/eng/', 'Doroti/templates/', 'tools/Doroti.IconTools/',
+                                 'samples/DorotiTestbedApp/', 'samples/SliverClipProbe/', 'Doroti/Directory.'))
+                    or name in ('global.json', 'Doroti/global.json')) and path.is_file():
                 digest.update(name.encode()); digest.update(path.read_bytes())
         record['sourceTreeSha256'] = digest.hexdigest()
-        record['evaluatedProjects'] = {str(path.relative_to(ROOT)): model['Properties'] for path, (model, _) in graph.items()}
+        record['evaluatedProjects'] = {str(path.relative_to(ROOT)): model['Properties'] for path, (model, _, _) in graph.items()}
         for project, _ in roots:
             _, profile_properties, sdk_directory = graph[project]
             command('build-' + project.stem, [args.dotnet, 'build', project, '-c', 'Release', '--nologo', *properties, *profile_properties], cwd=sdk_directory)
@@ -183,6 +283,9 @@ def main():
                 raise RuntimeError('Packaged target TFM/RID mismatch: ' + alias)
         hive = run / 'template-hive'; consumer = run / 'consumer'
         command('template-install', [args.dotnet, 'new', 'install', feed / ('Doroti.Templates.' + versions['Doroti.Templates'] + '.nupkg'), '--debug:custom-hive', hive])
+        if args.pristine_windows:
+            qualify_pristine_windows(args.dotnet, feed, hive, output, metadata, selected['windows']['platform']['targetPackage'],
+                                     record, command)
         command('template-create', [args.dotnet, 'new', 'doroti-app', '-n', 'CandidateApp', '-o', consumer, '--design', args.design, '--debug:custom-hive', hive])
         for path in consumer.rglob('*.csproj'):
             text = path.read_text(encoding='utf-8-sig')

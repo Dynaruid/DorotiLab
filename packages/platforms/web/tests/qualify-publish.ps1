@@ -1,18 +1,19 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('10.0.403', '11.0.100')][string] $Sdk,
+    [Parameter(Mandatory)][ValidateSet('10.0.405', '11.0.101')][string] $Sdk,
     [ValidateSet('net10.0', 'net11.0')][string] $Framework = 'net10.0',
     [ValidateSet('Debug', 'Release')][string] $Configuration = 'Debug',
     [ValidateSet('auto', 'threaded', 'compatible')][string] $Mode = 'auto',
     [ValidateSet('DorotiTestbedApp', 'DorotiCupertinoApp2', 'DorotiCarouselApp')][string] $App = 'DorotiTestbedApp',
+    [string] $DotnetRoot = (Split-Path (Get-Command dotnet).Source),
     [ValidatePattern('^[a-zA-Z0-9-]*$')][string] $Label = '',
     [ValidatePattern('^([a-fA-F0-9]{32})?$')][string] $Generation = '',
     [switch] $DisableAot
 )
 $ErrorActionPreference = 'Stop'
 $repository = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
-$dotnet = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
-$sdkDll = Join-Path $env:ProgramFiles "dotnet\sdk\$Sdk\dotnet.dll"
+$dotnet = Join-Path $DotnetRoot 'dotnet.exe'
+$sdkDll = Join-Path $DotnetRoot "sdk\$Sdk\dotnet.dll"
 if (-not (Test-Path -LiteralPath $sdkDll -PathType Leaf)) { throw "System SDK is not installed: $Sdk" }
 $output = Join-Path $repository "Doroti\artifacts\web-qualification\$App-$Sdk-$Framework-$Configuration-$Mode"
 if ($Label) { $output += "-$Label" }

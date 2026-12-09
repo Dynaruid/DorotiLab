@@ -2,6 +2,7 @@ using System.Text;
 using Doroti.Framework.Foundation;
 using Doroti.Framework.Rendering;
 using Doroti.Framework.Services;
+using Doroti.Framework.Semantics;
 using Doroti.Framework.Widgets;
 using Doroti.Ui;
 using M = Doroti.Material;
@@ -17,7 +18,46 @@ internal sealed class InputLifetimeSample : StatefulWidget
 internal sealed class InputLifetimeState : State<InputLifetimeSample>
 {
     private readonly TextEditingController _first = new();
-    private readonly TextEditingController _last = new();
+    private readonly TextEditingController _last = new("한글 재변환 · مرحبا 123 · 👩‍💻");
+    private readonly GlobalKey<IState> _multilingual = new();
+    private string _geometry = "";
+
+    private void SelectExample(string text)
+    {
+        var start = _last.text.IndexOf(text, StringComparison.Ordinal);
+        if (start < 0) return;
+        _last.selection = new TextSelection(baseOffset: start, extentOffset: start + text.Length);
+        Doroti.Framework.Scheduler.SchedulerBinding.instance.addPostFrameCallback(_ =>
+        {
+            if (mounted) InspectSelection();
+        });
+    }
+
+    private void InspectSelection()
+    {
+        RenderEditable? editor = null;
+        void Find(RenderObject node)
+        {
+            if (node is RenderEditable editable) editor = editable;
+            else if (editor is null) node.visitChildren(Find);
+        }
+        if (_multilingual.currentContext?.findRenderObject() is { } root) Find(root);
+        if (editor is null || !_last.selection.isValid) return;
+        var selection = _last.selection;
+        var semantics = new SemanticsConfiguration();
+        editor.describeSemanticsConfiguration(semantics);
+        var boxes = editor.getBoxesForSelection(selection);
+        var caret = editor.getLocalRectForCaret(selection.extent);
+        var spoken = semantics.textSelection;
+        var runs = semantics.hostTextGeometry?.Runs.Where(run =>
+            run.End > selection.start && run.Start < selection.end).Select(run => $"{run.Start}–{run.End}");
+        static string Bounds(double l, double t, double r, double b) => $"[{l:F1},{t:F1},{r:F1},{b:F1}]";
+        var paint = boxes.Select(box => Bounds(box.left, box.top, box.right, box.bottom));
+        setState(() => _geometry = $"UTF-16 {selection.baseOffset}→{selection.extentOffset}, " +
+            $"caret {Bounds(caret.left, caret.top, caret.right, caret.bottom)}, " +
+            $"paint {string.Join(", ", paint)}, semantics {spoken?.baseOffset}→{spoken?.extentOffset}, " +
+            $"runs {string.Join(", ", runs ?? [])}");
+    }
     private int _generation;
     private bool _visible = true;
     private bool _showWeb;
@@ -59,8 +99,16 @@ internal sealed class InputLifetimeState : State<InputLifetimeSample>
                         new SizedBox(height: _showWeb ? 140 : 80, child: new PlatformView(owner, _showWeb ? _web : _editor,
                             key: new ValueKey<string>($"native-{_generation}"), onCreated: Created, onError: e => Report(e.Message))),
                     } : [],
-                    new ClipRect(child: new M.TextField(controller: _last,
+                    new ClipRect(child: new M.TextField(key: _multilingual, controller: _last, maxLines: 3,
                         decoration: new M.InputDecoration(labelText: "Framework input after native views"))),
+                    new Wrap(children:
+                    [
+                        new M.TextButton(onPressed: () => SelectExample("한글"), child: new Text("Select 한글")),
+                        new M.TextButton(onPressed: () => SelectExample("مرحبا 123"), child: new Text("Select مرحبا 123")),
+                        new M.TextButton(onPressed: () => SelectExample("👩‍💻"), child: new Text("Select 👩‍💻")),
+                        new M.TextButton(onPressed: InspectSelection, child: new Text("Inspect selection")),
+                    ]),
+                    new Text(_geometry),
                 ]))));
     }
     public override void dispose()

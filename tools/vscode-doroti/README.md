@@ -90,6 +90,8 @@ The extension supports local desktop workspaces. A preview server, LSP, debug ad
 
 ## Extension assets
 
+During a Windows Testbed run, use **Doroti: Inspect Slow Frame** in the Command Palette. Choose a frame ID to view its UI wait, managed work, paint and presentation timing. The detail view identifies stages for which the runner did not report a timestamp.
+
 The extension icon (`images/icon.png`) and Activity Bar icon (`images/sidebar.svg`) use the [official Doroti symbol](../../Doroti/branding/doroti-symbol-color.svg). Regenerate them with the app icons using [the branding instructions](../../Doroti/branding/README.md#파생-자산-재생성).
 
 References: [dotnet watch](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch), [metadata update handlers](https://learn.microsoft.com/en-us/dotnet/api/system.reflection.metadata.metadataupdatehandlerattribute?view=net-10.0), [Workspace Trust](https://code.visualstudio.com/api/extension-guides/workspace-trust).

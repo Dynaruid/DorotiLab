@@ -11,7 +11,7 @@
     <IsTrimmable>true</IsTrimmable>
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <DorotiNativeBindingTarget>Android</DorotiNativeBindingTarget>
-    <DorotiNativeToolchainVersion>gradle-8.10.2;agp-8.6.1;java-17;compileSdk-34;minSdk-21</DorotiNativeToolchainVersion>
+    <DorotiNativeToolchainVersion>gradle-9.6.0;agp-9.5.3;java-17;compileSdk-34;minSdk-21</DorotiNativeToolchainVersion>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <AndroidLibrary>
@@ -28,6 +28,7 @@
                           Visible="false" />
     <TransformFile Include="Transforms\Metadata.xml" />
   </ItemGroup>
+  <Import Project="Doroti.GradleBridge.targets" />
   <Target Name="GetDorotiNativeBindingContract" Returns="@(_DorotiNativeBindingContract)">
     <ItemGroup>
       <_DorotiNativeBindingContract Include="$(MSBuildProjectFullPath)">
@@ -35,9 +36,9 @@
         <TargetFramework>$(TargetFramework)</TargetFramework>
         <AssemblyName>$(AssemblyName)</AssemblyName>
         <NativeBuildItem>AndroidGradleProject</NativeBuildItem>
-        <NativeProject>%(AndroidGradleProject.FullPath)</NativeProject>
-        <Configuration>%(AndroidGradleProject.Configuration)</Configuration>
-        <ModuleName>%(AndroidGradleProject.ModuleName)</ModuleName>
+        <NativeProject>%(DorotiGradleBridge.FullPath)</NativeProject>
+        <Configuration>%(DorotiGradleBridge.Configuration)</Configuration>
+        <ModuleName>%(DorotiGradleBridge.ModuleName)</ModuleName>
         <ToolchainVersion>$(DorotiNativeToolchainVersion)</ToolchainVersion>
       </_DorotiNativeBindingContract>
     </ItemGroup>

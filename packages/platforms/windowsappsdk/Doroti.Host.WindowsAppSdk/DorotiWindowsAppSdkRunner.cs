@@ -969,6 +969,7 @@ public static unsafe partial class DorotiWindowsAppSdkRunner
 
             SkiaPaintResult Paint(SKSurface surface)
             {
+                long started = host.FrameTiming.Live ? WindowsFrameworkFrameTiming.Now : 0;
                 var paintResult = frameAdmission.FreshOnly ? renderer.PaintNewShaderScene(
                     surface, width, height, host.ResizeTarget, causalFrameId) : renderer.Paint(
                     surface,
@@ -977,6 +978,7 @@ public static unsafe partial class DorotiWindowsAppSdkRunner
                     host.ResizeTarget,
                     causalFrameId
                 );
+                if (started != 0) host.FrameTiming.RecordPaint(causalFrameId, started);
                 if (ShouldDrawValidationFrameMarker())
                 {
                     DrawValidationFrameMarker(
@@ -1130,6 +1132,8 @@ public static unsafe partial class DorotiWindowsAppSdkRunner
                     terminal.TerminalKind == (uint)WindowsNativeV1.FrameTerminalKind.Presented,
                     checked((long)terminal.Generation)
                 ) ?? true;
+            host.FrameTiming.RecordTerminal(checked((long)terminal.CausalFrameId),
+                compositionCommitted && terminal.TerminalKind == (uint)WindowsNativeV1.FrameTerminalKind.Presented);
             SkiaPaintCompletion? completion = null;
             lock (_gate)
             {
@@ -1404,21 +1408,22 @@ public static unsafe partial class DorotiWindowsAppSdkRunner
 
             var fullPath = System.IO.Path.GetFullPath(readyPath);
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(fullPath)!);
-            File.WriteAllText(
-                fullPath,
-                JsonSerializer.Serialize(
-                    new
-                    {
-                        schemaVersion = "doroti.windows.experimental-acrylic-ready/v1",
-                        hwnd = topLevelHwnd.ToInt64(),
-                        processId = Environment.ProcessId,
-                        title = _configuration.title,
-                        requestedMode = RequestedMode,
-                        effectiveMode = EffectiveMode,
-                    },
-                    new JsonSerializerOptions { WriteIndented = true }
-                )
-            );
+            // The marker is used by NativeAOT launches too. Publish complete JSON
+            // before the observing process opens the file.
+            var temporary = fullPath + "." + Environment.ProcessId + ".tmp";
+            using (var stream = File.Create(temporary))
+            using (var json = new Utf8JsonWriter(stream))
+            {
+                json.WriteStartObject();
+                json.WriteString("schemaVersion", "doroti.windows.experimental-acrylic-ready/v1");
+                json.WriteNumber("hwnd", topLevelHwnd.ToInt64());
+                json.WriteNumber("processId", Environment.ProcessId);
+                json.WriteString("title", _configuration.title);
+                json.WriteString("requestedMode", RequestedMode);
+                json.WriteString("effectiveMode", EffectiveMode);
+                json.WriteEndObject();
+            }
+            File.Move(temporary, fullPath, overwrite: true);
             _readyFileWritten = true;
         }
 

@@ -23,6 +23,7 @@ import { BrowserTextActions } from "./doroti.web.text-actions.js";
 import { BrowserTextComposition } from "./doroti.web.text-composition.js";
 import { reserveBrowserPicker } from "./doroti.web.files.js";
 import { ResizeAdmissionWindow } from "./doroti.web.admission.js";
+import { FrameCostBuffer } from "./doroti.frame-cost.js";
 import { PointerMoveAdmission } from "./doroti.web.pointer-admission.js";
 import { normalizeBrowserTimestamp } from "./doroti.web.timestamps.js";
 import { configureNavigation } from "./doroti.web.navigation.js";
@@ -1960,7 +1961,11 @@ export async function startDorotiWorkerHost(
   let snapshotInFlight = false;
   let snapshotInFlightGeneration = 0;
   let latestWorkerSnapshot: { hostId: number; value: Record<string, unknown> } | null = null;
-  const pointerInputs = new PointerMoveAdmission(input => activeWorker.postMessage(input), 128, false);
+  const mainInputTrace = sessionFrameCost ? new FrameCostBuffer() : undefined;
+  const pointerInputs = new PointerMoveAdmission(input => {
+    if (sessionFrameCost) input.sentEpochMilliseconds = performance.timeOrigin + performance.now();
+    activeWorker.postMessage(input);
+  }, 128, false);
   const directAdmission = new ResizeAdmissionWindow<{
     hostId: number;
     hostGeneration: number;
@@ -2019,6 +2024,7 @@ export async function startDorotiWorkerHost(
   const frameCostEnabled = sessionFrameCost;
   if (frameCostEnabled) Object.assign(globalThis, { __dorotiFrameCost: (action: string) => {
     pointerInputs.flush();
+    if (action === "reset") mainInputTrace?.reset();
     return frameCostRequests.request(request => activeWorker.postMessage({
       protocolVersion: dorotiProtocolVersion, kind: "frame-cost", request, action,
     })).then(value => action === "diagnostics" ? {
@@ -2026,7 +2032,7 @@ export async function startDorotiWorkerHost(
       mainScroll: [...host.semanticsState.nodes.values()]
         .filter(node => node.scrollPosition !== undefined)
         .map(node => ({ id: node.id, position: node.scrollPosition, min: node.scrollExtentMin, max: node.scrollExtentMax })),
-    } : value);
+    } : action === "finish" ? { ...(value as object), mainInput: mainInputTrace?.capture() } : value);
   } });
   const postInput = (
     inputKind: string, hostId: number, inputSequence: number, payload: Record<string, unknown>): void =>
@@ -2185,7 +2191,14 @@ export async function startDorotiWorkerHost(
         message = { kind: "fatal", error: `protocol violation: ${String(error)}` };
       }
       switch (message.kind) {
-        case "input-ack": pointerInputs.acknowledge(Number(message.inputSequence)); break;
+        case "input-ack": {
+          if (worker !== activeWorker) break;
+          const sequence = Number(message.inputSequence);
+          mainInputTrace?.record(8, sequence, sequence, Number(message.ackEpochMilliseconds),
+            performance.timeOrigin + performance.now());
+          pointerInputs.acknowledge(sequence);
+          break;
+        }
         case "runtime-stage": root.dataset.dorotiWorkerStage = String(message.stage); break;
         case "frame-cost": {
           const request = Number(message.request);
@@ -2196,7 +2209,10 @@ export async function startDorotiWorkerHost(
         case "runtime-ready":
           if (failedWorkers.has(worker)) break;
           if (message.pointerAdmission === true) pointerInputs.enable();
-          if (message.wheelAdmission === true) pointerInputs.enableWheel();
+          // Compatible dispatch and rendering share the same single-threaded owner.
+          // Browser wheel events are already grouped. Forward each DOM event immediately
+          // rather than waiting on that owner's previous managed dispatch.
+          if (message.wheelAdmission === true && execution.selected === "threaded") pointerInputs.enableWheel();
           attachTextureRegistry(canvas.id, worker);
           root.dataset.dorotiWorkerRuntime = "ready";
           root.dataset.dorotiSharedRuntimeRenderThread = String(message.sharedRuntimeRenderThread === true);

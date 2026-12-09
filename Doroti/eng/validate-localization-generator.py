@@ -43,7 +43,7 @@ def main():
     product_bin = args.product_bin.resolve(strict=True)
     target = args.artifacts.resolve() / f"sdk{args.sdk}-{uuid.uuid4().hex[:10]}"
     target.mkdir(parents=True)
-    sdk = "10.0.403" if args.sdk == "10" else "11.0.100"
+    sdk = "10.0.405" if args.sdk == "10" else "11.0.101"
     (target / "global.json").write_text(json.dumps({"sdk": {"version": sdk, "rollForward": "latestPatch"}}), encoding="utf-8")
     for filename in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
         (target / filename).write_text("<Project />\n", encoding="utf-8")

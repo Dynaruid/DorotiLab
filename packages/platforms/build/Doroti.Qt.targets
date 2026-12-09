@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup Condition="'$(DorotiHostKind)' == 'Qt'">
-    <DorotiQtVersion Condition="'$(DorotiQtVersion)' == ''">6.12.0</DorotiQtVersion>
+    <DorotiQtVersion Condition="'$(DorotiQtVersion)' == ''">6.12.1</DorotiQtVersion>
     <DorotiQtWebEngineVersion Condition="'$(DorotiQtWebEngineVersion)' == ''">6.140.0</DorotiQtWebEngineVersion>
     <DorotiQtWebEngineDeployment Condition="'$(DorotiQtWebEngineDeployment)' == ''">bundled</DorotiQtWebEngineDeployment>
     <DorotiPackageFormat Condition="'$(DorotiPackageFormat)' == ''">directory</DorotiPackageFormat>
@@ -123,8 +123,8 @@
   </Target>
   <Target Name="ValidateDorotiQtRuntimePublish" BeforeTargets="PrepareForPublish"
           DependsOnTargets="ValidateDorotiQtConfiguration" Condition="'$(DorotiHostKind)' == 'Qt'">
-    <Error Code="DOROTIQT012" Condition="'$(DorotiQtVersion)' != '6.12.0'"
-           Text="Qt runtime bundling currently accepts Qt 6.12.0. DorotiQtVersion selects the Framework; DorotiQtProviderVersion selects the provider NuGet package version." />
+    <Error Code="DOROTIQT012" Condition="'$(DorotiQtVersion)' != '6.12.0' and '$(DorotiQtVersion)' != '6.12.1'"
+           Text="Qt runtime bundling accepts Qt 6.12.0 and 6.12.1. DorotiQtVersion selects the Framework; DorotiQtProviderVersion selects the provider NuGet package version." />
     <Error Code="DOROTIQT010" Condition="'$(DorotiQtSdkDirectory)' == '' or ('$(DorotiQtWebEngine)' == 'true' and '$(DorotiQtWebEngineSdkDirectory)' == '')"
            Text="Qt publish requires an explicit Qt 6.12 SDK and an independent WebEngine SDK when enabled. Set DorotiQtSdkDirectory and DorotiQtWebEngineSdkDirectory. SDK installation is an explicit step." />
     <Error Code="DOROTIQT011" Condition="'$(PublishSingleFile)' == 'true' or '$(DorotiGStreamerTextures)' == 'true' or '$(DorotiQtQuick)' != 'true' or '$(DorotiQtGraphite)' != 'true'"

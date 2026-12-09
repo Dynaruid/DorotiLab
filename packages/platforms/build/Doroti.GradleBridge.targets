@@ -1,0 +1,24 @@
+<Project>
+  <!-- .NET Android 36.1's embedded init script passes String? to Gradle 9's
+       file(Any). Keep the SDK's Gradle task, JDK/SDK selection and AAR metadata,
+       using a non-null build-directory override before AGP finalizes variants. -->
+  <ItemGroup>
+    <DorotiGradleBridge Include="@(AndroidGradleProject)" />
+    <AndroidGradleProject Remove="@(DorotiGradleBridge)" />
+  </ItemGroup>
+  <Target Name="BuildDorotiGradleBridge" BeforeTargets="_BuildAndroidGradleProjects"
+          Condition="'@(DorotiGradleBridge)' != ''" DependsOnTargets="AndroidPrepareForBuild">
+    <Gradle ToolPath="%(DorotiGradleBridge.RootDir)%(DorotiGradleBridge.Directory)"
+            BuildDirInitScriptPath="$(MSBuildThisFileDirectory)doroti-bridge.init.gradle.kts"
+            Command="assemble%(DorotiGradleBridge.Configuration)"
+            ModuleName="%(DorotiGradleBridge.ModuleName)" OutputPath="%(DorotiGradleBridge.OutputPath)"
+            AndroidSdkDirectory="$(AndroidSdkDirectory)" JavaSdkDirectory="$(JavaSdkDirectory)" />
+    <ItemGroup>
+      <_DorotiAar Include="%(DorotiGradleBridge.OutputPath)outputs/aar/*.aar"
+                  Bind="%(DorotiGradleBridge.Bind)" Pack="%(DorotiGradleBridge.Pack)" Visible="%(DorotiGradleBridge.Visible)" />
+      <AndroidLibrary Include="@(_DorotiAar)" />
+      <FileWrites Include="@(_DorotiAar)" />
+    </ItemGroup>
+    <Error Condition="'@(_DorotiAar)' == ''" Text="The Android bridge did not produce an AAR." />
+  </Target>
+</Project>

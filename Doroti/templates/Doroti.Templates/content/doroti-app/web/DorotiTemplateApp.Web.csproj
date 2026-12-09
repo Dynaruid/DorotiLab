@@ -3,8 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <TargetFramework Condition="'$(DorotiWebTargetFramework)' != ''">$(DorotiWebTargetFramework)</TargetFramework>
-    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == '' and '$(TargetFramework)' == 'net11.0'">11.0.0</DorotiWebRuntimeVersion>
-    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == ''">10.0.15</DorotiWebRuntimeVersion>
+    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == '' and '$(TargetFramework)' == 'net11.0'">11.0.1</DorotiWebRuntimeVersion>
+    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == ''">10.0.16</DorotiWebRuntimeVersion>
     <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
     <AssemblyName>DorotiTemplateApp.Web</AssemblyName>
     <RootNamespace>DorotiTemplateApp.Web</RootNamespace>

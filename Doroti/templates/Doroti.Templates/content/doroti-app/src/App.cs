@@ -35,7 +35,11 @@ public static class App
             themeMode: Material.ThemeMode.system,
             locale: new Locale("en", "US"),
             debugShowCheckedModeBanner: false,
+// #if (withFilePicker)
+            home: new FilePickerPage()
+// #else
             home: new CounterPage()
+// #endif
         );
     }
 }

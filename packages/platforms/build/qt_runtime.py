@@ -48,15 +48,15 @@ def relative(name):
 
 def settings(properties, package_format="directory"):
     get = lambda key, default="": properties.get(key) or default
-    value = dict(qt=get("DorotiQtVersion", "6.12.0"), sdk=get("DorotiQtSdkDirectory"),
+    value = dict(qt=get("DorotiQtVersion", "6.12.1"), sdk=get("DorotiQtSdkDirectory"),
                  webView=get("DorotiQtWebEngine", "false") == "true",
                  webEngine=get("DorotiQtWebEngineVersion", "6.140.0"),
                  engineSdk=get("DorotiQtWebEngineSdkDirectory"),
                  deployment=get("DorotiQtWebEngineDeployment", "bundled"),
                  packageId=get("DorotiQtWebEnginePackageId"),
                  packageVersion=get("DorotiQtWebEnginePackageVersion"))
-    if value["qt"] != "6.12.0":
-        raise ValueError("Only Qt 6.12.0 is currently accepted for bundling; qualify new patches explicitly")
+    if value["qt"] not in ("6.12.0", "6.12.1"):
+        raise ValueError("Expected Qt 6.12.0 or 6.12.1")
     if value["deployment"] not in ("bundled", "download"):
         raise ValueError("DorotiQtWebEngineDeployment must be bundled or download")
     if value["deployment"] == "download":
@@ -94,6 +94,8 @@ def discover_sdk(prefix, version, qt, kind):
     receipt = prefix / "doroti-sdk-install.json"
     installed = json.loads(receipt.read_text()) if receipt.is_file() else None
     lock = installed["lock"] if installed else {}
+    if kind == "webengine" and qt == "6.12.1" and not lock:
+        raise ValueError("The WebEngine 6.12.1 build requires a matching install receipt or a reviewed inventory")
     if lock and any(lock.get(key) != value for key, value in
                     (("version", version), ("frameworkVersion", qt), ("kind", kind), ("architecture", "linux-x64"))):
         raise ValueError("SDK install lock does not match the selected runtime: " + str(receipt))
@@ -434,7 +436,7 @@ def main():
     parser.add_argument("operation", choices=("bundle", "validate-native", "stamp"))
     parser.add_argument("--native", type=Path, required=True)
     parser.add_argument("--publish", type=Path)
-    parser.add_argument("--qt", default="6.12.0")
+    parser.add_argument("--qt", default="6.12.1")
     parser.add_argument("--sdk", default="")
     parser.add_argument("--web-view", choices=("true", "false"), default="false")
     parser.add_argument("--webengine", default="6.140.0")

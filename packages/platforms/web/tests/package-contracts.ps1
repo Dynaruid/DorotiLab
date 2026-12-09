@@ -5,8 +5,8 @@ $repository = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
 $artifactRoot = [IO.Path]::GetFullPath((Join-Path $repository 'Doroti/artifacts/web-qualification'))
 $scratch = Join-Path $artifactRoot ('provider-contract-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($scratch) | Out-Null
-$dotnet = Join-Path $env:ProgramFiles 'dotnet/dotnet.exe'
-$sdk = Join-Path $env:ProgramFiles 'dotnet/sdk/10.0.403/dotnet.dll'
+$dotnet = (Get-Command dotnet).Source
+$sdk = Join-Path (Split-Path $dotnet) 'sdk/10.0.405/dotnet.dll'
 $runner = Join-Path $PSScriptRoot 'run-validation.ps1'
 try {
     $unpacked = Join-Path $scratch 'package'

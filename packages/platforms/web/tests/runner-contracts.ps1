@@ -4,8 +4,8 @@ $ErrorActionPreference = 'Stop'
 $repository = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
 $output = Join-Path $repository 'Doroti/artifacts/web-qualification/remaining-runners'
 [IO.Directory]::CreateDirectory($output) | Out-Null
-$dotnet = Join-Path $env:ProgramFiles 'dotnet/dotnet.exe'
-$sdk = Join-Path $env:ProgramFiles 'dotnet/sdk/10.0.403/dotnet.dll'
+$dotnet = (Get-Command dotnet).Source
+$sdk = Join-Path (Split-Path $dotnet) 'sdk/10.0.405/dotnet.dll'
 $runner = Join-Path $PSScriptRoot 'run-validation.ps1'
 function Check-Runner([string] $Name, [string] $Project, [string[]] $Extra) {
     foreach ($mode in @('threaded', 'compatible', 'auto')) {

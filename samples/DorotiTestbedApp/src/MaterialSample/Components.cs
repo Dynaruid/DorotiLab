@@ -1297,7 +1297,7 @@ internal sealed partial class ComponentsState : State<ComponentsScreen>
                                 leading: new M.BackButton(),
                                 actions: TopBarActions()
                             ),
-                            new SliverFillRemaining(),
+                            new SliverClipRect(sliver: HeaderList()),
                         ]
                     )
                 ),
@@ -1311,13 +1311,16 @@ internal sealed partial class ComponentsState : State<ComponentsScreen>
                                 leading: new M.BackButton(),
                                 actions: TopBarActions()
                             ),
-                            new SliverFillRemaining(),
+                            new SliverClipRRect(sliver: HeaderList(), borderRadius: BorderRadius.CreateCircular(12)),
                         ]
                     )
                 )
             ),
             _ => throw new ArgumentOutOfRangeException(nameof(sectionIndex)),
         };
+
+    private static Widget HeaderList() => SliverFixedExtentList.CreateBuilder(
+        itemExtent: 44, itemCount: 20, itemBuilder: (_, index) => new Text($"Row {index + 1}"));
 
     private static List<Widget> TopBarActions() =>
         new[] { M.Icons.attach_file, M.Icons.@event, M.Icons.more_vert }

@@ -8,32 +8,32 @@ $repository = (Resolve-Path (Join-Path $PSScriptRoot '../../../..')).Path
 $output = Join-Path $repository 'Doroti/artifacts/web-qualification/remaining-switch-cache'
 if ($Label) { $output += "-$Label" }
 [IO.Directory]::CreateDirectory($output) | Out-Null
-$dotnet = Join-Path $env:ProgramFiles 'dotnet/dotnet.exe'
+$dotnet = (Get-Command dotnet).Source
 $runner = Join-Path $PSScriptRoot 'run-validation.ps1'
 $project = Join-Path $repository 'samples/DorotiTestbedApp/web/DorotiTestbedApp.Web.csproj'
 $receipts = @()
 $cases = @(
-    @{ Sdk = '10.0.403'; Mode = 'threaded' },
-    @{ Sdk = '10.0.403'; Mode = 'compatible' },
-    @{ Sdk = '10.0.403'; Mode = 'threaded' },
-    @{ Sdk = '11.0.100'; Mode = 'threaded' },
-    @{ Sdk = '10.0.403'; Mode = 'threaded' },
-    @{ Sdk = '11.0.100'; Mode = 'threaded'; Framework = 'net11.0' },
-    @{ Sdk = '10.0.403'; Mode = 'threaded' }
+    @{ Sdk = '10.0.405'; Mode = 'threaded' },
+    @{ Sdk = '10.0.405'; Mode = 'compatible' },
+    @{ Sdk = '10.0.405'; Mode = 'threaded' },
+    @{ Sdk = '11.0.101'; Mode = 'threaded' },
+    @{ Sdk = '10.0.405'; Mode = 'threaded' },
+    @{ Sdk = '11.0.101'; Mode = 'threaded'; Framework = 'net11.0' },
+    @{ Sdk = '10.0.405'; Mode = 'threaded' }
 )
 if ($IncludeAot) {
     $cases += @(
-        @{ Sdk = '10.0.403'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true },
-        @{ Sdk = '10.0.403'; Mode = 'compatible'; Configuration = 'Release'; Aot = $true },
-        @{ Sdk = '10.0.403'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true },
-        @{ Sdk = '10.0.403'; Mode = 'threaded'; Configuration = 'Release'; Aot = $false },
-        @{ Sdk = '10.0.403'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true }
+        @{ Sdk = '10.0.405'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true },
+        @{ Sdk = '10.0.405'; Mode = 'compatible'; Configuration = 'Release'; Aot = $true },
+        @{ Sdk = '10.0.405'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true },
+        @{ Sdk = '10.0.405'; Mode = 'threaded'; Configuration = 'Release'; Aot = $false },
+        @{ Sdk = '10.0.405'; Mode = 'threaded'; Configuration = 'Release'; Aot = $true }
     )
 }
 foreach ($case in $cases) {
     $step = $receipts.Count + 1
     $generation = [Guid]::NewGuid().ToString('N')
-    $sdk = Join-Path $env:ProgramFiles "dotnet/sdk/$($case.Sdk)/dotnet.dll"
+    $sdk = Join-Path (Split-Path $dotnet) "sdk/$($case.Sdk)/dotnet.dll"
     $threads = if ($case.Mode -eq 'threaded') { 'true' } else { 'false' }
     $configuration = if ($case.Configuration) { $case.Configuration } else { 'Debug' }
     $framework = if ($case.Framework) { $case.Framework } else { 'net10.0' }

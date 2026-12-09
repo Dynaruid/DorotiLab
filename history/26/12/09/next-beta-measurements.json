@@ -1,0 +1,1129 @@
+{
+  "date": "2026-12-09",
+  "sourceBase": "1252b14cc59b23ff52294e943a8a1e920c0a1c16",
+  "web": {
+    "swiftshader": {
+      "browser": "158.0.8127.18",
+      "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+      "buildIds": [
+        "e6c85852e5e843da986d331daa58e3e3",
+        "3c6164b14e2847e794f6815280a48d75"
+      ],
+      "publishBytes": [
+        183890630,
+        183907149
+      ],
+      "cells": {
+        "fresh-browser/before-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 159.5,
+          "inputDispatchMsP95": 18.7,
+          "managedPaintMsP95": 14.6,
+          "commitIntervalMsP95": 117.2,
+          "firstFrameMs": 3033.6,
+          "transferBytes": 15376586,
+          "managedHeapBytes": 17770248,
+          "wasmBytes": 120586240
+        },
+        "fresh-browser/after-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 139.1,
+          "admissionWaitMsP95": 0.1,
+          "workerDeliveryMsP95": 77.9,
+          "workerDispatchWaitMsP95": 0.1,
+          "ackDeliveryMsP95": 0.1,
+          "inputDispatchMsP95": 20,
+          "managedPaintMsP95": 13.4,
+          "commitIntervalMsP95": 123.1,
+          "firstFrameMs": 2790.7,
+          "transferBytes": 15376001,
+          "managedHeapBytes": 17861312,
+          "wasmBytes": 120586240
+        },
+        "fresh-browser/before-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 174.84,
+          "inputDispatchMsP95": 20.21,
+          "managedPaintMsP95": 12.04,
+          "commitIntervalMsP95": 126.38,
+          "firstFrameMs": 3108.87,
+          "transferBytes": 16719161,
+          "managedHeapBytes": 18791344,
+          "wasmBytes": 173670400
+        },
+        "fresh-browser/after-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 220.54,
+          "admissionWaitMsP95": 37.64,
+          "workerDeliveryMsP95": 101.76,
+          "workerDispatchWaitMsP95": 0.03,
+          "ackDeliveryMsP95": 0.78,
+          "inputDispatchMsP95": 26.54,
+          "managedPaintMsP95": 16.99,
+          "commitIntervalMsP95": 139.01,
+          "firstFrameMs": 3413.05,
+          "transferBytes": 16727427,
+          "managedHeapBytes": 18718848,
+          "wasmBytes": 173670400
+        },
+        "same-page-reload/before-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 168.2,
+          "inputDispatchMsP95": 19,
+          "managedPaintMsP95": 15.9,
+          "commitIntervalMsP95": 125.4,
+          "firstFrameMs": 2630.6,
+          "transferBytes": 13088051,
+          "managedHeapBytes": 17678608,
+          "wasmBytes": 120586240
+        },
+        "same-page-reload/after-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 148.7,
+          "admissionWaitMsP95": 0.1,
+          "workerDeliveryMsP95": 46,
+          "workerDispatchWaitMsP95": 0,
+          "ackDeliveryMsP95": 0.2,
+          "inputDispatchMsP95": 22.8,
+          "managedPaintMsP95": 15.5,
+          "commitIntervalMsP95": 115.6,
+          "firstFrameMs": 2490.8,
+          "transferBytes": 13087466,
+          "managedHeapBytes": 17729080,
+          "wasmBytes": 120586240
+        },
+        "same-page-reload/before-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 203.43,
+          "inputDispatchMsP95": 18.13,
+          "managedPaintMsP95": 8.78,
+          "commitIntervalMsP95": 99.92,
+          "firstFrameMs": 2283.44,
+          "transferBytes": 14430626,
+          "managedHeapBytes": 17806256,
+          "wasmBytes": 173670400
+        },
+        "same-page-reload/after-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 156.06,
+          "admissionWaitMsP95": 0.03,
+          "workerDeliveryMsP95": 54.37,
+          "workerDispatchWaitMsP95": 0.03,
+          "ackDeliveryMsP95": 0.17,
+          "inputDispatchMsP95": 20.12,
+          "managedPaintMsP95": 13.57,
+          "commitIntervalMsP95": 122.48,
+          "firstFrameMs": 2723.36,
+          "transferBytes": 14438892,
+          "managedHeapBytes": 17729600,
+          "wasmBytes": 173670400
+        }
+      },
+      "candidateMetAllLatencyBudgets": false
+    },
+    "radeonD3D11": {
+      "browser": "158.0.8127.18",
+      "adapter": "ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.13031.3015)",
+      "buildIds": [
+        "e6c85852e5e843da986d331daa58e3e3",
+        "3c6164b14e2847e794f6815280a48d75"
+      ],
+      "publishBytes": [
+        183890630,
+        183907149
+      ],
+      "cells": {
+        "fresh-browser/before-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 130.9,
+          "inputDispatchMsP95": 18.8,
+          "managedPaintMsP95": 14.8,
+          "commitIntervalMsP95": 49.5,
+          "firstFrameMs": 2922.7,
+          "transferBytes": 15376586,
+          "managedHeapBytes": 18567440,
+          "wasmBytes": 120586240
+        },
+        "fresh-browser/after-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 134.2,
+          "admissionWaitMsP95": 0.1,
+          "workerDeliveryMsP95": 41.0,
+          "workerDispatchWaitMsP95": 0.1,
+          "ackDeliveryMsP95": 0,
+          "inputDispatchMsP95": 19.2,
+          "managedPaintMsP95": 14.5,
+          "commitIntervalMsP95": 52.1,
+          "firstFrameMs": 2902.1,
+          "transferBytes": 15376000,
+          "managedHeapBytes": 18950912,
+          "wasmBytes": 120586240
+        },
+        "fresh-browser/before-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 127.44,
+          "inputDispatchMsP95": 21.04,
+          "managedPaintMsP95": 14.74,
+          "commitIntervalMsP95": 51.59,
+          "firstFrameMs": 3081.94,
+          "transferBytes": 16719161,
+          "managedHeapBytes": 18143456,
+          "wasmBytes": 173670400
+        },
+        "fresh-browser/after-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 135.02,
+          "admissionWaitMsP95": 0.03,
+          "workerDeliveryMsP95": 39.85,
+          "workerDispatchWaitMsP95": 0.02,
+          "ackDeliveryMsP95": 0.15,
+          "inputDispatchMsP95": 20.41,
+          "managedPaintMsP95": 15.93,
+          "commitIntervalMsP95": 67.13,
+          "firstFrameMs": 3296.17,
+          "transferBytes": 16727427,
+          "managedHeapBytes": 19163256,
+          "wasmBytes": 173670400
+        },
+        "same-page-reload/before-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 129.7,
+          "inputDispatchMsP95": 19.1,
+          "managedPaintMsP95": 12.3,
+          "commitIntervalMsP95": 61.3,
+          "firstFrameMs": 2336.9,
+          "transferBytes": 13088051,
+          "managedHeapBytes": 18501080,
+          "wasmBytes": 120586240
+        },
+        "same-page-reload/after-compatible": {
+          "runs": 3,
+          "inputToCommitMsP95": 123.9,
+          "admissionWaitMsP95": 0.1,
+          "workerDeliveryMsP95": 37.5,
+          "workerDispatchWaitMsP95": 0.1,
+          "ackDeliveryMsP95": 0.1,
+          "inputDispatchMsP95": 19.2,
+          "managedPaintMsP95": 10.2,
+          "commitIntervalMsP95": 56.1,
+          "firstFrameMs": 2335,
+          "transferBytes": 13087466,
+          "managedHeapBytes": 18416584,
+          "wasmBytes": 120586240
+        },
+        "same-page-reload/before-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 107.32,
+          "inputDispatchMsP95": 16.78,
+          "managedPaintMsP95": 8.61,
+          "commitIntervalMsP95": 38.8,
+          "firstFrameMs": 1915.91,
+          "transferBytes": 14430626,
+          "managedHeapBytes": 18472664,
+          "wasmBytes": 173670400
+        },
+        "same-page-reload/after-threaded": {
+          "runs": 3,
+          "inputToCommitMsP95": 109.31,
+          "admissionWaitMsP95": 0.03,
+          "workerDeliveryMsP95": 33.61,
+          "workerDispatchWaitMsP95": 0.02,
+          "ackDeliveryMsP95": 0.14,
+          "inputDispatchMsP95": 17.11,
+          "managedPaintMsP95": 7.53,
+          "commitIntervalMsP95": 40.55,
+          "firstFrameMs": 2002.01,
+          "transferBytes": 14438892,
+          "managedHeapBytes": 18535176,
+          "wasmBytes": 173670400
+        }
+      },
+      "candidateMetAllLatencyBudgets": false
+    }
+  },
+  "paragraphCpu": {
+    "4.158/default": {
+      "short-en/layout-repeat": {
+        "p50Us": 13.1,
+        "p95Us": 13.6,
+        "managedBytes": 4944
+      },
+      "short-en/layout-text-change": {
+        "p50Us": 13.6,
+        "p95Us": 47.3,
+        "managedBytes": 5105
+      },
+      "short-en/layout-resize": {
+        "p50Us": 0.3,
+        "p95Us": 0.5,
+        "managedBytes": 312
+      },
+      "short-en/resize-and-hit-test": {
+        "p50Us": 1.4,
+        "p95Us": 1.6,
+        "managedBytes": 344
+      },
+      "short-en/resize-and-paint": {
+        "p50Us": 7.4,
+        "p95Us": 9.4,
+        "managedBytes": 3352
+      },
+      "short-en/paint": {
+        "p50Us": 5.8,
+        "p95Us": 7.8,
+        "managedBytes": 2008
+      },
+      "wrap-en/layout-repeat": {
+        "p50Us": 182.9,
+        "p95Us": 207.8,
+        "managedBytes": 57272
+      },
+      "wrap-en/layout-text-change": {
+        "p50Us": 195.0,
+        "p95Us": 217.8,
+        "managedBytes": 58790
+      },
+      "wrap-en/layout-resize": {
+        "p50Us": 5.4,
+        "p95Us": 7.5,
+        "managedBytes": 848
+      },
+      "wrap-en/resize-and-hit-test": {
+        "p50Us": 6.8,
+        "p95Us": 10.7,
+        "managedBytes": 880
+      },
+      "wrap-en/resize-and-paint": {
+        "p50Us": 84.2,
+        "p95Us": 90.8,
+        "managedBytes": 28505
+      },
+      "wrap-en/paint": {
+        "p50Us": 76.2,
+        "p95Us": 83.9,
+        "managedBytes": 26296
+      },
+      "wrap-mixed/layout-repeat": {
+        "p50Us": 161.1,
+        "p95Us": 167.4,
+        "managedBytes": 29904
+      },
+      "wrap-mixed/layout-text-change": {
+        "p50Us": 169.3,
+        "p95Us": 178.3,
+        "managedBytes": 31093
+      },
+      "wrap-mixed/layout-resize": {
+        "p50Us": 4.0,
+        "p95Us": 7.4,
+        "managedBytes": 848
+      },
+      "wrap-mixed/resize-and-hit-test": {
+        "p50Us": 5.3,
+        "p95Us": 8.7,
+        "managedBytes": 880
+      },
+      "wrap-mixed/resize-and-paint": {
+        "p50Us": 157.5,
+        "p95Us": 238.8,
+        "managedBytes": 25008
+      },
+      "wrap-mixed/paint": {
+        "p50Us": 134.7,
+        "p95Us": 138.8,
+        "managedBytes": 22816
+      }
+    },
+    "4.158/shaped": {
+      "short-en/layout-repeat": {
+        "p50Us": 0.9,
+        "p95Us": 1.8,
+        "managedBytes": 576
+      },
+      "short-en/layout-text-change": {
+        "p50Us": 12.3,
+        "p95Us": 24.8,
+        "managedBytes": 4543
+      },
+      "short-en/layout-resize": {
+        "p50Us": 0.1,
+        "p95Us": 0.2,
+        "managedBytes": 0
+      },
+      "short-en/resize-and-hit-test": {
+        "p50Us": 2.1,
+        "p95Us": 2.3,
+        "managedBytes": 32
+      },
+      "short-en/resize-and-paint": {
+        "p50Us": 2.8,
+        "p95Us": 4.6,
+        "managedBytes": 1032
+      },
+      "short-en/paint": {
+        "p50Us": 2.0,
+        "p95Us": 2.5,
+        "managedBytes": 120
+      },
+      "wrap-en/layout-repeat": {
+        "p50Us": 1.1,
+        "p95Us": 1.2,
+        "managedBytes": 576
+      },
+      "wrap-en/layout-text-change": {
+        "p50Us": 139.3,
+        "p95Us": 159.2,
+        "managedBytes": 36370
+      },
+      "wrap-en/layout-resize": {
+        "p50Us": 2.3,
+        "p95Us": 4.7,
+        "managedBytes": 1361
+      },
+      "wrap-en/resize-and-hit-test": {
+        "p50Us": 7.8,
+        "p95Us": 10.4,
+        "managedBytes": 3972
+      },
+      "wrap-en/resize-and-paint": {
+        "p50Us": 46.4,
+        "p95Us": 53.5,
+        "managedBytes": 3144
+      },
+      "wrap-en/paint": {
+        "p50Us": 19.3,
+        "p95Us": 19.6,
+        "managedBytes": 120
+      },
+      "wrap-mixed/layout-repeat": {
+        "p50Us": 1.1,
+        "p95Us": 3.5,
+        "managedBytes": 576
+      },
+      "wrap-mixed/layout-text-change": {
+        "p50Us": 652.1,
+        "p95Us": 3131.2,
+        "managedBytes": 54211
+      },
+      "wrap-mixed/layout-resize": {
+        "p50Us": 11.2,
+        "p95Us": 14.2,
+        "managedBytes": 1147
+      },
+      "wrap-mixed/resize-and-hit-test": {
+        "p50Us": 18.1,
+        "p95Us": 23.8,
+        "managedBytes": 3235
+      },
+      "wrap-mixed/resize-and-paint": {
+        "p50Us": 82.1,
+        "p95Us": 86.9,
+        "managedBytes": 2770
+      },
+      "wrap-mixed/paint": {
+        "p50Us": 24.8,
+        "p95Us": 25.2,
+        "managedBytes": 120
+      }
+    },
+    "4.159/default": {
+      "short-en/layout-repeat": {
+        "p50Us": 12.5,
+        "p95Us": 13.0,
+        "managedBytes": 4944
+      },
+      "short-en/layout-text-change": {
+        "p50Us": 13.1,
+        "p95Us": 49.2,
+        "managedBytes": 5105
+      },
+      "short-en/layout-resize": {
+        "p50Us": 0.4,
+        "p95Us": 0.5,
+        "managedBytes": 312
+      },
+      "short-en/resize-and-hit-test": {
+        "p50Us": 1.4,
+        "p95Us": 1.6,
+        "managedBytes": 344
+      },
+      "short-en/resize-and-paint": {
+        "p50Us": 6.7,
+        "p95Us": 7.4,
+        "managedBytes": 3352
+      },
+      "short-en/paint": {
+        "p50Us": 5.6,
+        "p95Us": 6.2,
+        "managedBytes": 2008
+      },
+      "wrap-en/layout-repeat": {
+        "p50Us": 174.3,
+        "p95Us": 201.5,
+        "managedBytes": 57272
+      },
+      "wrap-en/layout-text-change": {
+        "p50Us": 194.8,
+        "p95Us": 206.8,
+        "managedBytes": 58790
+      },
+      "wrap-en/layout-resize": {
+        "p50Us": 5.4,
+        "p95Us": 8.6,
+        "managedBytes": 848
+      },
+      "wrap-en/resize-and-hit-test": {
+        "p50Us": 7.0,
+        "p95Us": 10.1,
+        "managedBytes": 880
+      },
+      "wrap-en/resize-and-paint": {
+        "p50Us": 80.3,
+        "p95Us": 99.2,
+        "managedBytes": 28505
+      },
+      "wrap-en/paint": {
+        "p50Us": 75.9,
+        "p95Us": 81.5,
+        "managedBytes": 26296
+      },
+      "wrap-mixed/layout-repeat": {
+        "p50Us": 160.7,
+        "p95Us": 172.5,
+        "managedBytes": 29904
+      },
+      "wrap-mixed/layout-text-change": {
+        "p50Us": 161.6,
+        "p95Us": 168.3,
+        "managedBytes": 31093
+      },
+      "wrap-mixed/layout-resize": {
+        "p50Us": 4.1,
+        "p95Us": 6.9,
+        "managedBytes": 848
+      },
+      "wrap-mixed/resize-and-hit-test": {
+        "p50Us": 5.3,
+        "p95Us": 7.8,
+        "managedBytes": 880
+      },
+      "wrap-mixed/resize-and-paint": {
+        "p50Us": 155.5,
+        "p95Us": 238.8,
+        "managedBytes": 25008
+      },
+      "wrap-mixed/paint": {
+        "p50Us": 135.7,
+        "p95Us": 161.8,
+        "managedBytes": 22816
+      }
+    },
+    "4.159/shaped": {
+      "short-en/layout-repeat": {
+        "p50Us": 0.9,
+        "p95Us": 2.3,
+        "managedBytes": 576
+      },
+      "short-en/layout-text-change": {
+        "p50Us": 12.8,
+        "p95Us": 24.8,
+        "managedBytes": 4543
+      },
+      "short-en/layout-resize": {
+        "p50Us": 0.2,
+        "p95Us": 0.2,
+        "managedBytes": 0
+      },
+      "short-en/resize-and-hit-test": {
+        "p50Us": 2.1,
+        "p95Us": 2.2,
+        "managedBytes": 32
+      },
+      "short-en/resize-and-paint": {
+        "p50Us": 2.7,
+        "p95Us": 5.1,
+        "managedBytes": 1032
+      },
+      "short-en/paint": {
+        "p50Us": 2.0,
+        "p95Us": 2.4,
+        "managedBytes": 120
+      },
+      "wrap-en/layout-repeat": {
+        "p50Us": 1.1,
+        "p95Us": 1.3,
+        "managedBytes": 576
+      },
+      "wrap-en/layout-text-change": {
+        "p50Us": 136.8,
+        "p95Us": 154.5,
+        "managedBytes": 36370
+      },
+      "wrap-en/layout-resize": {
+        "p50Us": 2.2,
+        "p95Us": 6.9,
+        "managedBytes": 1361
+      },
+      "wrap-en/resize-and-hit-test": {
+        "p50Us": 7.9,
+        "p95Us": 11.8,
+        "managedBytes": 3972
+      },
+      "wrap-en/resize-and-paint": {
+        "p50Us": 46.3,
+        "p95Us": 58.6,
+        "managedBytes": 3144
+      },
+      "wrap-en/paint": {
+        "p50Us": 19.2,
+        "p95Us": 19.4,
+        "managedBytes": 120
+      },
+      "wrap-mixed/layout-repeat": {
+        "p50Us": 1.1,
+        "p95Us": 2.8,
+        "managedBytes": 576
+      },
+      "wrap-mixed/layout-text-change": {
+        "p50Us": 677.4,
+        "p95Us": 740.2,
+        "managedBytes": 54180
+      },
+      "wrap-mixed/layout-resize": {
+        "p50Us": 11.0,
+        "p95Us": 17.0,
+        "managedBytes": 1147
+      },
+      "wrap-mixed/resize-and-hit-test": {
+        "p50Us": 18.1,
+        "p95Us": 22.4,
+        "managedBytes": 3235
+      },
+      "wrap-mixed/resize-and-paint": {
+        "p50Us": 81.2,
+        "p95Us": 90.0,
+        "managedBytes": 2770
+      },
+      "wrap-mixed/paint": {
+        "p50Us": 24.9,
+        "p95Us": 25.1,
+        "managedBytes": 120
+      }
+    }
+  },
+  "paragraphAssets": {
+    "default": {
+      "packageBytes": 145981,
+      "packageSha256": "31299444580e090ccbfb4474b887a1e3e6639e2a2d6644a33e9330de2e48c65a",
+      "windowsRuntimeBytes": {
+        "Doroti.Skia.Rendering.dll": 311808
+      }
+    },
+    "shaped": {
+      "packageBytes": 1037590,
+      "packageSha256": "44c13fe3f84e9a9126a21a093d6c496442c12cac161cde9fd63994f3ec615a3d",
+      "windowsRuntimeBytes": {
+        "Doroti.Skia.Rendering.dll": 1518592,
+        "HarfBuzzSharp.dll": 150368,
+        "libHarfBuzzSharp.dll": 2646880,
+        "SkiaSharp.HarfBuzz.dll": 24928
+      }
+    }
+  },
+  "multilingualFirstFrame": [
+    {
+      "profile": "default",
+      "repeat": 1,
+      "firstVisiblePresentMs": 2217.9072,
+      "multilingualFieldObservedMs": 2300.0967
+    },
+    {
+      "profile": "shaped",
+      "repeat": 1,
+      "firstVisiblePresentMs": 1982.9156,
+      "multilingualFieldObservedMs": 2017.1842
+    },
+    {
+      "profile": "shaped",
+      "repeat": 2,
+      "firstVisiblePresentMs": 1998.7579,
+      "multilingualFieldObservedMs": 2034.0646
+    },
+    {
+      "profile": "default",
+      "repeat": 2,
+      "firstVisiblePresentMs": 2030.7053,
+      "multilingualFieldObservedMs": 2072.0919
+    },
+    {
+      "profile": "default",
+      "repeat": 3,
+      "firstVisiblePresentMs": 2160.6903,
+      "multilingualFieldObservedMs": 2206.9219
+    },
+    {
+      "profile": "shaped",
+      "repeat": 3,
+      "firstVisiblePresentMs": 2496.2678,
+      "multilingualFieldObservedMs": 2541.7796
+    }
+  ],
+  "android": {
+    "profile": "Pixel 5 AVD, Android 13 API 33, x86_64",
+    "ranges": [
+      {
+        "text": "한글",
+        "start": 0,
+        "end": 2,
+        "receipt": "UTF-16 0→2, caret [30.5,-0.1,32.5,23.9], paint [0.0,0.0,15.2,27.5], [15.2,0.0,30.4,27.5], semantics 0→2, runs 0–1, 1–2"
+      },
+      {
+        "text": "مرحبا 123",
+        "start": 9,
+        "end": 18,
+        "receipt": "UTF-16 9→18, caret [122.5,-0.1,124.5,23.9], paint [154.3,0.0,162.1,27.5], [147.6,0.0,154.3,27.5], [136.9,0.0,147.6,27.5], [131.7,0.0,136.9,27.5], [127.2,0.0,131.7,27.5], [122.7,0.0,127.2,27.5], [94.2,0.0,103.7,27.5], [103.7,0.0,113.2,27.5], [113.2,0.0,122.7,27.5], semantics 9→18, runs 9–10, 10–11, 11–12, 12–13, 13–14, 14–15, 15–16, 16–17, 17–18"
+      },
+      {
+        "text": "👩‍💻",
+        "start": 21,
+        "end": 26,
+        "receipt": "UTF-16 21→26, caret [196.4,-0.1,198.4,23.9], paint [175.8,0.0,196.2,27.5], semantics 21→26, runs 21–26"
+      }
+    ],
+    "gboard": [
+      {
+        "action": "Gboard 2-Bulsik first syllable",
+        "text": "한",
+        "range": "Selection 1:1 · composing 0:1"
+      },
+      {
+        "action": "second syllable",
+        "text": "한글",
+        "range": "Selection 2:2 · composing 0:2"
+      },
+      {
+        "action": "delete final consonant",
+        "text": "한그",
+        "range": "Selection 2:2 · composing 0:2"
+      },
+      {
+        "action": "restore final consonant",
+        "text": "한글",
+        "range": "Selection 2:2 · composing 0:2"
+      },
+      {
+        "action": "commit with space",
+        "text": "한글 ",
+        "range": "Selection 3:3 · composing -1:-1"
+      }
+    ],
+    "talkBack": {
+      "recordedSeconds": 7.45,
+      "spokenTarget": "Compose Korean, move with tab",
+      "evidence": "emulator audio and local automatic English transcription",
+      "afterScrollProbe": {
+        "foregroundPackage": "dev.doroti.testbed",
+        "target": "Framework input after native views",
+        "value": "한글 재변환 · مرحبا 123 · 👩‍💻",
+        "accessibilityFocusRequestReturned": false,
+        "focusRetainedAfterOneSecond": false,
+        "targetUtteranceVerified": false
+      }
+    },
+    "gallery": {
+      "homeFirstEntry": {
+        "intervalCount": 2,
+        "p95Ms": 132.2742,
+        "maxMs": 132.2742,
+        "intervalsMs": [
+          132.2742,
+          32.809
+        ]
+      },
+      "detailAfterFling": {
+        "intervalCount": 32,
+        "p95Ms": 32.5291,
+        "maxMs": 34.4295,
+        "intervalsMs": [
+          18.3772,
+          16.0134,
+          17.2192,
+          34.4295,
+          15.2867,
+          17.1115,
+          16.4945,
+          32.5291,
+          18.2926,
+          17.1587,
+          15.1649,
+          32.4058,
+          16.8321,
+          16.991,
+          17.9796,
+          16.4603,
+          15.4396,
+          16.6299,
+          18.7597,
+          16.363,
+          15.8104,
+          15.7978,
+          19.6943,
+          13.3442,
+          19.3746,
+          14.0958,
+          17.9062,
+          16.7508,
+          18.0057,
+          14.7401,
+          15.6982,
+          16.6521
+        ]
+      }
+    },
+    "generatedApp": {
+      "applicationId": "dev.doroti.betaacceptance",
+      "activity": "dev.doroti.betaacceptance/crc645c745d26d5512321.MainActivity",
+      "rid": "android-x64",
+      "apkSha256": "E88942153140B7BEFCF4B0C29423EF5ABBAFB47903E36D5D6F76B5314AC083DC",
+      "bytes": 59540231,
+      "accessibleLabels": [
+        "Package asset: assets/doroti-mark.txt",
+        "Package asset: assets/doroti-mark.txt",
+        "Localized resource: locales/en-US.json",
+        "Localized resource: locales/en-US.json",
+        "Custom SkSL count: 0",
+        "Custom SkSL count: 0",
+        "Increment",
+        "Increment",
+        "Doroti C# single-project app",
+        "Doroti C# single-project app"
+      ]
+    },
+    "galleryTrace": {
+      "homeFirstEntry": {
+        "windowIntervals": 2,
+        "longestMs": 113.893,
+        "running": [
+          {
+            "thread": "doroti.carousel",
+            "runningMs": "106.040000"
+          },
+          {
+            "thread": "binder:8629_1",
+            "runningMs": "0.500000"
+          },
+          {
+            "thread": ".NET Timer",
+            "runningMs": "0.090000"
+          },
+          {
+            "thread": ".NET TP Worker",
+            "runningMs": "0.060000"
+          },
+          {
+            "thread": ".NET TP Worker",
+            "runningMs": "0.050000"
+          },
+          {
+            "thread": "binder:8629_3",
+            "runningMs": "0.040000"
+          }
+        ],
+        "slices": [
+          {
+            "name": "animation",
+            "inclusiveMs": "113.630000"
+          },
+          {
+            "name": "Choreographer#doFrame 186002",
+            "inclusiveMs": "98.490000"
+          },
+          {
+            "name": "Choreographer#doFrame 186010",
+            "inclusiveMs": "15.270000"
+          },
+          {
+            "name": "vkCreateGraphicsPipelines",
+            "inclusiveMs": "3.300000"
+          },
+          {
+            "name": "vkCmdBindDescriptorSets",
+            "inclusiveMs": "1.230000"
+          },
+          {
+            "name": "vkCmdBindVertexBuffers",
+            "inclusiveMs": "0.820000"
+          }
+        ]
+      },
+      "detailAfterFling": {
+        "windowIntervals": 20,
+        "longestMs": 34.847,
+        "running": [
+          {
+            "thread": "doroti.carousel",
+            "runningMs": "26.160000"
+          },
+          {
+            "thread": "binder:8629_4",
+            "runningMs": "0.360000"
+          },
+          {
+            "thread": "binder:8629_3",
+            "runningMs": "0.010000"
+          }
+        ],
+        "slices": [
+          {
+            "name": "animation",
+            "inclusiveMs": "25.570000"
+          },
+          {
+            "name": "Choreographer#doFrame 186769",
+            "inclusiveMs": "19.990000"
+          },
+          {
+            "name": "Choreographer#doFrame 186778",
+            "inclusiveMs": "5.820000"
+          },
+          {
+            "name": "vkCmdBindDescriptorSets",
+            "inclusiveMs": "1.300000"
+          },
+          {
+            "name": "AcquireNextImageKHR",
+            "inclusiveMs": "1.220000"
+          },
+          {
+            "name": "vkCmdBindPipeline",
+            "inclusiveMs": "0.920000"
+          }
+        ]
+      }
+    }
+  },
+  "windowsText": {
+    "composingText": "gks",
+    "composingRange": [
+      "Selection 3:3 · composing -1:-1"
+    ],
+    "committedText": "gks ",
+    "afterBackspace": "gks",
+    "focus": "Framework input after native views",
+    "value": "한글 재변환 · مرحبا 123 · 👩‍💻",
+    "narratorActive": true,
+    "spokenMatches": [],
+    "narrator": {
+      "recording": "9.98 s of process-scoped loopback, foreground remained Testbed",
+      "focusedField": "Framework input after native views",
+      "automaticTranscription": " 프레임워크 인포트 비포어 네이 검사 해제 프레임워크 인포트 에프터 네이티브 뷰즈 편집 한글 재변환 123여자",
+      "method": "local multilingual Whisper small, language ko",
+      "completeArabicAndEmojiPronunciationVerified": false
+    },
+    "referenceWindowsEdit": {
+      "open": true,
+      "text": "한 "
+    },
+    "testbedKoreanKeyInputs": [
+      {
+        "gesture": "initial",
+        "states": [
+          "g",
+          "gk",
+          "gks"
+        ],
+        "open": 1,
+        "conversion": 1
+      },
+      {
+        "gesture": "rightAlt",
+        "states": [
+          "g",
+          "gk",
+          "gks"
+        ],
+        "open": 1,
+        "conversion": 1
+      },
+      {
+        "gesture": "hangulScan",
+        "states": [
+          "g",
+          "gk",
+          "gks"
+        ],
+        "open": 1,
+        "conversion": 1
+      },
+      {
+        "gesture": "imeControl",
+        "states": [
+          "g",
+          "gk",
+          "gks"
+        ],
+        "open": 1,
+        "conversion": 1
+      }
+    ],
+    "nativeMessageObservation": {
+      "focusedClient": true,
+      "immContextOpen": true,
+      "conversionMode": 1,
+      "messages": [
+        "WM_KEYDOWN",
+        "WM_CHAR"
+      ],
+      "compositionObserved": false
+    }
+  },
+  "windowsComparison": {
+    "doroti": {
+      "firstThumbnailMs": 558.89,
+      "observedChangeIntervalP95Ms": 97.08,
+      "samplingIntervalP95Ms": 13.23,
+      "visibleChanges": 23,
+      "rootWorkingSetBytes": 247267328,
+      "familyWorkingSetBytes": 247267328,
+      "distributionBytesWithoutDebugSymbols": 164512807
+    },
+    "flutter": {
+      "firstThumbnailMs": 842.27,
+      "observedChangeIntervalP95Ms": 109.64,
+      "samplingIntervalP95Ms": 12.96,
+      "visibleChanges": 12,
+      "rootWorkingSetBytes": 305205248,
+      "familyWorkingSetBytes": 305205248,
+      "distributionBytesWithoutDebugSymbols": 27487750
+    },
+    "tauri": {
+      "firstThumbnailMs": 439.81,
+      "observedChangeIntervalP95Ms": 12.63,
+      "samplingIntervalP95Ms": 12.66,
+      "visibleChanges": 97,
+      "rootWorkingSetBytes": 28966912,
+      "familyWorkingSetBytes": 406396928,
+      "distributionBytesWithoutDebugSymbols": 9092096,
+      "nsisBytes": 2019181
+    }
+  },
+  "qt": {
+    "framework": "6.12.1",
+    "webEngine": "6.140.0",
+    "debSha256": "28d210bd7a710f22cd8552f23b839f590781d018e04d457a1313ebc3931911b5",
+    "scenes": {
+      "wayland": {
+        "documentTitle": "Doroti WebView sample",
+        "loaded": [
+          "/opt/doroti-testbed/qt/framework/6.12.1/lib/libQt6Core.so.6",
+          "/opt/doroti-testbed/qt/framework/6.12.1/plugins/platforms/libqwayland.so",
+          "/opt/doroti-testbed/qt/webengine/6.140.0/lib/libQt6WebEngineCore.so.6"
+        ]
+      },
+      "xcb": {
+        "documentTitle": "Doroti WebView sample",
+        "loaded": [
+          "/opt/doroti-testbed/qt/framework/6.12.1/lib/libQt6Core.so.6",
+          "/opt/doroti-testbed/qt/framework/6.12.1/plugins/platforms/libqxcb.so",
+          "/opt/doroti-testbed/qt/framework/6.12.1/plugins/xcbglintegrations/libqxcb-glx-integration.so",
+          "/opt/doroti-testbed/qt/webengine/6.140.0/lib/libQt6WebEngineCore.so.6"
+        ]
+      }
+    }
+  },
+  "filePicker": {
+    "windows": [
+      {
+        "operation": "cancel",
+        "outcome": "Selection cancelled."
+      },
+      {
+        "operation": "select",
+        "outcome": "picker-accept.txt (6 bytes)"
+      }
+    ],
+    "noPickerHost": "Package handler returned unsupported; no files granted."
+  },
+  "windowsFrame": "doroti.slow-frame 4 839012 74 711951 38 34760 90922",
+  "windowsCandidate": {
+    "sourceRevision": "1252b14cc59b23ff52294e943a8a1e920c0a1c16",
+    "sourceTreeSha256": "de76ac323d69d93e0beafbad4e68580bf517d962ab3fc52cdcb29f6c7ee25f43",
+    "versions": {
+      "core": "0.4.1-beta",
+      "material": "1.0.0-alpha.1",
+      "cupertino": "1.0.0-alpha.1",
+      "providers": {
+        "windowsappsdk": "0.4.1-beta"
+      }
+    },
+    "profile": {
+      "NETCoreSdkVersion": "11.0.101",
+      "TargetFramework": "net10.0-windows10.0.19041.0",
+      "RuntimeIdentifier": "win-x64",
+      "PublishAot": "true"
+    },
+    "adapter": "HwndExactCpp",
+    "packages": {
+      "Microsoft.Web.WebView2": "1.0.4370.26",
+      "Microsoft.WindowsAppSDK": "2.7.2",
+      "Microsoft.WindowsAppSDK.AI": "2.7.2",
+      "Microsoft.WindowsAppSDK.Base": "2.7.2",
+      "Microsoft.WindowsAppSDK.DWrite": "2.7.2",
+      "Microsoft.WindowsAppSDK.Foundation": "2.7.2",
+      "Microsoft.WindowsAppSDK.InteractiveExperiences": "2.7.2",
+      "Microsoft.WindowsAppSDK.ML": "2.7.2",
+      "Microsoft.WindowsAppSDK.Runtime": "2.7.2",
+      "Microsoft.WindowsAppSDK.Search": "2.7.2",
+      "Microsoft.WindowsAppSDK.Widgets": "2.7.2",
+      "Microsoft.WindowsAppSDK.WinUI": "2.7.2"
+    },
+    "nativeAssets": {
+      "runtimes/win-x64/native/Microsoft.WindowsAppRuntime.Bootstrap.dll": "795aad638b5ec9b1c77f18b65d6e0fa2c9952c7d7f33a8c7fd6545bcea849ad2",
+      "runtimes/win-x64/native/doroti_windows_appsdk_host_v1.dll": "49ed2b20121877e0862f4898edb05bab1f991649a4e93428668645f30284b146"
+    },
+    "testbedMatches": true,
+    "externalTests": [
+      "pristine-publish",
+      "external-sliver-test",
+      "file-picker-publish",
+      "unsupported-picker",
+      "testbed-windows-publish"
+    ],
+    "installer": {
+      "file": "MaterialApp-0.4.1.5.msix",
+      "sha256": "4e7d679941d68aca0812b3ffb0c1490eff5c9ec347c8e9e59c6f5dc556f61d93",
+      "version": "0.4.1.5",
+      "signing": "unsigned",
+      "cleanMachineUpgrade": "notVerified",
+      "bytes": 64942609
+    },
+    "materialWindow": {
+      "title": "MaterialApp",
+      "labels": [
+        "Doroti C# single-project app",
+        "Package asset: assets/doroti-mark.txt",
+        "Localized resource: locales/en-US.json",
+        "Custom SkSL count: 0",
+        "Increment"
+      ],
+      "exeSha256": "A30C7D068EA496287E6DCA0DBB82BE0151AEE356C041C8E33F74475C7EF04C4C"
+    }
+  },
+  "vscodeSelectedFrame": "Frame 19 · 89.86 ms · UI queue 0.08 ms · UI work 1.06 ms · resume 0.03 ms · paint 71.48 ms · paint end to present acknowledgment 17.15 ms",
+  "windowsMachine": {
+    "os": "Windows 11 Pro build 26300",
+    "display": "AMD Radeon 780M Graphics",
+    "displayPixels": [
+      2560,
+      1600
+    ],
+    "displayRefreshHz": 165
+  },
+  "localStorage": {
+    "cInitialFreeBytes": 10328178688,
+    "cFirstCleanupNetBytes": 22320492544,
+    "cIsolatedNuGetCleanupNetBytes": 5699002368,
+    "dIsolatedNuGetCleanupNetBytes": 3084738560,
+    "cargoCleanReported": "1.2 GiB"
+  }
+}

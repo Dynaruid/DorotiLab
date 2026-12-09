@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.qt-sdk-lock/v1",
+  "architecture": "linux-x64",
+  "kind": "webengine",
+  "version": "6.140.0",
+  "frameworkVersion": "6.12.1",
+  "payloadPrefix": ".",
+  "archives": [
+    {
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/extensions/qtwebengine/6121/61400/x86_64/extensions.qtwebengine.6121.61400.linux_gcc_64/6.12.1-0-202611261246qtwebengine-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z",
+      "sha256": "91f5663985053309aa1e03b9f12a1d5c2c79edeb7dbbd795ee200382cd25887d",
+      "format": "7z"
+    }
+  ],
+  "releaseName": "6.140.0",
+  "releaseChannel": "release",
+  "metadataUrl": "https://download.qt.io/online/qtsdkrepository/linux_x64/extensions/qtwebengine/6121/61400/main/Updates.xml"
+}

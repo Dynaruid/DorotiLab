@@ -4,4 +4,15 @@
     <ProjectReference Include="../Doroti.Hosting/Doroti.Hosting.csproj" />
     <None Include="buildTransitive/Doroti.Plugins.targets" Pack="true" PackagePath="buildTransitive/" />
   </ItemGroup>
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);WriteDorotiPluginVersion</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="WriteDorotiPluginVersion">
+    <WriteLinesToFile File="$(IntermediateOutputPath)Doroti.Plugins.Version.props"
+      Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;_DorotiNativeFeaturesVersion&gt;$(PackageVersion)&lt;/_DorotiNativeFeaturesVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;"
+      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(IntermediateOutputPath)Doroti.Plugins.Version.props" PackagePath="doroti/" />
+    </ItemGroup>
+  </Target>
 </Project>

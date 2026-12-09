@@ -45,8 +45,8 @@ foreach (var scenario in new[] { "merge", "mono11", "conflict", "generation", "m
             File.WriteAllText(Path.Combine(child, "index.html"), "<html><head><link rel=\"preload\" href=\"_framework/dotnet." + mode + ".js\"><script type=\"importmap\">{\"imports\":{\"./_framework/dotnet.js\":\"./_framework/dotnet." + mode + ".js\",\"app\":\"./app.js\"},\"scopes\":{},\"integrity\":{\"./_framework/dotnet.js\":\"hash\"}}</script></head></html>");
             File.WriteAllText(Path.Combine(child, "doroti.runtime-profile.json"), new JObject {
                 ["schemaVersion"] = 1, ["threads"] = mode == "threaded", ["buildId"] = "test-generation",
-                ["runtimeContract"] = scenario == "mono11" ? "mono-11" : "mono-10", ["runtimeVersion"] = scenario == "mono11" ? "11.0.0" : "10.0.15",
-                ["provenance"] = new JObject { ["sdk"] = scenario == "mono11" ? "11.0.100" : "10.0.403",
+                ["runtimeContract"] = scenario == "mono11" ? "mono-11" : "mono-10", ["runtimeVersion"] = scenario == "mono11" ? "11.0.1" : "10.0.16",
+                ["provenance"] = new JObject { ["sdk"] = scenario == "mono11" ? "11.0.101" : "10.0.405",
                     ["targetFramework"] = scenario == "mono11" ? "net11.0" : "net10.0" }
             }.ToString());
         }
@@ -86,7 +86,7 @@ foreach (var scenario in new[] { "merge", "mono11", "conflict", "generation", "m
             case "missing-common": File.Delete(Path.Combine(root, "compatible", "_content", "Doroti.Host.Web", "doroti.loader.js")); break;
             case "provenance":
                 var provenancePath = Path.Combine(root, "compatible", "doroti.runtime-profile.json");
-                var different = JObject.Parse(File.ReadAllText(provenancePath)); different["provenance"]!["sdk"] = "11.0.100";
+                var different = JObject.Parse(File.ReadAllText(provenancePath)); different["provenance"]!["sdk"] = "11.0.101";
                 File.WriteAllText(provenancePath, different.ToString()); break;
             case "invalid-thread-type":
             case "invalid-schema-type":

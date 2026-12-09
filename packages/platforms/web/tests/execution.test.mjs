@@ -18,10 +18,10 @@ const manifest = { schemaVersion: 2, hostContract: "doroti.web.execution/v1", bu
 const isolated = { secureContext: true, isolated: true, sharedMemory: true };
 
 test("both transports share application options, sample selection, profiling and resource bases", () => {
-  const options = applicationEnvironment("?dorotiSample=input&dorotiTestbedMode=components&dorotiLayoutProfile=1&dorotiAllocationProfile=1&dorotiWebViewCount=3&dorotiWebViewWorkload=active&dorotiProgressScope=shared&dorotiResizeDiagnostics=1", base);
+  const options = applicationEnvironment("?dorotiSample=input&dorotiTestbedMode=components&dorotiLayoutProfile=1&dorotiAllocationProfile=1&dorotiWebViewCount=3&dorotiWebViewWorkload=active&dorotiProgressScope=shared&dorotiWebRasterBenchmark=overlay&dorotiResizeDiagnostics=1", base);
   assert.deepEqual(options, { DOROTI_WEB_APPLICATION_BASE_URL: base, DOROTI_DEV_SESSION_ID: "browser", DOROTI_TESTBED_MODE: "components",
     DOROTI_SAMPLE: "input", DOROTI_LAYOUT_PROFILE: "1", DOROTI_ALLOCATION_PROFILE: "1", DOROTI_WEB_DIRECT_TRACE: "1",
-    DOROTI_STAGE_TRACE: "1", DOROTI_WEBVIEW_COUNT: "3", DOROTI_WEBVIEW_WORKLOAD: "active", DOROTI_SAMPLE_PROGRESS_SCOPE: "shared" });
+    DOROTI_STAGE_TRACE: "1", DOROTI_WEBVIEW_COUNT: "3", DOROTI_WEBVIEW_WORKLOAD: "active", DOROTI_WEB_RASTER_BENCHMARK: "overlay", DOROTI_SAMPLE_PROGRESS_SCOPE: "shared" });
   assert.equal(applicationEnvironment("", base).DOROTI_SAMPLE, "");
   assert.ok(!("DOROTI_STANDALONE_WORKER" in options), "Runtime ownership must not change application configuration.");
 });

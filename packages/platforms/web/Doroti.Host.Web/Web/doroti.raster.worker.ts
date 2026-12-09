@@ -552,6 +552,10 @@ function requestPresent(epoch: ResizeEpoch): void {
   if (runtimeState.state === "disposing" || runtimeState.state === "disposed" || presenter?.contextLost) return;
   const value = ensurePresenter();
   const request: PresentRequest = { ...epoch, requestId: ++value.nextRequestId, terminal: false, inputSequence: lastDispatchedInputSequence };
+  if (frameCost) {
+    const requestedAt = performance.timeOrigin + performance.now();
+    frameCost.record(9, request.requestId, request.inputSequence, requestedAt, requestedAt);
+  }
   post("present-requested", { requestId: request.requestId, epoch });
   if (value.latest) terminal(value.latest, "superseded", "latest worker request replaced");
   value.latest = request;
@@ -819,6 +823,13 @@ function dispatchOwnerInput(message: Record<string, unknown>): void {
     if (input.inputKind === "semantics-snapshot") { dispatchWorkerInput(input); continue; }
     lastDispatchedInputSequence = Number(input.inputSequence ?? 0);
     const started = frameCost ? performance.timeOrigin + performance.now() : 0;
+    if (frameCost) {
+      const sent = Number(message.sentEpochMilliseconds);
+      const received = Number(message.receivedEpochMilliseconds);
+      frameCost.record(6, lastDispatchedInputSequence, lastDispatchedInputSequence,
+        sent, received, Number(input.ingressEpochMilliseconds));
+      frameCost.record(7, lastDispatchedInputSequence, lastDispatchedInputSequence, received, started);
+    }
     dispatchWorkerInput(input);
     const completed = frameCost ? performance.timeOrigin + performance.now() : 0;
     frameCost?.record(2, lastDispatchedInputSequence, lastDispatchedInputSequence, started,
@@ -833,7 +844,8 @@ function dispatchOwnerInput(message: Record<string, unknown>): void {
   const payload = message.payload as Record<string, unknown> | undefined;
   if ((message.pointerAdmission === true && message.inputKind === "pointer" && (payload?.phase === 0 || payload?.phase === 4)) ||
       (message.wheelAdmission === true && message.inputKind === "wheel")) {
-    post("input-ack", { inputSequence: lastDispatchedInputSequence });
+    post("input-ack", { inputSequence: lastDispatchedInputSequence,
+      ...(frameCost ? { ackEpochMilliseconds: performance.timeOrigin + performance.now() } : {}) });
   }
 }
 
@@ -909,6 +921,7 @@ function handleHostMessage(event: MessageEvent): void {
         Number(message.generation));
       break;
     case "input":
+      if (frameCost) message.receivedEpochMilliseconds = performance.timeOrigin + performance.now();
       if (!managedHostReady) {
         // Window activation can deliver focus/pointer state while the worker
         // runtime is still bootstrapping. Keep a bounded startup mailbox rather

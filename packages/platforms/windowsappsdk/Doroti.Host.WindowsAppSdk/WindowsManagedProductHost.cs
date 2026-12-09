@@ -130,6 +130,7 @@ internal sealed unsafe partial class WindowsManagedProductHost
     internal nint TopLevelHwnd => _native.TopLevelHwnd;
     internal IReadOnlyList<nint> DropWindows => new[] { _native.TopLevelHwnd, _native.ChildHwnd, _native.OpaqueChildHwnd };
     internal WindowsResizeCoordinatorSnapshot ResizeSnapshot => _coordinator.Snapshot();
+    internal WindowsFrameworkFrameTiming FrameTiming => _frameTiming;
     internal object FrameSchedulingTiming => _frameTiming.Snapshot();
     internal object? FrameworkWorkTiming => !FrameworkWorkCounters.Enabled ? null
         : _applicationDispatcher.InvokeAsync<object>(() => new

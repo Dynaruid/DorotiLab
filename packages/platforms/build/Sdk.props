@@ -28,8 +28,8 @@
     <MauiVersion Condition="'$(MauiVersion)' == '' and '$(DorotiIosMauiVersion)' != ''">$(DorotiIosMauiVersion)</MauiVersion>
     <MauiVersion Condition="'$(MauiVersion)' == ''">10.0.130</MauiVersion>
     <DorotiWebTargetFramework Condition="'$(DorotiWebTargetFramework)' == ''">net10.0</DorotiWebTargetFramework>
-    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == '' and '$(DorotiWebTargetFramework)' == 'net11.0'">11.0.0</DorotiWebRuntimeVersion>
-    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == ''">10.0.15</DorotiWebRuntimeVersion>
+    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == '' and '$(DorotiWebTargetFramework)' == 'net11.0'">11.0.1</DorotiWebRuntimeVersion>
+    <DorotiWebRuntimeVersion Condition="'$(DorotiWebRuntimeVersion)' == ''">10.0.16</DorotiWebRuntimeVersion>
     <WasmEnableThreads Condition="'$(DorotiWebExecutionMode)' == 'compatible'">false</WasmEnableThreads>
     <WasmEnableThreads Condition="'$(DorotiWebExecutionMode)' == 'threaded' or '$(DorotiWebExecutionMode)' == 'auto'">true</WasmEnableThreads>
   </PropertyGroup>

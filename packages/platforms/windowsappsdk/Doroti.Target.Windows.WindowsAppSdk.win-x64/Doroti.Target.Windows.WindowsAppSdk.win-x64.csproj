@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="../native/Doroti.NativeVersions.props" />
   <PropertyGroup>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>Doroti.Target.Windows.WindowsAppSdk</AssemblyName>
     <RootNamespace>Doroti.Target.Windows.WindowsAppSdk</RootNamespace>
     <PackageId>Doroti.Target.Windows.WindowsAppSdk.win-x64</PackageId>
-    <Description>Doroti Windows App SDK 2.4 HwndExactCpp child-HWND target with default Graphite/Vulkan and Windows Presentation.</Description>
+    <Description>Doroti Windows App SDK HwndExactCpp child-HWND target with default Graphite/Vulkan and Windows Presentation.</Description>
     <IsDorotiProduct>true</IsDorotiProduct>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
@@ -21,16 +20,16 @@
   </ItemGroup>
   <ItemGroup>
     <DorotiLaunchDependency Include="$(MSBuildProgramFiles32)\Windows Kits\10\bin\$(DorotiNativeWindowsSdkVersion)\x64\cppwinrt.exe;$(MSBuildProgramFiles32)\Windows Kits\10\UnionMetadata\$(DorotiNativeWindowsSdkVersion)\Windows.winmd" />
-    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences\$(DorotiNativeInteractiveVersion)\metadata\10.0.18362.0\*.winmd;$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences\$(DorotiNativeInteractiveVersion)\include\**\*.h" />
-    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiNativeFoundationVersion)\include\**\*.h;$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiNativeFoundationVersion)\lib\native\x64\*.lib;$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiNativeFoundationVersion)\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll" />
-    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.runtime\$(DorotiNativeRuntimeVersion)\include\**\*.h" />
+    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences\$(DorotiMicrosoftWindowsAppSdkVersion)\metadata\10.0.18362.0\*.winmd;$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences\$(DorotiMicrosoftWindowsAppSdkVersion)\include\**\*.h" />
+    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiMicrosoftWindowsAppSdkVersion)\include\**\*.h;$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiMicrosoftWindowsAppSdkVersion)\lib\native\x64\*.lib;$(NuGetPackageRoot)microsoft.windowsappsdk.foundation\$(DorotiMicrosoftWindowsAppSdkVersion)\runtimes\win-x64\native\Microsoft.WindowsAppRuntime.Bootstrap.dll" />
+    <DorotiLaunchDependency Include="$(NuGetPackageRoot)microsoft.windowsappsdk.runtime\$(DorotiMicrosoftWindowsAppSdkVersion)\include\**\*.h" />
   </ItemGroup>
   <Target Name="BuildDorotiWindowsAppSdkNative" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and '$(DorotiBuildNativeFromSource)' == 'true'">
     <PropertyGroup>
       <_DorotiNativeBuildTarget>Build</_DorotiNativeBuildTarget>
       <_DorotiNativeBuildTarget Condition="'$(DorotiRebuildDependencies)' == 'true'">Rebuild</_DorotiNativeBuildTarget>
     </PropertyGroup>
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\eng\build-hwnd-exact-cpp-native.ps1&quot; -Target $(_DorotiNativeBuildTarget)" />
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildProjectDirectory)\..\eng\build-hwnd-exact-cpp-native.ps1&quot; -Target $(_DorotiNativeBuildTarget) -AssetsFile &quot;$(ProjectAssetsFile)&quot;" />
   </Target>
   <ItemGroup>
     <None Include="$(IntermediateOutputPath)Doroti.Provider.Bootstrap.targets" Pack="true" PackagePath="bootstrap/" />

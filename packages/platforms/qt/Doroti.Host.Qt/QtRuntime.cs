@@ -125,14 +125,26 @@ internal static partial class QtRuntime
 
     private static void Default(string key, string value)
     {
-        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key))) Environment.SetEnvironmentVariable(key, value);
+        var existing = Environment.GetEnvironmentVariable(key);
+        SetRuntimeEnvironment(key, string.IsNullOrEmpty(existing) ? value : existing);
     }
 
     private static void Prepend(string key, string value)
     {
         var previous = Environment.GetEnvironmentVariable(key);
-        Environment.SetEnvironmentVariable(key, value + (string.IsNullOrEmpty(previous) ? "" : ":" + previous));
+        SetRuntimeEnvironment(key, value + (string.IsNullOrEmpty(previous) ? "" : ":" + previous));
     }
+
+    // Qt uses libc getenv and spawns QtWebEngineProcess with the native environment.
+    private static void SetRuntimeEnvironment(string key, string value)
+    {
+        if (SetEnv(key, value, 1) != 0)
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError(), "Unable to configure " + key);
+        Environment.SetEnvironmentVariable(key, value);
+    }
+
+    [LibraryImport("libc", EntryPoint = "setenv", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+    private static partial int SetEnv(string key, string value, int overwrite);
 
     [LibraryImport("libdl.so.2", EntryPoint = "dlopen", StringMarshalling = StringMarshalling.Utf8)]
     private static partial nint Dlopen(string filename, int flags);

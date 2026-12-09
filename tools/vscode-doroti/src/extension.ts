@@ -18,6 +18,7 @@ export function activate(context: vscode.ExtensionContext) {
     const logs = vscode.window.createOutputChannel('Doroti');
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 30);
     const reload = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 29);
+    const slowFrames: { label: string; detail: string }[] = [];
     let project: Project | undefined;
     let target = context.workspaceState.get<string>('target');
     let session: Session | undefined;
@@ -167,12 +168,24 @@ export function activate(context: vscode.ExtensionContext) {
         if (generation !== lifetime) return;
         const bridge = development()?.transport === 'browser' ? await WebBridge.start(id) : undefined;
         if (generation !== lifetime) { await bridge?.close(); return; }
-        let opened = false; let tail = '';
+        let opened = false; let tail = ''; let frameLine = '';
+        slowFrames.length = 0;
         const args = ['-NoProfile', '-File', script, 'dev', '-App', project.root, '-Platform', target, '-Configuration', 'Debug', '-SessionDirectory', directory, '-SessionId', id];
         args.push('-DotnetPath', config().get<string>('dotnetPath', 'dotnet'));
         const device = config().get<string>('device');
         if (device) args.push('-Device', device);
         const child = start(config().get('powerShellPath', 'pwsh'), args, project.root, text => {
+            const lines = (frameLine + text).split(/\r?\n/);
+            frameLine = (lines.pop() ?? '').slice(-256);
+            for (const line of lines) {
+                const frame = /doroti\.slow-frame (\d+) (\d+) (\d+) (\d+) (\d+) (-?\d+) (-?\d+)\s*$/.exec(line);
+                if (!frame) continue;
+                const [, id, total, queue, work, resume, paint, ack] = frame;
+                const ms = (us: string) => Number(us) < 0 ? 'unmeasured' : `${(Number(us) / 1000).toFixed(2)} ms`;
+                slowFrames.push({ label: `Frame ${id} · ${ms(total)}`,
+                    detail: `UI queue ${ms(queue)} · UI work ${ms(work)} · resume ${ms(resume)} · paint ${ms(paint)} · paint end to present acknowledgment ${ms(ack)}` });
+                if (slowFrames.length > 256) slowFrames.shift();
+            }
             logs.append(text); tail = (tail + text).slice(-8192);
             if (session?.id === id && !session.stopping && development()?.transport === 'file' && watcherExited(tail)) {
                 logs.appendLine('Application exited; stopping the development watcher. Use Run to launch again.');
@@ -192,7 +205,7 @@ export function activate(context: vscode.ExtensionContext) {
                 if (session.restartRequired) logs.appendLine('Use Doroti: Restart (resets state) to apply this unsupported edit.');
                 tail = ''; display(problem); logs.show(true);
             }
-        });
+        }, undefined, { ...process.env, DOROTI_WINDOWS_FRAME_TIMING: '1', DOROTI_WINDOWS_SLOW_FRAME_LOG: '1' });
         const current: Session = { id, directory, child, bridge }; session = current;
         current.timer = setInterval(() => void poll(current), 300);
         void completion(child).catch(error => { if (session === current && !current.stopping) showError(error); }).finally(() => {
@@ -233,6 +246,14 @@ export function activate(context: vscode.ExtensionContext) {
     const commands: Record<string, (arg?: unknown) => unknown> = {
         createProject, selectProject, selectTarget, run, hotReload, stop: endSession,
         restart: async (confirmed?: unknown) => { trusted(); if (confirmed === true || await vscode.window.showWarningMessage('Restart resets widget state, input and scroll position.', { modal: true }, 'Restart') === 'Restart') { await endSession(); await run(); } },
+        inspectSlowFrame: async () => {
+            if (!slowFrames.length) {
+                await vscode.window.showInformationMessage('No slow Windows App SDK frames recorded in the latest Doroti run.');
+                return;
+            }
+            const frame = await vscode.window.showQuickPick([...slowFrames].reverse(), { title: 'Inspect a slow Windows frame' });
+            if (frame) { logs.appendLine(frame.label + ' · ' + frame.detail); logs.show(true); }
+        },
         showLogs: () => logs.show(),
     };
     for (const [name, action] of Object.entries(commands)) context.subscriptions.push(vscode.commands.registerCommand(`doroti.${name}`, async (arg?: unknown) => {

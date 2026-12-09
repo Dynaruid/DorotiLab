@@ -6,12 +6,38 @@ on:
       - 'packages/platforms/web/**'
       - 'packages/platforms/build/**'
       - 'packages/icons/build/**'
+      - 'global.json'
+      - 'Doroti/global.json'
+      - 'Doroti/src/**'
+      - 'Doroti/templates/**'
+      - 'Doroti/eng/release_candidate_v2.py'
+      - 'Doroti/eng/release-candidate.py'
+      - 'Doroti/eng/probes/UnsupportedFilePicker.cs'
+      - 'Doroti/eng/new-windows-candidate-bundle.ps1'
+      - 'samples/SliverClipProbe/**'
+      - 'packages/Doroti.Material/**'
+      - 'packages/Doroti.Cupertino/**'
+      - 'packages/platforms/windowsappsdk/**'
+      - 'packages/Directory.Packages.props'
       - 'Doroti/Directory.Packages.props'
       - 'samples/DorotiTestbedApp/**'
       - '.github/workflows/web-execution.yml'
 permissions:
   contents: read
 jobs:
+  windows-consumer:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 11.0.101
+      - name: Publish the generated Material app and build the Windows Testbed
+        shell: pwsh
+        run: |
+          python Doroti/eng/release-candidate.py --targets windows --design material --pristine-windows
+          exit $LASTEXITCODE
   qualify:
     runs-on: windows-latest
     timeout-minutes: 60
@@ -19,17 +45,17 @@ jobs:
       fail-fast: false
       matrix:
         toolchain:
-          - { sdk: '10.0.403', tfm: 'net10.0', workloads: 'wasm-tools' }
-          - { sdk: '11.0.100', tfm: 'net10.0', workloads: 'wasm-tools-net10' }
-          - { sdk: '11.0.100', tfm: 'net11.0', workloads: 'wasm-tools' }
+          - { sdk: '10.0.405', tfm: 'net10.0', workloads: 'wasm-tools' }
+          - { sdk: '11.0.101', tfm: 'net10.0', workloads: 'wasm-tools-net10' }
+          - { sdk: '11.0.101', tfm: 'net11.0', workloads: 'wasm-tools' }
         configuration: [Debug, Release]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
-            10.0.403
-            11.0.100
+            10.0.405
+            11.0.101
       - name: Install selected system workload
         shell: pwsh
         run: |

@@ -1,8 +1,8 @@
 import { spawn, ChildProcess } from 'node:child_process';
 
 export function start(file: string, args: string[], cwd: string, output: (text: string) => void,
-    errorOutput: (text: string) => void = output): ChildProcess {
-    const child = spawn(file, args, { cwd, shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: 'pipe' });
+    errorOutput: (text: string) => void = output, env: NodeJS.ProcessEnv = process.env): ChildProcess {
+    const child = spawn(file, args, { cwd, env, shell: false, windowsHide: true, detached: process.platform !== 'win32', stdio: 'pipe' });
     child.stdout?.on('data', data => output(data.toString()));
     child.stderr?.on('data', data => errorOutput(data.toString()));
     return child;

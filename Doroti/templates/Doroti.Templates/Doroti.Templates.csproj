@@ -22,6 +22,8 @@
              Exclude="content\doroti-app\**\bin\**;content\doroti-app\**\obj\**;content\doroti-app\**\.gradle\**;content\doroti-app\**\.project;content\doroti-app\android\native\gradlew"
              Pack="true"
              PackagePath="content\doroti-app\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="../../../packages/platforms/build/Doroti.GradleBridge.targets;../../../packages/platforms/build/doroti-bridge.init.gradle.kts"
+             Pack="true" PackagePath="content/doroti-app/android/binding/" />
     <Content Include="content\doroti-app\android\native\gradlew"
              Pack="true"
              PackagePath="content\doroti-app\android\native" />

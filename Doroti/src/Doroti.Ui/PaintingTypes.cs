@@ -292,7 +292,20 @@ public sealed record RRect(
 
     public RRect shift(Offset offset) => this with { outerRect = outerRect.shift(offset) };
 
-    public RRect scaleRadii() => this;
+    public RRect scaleRadii()
+    {
+        // Scale every corner by the same factor until adjacent radii fit each side.
+        var scale = 1.0;
+        void Fit(double side, double sum)
+        {
+            if (sum > 0 && side < sum) scale = Math.Min(scale, Math.Max(0, side) / sum);
+        }
+        Fit(width, tlRadius.x + trRadius.x);
+        Fit(width, blRadius.x + brRadius.x);
+        Fit(height, tlRadius.y + blRadius.y);
+        Fit(height, trRadius.y + brRadius.y);
+        return scale == 1 ? this : new RRect(outerRect, tlRadius * scale, trRadius * scale, brRadius * scale, blRadius * scale);
+    }
 
     public bool contains(Offset point)
     {

@@ -10,7 +10,7 @@ parser.add_argument('--output', type=Path)
 for name, default in (('quick', 'ON'), ('graphite', 'ON'), ('webengine', 'OFF'), ('gstreamer', 'OFF')):
     parser.add_argument('--' + name, choices=['ON', 'OFF'], default=default)
 parser.add_argument('--icon', type=Path)
-parser.add_argument('--qt-version', default='6.12.0')
+parser.add_argument('--qt-version', default='6.12.1')
 parser.add_argument('--qt-sdk', type=Path)
 parser.add_argument('--webengine-version', default='6.140.0')
 parser.add_argument('--webengine-sdk', type=Path)

@@ -1,13 +1,11 @@
 # Qt 6.12 runtime distribution
 
-Publishing requires an explicit Qt Framework 6.12.0 SDK and, if WebView is enabled,
+Publishing requires an explicit Qt Framework 6.12.1 SDK and, if WebView is enabled,
 an independent WebEngine 6.140.0 SDK built for that Framework. Development build,
 run and hot reload may continue to use distribution Qt. Installing SDKs is an
 explicit operation; project evaluation never downloads them.
 
-The implementation has native-build and ELF/loader contract evidence. Full
-Debian 13 GUI/lifecycle qualification of real distributable SDK inventories is
-still required. Do not interpret the old Qt 6.8.2 receipts as Qt 6.12 acceptance.
+The Debian 13 amd64 Testbed package launched with xcb and Wayland using the private Framework and WebEngine libraries. Both sessions displayed the local WebView sample.
 
 ## Distribution without an APT repository
 
@@ -53,7 +51,7 @@ controls their lifecycle.
 
 ```xml
 <PropertyGroup>
-  <DorotiQtVersion>6.12.0</DorotiQtVersion>
+  <DorotiQtVersion>6.12.1</DorotiQtVersion>
   <DorotiQtSdkDirectory>/build/qt/framework</DorotiQtSdkDirectory>
   <DorotiQtWebEngine>true</DorotiQtWebEngine>
   <DorotiQtWebEngineVersion>6.140.0</DorotiQtWebEngineVersion>
@@ -72,7 +70,7 @@ For a separate engine `.deb`, change deployment to `download` and add:
 
 For provider package builds, use `DorotiQtProviderVersion` (formerly
 `DorotiQtVersion`) to select the provider NuGet version. `DorotiQtVersion` now
-selects Framework 6.12.0 independently.
+selects Framework 6.12.1 independently.
 
 Use `-PackageFormat deb` through the CLI. Direct `dotnet publish` with that profile
 is an internal packager operation, not a complete Debian packaging command.
@@ -87,16 +85,14 @@ repository it is `packages/platforms/build/install-qt-sdk.py`:
 
 ```sh
 python3 packages/platforms/build/install-qt-sdk.py \
-  --lock packages/platforms/qt/sdk/qt-6.12.0-linux-x64.lock.json --output /build/qt/framework --cache /build/qt/cache
+  --lock packages/platforms/qt/sdk/qt-6.12.1-linux-x64.lock.json --output /build/qt/framework --cache /build/qt/cache
 python3 packages/platforms/build/install-qt-sdk.py \
-  --lock packages/platforms/qt/sdk/webengine-6.140.0-qt6.12-linux-x64.lock.json --output /build/qt/webengine --cache /build/qt/cache
+  --lock packages/platforms/qt/sdk/webengine-6.140.0-qt6.12.1-linux-x64.lock.json --output /build/qt/webengine --cache /build/qt/cache
 ```
 
 The checked-in locks pin the official Framework/ICU/WebChannel/Positioning SDK
 archives and independent WebEngine archive with SHA-256. The WebEngine lock
-currently identifies the supplier's **6.140.0-rc** candidate, not an approved final
-release. Preserve `releaseName` in its runtime review; CMake reports numeric
-6.140.0 independently of that release label. They install build SDKs;
+for Qt 6.12.1 identifies the supplier's 6.140.0 release. The Qt 6.12.0 lock records the earlier 6.140.0-rc build. Preserve `releaseName` in the runtime review. They install build SDKs;
 they do not constitute an approved redistribution inventory or corresponding-source
 release. Source/notice material is supplied in the separate review step.
 A lock describes exact HTTPS archives; no latest-version resolution occurs:
@@ -106,8 +102,8 @@ A lock describes exact HTTPS archives; no latest-version resolution occurs:
   "schemaVersion": "doroti.qt-sdk-lock/v1",
   "architecture": "linux-x64",
   "kind": "framework",
-  "version": "6.12.0",
-  "frameworkVersion": "6.12.0",
+  "version": "6.12.1",
+  "frameworkVersion": "6.12.1",
   "payloadPrefix": ".",
   "archives": [
     {"url": "<exact HTTPS binary archive>", "sha256": "<64 lowercase hex digits>", "format": "7z"},
@@ -171,7 +167,7 @@ source and notice obligations. With an explicit inventory, missing or changed
 materials fail publication.
 
 Select real versioned shared objects once, for example
-`{ "pattern": "lib/libQt6Core.so.6.12.0", "module": "Core" }`.
+`{ "pattern": "lib/libQt6Core.so.6.12.1", "module": "Core" }`.
 Qt runtime selections use `LGPL-3.0-only`; reviewed ICU 73 libraries use module
 `ICU` and license `Unicode-DFS-2016`. The official Linux Qt 6.12 SDK needs ICU 73
 in its private closure; Debian 13's system ICU 76 does not satisfy that SONAME.
@@ -191,7 +187,7 @@ Do not place the Framework's common Qt modules in both SDK inventories.
 
 ## Loading and LGPL library replacement
 
-The completed directory contains `qt/framework/6.12.0/`, optional
+The completed directory contains `qt/framework/6.12.1/`, optional
 `qt/webengine/6.140.0/`, `qt.conf`, `doroti-qt-runtime.json`, shims and the app.
 Each runtime prefix carries exact sources, documents and `provenance.json`.
 Original source-payload hashes and rebased installed ELF hashes remain separate.

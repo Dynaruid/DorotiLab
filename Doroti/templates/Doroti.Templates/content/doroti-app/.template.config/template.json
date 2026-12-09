@@ -41,6 +41,12 @@
           "rename": {
             "android/native/bridge/build.gradle.kotlin.kts": "android/native/bridge/build.gradle.kts"
           }
+        },
+        {
+          "condition": "(!withFilePicker)",
+          "exclude": [
+            "src/FilePickerPage.cs"
+          ]
         }
       ]
     }
@@ -116,6 +122,16 @@
     "isCupertino": {
       "type": "computed",
       "value": "(design == \"cupertino\")"
+    },
+    "filePicker": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Show the NuGet file-picker plugin example in a Material app."
+    },
+    "withFilePicker": {
+      "type": "computed",
+      "value": "(isMaterial && filePicker)"
     }
   }
 }

@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Build', 'Rebuild')]
-    [string] $Target = 'Build'
+    [string] $Target = 'Build',
+    [string] $AssetsFile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -19,11 +20,29 @@ if ([string]::IsNullOrWhiteSpace($msbuild)) { throw 'MSBuild.exe was not found.'
 $versions = $nativeVersions.Project.PropertyGroup
 $sdkVersion = [string] $versions.DorotiNativeWindowsSdkVersion
 $cppWinRt = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin\$sdkVersion\x64\cppwinrt.exe"
-$nugetRoot = (& dotnet nuget locals global-packages --list).Split(':', 2)[1].Trim()
-$interactiveRoot = Join-Path $nugetRoot "microsoft.windowsappsdk.interactiveexperiences\$($versions.DorotiNativeInteractiveVersion)"
+if (!$AssetsFile) {
+    $package = Join-Path $PSScriptRoot '../Doroti.Target.Windows.WindowsAppSdk.win-x64/Doroti.Target.Windows.WindowsAppSdk.win-x64.csproj'
+    $AssetsFile = (& dotnet msbuild $package -nologo -getProperty:ProjectAssetsFile).Trim()
+    if ($LASTEXITCODE) { throw 'Cannot evaluate the Windows target assets path.' }
+    if (!(Test-Path -LiteralPath $AssetsFile)) {
+        & dotnet restore $package
+        if ($LASTEXITCODE) { throw 'Cannot restore the Windows target dependencies.' }
+    }
+}
+$assets = Get-Content -LiteralPath $AssetsFile -Raw | ConvertFrom-Json -AsHashtable
+function Resolve-Package([string] $Id) {
+    $keys = @($assets.libraries.Keys | Where-Object { $_.StartsWith("$Id/", [StringComparison]::OrdinalIgnoreCase) })
+    if ($keys.Count -ne 1) { throw "Expected one resolved $Id in $AssetsFile." }
+    foreach ($folder in $assets.packageFolders.Keys) {
+        $path = Join-Path $folder $assets.libraries[$keys[0]].path
+        if (Test-Path -LiteralPath $path -PathType Container) { return $path }
+    }
+    throw "Resolved package $($keys[0]) was not found in the restore package folders."
+}
+$interactiveRoot = Resolve-Package 'Microsoft.WindowsAppSDK.InteractiveExperiences'
 $metadataRoot = Join-Path $interactiveRoot 'metadata\10.0.18362.0'
-$foundationRoot = Join-Path $nugetRoot "microsoft.windowsappsdk.foundation\$($versions.DorotiNativeFoundationVersion)"
-$runtimeRoot = Join-Path $nugetRoot "microsoft.windowsappsdk.runtime\$($versions.DorotiNativeRuntimeVersion)"
+$foundationRoot = Resolve-Package 'Microsoft.WindowsAppSDK.Foundation'
+$runtimeRoot = Resolve-Package 'Microsoft.WindowsAppSDK.Runtime'
 if (-not (Test-Path -LiteralPath $cppWinRt)) { throw "Pinned C++/WinRT tool is missing: $cppWinRt" }
 $arguments = @(
     $projectPath,

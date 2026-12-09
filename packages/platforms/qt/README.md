@@ -19,7 +19,7 @@ self-contained, untrimmed JIT directory. The provider explicitly selects
 `SelfContained=true`, `UseAppHost=true` and disables trimming/single-file/AOT/R2R
 for this profile. An already enabled trimming/single-file/AOT/R2R option is rejected
 before these properties are applied. GStreamer and the QWindow comparison backend
-are outside this profile. WebView is optional. Publication bundles Qt 6.12.0 and independent WebEngine 6.140.0 when enabled; see the [runtime SDK and redistribution guide](qt-runtime.md).
+are outside this profile. WebView is optional. Publication bundles Qt 6.12.1 and independent WebEngine 6.140.0 when enabled; see the [runtime SDK and redistribution guide](qt-runtime.md).
 
 Add metadata to the Linux runner project; values are evaluated by MSBuild, including
 imports and conditions. `ApplicationId` must match its selected application manifest.
@@ -89,8 +89,7 @@ calls are included; standard desktop/icon/MIME package triggers handle caches.
 
 The launcher and managed loader select native Wayland in a Wayland session and
 xcb in an X11 session, preserving explicit `QT_QPA_PLATFORM`. Vulkan uses
-`libvulkan.so.1`. Qt 6.12 runtime behavior on Debian 13 Wayland/xcb remains
-unverified on target hardware, including repeated shutdown and GPU/menu interaction.
+`libvulkan.so.1`. The 6.12.1 Testbed package passed headless Wayland and xcb launch with its bundled WebEngine on Debian 13. Physical GPU/menu interaction and repeated shutdown remain unverified.
 
 `dpkg-shlibdeps` analyzes published ELF files using the private Qt/ICU closure.
 Only actual external OS runtime dependencies are declared; distribution Qt/QML

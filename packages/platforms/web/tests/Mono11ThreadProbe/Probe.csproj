@@ -3,8 +3,8 @@
     <DorotiThreadProbeTargetFramework Condition="'$(DorotiThreadProbeTargetFramework)' == ''">net11.0</DorotiThreadProbeTargetFramework>
     <TargetFramework>$(DorotiThreadProbeTargetFramework)</TargetFramework>
     <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
-    <RuntimeFrameworkVersion Condition="'$(RuntimeFrameworkVersion)' == '' and '$(TargetFramework)' == 'net11.0'">11.0.0</RuntimeFrameworkVersion>
-    <RuntimeFrameworkVersion Condition="'$(RuntimeFrameworkVersion)' == ''">10.0.15</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion Condition="'$(RuntimeFrameworkVersion)' == '' and '$(TargetFramework)' == 'net11.0'">11.0.1</RuntimeFrameworkVersion>
+    <RuntimeFrameworkVersion Condition="'$(RuntimeFrameworkVersion)' == ''">10.0.16</RuntimeFrameworkVersion>
     <UseMonoRuntime>true</UseMonoRuntime>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
     <WasmEnableThreads>true</WasmEnableThreads>
