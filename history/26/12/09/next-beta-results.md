@@ -1,14 +1,27 @@
-# 다음 베타 실행 결과
+# Doroti 다음 베타 작업 결과와 현재 상태
 
-2026-12-09 KST. 작업 기준은 `1252b14c`이고 core는 `0.4.1-beta`, Material과 Cupertino는 `1.0.0-alpha.1`, Windows provider는 `0.4.1-beta`다. 사용자 요청에 따라 모바일 관찰은 Android 에뮬레이터에서 수행하고 iOS는 생략했다. 아래 표의 시간은 별도 표시가 없으면 밀리초다. [측정값과 환경](next-beta-measurements.json)
+**2026-12-09 19:14 KST 기준.** M1~M5의 구현과 측정 기록은 `main`의 `78b2d3c2`에 반영됐다. 작업 시작 커밋은 `1252b14c`다. Windows 생성 앱과 공개 위젯·개발 도구는 계획의 인수 기준을 통과했다. Web 기본 모드 변경, HarfBuzz 조판 기본 활성화, 서명된 Windows 업그레이드에는 아래 조건이 남아 있다. [작업 계획](../../../../plan.md) · [측정값과 환경](next-beta-measurements.json)
 
-| 항목 | 검증 결과 | 결정 |
-| --- | --- | --- |
-| M1 생성 앱과 의존성 | 외부 Material NativeAOT 앱의 첫 창과 Testbed WebView2 페이지 제목을 확인했다. Web net10 Release/AOT는 threaded·compatible의 입력, commit, 종료 검사를 통과했다. | Windows와 net10 서비스 패치 적용 |
-| M2 입력과 프레임 | compatible의 네 셀이 모두 100ms를 넘었다. threaded paint는 SwiftShader 두 셀에서 10% 예산을 넘었다. | 기본 Web 모드 승격 보류 |
-| M3 다국어 입력 | Android에서 실제 Gboard 조합·삭제와 UTF-16 범위 세 개를 확인했다. Windows Narrator의 편집 필드 발화를 확인했다. Windows 한국어 IME 조합과 Android 스크롤 후 접근성 포커스 재획득 검사는 통과하지 못했다. | 조판은 opt-in 유지 |
-| M4 위젯과 계측 | 외부 NuGet 예제에서 사각형·둥근 클립의 paint·히트·시맨틱스를 검사했다. 실제 VS Code Extension Development Host에서 실행 중인 Testbed의 프레임을 골라 UI·paint·present 데이터를 조회했다. | 공개 위젯, 예제와 VS Code 조회 명령 추가 |
-| M5 파일 선택과 배포 | 외부 앱에서 파일 선택·취소, picker 없는 검사 호스트에서 unsupported를 확인했다. MakeAppx로 MSIX를 만들었다. | 서명·클린 Windows 업그레이드는 미검증 |
+| 계획 항목 | 인수 상태 | 확인한 결과 | 남은 조건 |
+| --- | --- | --- | --- |
+| M1 생성 앱과 의존성 | 통과 | 빈 NuGet 캐시에서 생성한 Windows Material NativeAOT 앱의 첫 창과 Testbed WebView2의 문서 제목을 확인했다. net10 Web 두 모드는 입력·commit·종료 검사를 통과했다. | — |
+| M2 입력과 프레임 | 성능 목표 미달 | compatible 입력→commit p95는 123.9~148.7ms였다. threaded paint p95는 SwiftShader에서 41.1~54.6% 늘었다. | compatible p95 100ms 이하, threaded 동일 조건 p95 회귀 10% 이내 |
+| M3 다국어 입력과 접근성 | 부분 통과 | Android Gboard의 한글 조합·삭제, 세 UTF-16 선택 범위, Windows Narrator의 편집 필드 발화를 확인했다. | Windows 한글 IME 조합·재변환, Android 스크롤 후 TalkBack 포커스·발화, 영문 조판 CPU p95 회귀 10% 이내 |
+| M4 위젯과 계측 | 통과 | 외부 NuGet 앱에서 직선·둥근 sliver 클립의 그리기·히트 테스트·시맨틱스 경계를 확인했다. 실제 VS Code에서 실행 중인 Testbed 프레임의 UI·paint·표시 응답 시간을 조회했다. | — |
+| M5 파일 선택과 배포 | 기능 통과 · 배포 부분 검증 | 파일 선택·취소·미지원 결과를 구분했고 MSIX 후보를 생성했다. | 서명 인증서와 클린 Windows 환경에서 이전 버전 설치·업그레이드·사용자 데이터 보존 검증 |
+
+## 후보 패키지와 검증 환경
+
+후보 버전은 core·Windows provider `0.4.1-beta`, Material·Cupertino `1.0.0-alpha.1`이다. 상태를 갱신하면서 아래 두 로컬 패키지의 크기와 SHA-256을 다시 확인했다. 모두 기존 측정 기록과 일치했다. 실행·성능 판정은 아래에 기록한 12월 9일 인수 실행을 기준으로 한다.
+
+| 파일 | 크기 | 검증 범위 |
+| --- | ---: | --- |
+| `MaterialApp-0.4.1.5.msix` | 64,942,609바이트 | 서명 전 Windows x64 설치 후보. NativeAOT 게시본의 실행을 확인했다. |
+| `doroti-testbed_0.4.1-1_amd64.deb` | 284,467,868바이트 | 별도 Debian 13 환경에 설치해 Qt WebView 문서를 xcb와 Wayland 양쪽에서 열었다. |
+
+모바일 인수에는 사용자 요청대로 Pixel 5 Android 13 API 33 x86_64 에뮬레이터를 사용했다. Galaxy·iPhone 실기기와 iOS 시뮬레이터는 이번 범위에서 제외했다.
+
+작업 중 C 드라이브에서 빌드 산출물과 중복 NuGet 캐시 26.1GiB를 정리했다. 작업 종료 시 여유 공간은 C 42.4GiB, D 250.7GiB였다. 문서 갱신 시점의 여유 공간은 **C 31.6GiB, D 250.7GiB**다.
 
 ## Windows 생성 앱과 배포
 
