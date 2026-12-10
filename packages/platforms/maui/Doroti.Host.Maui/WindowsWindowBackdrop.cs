@@ -162,7 +162,12 @@ internal sealed class WindowsWindowBackdrop : IDisposable
         private void UpdateConfiguration(ICompositionSupportsSystemBackdrop target, XamlRoot root)
         {
             var defaults = GetDefaultSystemBackdropConfiguration(target, root);
-            _configuration.IsInputActive = defaults.IsInputActive;
+            // Keep the material while the window is inactive, as the
+            // WindowsAppSdk host does. WinUI's default is sampled when the
+            // target connects and is not refreshed on later activation here,
+            // so a window that starts without input focus would stay on the
+            // opaque fallback color for its whole lifetime.
+            _configuration.IsInputActive = true;
             _configuration.IsHighContrast = defaults.IsHighContrast;
             _configuration.Theme = options.theme switch
             {
