@@ -14,11 +14,21 @@ internal sealed class BrowserSkiaCapabilities : IBrowserGraphicsCapabilities
     private readonly BrowserHostAdapter _host;
     private readonly SkiaSceneRenderer _renderer;
     public TextureRegistry Textures => _renderer.Textures;
-    GraphicsFeatureSupport ISceneHostCapability.Features => _renderer.SceneFeatures with
+    GraphicsFeatureSupport ISceneHostCapability.Features
     {
-        Backend = _host.Snapshot.Gpu.Api, Generation = _host.Snapshot.Gpu.ContextGeneration,
-        Wgsl = _host.Snapshot.Gpu.Api == "webgpu", EffectBudgetBytes = 64L * 1024 * 1024,
-    };
+        get
+        {
+            var gpu = _host.Snapshot.Gpu;
+            var features = _renderer.SceneFeatures;
+            // BrowserGpuEffectBackend consumes both translated GLSL and native WGSL.
+            bool supported = features.SkSL && gpu.Api is "webgpu" or "webgl2";
+            return features with
+            {
+                Backend = gpu.Api, Generation = gpu.ContextGeneration, Wgsl = supported,
+                Reason = supported ? null : features.Reason, EffectBudgetBytes = 64L * 1024 * 1024,
+            };
+        }
+    }
     SemanticsFeatureSupport ISemanticsHostCapability.Features => new(true, false,
         [SemanticsRole.dialog, SemanticsRole.alertDialog, SemanticsRole.list, SemanticsRole.listItem,
          SemanticsRole.tab, SemanticsRole.tabBar, SemanticsRole.menu, SemanticsRole.menuItem],
