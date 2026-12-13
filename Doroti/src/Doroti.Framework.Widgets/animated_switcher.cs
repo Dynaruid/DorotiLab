@@ -88,8 +88,10 @@ public class AnimatedSwitcher : StatefulWidget
 
     public static Widget defaultLayoutBuilder(Widget? currentChild, List<Widget> previousChildren)
     {
-        return new Stack(alignment: Alignment.center, children: new List<Widget>());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        // Outgoing children first, the current child on top.
+        var children = new List<Widget>(previousChildren);
+        if (currentChild is not null) children.Add(currentChild);
+        return new Stack(alignment: Alignment.center, children: children);
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

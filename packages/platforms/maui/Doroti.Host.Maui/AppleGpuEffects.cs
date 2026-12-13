@@ -13,8 +13,10 @@ internal sealed unsafe class AppleGpuEffects(IMTLDevice device, IMTLCommandQueue
     SkiaGraphiteSession session) : ISkiaGpuEffectBackend, IDisposable
 {
     private readonly Dictionary<string, IMTLRenderPipelineState> _pipelines = [];
-    private const long Budget = 128L * 1024 * 1024;
-    private long _liveBytes;
+    // One frame's effects share the budget; frames still on the GPU count against the live limit only.
+    private const long Budget = 256L * 1024 * 1024, LiveLimit = 3 * Budget;
+    private long _liveBytes, _frameBytes;
+    private SkiaGraphiteSession.Frame? _budgetFrame;
     private IMTLCommandBuffer? _cancellation;
     private TaskCompletionSource? _cancellationCompleted;
 
@@ -24,12 +26,18 @@ internal sealed unsafe class AppleGpuEffects(IMTLDevice device, IMTLCommandQueue
         var variant = program.GetVariant("metal-fragment");
         if (parameters.Bytes.Length != program.ParameterByteCount || parameters.Bytes.Length > 65536)
             throw new ArgumentException("Metal effect parameter ABI/limit mismatch.");
-        var size = checked((long)width * height * 8 + 32 + Math.Max(16, parameters.Bytes.Length));
-        if (width < 1 || height < 1 || size > Budget - _liveBytes)
-            throw new NotSupportedException("Metal effect exceeds its memory budget.");
+        if (width < 1 || height < 1) throw new NotSupportedException("Metal effect capture is empty.");
+        // A mipmapped input is a second private texture; the capture texture Skia wraps stays single-level.
+        var mipLevels = program.ResolveInputMipLevels(width, height);
+        var size = checked(program.EstimateTextureBytes(width, height, separateMipTexture: true)
+            + 32 + Math.Max(16, parameters.Bytes.Length));
         var frame = session.RecordingFrame;
+        if (!ReferenceEquals(frame, _budgetFrame)) { _budgetFrame = frame; _frameBytes = 0; }
+        if (size > Math.Min(Budget - _frameBytes, LiveLimit - _liveBytes))
+            throw new NotSupportedException("Metal effect exceeds its memory budget.");
         var lease = new Lease(this, size);
         _liveBytes += size;
+        _frameBytes += size;
         frame.RetainUntilGpuCompletion(lease);
         using var descriptor = MTLTextureDescriptor.CreateTexture2DDescriptor(MTLPixelFormat.RGBA8Unorm,
             (nuint)width, (nuint)height, false);
@@ -39,12 +47,33 @@ internal sealed unsafe class AppleGpuEffects(IMTLDevice device, IMTLCommandQueue
             ?? throw new InvalidOperationException("Metal input allocation failed."));
         var output = lease.Keep(device.CreateTexture(descriptor)
             ?? throw new InvalidOperationException("Metal output allocation failed."));
+        var sampled = input;
+        if (mipLevels > 1)
+        {
+            using var mipDescriptor = MTLTextureDescriptor.CreateTexture2DDescriptor(MTLPixelFormat.RGBA8Unorm,
+                (nuint)width, (nuint)height, true);
+            mipDescriptor.MipmapLevelCount = (nuint)mipLevels;
+            mipDescriptor.StorageMode = MTLStorageMode.Private;
+            // Mipmap generation renders into the lower levels.
+            mipDescriptor.Usage = MTLTextureUsage.RenderTarget | MTLTextureUsage.ShaderRead;
+            sampled = lease.Keep(device.CreateTexture(mipDescriptor)
+                ?? throw new InvalidOperationException("Metal mip input allocation failed."));
+        }
         var surface = session.WrapMetalEffectSurface(width, height, input.Handle);
         capture(surface.Canvas);
         var pipeline = Pipeline(program, variant);
         frame.SubmitSegment(CompleteCancelledSegments);
         var command = lease.Keep(queue.CommandBuffer()
             ?? throw new InvalidOperationException("Metal effect command buffer unavailable."));
+        if (mipLevels > 1)
+        {
+            using var blit = command.BlitCommandEncoder
+                ?? throw new InvalidOperationException("Metal effect blit encoder unavailable.");
+            blit.CopyFromTexture(input, 0, 0, new MTLOrigin(0, 0, 0), new MTLSize(width, height, 1),
+                sampled, 0, 0, new MTLOrigin(0, 0, 0));
+            blit.GenerateMipmapsForTexture(sampled);
+            blit.EndEncoding();
+        }
         using var pass = new MTLRenderPassDescriptor();
         pass.ColorAttachments[0].Texture = output;
         pass.ColorAttachments[0].LoadAction = MTLLoadAction.Clear;
@@ -53,10 +82,13 @@ internal sealed unsafe class AppleGpuEffects(IMTLDevice device, IMTLCommandQueue
         using var encoder = command.CreateRenderCommandEncoder(pass)
             ?? throw new InvalidOperationException("Metal effect encoder unavailable.");
         encoder.SetRenderPipelineState(pipeline);
-        encoder.SetFragmentTexture(input, 0);
+        encoder.SetFragmentTexture(sampled, 0);
+        var filter = program.InputFilter == GpuEffectInputFilter.Linear
+            ? MTLSamplerMinMagFilter.Linear : MTLSamplerMinMagFilter.Nearest;
         using var samplerDescriptor = new MTLSamplerDescriptor
         {
-            MinFilter = MTLSamplerMinMagFilter.Nearest, MagFilter = MTLSamplerMinMagFilter.Nearest,
+            MinFilter = filter, MagFilter = filter,
+            MipFilter = mipLevels > 1 ? MTLSamplerMipFilter.Linear : MTLSamplerMipFilter.NotMipmapped,
             SAddressMode = MTLSamplerAddressMode.ClampToEdge, TAddressMode = MTLSamplerAddressMode.ClampToEdge,
         };
         var sampler = lease.Keep(device.CreateSamplerState(samplerDescriptor)

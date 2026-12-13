@@ -5,6 +5,7 @@ use std::{fs, path::Path};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const COMPILER: &str = "doroti-wgsl/0.1.0+naga/30.0.2";
+const MAX_INPUT_MIP_LEVELS: u32 = 12;
 const VERTEX: &str = r#"
 struct VertexOutput { @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32> }
 @vertex fn main(@builtin(vertex_index) index: u32) -> VertexOutput {
@@ -21,6 +22,11 @@ struct Definition {
     asset_id: String,
     entry_point: String,
     required_backends: Vec<String>,
+    // Optional input sampling. Absent keys keep the original point-sampled, single-level input.
+    #[serde(default)]
+    input_filter: Option<String>,
+    #[serde(default)]
+    input_mip_levels: Option<u32>,
 }
 
 #[derive(Serialize)]
@@ -151,6 +157,14 @@ pub fn run(args: Vec<String>) -> Result<()> {
         .contains(&p.as_str())
     }) {
         return Err("Unknown requiredBackends profile".into());
+    }
+    let input_filter = definition.input_filter.as_deref().unwrap_or("nearest");
+    if !["nearest", "linear"].contains(&input_filter) {
+        return Err("inputFilter must be \"nearest\" or \"linear\"".into());
+    }
+    let input_mip_levels = definition.input_mip_levels.unwrap_or(1);
+    if !(1..=MAX_INPUT_MIP_LEVELS).contains(&input_mip_levels) {
+        return Err(format!("inputMipLevels must be between 1 and {MAX_INPUT_MIP_LEVELS}").into());
     }
     let module = naga::front::wgsl::parse_str(&source)
         .map_err(|e| e.emit_to_string_with_path(&source, &args[1]))?;
@@ -462,6 +476,7 @@ pub fn run(args: Vec<String>) -> Result<()> {
         "schema": 1, "abi": 1, "compiler": COMPILER, "assetId": definition.asset_id,
         "entryPoint": ep.name, "stage": "fragment", "sourceHash": hash(source.as_bytes()),
         "definitionHash": hash(&definition_bytes), "bindings": resources,
+        "inputFilter": input_filter, "inputMipLevels": input_mip_levels,
         "uniformSize": uniform_size, "fields": uniform_fields, "variants": variants,
     });
     fs::write(
@@ -507,6 +522,13 @@ pub fn run(args: Vec<String>) -> Result<()> {
             "public static partial class Effects {{ public static global::Doroti.Ui.GpuEffectProgram @{} {{ get; }} = new(\"{}\", {uniform_size}",
             definition.asset_id, definition.asset_id
         );
+        // Programs without input options keep the original constructor and content hash.
+        if input_filter != "nearest" || input_mip_levels != 1 {
+            generated += &format!(
+                ", global::Doroti.Ui.GpuEffectInputFilter.{}, {input_mip_levels}",
+                if input_filter == "linear" { "Linear" } else { "Nearest" }
+            );
+        }
         for variant in &variants {
             let profile = variant["profile"]
                 .as_str()

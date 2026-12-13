@@ -3,11 +3,30 @@ import { effectAvailableBytes } from "./doroti.web.texture-worker.js";
 export { effectAvailableBytes } from "./doroti.web.texture-worker.js";
 
 interface Pipeline { program: WebGLProgram; vao: WebGLVertexArrayObject; blocks: { index: number; slot: number; size: number; copies: { source: number; destination: number }[] }[]; }
-interface Effect { gl: WebGL2RenderingContext; input: WebGLTexture; output: WebGLTexture; framebuffer: WebGLFramebuffer; width: number; height: number; buffers: WebGLBuffer[]; }
+interface Effect { gl: WebGL2RenderingContext; input: WebGLTexture; output: WebGLTexture; framebuffer: WebGLFramebuffer; width: number; height: number; mipLevels: number; buffers: WebGLBuffer[]; }
 const effects = new Map<number, Effect>();
 const gpuEffects = new Map<number, number>();
 const pipelines = new WeakMap<WebGL2RenderingContext, Map<string, Pipeline>>();
+// One sampler object per filter combination; it overrides the parameters Ganesh keeps on the texture.
+const samplers = new WeakMap<WebGL2RenderingContext, Map<number, WebGLSampler>>();
+function inputSampler(gl: WebGL2RenderingContext, linear: boolean, mipmapped: boolean): WebGLSampler {
+  let cache = samplers.get(gl); if (!cache) { cache = new Map(); samplers.set(gl, cache); }
+  const key = (linear ? 1 : 0) | (mipmapped ? 2 : 0);
+  let sampler = cache.get(key);
+  if (!sampler) {
+    sampler = gl.createSampler(); if (!sampler) throw new Error("Effect sampler allocation failed.");
+    gl.samplerParameteri(sampler, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
+    gl.samplerParameteri(sampler, gl.TEXTURE_MIN_FILTER, mipmapped ? (linear ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST_MIPMAP_LINEAR)
+      : linear ? gl.LINEAR : gl.NEAREST);
+    gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    cache.set(key, sampler);
+  }
+  return sampler;
+}
 export function releaseEffectPrograms(gl: WebGL2RenderingContext): void {
+  const owned = samplers.get(gl);
+  if (owned) { for (const sampler of owned.values()) gl.deleteSampler(sampler); samplers.delete(gl); }
   const cache = pipelines.get(gl); if (!cache) return;
   for (const pipeline of cache.values()) { gl.deleteProgram(pipeline.program); gl.deleteVertexArray(pipeline.vao); }
   cache.clear(); pipelines.delete(gl);
@@ -51,16 +70,20 @@ function state<T>(gl: WebGL2RenderingContext, action: () => T): T {
   }
 }
 
-export function allocateEffect(width: number, height: number): { token: number; input: number; output: number } {
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
-      !Number.isSafeInteger(width * height * 8) || width * height * 8 > effectAvailableBytes())
-    throw new Error("Effect capture exceeds the current owner memory budget before allocation.");
+export function allocateEffect(width: number, height: number, mipLevels = 1): { token: number; input: number; output: number } {
   const gpu = effectGpu();
+  // WebGPU copies the capture into a separate mipmapped texture; WebGL2 adds the levels to the capture itself.
+  const level = width * height * 4;
+  const size = level * 2 + (mipLevels > 1 ? Math.ceil(level / 3) + (gpu ? level : 0) : 0);
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
+      !Number.isSafeInteger(mipLevels) || mipLevels < 1 || mipLevels > 1 + Math.floor(Math.log2(Math.max(width, height))) ||
+      !Number.isSafeInteger(size) || size > effectAvailableBytes())
+    throw new Error("Effect capture exceeds the current owner memory budget before allocation.");
   if (gpu) {
-    const allocation = gpu.allocateGpuEffect(width, height);
+    const allocation = gpu.allocateGpuEffect(width, height, mipLevels);
     let token = 0;
     try {
-      token = registerEffectAllocation(width * height * 8, allocation.output, () => { allocation.destroy(); gpuEffects.delete(token); });
+      token = registerEffectAllocation(size, allocation.output, () => { allocation.destroy(); gpuEffects.delete(token); });
       gpuEffects.set(token, allocation.input);
       return { token, input: allocation.input, output: allocation.output };
     } catch (error) { allocation.destroy(); throw error; }
@@ -88,7 +111,7 @@ export function allocateEffect(width: number, height: number): { token: number; 
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+        gl.texStorage2D(gl.TEXTURE_2D, index === 0 ? mipLevels : 1, gl.RGBA8, width, height);
         const handle = table.getNewId(table.textures); handles.push(handle);
         table.textures[handle] = texture; (texture as WebGLTexture & { name: number }).name = handle;
       }
@@ -96,8 +119,8 @@ export function allocateEffect(width: number, height: number): { token: number; 
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, textures[1], 0);
       if (gl.checkFramebufferStatus(gl.DRAW_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("Effect FBO is incomplete.");
-      token = registerEffectAllocation(width * height * 8, handles[1], destroy);
-      effects.set(token, { gl, input: textures[0], output: textures[1], framebuffer, width, height, buffers });
+      token = registerEffectAllocation(size, handles[1], destroy);
+      effects.set(token, { gl, input: textures[0], output: textures[1], framebuffer, width, height, mipLevels, buffers });
       return { token, input: handles[0], output: handles[1] };
     } catch (error) { destroy(); throw error; }
   });
@@ -184,13 +207,13 @@ function uniformShape(gl: WebGL2RenderingContext, type: number): { columns: numb
   return { columns: shape[0], rows: shape[1] };
 }
 
-export function executeEffect(token: number, key: string, vertex: string, fragment: string, entry: string, metadata: string, encodedParameters: string, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0): void {
+export function executeEffect(token: number, key: string, vertex: string, fragment: string, entry: string, metadata: string, encodedParameters: string, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0, linear = false): void {
   const parameters = Uint8Array.from(atob(encodedParameters), c => c.charCodeAt(0));
   const gpu = effectGpu();
   if (gpu) {
     const handle = gpuEffects.get(token); if (!handle) throw new Error("Stale WebGPU effect lease.");
     accountEffectBytes(token, 32 + Math.max(16, Math.ceil(parameters.length / 16) * 16));
-    gpu.executeGpuEffect(handle, key, vertex, fragment, entry, parameters, time, deltaTime, logicalWidth, logicalHeight);
+    gpu.executeGpuEffect(handle, key, vertex, fragment, entry, parameters, time, deltaTime, logicalWidth, logicalHeight, linear);
     return;
   }
   const effect = effects.get(token); if (!effect) throw new Error("Stale GPU effect texture lease.");
@@ -203,7 +226,14 @@ export function executeEffect(token: number, key: string, vertex: string, fragme
     gl.viewport(0, 0, effect.width, effect.height); gl.colorMask(true, true, true, true);
     for (const cap of [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE,
       gl.RASTERIZER_DISCARD, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.SAMPLE_COVERAGE]) gl.disable(cap);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, effect.input); gl.bindSampler(0, null);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, effect.input);
+    if (effect.mipLevels > 1) {
+      // Skia has flushed level 0. It wrapped the texture as single-level, so reopen the whole chain first.
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, effect.mipLevels - 1);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    gl.bindSampler(0, inputSampler(gl, linear, effect.mipLevels > 1));
     const frame = new ArrayBuffer(32); const data = new DataView(frame);
     data.setUint32(0, effect.width, true); data.setUint32(4, effect.height, true);
     data.setUint32(8, effect.width, true); data.setUint32(12, effect.height, true);

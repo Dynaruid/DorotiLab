@@ -284,6 +284,10 @@ public sealed partial class SkiaSceneRenderer
                         Rect.fromLTWH(0, 0, captureWidth, captureHeight), PlatformViewTransform.Identity,
                         1, 1, null, 4, 2, backend.AvailableCaptureBytes);
                     if (!admission.Supported) throw new NotSupportedException(admission.Reason);
+                    // A mipmapped input adds its chain, counted as the separate texture most executors use.
+                    if (gpu.Program.EstimateTextureBytes(captureWidth, captureHeight, separateMipTexture: true)
+                        > backend.AvailableCaptureBytes)
+                        throw new NotSupportedException("Effect exceeds this backend's remaining allocation budget.");
                 }
                 var captureMatrix = SKMatrix.Concat(
                     SKMatrix.CreateTranslation(-left, -top),
@@ -520,6 +524,7 @@ public sealed partial class SkiaSceneRenderer
                 Shader = shader,
                 BlendMode = ToBlend(mask.BlendMode),
                 IsAntialias = true,
+                IsDither = mask.Shader is GradientShaderSnapshot,
             };
             canvas.DrawRect(ToRect(mask.MaskRect), maskPaint);
         }

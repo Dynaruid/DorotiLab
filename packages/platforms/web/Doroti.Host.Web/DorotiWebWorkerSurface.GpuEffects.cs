@@ -18,7 +18,7 @@ public static partial class DorotiWebWorkerSurface
             var variant = program.GetVariant(_graphiteRecorder is null ? "webgl2-fragment" : "webgpu-fragment");
             if (parameters.Bytes.Length != program.ParameterByteCount)
                 throw new ArgumentException("GPU effect parameter ABI mismatch.");
-            using var allocation = AllocateBrowserEffect(width, height);
+            using var allocation = AllocateBrowserEffect(width, height, program.ResolveInputMipLevels(width, height));
             var token = allocation.GetPropertyAsInt32("token");
             var wrappers = new EffectWrappers();
             SKImage? image = null;
@@ -75,7 +75,8 @@ public static partial class DorotiWebWorkerSurface
                 else _context!.Flush();
                 ExecuteBrowserEffect(token, program.ContentHash, Encoding.UTF8.GetString(variant.Vertex),
                     Encoding.UTF8.GetString(variant.Fragment), variant.EntryPoint, variant.BindingMetadata, Convert.ToBase64String(parameters.Bytes), parameters.Time, parameters.DeltaTime,
-                    logicalWidth > 0 ? logicalWidth : width, logicalHeight > 0 ? logicalHeight : height);
+                    logicalWidth > 0 ? logicalWidth : width, logicalHeight > 0 ? logicalHeight : height,
+                    program.InputFilter == GpuEffectInputFilter.Linear);
                 _context?.ResetContext(GRGlBackendState.All);
                 destination.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
             }
@@ -101,11 +102,11 @@ public static partial class DorotiWebWorkerSurface
     }
 
     [JSImport("allocateEffect", "doroti-textures")]
-    private static partial JSObject AllocateBrowserEffect(int width, int height);
+    private static partial JSObject AllocateBrowserEffect(int width, int height, int mipLevels);
     [JSImport("effectAvailableBytes", "doroti-textures")]
     private static partial double BrowserEffectAvailableBytes();
 
     [JSImport("executeEffect", "doroti-textures")]
     private static partial void ExecuteBrowserEffect(int token, string key, string vertex,
-        string fragment, string entry, string metadata, string parameters, double time, double deltaTime, double logicalWidth, double logicalHeight);
+        string fragment, string entry, string metadata, string parameters, double time, double deltaTime, double logicalWidth, double logicalHeight, bool linear);
 }

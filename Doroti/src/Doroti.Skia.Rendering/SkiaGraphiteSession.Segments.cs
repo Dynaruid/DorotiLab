@@ -29,6 +29,10 @@ public sealed partial class SkiaGraphiteSession
         }
     }
 
+    /// <summary>The frame being recorded, or null between frames. Effect executors use its
+    /// identity to account their targets per frame.</summary>
+    public Frame? ActiveFrame => _recordingFrame;
+
     public sealed partial class Frame
     {
         private readonly List<SKGraphiteRecording> _segments = [];

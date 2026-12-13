@@ -11,6 +11,7 @@
     <ProjectReference Include="../../packages/Doroti.Material/Doroti.Material.csproj" />
     <EmbeddedResource Include="assets/fonts/Roboto-*.ttf" LogicalName="Ice.%(Filename)%(Extension)" />
     <DorotiLicense Include="assets/fonts/LICENSE.roboto.txt" />
+    <DorotiGpuEffect Include="assets/shaders/vesper.wgsl" Definition="assets/shaders/vesper.effect.json" />
     <DorotiGpuEffect Include="assets/shaders/ice.wgsl" Definition="assets/shaders/ice.effect.json" />
   </ItemGroup>
   <Import Project="../../Doroti/src/Doroti.App.Sdk/Sdk/Sdk.targets" />

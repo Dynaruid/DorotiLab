@@ -1866,6 +1866,7 @@ public sealed partial class SkiaSceneRenderer
                                 Shader = shader,
                                 BlendMode = ToBlend(mask.BlendMode),
                                 IsAntialias = true,
+                                IsDither = mask.Shader is GradientShaderSnapshot,
                             }
                         )
                         {
@@ -3515,6 +3516,9 @@ public sealed partial class SkiaSceneRenderer
             // wrapper on the render owner instead of leaving it to finalization.
             using var shader = ToShader(value.Shader);
             paint.Shader = shader;
+            // Flutter dithers gradients by default. Skia leaves other shaders on
+            // 8-bit targets untouched, so solid fills and images keep their pixels.
+            paint.IsDither = value.Shader is GradientShaderSnapshot;
         }
 
         if (value.ColorFilter is not null)

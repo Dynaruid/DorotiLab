@@ -21,30 +21,163 @@ internal sealed unsafe class VulkanGpuEffect(
         var variant = program.GetVariant("vulkan-fragment");
         if (parameters.Bytes.Length != program.ParameterByteCount)
             throw new ArgumentException($"Effect '{program.AssetId}' requires {program.ParameterByteCount} uniform bytes, received {parameters.Bytes.Length}.");
-        Draw(destination, width, height, capture, variant.Vertex, variant.Fragment, variant.EntryPoint, parameters.Bytes, parameters.Time, parameters.DeltaTime, logicalWidth, logicalHeight);
+        Draw(destination, width, height, capture, variant.Vertex, variant.Fragment, variant.EntryPoint, parameters.Bytes, parameters.Time, parameters.DeltaTime, logicalWidth, logicalHeight,
+            program.InputFilter == Doroti.Ui.GpuEffectInputFilter.Linear, program.ResolveInputMipLevels(width, height));
     }
     internal long Draws { get; private set; }
-    internal long LiveBytes { get; private set; }
+    /// <summary>Allocated effect memory: textures in use, pooled textures and uniform buffers.</summary>
+    internal long LiveBytes => Interlocked.Read(ref _liveBytes);
     internal long PeakBytes { get; private set; }
+    internal long TextureAllocations { get; private set; }
+    internal long TextureReuses { get; private set; }
     internal long CancellationFences { get; private set; }
-    private const long Budget = 128L * 1024 * 1024;
-    public long AvailableCaptureBytes => Math.Max(0, Budget - LiveBytes);
+    // The budget bounds the targets one frame's effects may hold. Targets of earlier frames stay
+    // allocated until their GPU work completes; counting them here would make admission depend on
+    // GPU timing, so they only count against the larger live limit.
+    private const long Budget = 256L * 1024 * 1024, LiveLimit = 3 * Budget;
+    private SkiaGraphiteSession.Frame? _budgetFrame;
+    private long _frameBytes;
+    private long _liveBytes;
+    // Pooled textures are spare: they never reduce what a frame may use.
+    private long Remaining => Math.Max(0, Math.Min(LiveLimit - (LiveBytes - Interlocked.Read(ref _pooledBytes)),
+        Budget - (_budgetFrame is not null && ReferenceEquals(session.ActiveFrame, _budgetFrame) ? _frameBytes : 0)));
+    public long AvailableCaptureBytes => Remaining;
+
+    private void ChargeFrame(long size)
+    {
+        var frame = session.ActiveFrame;
+        if (!ReferenceEquals(frame, _budgetFrame)) { _budgetFrame = frame; _frameBytes = 0; }
+        _frameBytes += size;
+    }
+
+    private void AddLive(long size) => PeakBytes = Math.Max(PeakBytes, Interlocked.Add(ref _liveBytes, size));
+
+    private void Charge(Resources resources, ulong size)
+    {
+        ChargeFrame((long)size);
+        resources.Bytes += (long)size;
+        AddLive((long)size);
+    }
+
+    // Allocating two or three full-size targets for every effect of every frame cost more CPU
+    // time than the passes themselves. A frame's targets return here once its GPU work has
+    // completed and the next frame of the same size takes them back. Nothing enters the owner
+    // thread after the last frame, so a timer frees what stayed unused: destroying an image no
+    // command buffer refers to needs no other synchronisation than this gate.
+    private const long PoolIdleMilliseconds = 750;
+    private const int PoolTimerMilliseconds = 250;
+    private readonly object _poolGate = new();
+    private readonly List<Texture> _pool = [];
+    private long _pooledBytes;
+    private Timer? _poolTimer;
+    private bool _poolTimerArmed, _disposed;
+
+    private sealed class Texture(VkImage image, DeviceMemory memory, long bytes, ImageCreateInfo create)
+    {
+        internal readonly VkImage Image = image;
+        internal readonly DeviceMemory Memory = memory;
+        internal readonly long Bytes = bytes;
+        internal readonly ImageCreateInfo Create = create;
+        internal long ReturnedAt;
+        internal bool Tracked => Create.MipLevels == 1;
+        internal bool Matches(int width, int height, int mipLevels) =>
+            Create.Extent.Width == (uint)width && Create.Extent.Height == (uint)height && Create.MipLevels == (uint)mipLevels;
+    }
+
+    private VkImage Rent(int width, int height, Resources resources, int mipLevels = 1)
+    {
+        Texture? texture = null;
+        lock (_poolGate)
+            for (var i = _pool.Count - 1; i >= 0; i--) // newest first, so a surplus ages out
+                if (_pool[i].Matches(width, height, mipLevels))
+                {
+                    texture = _pool[i];
+                    _pool.RemoveAt(i);
+                    Interlocked.Add(ref _pooledBytes, -texture.Bytes);
+                    break;
+                }
+        if (texture is null) { texture = Allocate(width, height, mipLevels); TextureAllocations++; }
+        else TextureReuses++;
+        resources.Textures.Add(texture);
+        ChargeFrame(texture.Bytes);
+        // A mipmapped image is never wrapped by Skia; its layouts are local to one command buffer.
+        // A reused target is registered again as undefined: each pass rewrites all of it.
+        if (texture.Tracked) observer.RegisterHostTarget(texture.Image.Handle, texture.Create);
+        return texture.Image;
+    }
+
+    private void Return(List<Texture> textures)
+    {
+        var now = Environment.TickCount64;
+        lock (_poolGate)
+        {
+            foreach (var texture in textures)
+            {
+                if (texture.Tracked) observer.ForgetHostTarget(texture.Image.Handle);
+                texture.ReturnedAt = now;
+                _pool.Add(texture);
+                Interlocked.Add(ref _pooledBytes, texture.Bytes);
+            }
+            textures.Clear();
+            if (_disposed) { Trim(long.MaxValue, 0); return; }
+            Trim(now, Budget); // sizes left behind by a resize
+            if (_pool.Count == 0 || _poolTimerArmed) return;
+            _poolTimer ??= new Timer(_ => Expire());
+            _poolTimer.Change(PoolTimerMilliseconds, Timeout.Infinite);
+            _poolTimerArmed = true;
+        }
+    }
+
+    private void Expire()
+    {
+        lock (_poolGate)
+        {
+            _poolTimerArmed = false;
+            if (_disposed) return;
+            Trim(Environment.TickCount64, Budget);
+            if (_pool.Count == 0) return;
+            _poolTimer!.Change(PoolTimerMilliseconds, Timeout.Infinite);
+            _poolTimerArmed = true;
+        }
+    }
+
+    // Under the gate. Frees textures idle since before `now - PoolIdleMilliseconds`, then the
+    // oldest ones until at most `keepBytes` stay pooled.
+    private void Trim(long now, long keepBytes)
+    {
+        while (_pool.Count != 0 && (now - _pool[0].ReturnedAt >= PoolIdleMilliseconds || _pooledBytes > keepBytes))
+        {
+            var texture = _pool[0];
+            _pool.RemoveAt(0);
+            Interlocked.Add(ref _pooledBytes, -texture.Bytes);
+            vk.DestroyImage(device, texture.Image, null);
+            vk.FreeMemory(device, texture.Memory, null);
+            Interlocked.Add(ref _liveBytes, -texture.Bytes);
+        }
+    }
 
     internal void Draw(SKCanvas destination, int width, int height, Action<SKCanvas> capture,
         ReadOnlySpan<byte> vertex, ReadOnlySpan<byte> fragment, string entryPoint = "main",
-        ReadOnlySpan<byte> parameters = default, float time = 0, float deltaTime = 0, float logicalWidth = 0, float logicalHeight = 0)
+        ReadOnlySpan<byte> parameters = default, float time = 0, float deltaTime = 0, float logicalWidth = 0, float logicalHeight = 0,
+        bool linear = false, int mipLevels = 1)
     {
-        if (width < 1 || height < 1 || checked((long)width * height * 8) > Budget - LiveBytes)
+        // A mipmapped input is a second, executor-private image: capture targets stay
+        // single-level because Skia and the observer track one layout per host target.
+        var texels = checked((long)width * height * 4);
+        if (width < 1 || height < 1 || mipLevels < 1 ||
+            texels * 2 + (mipLevels > 1 ? texels + (texels + 2) / 3 : 0) > Remaining)
             throw new NotSupportedException("GPU effect exceeds the texture memory budget.");
         var frame = session.RecordingFrame;
         var resources = new Resources(this);
         frame.RetainUntilGpuCompletion(resources);
-        resources.Input = Allocate(width, height, resources);
-        resources.Output = Allocate(width, height, resources);
+        resources.Input = Rent(width, height, resources);
+        resources.Output = Rent(width, height, resources);
+        if (mipLevels > 1) resources.Mips = Rent(width, height, resources, mipLevels);
+        resources.MipLevels = mipLevels;
         resources.InputTarget = session.CreateVulkanTarget(width, height, TextureInfo,
             (int)ImageLayout.Undefined, family, (nint)resources.Input.Handle, SKColorType.Rgba8888);
         capture(resources.InputTarget.Canvas);
-        CreatePipeline(resources, width, height, vertex, fragment, entryPoint, parameters, time, deltaTime, logicalWidth, logicalHeight);
+        CreatePipeline(resources, width, height, vertex, fragment, entryPoint, parameters, time, deltaTime, logicalWidth, logicalHeight, linear);
         frame.SubmitSegment(CompleteCancelledSegments);
         var inputState = resources.InputTarget.GetState();
         RecordAndSubmit(resources, width, height, (ImageLayout)inputState.Layout);
@@ -53,6 +186,7 @@ internal sealed unsafe class VulkanGpuEffect(
         destination.DrawImage(resources.OutputImage.Image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
         Draws++;
     }
+
 
     private static readonly ImageUsageFlags Usage = ImageUsageFlags.ColorAttachmentBit |
         ImageUsageFlags.InputAttachmentBit | ImageUsageFlags.SampledBit |
@@ -64,50 +198,57 @@ internal sealed unsafe class VulkanGpuEffect(
         AspectMask = (uint)ImageAspectFlags.ColorBit,
     };
 
-    private VkImage Allocate(int width, int height, Resources resources)
+    private Texture Allocate(int width, int height, int mipLevels)
     {
         var create = new ImageCreateInfo
         {
             SType = StructureType.ImageCreateInfo, ImageType = ImageType.Type2D,
             Format = Format.R8G8B8A8Unorm, Extent = new((uint)width, (uint)height, 1),
-            MipLevels = 1, ArrayLayers = 1, Samples = SampleCountFlags.Count1Bit,
+            MipLevels = (uint)mipLevels, ArrayLayers = 1, Samples = SampleCountFlags.Count1Bit,
             Tiling = ImageTiling.Optimal, Usage = Usage, SharingMode = SharingMode.Exclusive,
         };
         Check(vk.CreateImage(device, &create, null, out var image));
-        resources.Images.Add(image);
-        vk.GetImageMemoryRequirements(device, image, out var requirements);
-        if (requirements.Size > (ulong)(Budget - LiveBytes))
-            throw new NotSupportedException("GPU effect allocation exceeds memory budget.");
-        vk.GetPhysicalDeviceMemoryProperties(physical, out var properties);
-        uint type = uint.MaxValue;
-        for (uint i = 0; i < properties.MemoryTypeCount; i++)
-            if ((requirements.MemoryTypeBits & (1u << (int)i)) != 0 &&
-                (properties.MemoryTypes[(int)i].PropertyFlags & MemoryPropertyFlags.DeviceLocalBit) != 0)
-            { type = i; break; }
-        if (type == uint.MaxValue) throw new NotSupportedException("No device-local effect memory.");
-        var allocate = new MemoryAllocateInfo
+        DeviceMemory memory = default;
+        try
         {
-            SType = StructureType.MemoryAllocateInfo, AllocationSize = requirements.Size,
-            MemoryTypeIndex = type,
-        };
-        Check(vk.AllocateMemory(device, &allocate, null, out var memory));
-        resources.Memory.Add(memory);
-        resources.Bytes += (long)requirements.Size;
-        LiveBytes += (long)requirements.Size;
-        PeakBytes = Math.Max(PeakBytes, LiveBytes);
-        Check(vk.BindImageMemory(device, image, memory, 0));
-        observer.RegisterHostTarget(image.Handle, create);
-        resources.Tracked.Add(image.Handle);
-        return image;
+            vk.GetImageMemoryRequirements(device, image, out var requirements);
+            if (requirements.Size > (ulong)Remaining)
+                throw new NotSupportedException("GPU effect allocation exceeds memory budget.");
+            vk.GetPhysicalDeviceMemoryProperties(physical, out var properties);
+            uint type = uint.MaxValue;
+            for (uint i = 0; i < properties.MemoryTypeCount; i++)
+                if ((requirements.MemoryTypeBits & (1u << (int)i)) != 0 &&
+                    (properties.MemoryTypes[(int)i].PropertyFlags & MemoryPropertyFlags.DeviceLocalBit) != 0)
+                { type = i; break; }
+            if (type == uint.MaxValue) throw new NotSupportedException("No device-local effect memory.");
+            // Spare textures of another size give way before the allocation would pass the limit.
+            if (LiveBytes + (long)requirements.Size > LiveLimit)
+                lock (_poolGate) Trim(long.MaxValue, 0);
+            var allocate = new MemoryAllocateInfo
+            {
+                SType = StructureType.MemoryAllocateInfo, AllocationSize = requirements.Size,
+                MemoryTypeIndex = type,
+            };
+            Check(vk.AllocateMemory(device, &allocate, null, out memory));
+            Check(vk.BindImageMemory(device, image, memory, 0));
+            AddLive((long)requirements.Size);
+            return new Texture(image, memory, (long)requirements.Size, create);
+        }
+        catch
+        {
+            vk.DestroyImage(device, image, null);
+            if (memory.Handle != 0) vk.FreeMemory(device, memory, null);
+            throw;
+        }
     }
 
-    private ImageView View(VkImage image, Resources r)
+    private ImageView View(VkImage image, Resources r, int mipLevels = 1)
     {
         var info = new ImageViewCreateInfo
         {
             SType = StructureType.ImageViewCreateInfo, Image = image,
             ViewType = ImageViewType.Type2D, Format = Format.R8G8B8A8Unorm,
-            SubresourceRange = new(ImageAspectFlags.ColorBit, 0, 1, 0, 1),
+            SubresourceRange = new(ImageAspectFlags.ColorBit, 0, (uint)mipLevels, 0, 1),
         };
         Check(vk.CreateImageView(device, &info, null, out var view));
         r.Views.Add(view);
@@ -130,18 +271,20 @@ internal sealed unsafe class VulkanGpuEffect(
     }
 
     private void CreatePipeline(Resources r, int width, int height,
-        ReadOnlySpan<byte> vertex, ReadOnlySpan<byte> fragment, string entryPoint, ReadOnlySpan<byte> parameters, float time, float deltaTime, float logicalWidth, float logicalHeight)
+        ReadOnlySpan<byte> vertex, ReadOnlySpan<byte> fragment, string entryPoint, ReadOnlySpan<byte> parameters, float time, float deltaTime, float logicalWidth, float logicalHeight, bool linear)
     {
         using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         hash.AppendData(vertex); hash.AppendData(fragment);
         var pipelineKey = Convert.ToHexStringLower(hash.GetHashAndReset()) + $"/{entryPoint}/{width}/{height}";
-        var inputView = View(r.Input, r);
+        var inputView = r.MipLevels > 1 ? View(r.Mips, r, r.MipLevels) : View(r.Input, r);
         var outputView = View(r.Output, r);
+        var filter = linear ? Filter.Linear : Filter.Nearest;
         var samplerInfo = new SamplerCreateInfo
         {
-            SType = StructureType.SamplerCreateInfo, MagFilter = Filter.Nearest, MinFilter = Filter.Nearest,
+            SType = StructureType.SamplerCreateInfo, MagFilter = filter, MinFilter = filter,
+            MipmapMode = r.MipLevels > 1 ? SamplerMipmapMode.Linear : SamplerMipmapMode.Nearest,
             AddressModeU = SamplerAddressMode.ClampToEdge, AddressModeV = SamplerAddressMode.ClampToEdge,
-            AddressModeW = SamplerAddressMode.ClampToEdge, MaxLod = 0,
+            AddressModeW = SamplerAddressMode.ClampToEdge, MaxLod = r.MipLevels - 1,
         };
         Check(vk.CreateSampler(device, &samplerInfo, null, out r.Sampler));
         DescriptorSetLayoutBinding* bindings = stackalloc DescriptorSetLayoutBinding[3];
@@ -281,8 +424,10 @@ internal sealed unsafe class VulkanGpuEffect(
     {
         var begin = new CommandBufferBeginInfo { SType = StructureType.CommandBufferBeginInfo, Flags = CommandBufferUsageFlags.OneTimeSubmitBit };
         Check(observer.Call<VulkanObserver.BeginCommandBufferDelegate>("vkBeginCommandBuffer")(r.Command, &begin));
-        Barrier(r.Command, r.Input, inputLayout, ImageLayout.ShaderReadOnlyOptimal,
-            AccessFlags.MemoryWriteBit, AccessFlags.ShaderReadBit);
+        var sampledLayout = r.MipLevels > 1 ? ImageLayout.TransferSrcOptimal : ImageLayout.ShaderReadOnlyOptimal;
+        Barrier(r.Command, r.Input, inputLayout, sampledLayout,
+            AccessFlags.MemoryWriteBit, r.MipLevels > 1 ? AccessFlags.TransferReadBit : AccessFlags.ShaderReadBit);
+        if (r.MipLevels > 1) BuildMips(r, width, height);
         Barrier(r.Command, r.Output, ImageLayout.Undefined, ImageLayout.ColorAttachmentOptimal,
             0, AccessFlags.ColorAttachmentWriteBit);
         var pass = new RenderPassBeginInfo
@@ -293,8 +438,8 @@ internal sealed unsafe class VulkanGpuEffect(
         vk.CmdBindDescriptorSets(r.Command, PipelineBindPoint.Graphics, r.PipelineLayout, 0, 2, sets, 0, null);
         vk.CmdDraw(r.Command, 3, 1, 0, 0);
         vk.CmdEndRenderPass(r.Command);
-        Barrier(r.Command, r.Input, ImageLayout.ShaderReadOnlyOptimal, inputLayout,
-            AccessFlags.ShaderReadBit, AccessFlags.MemoryReadBit | AccessFlags.MemoryWriteBit);
+        Barrier(r.Command, r.Input, sampledLayout, inputLayout,
+            r.MipLevels > 1 ? AccessFlags.TransferReadBit : AccessFlags.ShaderReadBit, AccessFlags.MemoryReadBit | AccessFlags.MemoryWriteBit);
         Barrier(r.Command, r.Output, ImageLayout.ColorAttachmentOptimal, ImageLayout.ShaderReadOnlyOptimal,
             AccessFlags.ColorAttachmentWriteBit, AccessFlags.ShaderReadBit);
         Check(observer.Call<VulkanObserver.EndCommandBufferDelegate>("vkEndCommandBuffer")(r.Command));
@@ -303,6 +448,44 @@ internal sealed unsafe class VulkanGpuEffect(
         var submit = new SubmitInfo { SType = StructureType.SubmitInfo, CommandBufferCount = 1, PCommandBuffers = &command };
         Check(observer.Call<VulkanObserver.QueueSubmitDelegate>("vkQueueSubmit")(queue, 1, &submit, default));
         observer.Check();
+    }
+
+    // Level 0 is a copy of the capture; every later level is a linear 2:1 blit of the one before.
+    private void BuildMips(Resources r, int width, int height)
+    {
+        void Level(uint level, ImageLayout from, ImageLayout to, AccessFlags source, AccessFlags destination, uint count = 1)
+        {
+            var barrier = new ImageMemoryBarrier
+            {
+                SType = StructureType.ImageMemoryBarrier, Image = r.Mips, OldLayout = from, NewLayout = to,
+                SrcAccessMask = source, DstAccessMask = destination,
+                SrcQueueFamilyIndex = uint.MaxValue, DstQueueFamilyIndex = uint.MaxValue,
+                SubresourceRange = new(ImageAspectFlags.ColorBit, level, count, 0, 1),
+            };
+            vk.CmdPipelineBarrier(r.Command, PipelineStageFlags.AllCommandsBit, PipelineStageFlags.AllCommandsBit,
+                0, 0, null, 0, null, 1, &barrier);
+        }
+        var (sourceWidth, sourceHeight) = (width, height);
+        for (uint level = 0; level < r.MipLevels; level++)
+        {
+            var levelWidth = Math.Max(1, width >> (int)level);
+            var levelHeight = Math.Max(1, height >> (int)level);
+            Level(level, ImageLayout.Undefined, ImageLayout.TransferDstOptimal, 0, AccessFlags.TransferWriteBit);
+            var blit = new ImageBlit
+            {
+                SrcSubresource = new(ImageAspectFlags.ColorBit, level == 0 ? 0 : level - 1, 0, 1),
+                DstSubresource = new(ImageAspectFlags.ColorBit, level, 0, 1),
+            };
+            blit.SrcOffsets.Element1 = new(sourceWidth, sourceHeight, 1);
+            blit.DstOffsets.Element1 = new(levelWidth, levelHeight, 1);
+            vk.CmdBlitImage(r.Command, level == 0 ? r.Input : r.Mips, ImageLayout.TransferSrcOptimal,
+                r.Mips, ImageLayout.TransferDstOptimal, 1, &blit, level == 0 ? Filter.Nearest : Filter.Linear);
+            Level(level, ImageLayout.TransferDstOptimal, ImageLayout.TransferSrcOptimal,
+                AccessFlags.TransferWriteBit, AccessFlags.TransferReadBit);
+            (sourceWidth, sourceHeight) = (levelWidth, levelHeight);
+        }
+        Level(0, ImageLayout.TransferSrcOptimal, ImageLayout.ShaderReadOnlyOptimal,
+            AccessFlags.TransferReadBit, AccessFlags.ShaderReadBit, (uint)r.MipLevels);
     }
 
     private void CompleteCancelledSegments()
@@ -333,6 +516,12 @@ internal sealed unsafe class VulkanGpuEffect(
 
     public void Dispose()
     {
+        lock (_poolGate)
+        {
+            _disposed = true;
+            Trim(long.MaxValue, 0);
+        }
+        _poolTimer?.Dispose();
         if (LiveBytes != 0) throw new InvalidOperationException("Return effect frame resources before disposing the backend.");
         foreach (var pipeline in _pipelines.Values) pipeline.Release();
         _pipelines.Clear();
@@ -362,9 +551,9 @@ internal sealed unsafe class VulkanGpuEffect(
 
     private sealed class Resources(VulkanGpuEffect owner) : IDisposable
     {
-        internal VkImage Input, Output;
-        internal readonly List<VkImage> Images = [];
-        internal readonly List<ulong> Tracked = [];
+        internal VkImage Input, Output, Mips;
+        internal int MipLevels = 1;
+        internal readonly List<Texture> Textures = [];
         internal readonly List<DeviceMemory> Memory = [];
         internal readonly List<ImageView> Views = [];
         internal readonly List<ShaderModule> Shaders = [];
@@ -413,12 +602,11 @@ internal sealed unsafe class VulkanGpuEffect(
         if (r.Sampler.Handle != 0) vk.DestroySampler(device, r.Sampler, null);
         foreach (var shader in r.Shaders) vk.DestroyShaderModule(device, shader, null);
         foreach (var view in r.Views) vk.DestroyImageView(device, view, null);
-        foreach (var image in r.Tracked) observer.ForgetHostTarget(image);
-        foreach (var image in r.Images) vk.DestroyImage(device, image, null);
+        Return(r.Textures);
         foreach (var buffer in r.Buffers) vk.DestroyBuffer(device, buffer, null);
         foreach (var memory in r.Memory) vk.FreeMemory(device, memory, null);
         r.CachedPipeline?.Release();
-        LiveBytes -= r.Bytes;
+        Interlocked.Add(ref _liveBytes, -r.Bytes);
     }
 
     private DescriptorBufferInfo Uniform(Resources r, ReadOnlySpan<byte> bytes)
@@ -431,7 +619,7 @@ internal sealed unsafe class VulkanGpuEffect(
         Check(vk.CreateBuffer(device, &info, null, out var buffer));
         r.Buffers.Add(buffer);
         vk.GetBufferMemoryRequirements(device, buffer, out var requirements);
-        if (requirements.Size > (ulong)(Budget - LiveBytes)) throw new NotSupportedException("Effect buffer budget exceeded.");
+        if (requirements.Size > (ulong)Remaining) throw new NotSupportedException("Effect buffer budget exceeded.");
         vk.GetPhysicalDeviceMemoryProperties(physical, out var memoryProperties);
         const MemoryPropertyFlags required = MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit;
         uint type = uint.MaxValue;
@@ -442,9 +630,7 @@ internal sealed unsafe class VulkanGpuEffect(
         var allocation = new MemoryAllocateInfo { SType = StructureType.MemoryAllocateInfo, AllocationSize = requirements.Size, MemoryTypeIndex = type };
         Check(vk.AllocateMemory(device, &allocation, null, out var memory));
         r.Memory.Add(memory);
-        r.Bytes += (long)requirements.Size;
-        LiveBytes += (long)requirements.Size;
-        PeakBytes = Math.Max(PeakBytes, LiveBytes);
+        Charge(r, requirements.Size);
         Check(vk.BindBufferMemory(device, buffer, memory, 0));
         void* mapped;
         Check(vk.MapMemory(device, memory, 0, (ulong)size, 0, &mapped));

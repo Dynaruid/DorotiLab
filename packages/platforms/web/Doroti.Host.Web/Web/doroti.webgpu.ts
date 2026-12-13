@@ -27,9 +27,41 @@ const pending = new Set<Promise<void>>();
 const pendingMaps = new Set<Promise<void>>();
 let submittedFrames = 0;
 let completedSubmissions = 0;
-interface EffectAllocation { input: GPUTexture; output: GPUTexture; outputHandle: number; width: number; height: number; buffers: GPUBuffer[]; }
+// mips is an executor-private mipmapped copy of the capture; Skia only wraps single-level textures.
+interface EffectAllocation { input: GPUTexture; output: GPUTexture; mips?: GPUTexture; outputHandle: number; width: number; height: number; buffers: GPUBuffer[]; }
 const effectAllocations = new Map<number, EffectAllocation>();
 const effectPipelines = new Map<string, GPURenderPipeline>();
+let mipPipeline: GPURenderPipeline | undefined;
+const MIP_SHADER = `
+@group(0) @binding(0) var source: texture_2d<f32>;
+@group(0) @binding(1) var linearSampler: sampler;
+struct Vertex { @builtin(position) position: vec4f, @location(0) uv: vec2f }
+@vertex fn vs(@builtin(vertex_index) index: u32) -> Vertex {
+  let uv = vec2f(f32((index << 1u) & 2u), f32(index & 2u));
+  return Vertex(vec4f(uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0), uv);
+}
+@fragment fn fs(@location(0) uv: vec2f) -> @location(0) vec4f { return textureSampleLevel(source, linearSampler, uv, 0.0); }`;
+
+// Level 0 is copied from the capture; each lower level is one linear 2:1 pass of the level above.
+function buildEffectMips(owner: GPUDevice, effect: EffectAllocation, encoder: GPUCommandEncoder): void {
+  const mips = effect.mips!;
+  encoder.copyTextureToTexture({ texture: effect.input }, { texture: mips }, [effect.width, effect.height]);
+  if (!mipPipeline) {
+    const module = owner.createShaderModule({ code: MIP_SHADER });
+    mipPipeline = owner.createRenderPipeline({ layout: "auto", vertex: { module, entryPoint: "vs" },
+      fragment: { module, entryPoint: "fs", targets: [{ format: "rgba8unorm" }] }, primitive: { topology: "triangle-list" } });
+  }
+  const sampler = owner.createSampler({ magFilter: "linear", minFilter: "linear" });
+  for (let level = 1; level < mips.mipLevelCount; level++) {
+    const group = owner.createBindGroup({ layout: mipPipeline.getBindGroupLayout(0), entries: [
+      { binding: 0, resource: mips.createView({ baseMipLevel: level - 1, mipLevelCount: 1 }) },
+      { binding: 1, resource: sampler },
+    ] });
+    const pass = encoder.beginRenderPass({ colorAttachments: [{ view: mips.createView({ baseMipLevel: level, mipLevelCount: 1 }),
+      loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 0] }] });
+    pass.setPipeline(mipPipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+  }
+}
 function effectConstants() {
   return globalThis as unknown as {
     GPUTextureUsage: { RENDER_ATTACHMENT: number; TEXTURE_BINDING: number; COPY_SRC: number; COPY_DST: number };
@@ -38,11 +70,12 @@ function effectConstants() {
   };
 }
 
-export function allocateGpuEffect(width: number, height: number): { input: number; output: number; destroy(): void } {
+export function allocateGpuEffect(width: number, height: number, mipLevels = 1): { input: number; output: number; destroy(): void } {
   const { GPUTextureUsage } = effectConstants();
   if (failure) throw failure;
   if (disposed || !device || !native || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
       width < 1 || height < 1 || width > device.limits.maxTextureDimension2D || height > device.limits.maxTextureDimension2D ||
+      !Number.isSafeInteger(mipLevels) || mipLevels < 1 || mipLevels > 1 + Math.floor(Math.log2(Math.max(width, height))) ||
       width * height * 8 > 64 * 1024 * 1024) throw new Error("WebGPU effect dimensions exceed device limits.");
   const textures: GPUTexture[] = []; const imported: number[] = [];
   let input = 0;
@@ -60,12 +93,14 @@ export function allocateGpuEffect(width: number, height: number): { input: numbe
       if (!imported[index]) throw new Error("Cannot import WebGPU effect texture into Dawn.");
     }
     input = imported[0];
-    effectAllocations.set(input, { input: textures[0], output: textures[1], outputHandle: imported[1], width, height, buffers });
+    if (mipLevels > 1) textures.push(device.createTexture({ size: [width, height], format: "rgba8unorm", mipLevelCount: mipLevels,
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
+    effectAllocations.set(input, { input: textures[0], output: textures[1], mips: textures[2], outputHandle: imported[1], width, height, buffers });
     return { input, output: imported[1], destroy };
   } catch (error) { destroy(); throw error; }
 }
 
-export function executeGpuEffect(handle: number, key: string, vertex: string, fragment: string, entry: string, parameters: Uint8Array, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0): void {
+export function executeGpuEffect(handle: number, key: string, vertex: string, fragment: string, entry: string, parameters: Uint8Array, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0, linear = false): void {
   const { GPUShaderStage, GPUBufferUsage } = effectConstants();
   if (failure) throw failure;
   const effect = effectAllocations.get(handle);
@@ -101,12 +136,14 @@ export function executeGpuEffect(handle: number, key: string, vertex: string, fr
     frame.setFloat32(16, logicalWidth || effect.width, true); frame.setFloat32(20, logicalHeight || effect.height, true);
     frame.setFloat32(24, time, true); frame.setFloat32(28, deltaTime, true);
     const engine = owner.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
-      { binding: 0, resource: effect.input.createView() },
-      { binding: 1, resource: owner.createSampler({ magFilter: "nearest", minFilter: "nearest" }) },
+      { binding: 0, resource: (effect.mips ?? effect.input).createView() },
+      { binding: 1, resource: owner.createSampler({ magFilter: linear ? "linear" : "nearest", minFilter: linear ? "linear" : "nearest",
+        mipmapFilter: effect.mips ? "linear" : "nearest" }) },
       { binding: 2, resource: { buffer: uniform(frameBytes) } },
     ] });
     const user = owner.createBindGroup({ layout: pipeline.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: uniform(parameters) } }] });
     const encoder = owner.createCommandEncoder();
+    if (effect.mips) buildEffectMips(owner, effect, encoder);
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view: effect.output.createView(), loadOp: "clear", storeOp: "store", clearValue: [0, 0, 0, 0] }] });
     pass.setPipeline(pipeline); pass.setBindGroup(0, engine); pass.setBindGroup(1, user); pass.draw(3); pass.end();
     owner.queue.submit([encoder.finish()]);
@@ -206,7 +243,7 @@ export async function drainForShutdown(): Promise<void> {
 }
 export function releaseNative(): void {
   if (effectAllocations.size) throw new Error("Retire effect textures before releasing Dawn.");
-  effectPipelines.clear();
+  effectPipelines.clear(); mipPipeline = undefined;
   if (handles && native) {
     native._wgpuQueueRelease(handles.queue);
     native._wgpuDeviceRelease(handles.device);
