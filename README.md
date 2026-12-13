@@ -47,7 +47,7 @@ The sample application is the starting point for exploring Doroti. Prepare these
 - **Windows, macOS, and Linux:** Install [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6) to run the repository scripts.
 - **.NET SDK.** .NET 11.0.100 or a compatible patch can build the managed solution and is the default SDK for the deploy helper and iOS.
 - **Platform tools:** The default Windows runner needs the Windows C++ build tools in the [platform prerequisites](Doroti/README.md#platform-prerequisites). See that guide for workloads and native tools for other targets.
-- **Custom WGSL effects:** Apps declaring `DorotiGpuEffect` inputs need the optional [WGSL compiler](tools/Doroti.Wgsl/README.md). [Thin ice](samples/DorotiIceApp/README.md) demonstrates a live WGSL backdrop. Testbed does not require the compiler.
+- **Custom WGSL effects:** Apps declaring `DorotiGpuEffect` inputs need the optional [WGSL compiler](tools/Doroti.Wgsl/README.md). Testbed does not require the compiler.
 
 After cloning, run `dotnet build ./Doroti/Doroti.Editor.slnx` from the repository root to build the managed solution. Run the Windows sample from the same directory.
 

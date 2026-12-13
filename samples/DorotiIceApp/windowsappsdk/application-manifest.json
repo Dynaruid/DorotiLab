@@ -1,8 +1,0 @@
-{
-  "schemaVersion": "doroti.application-capabilities/v1",
-  "applicationId": "dev.doroti.ice",
-  "targetRid": "win-x64",
-  "platformViews": [],
-  "resources": [],
-  "plugins": []
-}

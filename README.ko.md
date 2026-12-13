@@ -47,7 +47,7 @@ Web 자동 선택은 desktop/iOS에서 WebGL2, Android에서 WebGPU를 우선하
 - **Windows·macOS·Linux 공통:** 저장소 스크립트 실행용 [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6)을 설치합니다.
 - **.NET SDK.** .NET 11.0.100 계열 SDK로 관리 코드 솔루션을 빌드할 수 있습니다. 배포 도구와 iOS도 이 SDK를 기본으로 사용합니다.
 - **플랫폼별 도구:** 기본 Windows runner에는 [플랫폼별 준비 사항](Doroti/README.ko.md)의 Windows C++ 빌드 도구가 필요합니다. 다른 대상의 workload와 네이티브 도구도 해당 안내를 참고하세요.
-- **사용자 정의 WGSL 효과:** `DorotiGpuEffect` 입력을 선언한 앱에는 선택적 [WGSL 컴파일러](tools/Doroti.Wgsl/README.md)가 필요합니다. [Thin ice](samples/DorotiIceApp/README.ko.md)에서 실시간 WGSL 배경 효과를 실행할 수 있습니다. Testbed에는 이 컴파일러가 필요하지 않습니다.
+- **사용자 정의 WGSL 효과:** `DorotiGpuEffect` 입력을 선언한 앱에는 선택적 [WGSL 컴파일러](tools/Doroti.Wgsl/README.md)가 필요합니다. Testbed에는 이 컴파일러가 필요하지 않습니다.
 
 관리 코드 솔루션을 빌드하려면 저장소 루트에서 `dotnet build ./Doroti/Doroti.Editor.slnx`를 실행합니다. Windows 샘플은 저장소를 복제한 뒤 루트에서 다음과 같이 실행합니다.
 
