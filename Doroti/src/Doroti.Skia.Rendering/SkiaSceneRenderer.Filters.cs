@@ -251,6 +251,8 @@ public sealed partial class SkiaSceneRenderer
                 ?? throw new PlatformNotSupportedException(
                     $"GPU effect '{gpu.Program.AssetId}' is unsupported by this host."
                 );
+            var drawChild = gpu.IsBackdrop;
+            var drawingChild = false;
             target.Save();
             try
             {
@@ -327,6 +329,8 @@ public sealed partial class SkiaSceneRenderer
                         {
                             foreach (var apply in captureState)
                                 apply.Apply(input);
+                            // A failure in the subtree belongs to that subtree, not this effect.
+                            drawingChild = true;
                             DrawGpuFilterScene(
                                 input,
                                 commands,
@@ -336,6 +340,7 @@ public sealed partial class SkiaSceneRenderer
                                 captureHeight,
                                 captureState
                             );
+                            drawingChild = false;
                         }
                     },
                     gpu.Program,
@@ -344,11 +349,18 @@ public sealed partial class SkiaSceneRenderer
                     (float)gpu.Bounds.height
                 );
             }
+            catch (Exception error) when (!drawingChild && error is not DorotiFrameSupersededException
+                && backend.TryHandleFailure(gpu.Program, error))
+            {
+                // Keep the original backdrop. For a child effect, replay directly
+                // after restoring the parent transform and clip.
+                drawChild = true;
+            }
             finally
             {
                 target.Restore();
             }
-            if (gpu.IsBackdrop)
+            if (drawChild)
             {
                 target.Save();
                 try

@@ -40,8 +40,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
 
     private sealed record Setting(string[] Lines, double[] Gaps);
 
-    // Break and justify by hand. The host can otherwise wrap a Latin word
-    // between any two glyphs, and it has no justified alignment of its own.
+    // The dropped capital narrows the first lines. Justify each row in its own measure.
     private static Setting Compose(Entry entry, double width, double indent, int lines)
     {
         var face = Type.Face(Body, Ink, height: Leading);

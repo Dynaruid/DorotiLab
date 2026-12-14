@@ -1,6 +1,4 @@
 import { effectGl, effectGpu, registerEffectAllocation, accountEffectBytes } from "./doroti.web.texture-worker.js";
-import { effectAvailableBytes } from "./doroti.web.texture-worker.js";
-export { effectAvailableBytes } from "./doroti.web.texture-worker.js";
 
 interface Pipeline { program: WebGLProgram; vao: WebGLVertexArrayObject; blocks: { index: number; slot: number; size: number; copies: { source: number; destination: number }[] }[]; }
 interface Effect { gl: WebGL2RenderingContext; input: WebGLTexture; output: WebGLTexture; framebuffer: WebGLFramebuffer; width: number; height: number; mipLevels: number; buffers: WebGLBuffer[]; }
@@ -77,8 +75,8 @@ export function allocateEffect(width: number, height: number, mipLevels = 1): { 
   const size = level * 2 + (mipLevels > 1 ? Math.ceil(level / 3) + (gpu ? level : 0) : 0);
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
       !Number.isSafeInteger(mipLevels) || mipLevels < 1 || mipLevels > 1 + Math.floor(Math.log2(Math.max(width, height))) ||
-      !Number.isSafeInteger(size) || size > effectAvailableBytes())
-    throw new Error("Effect capture exceeds the current owner memory budget before allocation.");
+      !Number.isSafeInteger(size))
+    throw new Error("Invalid effect capture dimensions or mip levels.");
   if (gpu) {
     const allocation = gpu.allocateGpuEffect(width, height, mipLevels);
     let token = 0;
@@ -89,8 +87,8 @@ export function allocateEffect(width: number, height: number, mipLevels = 1): { 
     } catch (error) { allocation.destroy(); throw error; }
   }
   const table = effectGl(); const gl = table.currentContext.GLctx;
-  if (gl.isContextLost() || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
-      width > gl.getParameter(gl.MAX_TEXTURE_SIZE) || height > gl.getParameter(gl.MAX_TEXTURE_SIZE) || width * height * 8 > 64 * 1024 * 1024)
+  const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+  if (gl.isContextLost() || width > maxSize || height > maxSize)
     throw new Error("GPU effect texture dimensions exceed context limits.");
   return state(gl, () => {
     const textures: WebGLTexture[] = []; const handles: number[] = [];
@@ -112,6 +110,8 @@ export function allocateEffect(width: number, height: number, mipLevels = 1): { 
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.texStorage2D(gl.TEXTURE_2D, index === 0 ? mipLevels : 1, gl.RGBA8, width, height);
+        const error = gl.getError();
+        if (error !== gl.NO_ERROR) throw new Error(`WebGL effect texture allocation failed (${width}x${height}, error ${error}).`);
         const handle = table.getNewId(table.textures); handles.push(handle);
         table.textures[handle] = texture; (texture as WebGLTexture & { name: number }).name = handle;
       }
@@ -146,25 +146,34 @@ function pipeline(gl: WebGL2RenderingContext, key: string, vertex: string, fragm
     gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`WGSL variant link: ${gl.getProgramInfoLog(program)}`);
     gl.useProgram(program);
-    const bindings = JSON.parse(metadata) as { samplers: { name: string }[]; uniforms: { name: string; binding: { group: number; binding: number }; size: number; fields: { name: string; offset: number }[] }[] };
+    const bindings = JSON.parse(metadata) as { samplers: { name: string }[]; uniforms: { name: string; binding: { group: number; binding: number }; size: number; fields: { name: string; offset: number; scalar: string }[] }[] };
     for (const sampler of bindings.samplers) gl.uniform1i(gl.getUniformLocation(program, sampler.name), 0);
     const blocks: Pipeline["blocks"] = [];
     const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORM_BLOCKS) as number;
     for (let index = 0; index < count; index++) {
       const indices = gl.getActiveUniformBlockParameter(program, index, gl.UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES) as number[];
-      const names = Array.from(indices, uniform => gl.getActiveUniform(program!, uniform)!.name);
+      const members = Array.from(indices, uniform => gl.getActiveUniform(program!, uniform)!);
       const blockName = gl.getActiveUniformBlockName(program, index);
       const mapping = bindings.uniforms.find(uniform => uniform.name === blockName);
-      if (!mapping) throw new Error(`WGSL uniform block has no reflection mapping: ${names.join(',')}; reflected=${bindings.uniforms.map(u => u.name).join(',')}`);
+      if (!mapping) throw new Error(`WGSL uniform block has no reflection mapping: ${members.map(m => m.name).join(',')}; reflected=${bindings.uniforms.map(u => u.name).join(',')}`);
       const size = gl.getActiveUniformBlockParameter(program, index, gl.UNIFORM_BLOCK_DATA_SIZE) as number;
       if (size > gl.getParameter(gl.MAX_UNIFORM_BLOCK_SIZE)) throw new Error("GLSL uniform block exceeds context limits.");
       const slot = mapping.binding.group === 1 ? 1 : 0;
       const offsets = gl.getActiveUniforms(program, Array.from(indices), gl.UNIFORM_OFFSET) as number[];
+      // A complete sequence of vec4<f32> has identical WGSL and std140 bytes.
+      // Verify both layouts before bypassing GLSL's identifier rewriting.
+      if (size === mapping.size && mapping.fields.length * 4 === size &&
+          mapping.fields.every((field, i) => field.offset === i * 4 && field.scalar === "f32") &&
+          members.length * 16 === size && members.every(m => m.type === gl.FLOAT_VEC4 && m.size === 1) &&
+          Array.from(offsets).sort((a, b) => a - b).every((offset, i) => offset === i * 16)) {
+        gl.uniformBlockBinding(program, index, slot);
+        blocks.push({ index, slot, size, copies: [] });
+        continue;
+      }
       const arrays = gl.getActiveUniforms(program, Array.from(indices), gl.UNIFORM_ARRAY_STRIDE) as number[];
       const matrices = gl.getActiveUniforms(program, Array.from(indices), gl.UNIFORM_MATRIX_STRIDE) as number[];
       const copies: { source: number; destination: number }[] = [];
-      Array.from(indices).forEach((uniformIndex, member) => {
-        const uniform = gl.getActiveUniform(program!, uniformIndex)!;
+      members.forEach((uniform, member) => {
         const shape = uniformShape(gl, uniform.type);
         const qualified = uniform.name.startsWith(mapping.name + '.') ? uniform.name.slice(mapping.name.length + 1) : uniform.name;
         const path = qualified.slice(qualified.indexOf('.') + 1);
@@ -244,7 +253,8 @@ export function executeEffect(token: number, key: string, vertex: string, fragme
     data.setFloat32(24, time, true); data.setFloat32(28, deltaTime, true);
     for (const block of pass.blocks) {
       const bytes = block.slot === 0 ? new Uint8Array(frame) : parameters;
-      const padded = new Uint8Array(block.size);
+      const padded = block.copies.length ? new Uint8Array(block.size) : bytes.subarray(0, block.size);
+      if (padded.length !== block.size) throw new Error("GPU effect uniform bytes are incomplete.");
       for (const copy of block.copies) {
         if (copy.source + 4 > bytes.length) throw new Error("GPU effect uniform bytes are incomplete.");
         padded.set(bytes.subarray(copy.source, copy.source + 4), copy.destination);

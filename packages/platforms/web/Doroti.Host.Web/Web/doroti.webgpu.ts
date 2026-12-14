@@ -86,8 +86,8 @@ export function allocateGpuEffect(width: number, height: number, mipLevels = 1):
   if (failure) throw failure;
   if (disposed || !device || !native || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
       width < 1 || height < 1 || width > device.limits.maxTextureDimension2D || height > device.limits.maxTextureDimension2D ||
-      !Number.isSafeInteger(mipLevels) || mipLevels < 1 || mipLevels > 1 + Math.floor(Math.log2(Math.max(width, height))) ||
-      width * height * 8 > 64 * 1024 * 1024) throw new Error("WebGPU effect dimensions exceed device limits.");
+      !Number.isSafeInteger(mipLevels) || mipLevels < 1 || mipLevels > 1 + Math.floor(Math.log2(Math.max(width, height))))
+    throw new Error("WebGPU effect dimensions exceed device limits.");
   const textures: GPUTexture[] = []; const imported: number[] = [];
   let input = 0;
   const buffers: GPUBuffer[] = [];

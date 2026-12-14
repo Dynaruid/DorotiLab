@@ -32,16 +32,26 @@ internal sealed class GemScreen : StatefulWidget
             base.initState();
             stone = new Stone(Refresh);
             WidgetsBinding.instance.addObserver(this);
-            Probe();
         }
+
+        public override void didChangeDependencies()
+        {
+            base.didChangeDependencies();
+            // The browser already knows its backend before the first scene.
+            // Some native hosts only attach the GPU during the first paint.
+            features = ReadFeatures();
+            if (features?.Wgsl != true && attempts == 0) Probe();
+        }
+
+        private GraphicsFeatureSupport? ReadFeatures() =>
+            View.of(context).GetCapabilityOrDefault<ISceneHostCapability>(DorotiCapabilityIds.GraphicsScene)?.Features;
 
         private void Refresh() { if (mounted) setState(() => { }); }
 
         private void Probe() => SchedulerBinding.instance.addPostFrameCallback(_ =>
         {
             if (!mounted || !active) return;
-            var host = View.of(context).GetCapabilityOrDefault<ISceneHostCapability>(DorotiCapabilityIds.GraphicsScene);
-            setState(() => features = host?.Features);
+            setState(() => features = ReadFeatures());
             if (features?.Wgsl != true && ++attempts < 6) Probe();
         });
 

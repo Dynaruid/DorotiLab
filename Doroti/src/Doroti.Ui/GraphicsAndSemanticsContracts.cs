@@ -2132,6 +2132,9 @@ public sealed class Paragraph : IDisposable
         }
         _lines = lines;
         numberOfLines = lines.Count;
+        var longest = 0.0;
+        foreach (var line in lines) longest = Math.Max(longest, line.Width);
+        _hostLongestLine = longest;
         // An empty paragraph still reserves the font's line height for its
         // caret. It has no glyphs or line-metrics entries, matching dart:ui.
         // A zero height collapses RenderEditable and clamps handle leaders to
@@ -2293,7 +2296,7 @@ public sealed class Paragraph : IDisposable
     public TextRange getLineBoundary(TextPosition position)
     {
         var offset = Math.Clamp(checked((int)position.offset), 0, text.Length);
-        if (_hostGraphemes is not null && position.affinity == TextAffinity.downstream)
+        if (position.affinity == TextAffinity.downstream)
         {
             for (var i = _lines.Count - 1; i >= 0; i--)
             {
@@ -2579,7 +2582,7 @@ public sealed class Paragraph : IDisposable
         var current = 0.0;
         for (var index = 0; index < text.Length; index++)
         {
-            if (char.IsWhiteSpace(text[index]))
+            if (IsWrapSpace(text[index]) || text[index] == '\n')
             {
                 longest = Math.Max(longest, current);
                 current = 0;
@@ -2592,6 +2595,9 @@ public sealed class Paragraph : IDisposable
         return Math.Max(longest, current);
     }
 
+    private static bool IsWrapSpace(char value) =>
+        char.IsWhiteSpace(value) && value is not ('\u00a0' or '\u2007' or '\u202f' or '\n');
+
     private List<ParagraphHostLineSnapshot> BuildLines(double availableWidth)
     {
         if (text.Length == 0)
@@ -2602,27 +2608,51 @@ public sealed class Paragraph : IDisposable
         var lines = new List<ParagraphHostLineSnapshot>();
         var lineStart = 0;
         var lineWidth = 0.0;
-        var finiteWidth = double.IsFinite(availableWidth);
-        for (var index = 0; index < text.Length; index++)
+        var visibleWidth = 0.0;
+        var lastBreak = 0;
+        var widthAtBreak = 0.0;
+        var wordWidth = 0.0;
+        for (var cluster = 0; cluster < _graphemeStarts.Length; cluster++)
         {
-            if (text[index] == '\n')
+            var index = _graphemeStarts[cluster];
+            var end = cluster + 1 < _graphemeStarts.Length ? _graphemeStarts[cluster + 1] : text.Length;
+            if (text[end - 1] == '\n')
             {
-                lines.Add(CreateFallbackLine(lineStart, index, lineWidth, true, lines.Count));
-                lineStart = index + 1;
-                lineWidth = 0;
+                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, true, lines.Count));
+                lineStart = end;
+                lineWidth = visibleWidth = wordWidth = 0;
                 continue;
             }
 
-            var advance = _codeUnitAdvances[index];
-            if (finiteWidth && index > lineStart && lineWidth + advance > availableWidth)
+            var advance = AdvanceBetween(index, end);
+            // Keep separators in the source range for editing, but let them hang
+            // outside the visible line. Non-breaking spaces stay inside the word.
+            if (IsWrapSpace(text[index]))
             {
-                lines.Add(CreateFallbackLine(lineStart, index, lineWidth, false, lines.Count));
-                lineStart = index;
-                lineWidth = 0;
+                lineWidth += advance;
+                lastBreak = end;
+                widthAtBreak = visibleWidth;
+                wordWidth = 0;
+                continue;
             }
+            if (lastBreak > lineStart && lineWidth + advance > availableWidth)
+            {
+                lines.Add(CreateFallbackLine(lineStart, lastBreak, widthAtBreak, false, lines.Count));
+                lineStart = lastBreak;
+                lineWidth = visibleWidth = wordWidth;
+            }
+            // A word wider than the entire line can still break between graphemes.
+            if (index > lineStart && lineWidth + advance > availableWidth)
+            {
+                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, false, lines.Count));
+                lineStart = index;
+                lineWidth = wordWidth = 0;
+            }
+            wordWidth += advance;
             lineWidth += advance;
+            visibleWidth = lineWidth;
         }
-        lines.Add(CreateFallbackLine(lineStart, text.Length, lineWidth, false, lines.Count));
+        lines.Add(CreateFallbackLine(lineStart, text.Length, visibleWidth, false, lines.Count));
         return lines;
     }
 

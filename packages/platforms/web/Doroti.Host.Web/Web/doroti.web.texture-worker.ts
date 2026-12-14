@@ -26,7 +26,10 @@ let generation = 0;
 let nextToken = 0;
 let closed = false;
 let lost = false;
-let bytes = 0;
+// Only imported sources participate in viewBudget. Both kinds of allocation
+// remain visible in GPU diagnostics until their submission fences complete.
+let sourceBytes = 0;
+let effectBytes = 0;
 let pendingBytes = 0;
 let peakBytes = 0;
 const entries = new Map<string, Entry>();
@@ -38,8 +41,22 @@ let maxTextureDimension = 0;
 let initialized = false;
 let disposal: Promise<void> | undefined;
 let viewBudget = textureViewBudget(0);
-export function effectAvailableBytes(): number { return closed || lost ? 0 : Math.max(0, Math.min(64 * 1024 * 1024, viewBudget - bytes)); }
 export { allocateEffect, executeEffect } from "./doroti.web.gpu-effects.js";
+const effectWarnings = new WeakMap<WebGL2RenderingContext, Map<string, string>>();
+export function reportWebGlEffectFailure(assetId: string, reason: string): boolean {
+  if (closed || lost || gpu || !initialized) return false;
+  const gl = getGl().currentContext.GLctx;
+  if (gl.isContextLost()) return false;
+  // Retry on later frames, but don't flood the console during animation.
+  let warnings = effectWarnings.get(gl);
+  if (!warnings) { warnings = new Map(); effectWarnings.set(gl, warnings); }
+  if (warnings.get(assetId) !== reason) {
+    if (warnings.size >= 64) warnings.delete(warnings.keys().next().value!);
+    warnings.set(assetId, reason);
+    console.warn(`Doroti WebGL2 effect '${assetId}' skipped: ${reason}`);
+  }
+  return true;
+}
 export function effectGl(): GlTable {
   if (closed || lost || gpu) throw new Error("WebGL effect requires the live Ganesh render owner.");
   return getGl();
@@ -50,15 +67,16 @@ export function effectGpu(): typeof gpu {
 }
 export function accountEffectBytes(token: number, extra: number): void {
   const allocation = allocations.get(token);
-  if (!allocation || !Number.isSafeInteger(extra) || extra < 0 || bytes + extra > viewBudget)
-    throw new Error("GPU effect uniform exceeds the view budget.");
-  allocation.bytes += extra; bytes += extra; peakBytes = Math.max(peakBytes, bytes);
+  if (allocation?.id !== "gpu-effect" || !Number.isSafeInteger(extra) || extra < 0 ||
+      !Number.isSafeInteger(sourceBytes + effectBytes + extra)) throw new Error("Invalid effect uniform allocation.");
+  allocation.bytes += extra; effectBytes += extra; peakBytes = Math.max(peakBytes, sourceBytes + effectBytes);
 }
 export function registerEffectAllocation(size: number, handle: number, destroy: () => void): number {
-  if (closed || lost || bytes + size > viewBudget) throw new Error("GPU effect exceeds the view memory budget.");
+  if (closed || lost || !Number.isSafeInteger(size) || size <= 0 ||
+      !Number.isSafeInteger(sourceBytes + effectBytes + size)) throw new Error("Invalid GPU effect allocation or owner.");
   const token = ++nextToken;
   allocations.set(token, { id: "gpu-effect", bytes: size, handle, destroy });
-  bytes += size; peakBytes = Math.max(peakBytes, bytes);
+  effectBytes += size; peakBytes = Math.max(peakBytes, sourceBytes + effectBytes);
   return token;
 }
 
@@ -168,13 +186,13 @@ export function acquireTexture(id: string): { token: number; handle: number; wid
   if (!source) return null;
   const [width, height] = dimensions(source); validateSize(width, height);
   const size = width * height * 4;
-  if (entry.allocations >= 3 || bytes + size > viewBudget) { counts.dropped++; return null; }
+  if (entry.allocations >= 3 || sourceBytes + size > viewBudget) { counts.dropped++; return null; }
   entry.pending = undefined; entry.dirty = false; pendingBytes -= entry.pendingBytes ?? 0; entry.pendingBytes = 0;
   try {
     const allocation = gpu ? gpu.copyTextureSource(source, width, height) : copyGl(source, width, height);
     const token = ++nextToken;
     allocations.set(token, { ...allocation, bytes: size, id });
-    entry.allocations++; bytes += size; peakBytes = Math.max(peakBytes, bytes); counts.imported++;
+    entry.allocations++; sourceBytes += size; peakBytes = Math.max(peakBytes, sourceBytes + effectBytes); counts.imported++;
     return { token, handle: allocation.handle, width, height };
   } catch (error) { counts.errors++; reportError(id, error); return null; }
   finally { if (isFrame(source)) closeFrame(source); }
@@ -237,7 +255,9 @@ export function flushRetired(): Promise<void> {
     for (const token of batch) {
       const allocation = allocations.get(token); if (!allocation) continue;
       surface.ReleaseBrowserTextureImage(token);
-      allocation.destroy(); allocations.delete(token); bytes -= allocation.bytes; counts.retired++;
+      allocation.destroy(); allocations.delete(token); counts.retired++;
+      if (allocation.id === "gpu-effect") effectBytes -= allocation.bytes;
+      else sourceBytes -= allocation.bytes;
       const entry = entries.get(allocation.id);
       if (entry) { entry.allocations--; if (entry.pending || entry.dirty) surface.MarkBrowserTexture(allocation.id); }
     }
@@ -263,7 +283,7 @@ export function disposeTextures(contextLost = false): Promise<void> {
 }
 export function diagnostics(): Record<string, unknown> {
   return { schema: 1, ...counts, registrations: entries.size, pending: [...entries.values()].filter(e => e.pending).length,
-    live: allocations.size, gpuBytes: bytes, peakGpuBytes: peakBytes, pendingBytes, retiring: retired.size, completions: completions.size,
+    live: allocations.size, gpuBytes: sourceBytes + effectBytes, effectBytes, peakGpuBytes: peakBytes, pendingBytes, retiring: retired.size, completions: completions.size,
     current: [...allocations.values()].filter(allocation => !allocation.retiring).length,
     inFlightRetirements: [...allocations.values()].filter(allocation => allocation.retiring).length,
     sources: [...entries].map(([textureId, entry]) => ({ textureId, generation: entry.generation,

@@ -9,15 +9,12 @@ namespace Doroti.Host.Web;
 
 public static partial class DorotiWebWorkerSurface
 {
-    internal const long EffectBudget = 64L * 1024 * 1024;
-
     private sealed class BrowserGpuEffectBackend : ISkiaGpuEffectBackend
     {
-        // SceneFeatures may run on the managed UI worker, where the raster
-        // worker's JS module is not imported. Query live usage only during paint.
-        public long AvailableCaptureBytes => ReferenceEquals(SkiaGpuEffectScope.Current, this)
-            ? (long)BrowserEffectAvailableBytes()
-            : EffectBudget;
+        public bool TryHandleFailure(GpuEffectProgram program, Exception error) =>
+            _graphiteRecorder is null && _context is not null
+            && error is JSException or NotSupportedException or ArgumentException or InvalidOperationException
+            && ReportWebGlEffectFailure(program.AssetId, error.Message);
 
         public void Draw(SKCanvas destination, int width, int height, Action<SKCanvas> capture,
             GpuEffectProgram program, GpuEffectParameters parameters, float logicalWidth = 0, float logicalHeight = 0)
@@ -110,8 +107,9 @@ public static partial class DorotiWebWorkerSurface
 
     [JSImport("allocateEffect", "doroti-textures")]
     private static partial JSObject AllocateBrowserEffect(int width, int height, int mipLevels);
-    [JSImport("effectAvailableBytes", "doroti-textures")]
-    private static partial double BrowserEffectAvailableBytes();
+
+    [JSImport("reportWebGlEffectFailure", "doroti-textures")]
+    private static partial bool ReportWebGlEffectFailure(string assetId, string reason);
 
     [JSImport("executeEffect", "doroti-textures")]
     private static partial void ExecuteBrowserEffect(int token, string key, string vertex,

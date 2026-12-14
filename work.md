@@ -36,14 +36,24 @@
 
 - **프레임워크 · canvas clipRect** — 그림 명령 재생이 `doAntiAlias`와 `ClipOp`를 버리고 늘 안티에일리어싱한 교집합으로 잘랐다([SkiaSceneRenderer.cs](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs)). 두 값을 따르게 하고, `Canvas.clipRect(rect, Clip)`도 가장자리 방식을 기록한다([GraphicsAndSemanticsContracts.cs](Doroti/src/Doroti.Ui/GraphicsAndSemanticsContracts.cs)). [회귀 검사](Doroti/tests/Doroti.Skia.Rendering.Tests/ClipPictureRegression.cs)는 수정 전 실패, 수정 후 통과했고 같은 묶음의 기존 검사도 모두 통과했다. 이제 CPU 래스터에서는 `Clip.hardEdge`인 그림 클립이 Flutter처럼 딱딱한 가장자리로 그려진다. Windows Graphite의 화면은 이 수정 전후로 같았다.
 - **좁은 쪽 조판** — 머리글자가 한 글자 낱말일 때(`I laid`) 뒤의 띄어쓰기가 빠지던 것을 고쳤다.
+- **WebGL2 효과 실패** — [장면 재생](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.Filters.cs)에서 WebGL2 호스트가 복구 가능하다고 판정한 효과만 건너뛴다. 일반 효과의 자식은 원래 위치에 그대로 그리고, backdrop은 기존 배경을 유지한다. 같은 오류는 효과별로 한 번 경고하고 다음 프레임에 다시 시도한다. 컨텍스트 손실과 자식 자체의 그리기 예외는 이 경로로 처리하지 않는다.
+  - [Chrome 회귀 검사](packages/platforms/web/tests/browser-gpu-effect-failure.mjs)에서 Book과 Gem의 uniform 반영 정보에서 성분을 하나씩 삭제했다. Book 실패 시 보석과 Controls가 동작했고 Gem 실패 시 원래 책이 남았다. 각 경고는 한 번씩이었고 정상·실패 모두 정지 후 텍스처 수, GPU 할당 바이트, 완료 대기가 0이었다.
+  - Book의 셰이더가 실패하면 원근 변환 전의 확대된 평면 입력이 보인다. 처음부터 WGSL을 지원하지 않을 때 앱이 구성하는 두 판과는 모양이 다르다.
+- **호스트 줄바꿈** — [기본 Paragraph](Doroti/src/Doroti.Ui/GraphicsAndSemanticsContracts.cs)가 공백 뒤에서 낱말을 다음 줄로 넘긴다. 한 줄보다 긴 낱말은 글자 묶음 단위로 끊는다. [회귀 검사](Doroti/tests/Doroti.Skia.Rendering.Tests/ParagraphWrapRegression.cs)와 기존 Skia 렌더링 검사 통과. Windows Release(192 DPI, Graphite 끔) Rendering 패널에서 첫 줄은 `attached`로 끝나고 둘째 줄은 `GPU effect backend.`로 시작했다.
+
+**WebGL2와 WebGPU 효과 (2026-12-14).**
+
+- 수정 전 Chrome WebGL2에서 1920 × 1080 배율 2는 앱이 책 효과를 미리 껐다. 2560 × 1440 배율 1은 직전 프레임의 텍스처가 남아 있는 동안 책 효과가 예산을 초과했다. 웹 두 경로에서 효과당 64 MiB 상한과 일반 텍스처 예산에 따른 효과 거절을 없앴다. 입력 해상도와 밉 레벨을 유지한다. [텍스처 작업자](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.texture-worker.ts)는 효과 사용량을 별도로 집계하고 GPU 작업이 끝나면 반환한다. 장치의 최대 텍스처 크기와 일반 이미지·동영상의 예산은 유지한다.
+- [첫 장면](samples/DorotiGemApp/src/GemScreen.cs)을 만들기 전에 호스트 기능을 읽는다. [래스터 작업자](packages/platforms/web/Doroti.Host.Web/Web/doroti.raster.worker.ts)는 텍스처 초기화가 끝날 때까지 첫 표시 요청을 보관한다. [WebGL2 실행기](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.gpu-effects.ts)는 연속된 `vec4f` 블록의 크기·형식·오프셋이 일치하면 필드 이름에 의존하지 않고 그대로 올린다.
+- Chrome Release Mono threaded, AOT를 끈 게시본에서 WebGL2의 Book과 Gem을 2560 × 1440 및 3840 × 2160 배율 1, 1920 × 1080 배율 2, 430 × 890 배율 3에서 확인했다. 4K 배율 1의 책 캡처는 5240 × 3184, 보석은 320 × 320이다. 연속 입력 후 모두 효과 할당량이 0으로 돌아왔다.
+- WebGPU 첫 표시 중 `getGl is not a function`이 나던 초기화 순서를 수정한 뒤 두 경로에서 수정·루비·사파이어, 스텝·브릴리언트, 굴절·분산·조명, 책장 넘김과 세로 전환을 비교했다. 12장 각각에서 RGB 중 한 채널이라도 8단계를 넘게 차이 나는 픽셀은 0.108~0.507%였다. WebGPU 4K에서도 추적한 텍스처·버퍼 합계가 최대 269,677,932바이트였다가 작업 완료 후 0으로 돌아왔다. 실제 장치 전체의 메모리 사용량은 측정하지 않았다.
+- WebGL2 회귀 검사에서 텍스처 초기화를 300ms 늦추고 두 효과의 모든 uniform 필드 이름을 바꿔도 책과 보석 캡처가 정상 경로와 일치했다. 4K 전환 및 복구할 수 없는 필드 누락 검사, 웹 실행·수명주기 검사 23개도 통과했다.
 
 **남은 것.**
 
 - 큰 글자는 앱 안에서 배율을 강제해서만 봤다. Windows 시스템 글자 크기에서의 실행은 하지 않았고, 웹 호스트는 글자 배율을 앱에 넘기지 않는다.
 - 휘는 책장은 평평한 판보다 프레임 간격 p95가 약 두 배다. GPU 시간과 모바일 기기는 미측정이다.
 - Graphite에서 `Clip.hardEdge` 그림 클립이 안티에일리어싱되는 원인은 확인하지 않았다.
-- 효과 실패가 조용히 프레임의 나머지를 지우는 WebGL2 문제는 그대로다.
-- 호스트 줄바꿈이 낱말 가운데서 끊는다. Rendering의 미지원 사유에서 `G` · `PU`로 갈렸다.
 - 사파이어 밑 푸른 잉크의 흔적은 굴절 테두리와 색 갈라짐에서 조금 남는다.
 - 120 DPI, 한글 조합, Android 실행, Metal 실행, Galaxy S25 실기기는 이전과 같이 미검증이다.
 
@@ -209,7 +219,7 @@
   → 제목 · 안내 · Controls               Doroti 위젯
 ```
 
-프로젝트에는 `gem.wgsl` · `book.wgsl`과 각각의 `.effect.json`을 `DorotiGpuEffect` 항목으로 선언하고 Vulkan · Metal · WebGPU · WebGL2 네 백엔드를 대상으로 한다. 보석 정의에는 `"inputFilter": "linear"`와 `"inputMipLevels": 4`를, 책 정의에는 `"inputFilter": "linear"`를 넣는다. 책 효과는 화면 크기의 텍스처 두 장을 쓰므로, 호스트가 알려 준 효과 메모리 예산의 80%를 넘으면 쓰지 않고 쪽을 평평한 판 두 장으로 그린다.
+프로젝트에는 `gem.wgsl` · `book.wgsl`과 각각의 `.effect.json`을 `DorotiGpuEffect` 항목으로 선언하고 Vulkan · Metal · WebGPU · WebGL2 네 백엔드를 대상으로 한다. 보석 정의에는 `"inputFilter": "linear"`와 `"inputMipLevels": 4`를, 책 정의에는 `"inputFilter": "linear"`를 넣는다. 효과 메모리 예산을 명시하는 네이티브 호스트에서는 예상 사용량이 예산의 80%를 넘으면 쪽을 평평한 판 두 장으로 그린다. 웹은 효과 예산을 고정하지 않으므로 이 조건을 적용하지 않는다.
 
 ### 4.1. 효과 위젯을 놓는 방법
 

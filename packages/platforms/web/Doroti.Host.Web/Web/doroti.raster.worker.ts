@@ -563,6 +563,9 @@ function requestPresent(epoch: ResizeEpoch): void {
 }
 
 function scheduleDrain(): void {
+  // StartWorker can request a scene containing GPU effects before the managed
+  // texture module and its render owner are connected. Keep the latest request.
+  if (!managedHostReady) return;
   const value = presenter;
   if (!value || value.draining || value.current || value.contextLost || !value.latest) return;
   value.draining = true;
@@ -1111,6 +1114,7 @@ async function startManagedRuntime(): Promise<void> {
     for (const input of pendingManagedInputs.splice(0)) {
       dispatchOwnerInput(input);
     }
+    scheduleDrain();
     post("runtime-ready", { result, pointerAdmission: true, wheelAdmission: true, mainManagedRuntimeCount: managedPort ? 1 : 0,
       workerManagedRuntimeCount: managedPort ? 0 : 1, sharedRuntimeRenderThread: !!managedPort,
       renderThreadId: hostExports.Doroti.Host.Web.BrowserManagedRenderThread.CaptureThreadId(),

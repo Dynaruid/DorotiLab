@@ -25,7 +25,8 @@ internal sealed class BrowserSkiaCapabilities : IBrowserGraphicsCapabilities
             return features with
             {
                 Backend = gpu.Api, Generation = gpu.ContextGeneration, Wgsl = supported,
-                Reason = supported ? null : features.Reason, EffectBudgetBytes = DorotiWebWorkerSurface.EffectBudget,
+                // Zero means no fixed host budget. The GPU still enforces texture dimensions.
+                Reason = supported ? null : features.Reason, EffectBudgetBytes = 0,
             };
         }
     }

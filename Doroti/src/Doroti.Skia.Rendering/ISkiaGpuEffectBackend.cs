@@ -6,6 +6,9 @@ namespace Doroti.Skia.Rendering;
 public interface ISkiaGpuEffectBackend
 {
     long AvailableCaptureBytes => 0;
+    /// <summary>Report a recoverable effect failure and opt into painting the child
+    /// unfiltered. Only return true if the destination is still usable and unchanged.</summary>
+    bool TryHandleFailure(GpuEffectProgram program, Exception error) => false;
     void Draw(SKCanvas destination, int width, int height, Action<SKCanvas> capture,
         GpuEffectProgram program, GpuEffectParameters parameters, float logicalWidth = 0, float logicalHeight = 0);
 }
