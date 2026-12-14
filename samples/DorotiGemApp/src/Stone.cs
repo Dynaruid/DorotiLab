@@ -8,9 +8,28 @@ using static System.Math;
 
 namespace DorotiGemApp;
 
-internal enum Mineral { Crystal, Ruby, Sapphire }
-internal enum Cut { Step, Brilliant }
+internal enum Mineral { Crystal, Ruby, Sapphire, Emerald, Amethyst, Topaz, Opal, Moonstone }
+// The last two are not cut at all: crystals as they grew.
+internal enum Cut { Step, Brilliant, Cabochon, Prism, Octahedron }
 internal enum Quality { Low, Medium, High }
+
+// What a mineral does to the light inside it. Dye is what it absorbs of red,
+// green and blue, and Milk what its cloudy body scatters, over one logical
+// pixel. Fire is opal's play of colour and Sheen the glow of moonstone's layers.
+internal readonly record struct Matter(Vector3 Dye, float Milk, float Fire, float Sheen, uint Tint)
+{
+    public static Matter Of(Mineral mineral) => mineral switch
+    {
+        Mineral.Ruby => new(new(.0016f, .038f, .029f), 0, 0, 0, 0xb01436),
+        Mineral.Sapphire => new(new(.060f, .056f, .0008f), 0, 0, 0, 0x1c3f9e),
+        Mineral.Emerald => new(new(.042f, .0035f, .021f), 0, 0, 0, 0x1f8f58),
+        Mineral.Amethyst => new(new(.013f, .034f, .0042f), 0, 0, 0, 0x8a4fc0),
+        Mineral.Topaz => new(new(.0012f, .0085f, .036f), 0, 0, 0, 0xe2a13a),
+        Mineral.Opal => new(new(.0004f, .0002f, .0002f), .032f, 1, 0, 0xe6eef0),
+        Mineral.Moonstone => new(new(.0012f, .0010f, .0008f), .010f, 0, 1, 0xdce6f4),
+        _ => new(Vector3.Zero, 0, 0, 0, 0xdfe9ee)
+    };
+}
 
 // Columns of the stone-to-screen transform, shared by hit testing, the
 // fallback painter and the fragment shader.
@@ -36,7 +55,16 @@ internal sealed class Stone
     public Offset Place => new(Body.At.X, Body.At.Y);
     public Offset Center => View.Project(Place);
     public bool Reduced { get; private set; }
-    public Mineral Mineral;
+    public Mineral Mineral
+    {
+        get => mineral;
+        set
+        {
+            mineral = value;
+            // Opal and moonstone are cut as cabochons. The cut can still be changed afterwards.
+            if (value is Mineral.Opal or Mineral.Moonstone) Cut = Cut.Cabochon;
+        }
+    }
     public Cut Cut
     {
         get => cut;
@@ -53,8 +81,18 @@ internal sealed class Stone
     public Quality Quality = Quality.High;
     public double Refraction = .56, Dispersion = .5, Light = .135;
     public Offset Beam => new(Cos(Light * Tau), Sin(Light * Tau));
-    public Offset Half => cut == Cut.Step ? new(76, 56) : new(64, 64);
-    private Shape Form => Shape.Of(cut, Half.dx / Half.dy * 56);
+    // For the uncut crystals this only says that their units are logical pixels.
+    public Offset Half => cut switch { Cut.Step => new(76, 56), Cut.Cabochon => new(64, 50), _ => new(64, 64) };
+    // The one measure a cut is free in, in its own units: a step cut's length, a cabochon's breadth.
+    private Shape Form => Shape.Of(cut, cut == Cut.Cabochon ? Half.dy / Half.dx * 64 : Half.dx / Half.dy * 56);
+    public string Make => cut switch
+    {
+        Cut.Step => "Step cut",
+        Cut.Brilliant => "Brilliant cut",
+        Cut.Cabochon => "Cabochon",
+        Cut.Prism => "Natural prism",
+        _ => "Natural octahedron"
+    };
     public int Spread { get; private set; }
     public int Turn { get; private set; }
     public double Progress { get; private set; }
@@ -83,6 +121,7 @@ internal sealed class Stone
     private readonly Ticker ticker;
     private readonly Action redraw;
     private VelocityTracker? tracker;
+    private Mineral mineral;
     private Cut cut;
     private Offset start, slip;
     private bool completing, commit, landed;
@@ -151,12 +190,26 @@ internal sealed class Stone
     private static Vector2 Single(Offset p) => new((float)p.dx, (float)p.dy);
 
     // Stood on its culet and left to itself, a stone goes over onto a pavilion facet.
-    // It leans towards the reader, who then looks into the table.
+    // It leans towards the reader, who then looks into the table. A cabochon set
+    // down on the rim of its base only drops flat.
     private void Raise(double heading)
     {
         double towards = heading + (Cos(heading) < 0 ? -PI / 2 : PI / 2);
+        if (cut == Cut.Octahedron)
+        {
+            // Seen point first an octahedron is only a square. It goes over
+            // onto the face that lies farthest from the reader instead.
+            towards = heading + PI / 4;
+            for (int k = 1; k < 4; k++)
+                if (Sin(heading + PI / 4 + k * PI / 2) < Sin(towards)) towards = heading + PI / 4 + k * PI / 2;
+        }
         Body.At.Z = 0;
         Body.Stand((float)heading, .14f, (float)towards);
+        // It is stood far enough back to come to rest where it was put.
+        var trial = new Body(Body.Shape) { At = Body.At, Turn = Body.Turn };
+        trial.Settle(Weight);
+        Body.At.X += Body.At.X - trial.At.X;
+        Body.At.Y += Body.At.Y - trial.At.Y;
         if (Reduced) Rest();
         else Animate();
     }
@@ -169,6 +222,7 @@ internal sealed class Stone
     }
 
     // The centre stays on screen. A stone that reaches the edge stops there.
+    // Beside the controls it keeps to the specimen's own page.
     private void Keep()
     {
         var center = Center;
@@ -178,7 +232,25 @@ internal sealed class Stone
             Put(inside);
             Body.Speed.X = Body.Speed.Y = 0;
         }
-        if (Controls && !Riffling) plate = inside;
+        if (!Controls || Riffling) return;
+        const double edge = 48;
+        var p = Place;
+        var kept = View.Point(Clamp(View.Axis(p), edge, View.Leaf - edge), Clamp(View.Cross(p), edge, View.Across - edge));
+        if (kept != p)
+        {
+            Body.At.X = (float)kept.dx;
+            Body.At.Y = (float)kept.dy;
+            Body.Speed.X = Body.Speed.Y = 0;
+        }
+        plate = Center;
+    }
+
+    // Back to the middle of the specimen plate, lying as it lies.
+    public void Centre()
+    {
+        if (!Controls || Riffling) return;
+        Cancel();
+        Put(plate = Preview);
     }
 
     public void Reset()
@@ -195,7 +267,7 @@ internal sealed class Stone
 
     public void Nudge(Offset distance, double radians)
     {
-        if (Pointer != null || Turning || Controls) return;
+        if (Pointer != null || Turning) return;
         Put(Bound(Center + distance));
         Body.Swing((float)radians);
         Moved = true;
@@ -227,7 +299,8 @@ internal sealed class Stone
 
     public bool Begin(long id, PointerDeviceKind kind, Offset point, Duration time, bool stone)
     {
-        if (Pointer != null || Turning || Controls) return false;
+        // Beside the controls the stone can still be handled. The pages cannot.
+        if (Pointer != null || Turning || Controls && !stone) return false;
         if (stone)
         {
             if (!Aim(point, out var hold)) return false;

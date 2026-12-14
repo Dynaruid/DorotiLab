@@ -242,7 +242,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                     maxLines: 1, style: Type.Face(Min(w * .082, 33) / scale, Ink, italic: true))));
             if (specimen && h > 460)
                 children.Add(new Positioned(left: 0, right: 0, bottom: h * .105,
-                    child: new Text($"{stone.Mineral}   ·   {stone.Cut} cut", textAlign: TextAlign.center,
+                    child: new Text($"{stone.Mineral}   ·   {stone.Make}", textAlign: TextAlign.center,
                         style: Type.Face(15, Tone.Quiet, italic: true))));
         }
         if (!specimen) return;

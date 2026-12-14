@@ -182,10 +182,10 @@ internal sealed class GemScreen : StatefulWidget
                             } : null, excludeFromSemantics: true, child: Surface(book,false))))
                 ];
                 if (gpu) layers.Add(GemLayer.Effect(stone,dpr));
-                layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Cut} cut on {stone.Location}",
+                layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Make} on {stone.Location}",
                     hint: reading ? "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets."
-                        : "Stone preview. Escape returns to the book.",
-                    child: new IgnorePointer(ignoring: !reading, child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true))));
+                        : "Stone preview. Drag to move it. Escape returns to the book.",
+                    child: new IgnorePointer(ignoring: stone.Riffling, child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true))));
                 bool compact = v.Width < 28 * MediaQuery.textScalerOf(context).scale(11.5);
                 string action = open ? (compact ? "CLOSE" : "C L O S E") : (compact ? "CONTROLS" : "C O N T R O L S");
                 var label = Tone.Caps(Tone.DeskInk,11.5);

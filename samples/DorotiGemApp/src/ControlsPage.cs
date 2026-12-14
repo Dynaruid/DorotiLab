@@ -79,12 +79,15 @@ internal sealed class ControlsPage(Stone s, GraphicsFeatureSupport? gpu, FocusNo
             new Text("Controls", textAlign: TextAlign.center,
                 style: Type.Face(Math.Clamp(width * .082, 23, 33), Tone.Ink, italic: true)),
             Choice("Stone", s.Mineral, x => s.Mineral = x, first), Rule(),
-            Choice("Cut", s.Cut, x => s.Cut = x), Rule(), new SizedBox(height: 12),
+            Choice("Form", s.Cut, x => s.Cut = x), Rule(), new SizedBox(height: 12),
             Level("Refraction", s.Refraction, x => s.Refraction = x, supported, compact),
             Level("Dispersion", s.Dispersion, x => s.Dispersion = x, supported, compact),
             Level("Light", s.Light, x => s.Light = x, true, compact),
-            new Align(alignment: Alignment.centerLeft, child: ActionButton(Label("Reset stone", Tone.Red, true),
-                () => { s.Reset(); refresh(); })),
+            new Wrap(spacing: 22, children:
+            [
+                ActionButton(Label("Reset stone", Tone.Red, true), () => { s.Reset(); refresh(); }),
+                ActionButton(Label("Center stone", Tone.Red, true), () => { s.Centre(); refresh(); })
+            ]),
             new SizedBox(height: 6), Rule(),
             new Align(alignment: Alignment.centerLeft, child: ActionButton(new Row(mainAxisSize: MainAxisSize.min, children:
             [

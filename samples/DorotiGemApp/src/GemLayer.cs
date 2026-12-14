@@ -40,6 +40,7 @@ internal static class GemLayer
         // The cut's own axes as they lie now, and where its culet is.
         Vector3 x = body.Out(Vector3.UnitX), y = body.Out(Vector3.UnitY), z = body.Out(Vector3.UnitZ);
         var culet = new Vector3(0, 0, body.At.Z) - body.Out(body.Shape.Centre);
+        var matter = Matter.Of(s.Mineral);
         var data = new GemParameters
         {
             p_center_0 = (float)(center.dx-left), p_center_1 = (float)(center.dy-top),
@@ -51,9 +52,7 @@ internal static class GemLayer
             p_shape_2 = (int)s.Cut, p_shape_3 = (float)dpr,
             p_glass_0 = (float)(.9*s.Refraction), p_glass_1 = (float)s.Dispersion,
             p_glass_3 = (float)drop,
-            p_dye_0 = s.Mineral switch { Mineral.Ruby => .0016f, Mineral.Sapphire => .060f, _ => 0 },
-            p_dye_1 = s.Mineral switch { Mineral.Ruby => .038f, Mineral.Sapphire => .056f, _ => 0 },
-            p_dye_2 = s.Mineral switch { Mineral.Ruby => .029f, Mineral.Sapphire => .0008f, _ => 0 },
+            p_dye_0 = matter.Dye.X, p_dye_1 = matter.Dye.Y, p_dye_2 = matter.Dye.Z,
             p_dye_3 = s.Mineral == Mineral.Crystal ? 0 : 1,
             p_light_0 = (float)(-s.Beam.dx*level), p_light_1 = (float)(-s.Beam.dy*level),
             p_light_2 = (float)Sin(Stone.Elevation), p_light_3 = 1,
@@ -61,7 +60,8 @@ internal static class GemLayer
             p_view_2 = s.Quality == Quality.Low ? 0 : 1,
             p_right_0 = x.X, p_right_1 = x.Y, p_right_2 = x.Z, p_right_3 = culet.X,
             p_ahead_0 = y.X, p_ahead_1 = y.Y, p_ahead_2 = y.Z, p_ahead_3 = culet.Y,
-            p_up_0 = z.X, p_up_1 = z.Y, p_up_2 = z.Z, p_up_3 = culet.Z
+            p_up_0 = z.X, p_up_1 = z.Y, p_up_2 = z.Z, p_up_3 = culet.Z,
+            p_body_0 = matter.Milk, p_body_1 = matter.Fire, p_body_2 = matter.Sheen
         };
         return new Positioned(left: left, top: top, width: Side, height: Side, child:
             new IgnorePointer(child: new GpuBackdropEffect(Effects.Gem, parameters: data.Snapshot(), child: new SizedBox())));
@@ -101,7 +101,8 @@ internal sealed class GemOutline(Stone s, bool fallback) : Illustration
         canvas.drawPath(Outline([.. rim]), new Paint { color = new Color(0x4a120b07), maskFilter = MaskFilter.blur(BlurStyle.normal, 9) });
 
         // The facets turned to the reader, pale where they also face the lamp.
-        uint color = s.Mineral switch { Mineral.Ruby => 0xb01436, Mineral.Sapphire => 0x1c3f9e, _ => 0xdfe9ee };
+        uint color = Matter.Of(s.Mineral).Tint;
+        bool smooth = body.Shape.Smooth;
         var lean = axes.Local(rise);
         var eye = Vector3.Normalize(new(-(float)lean.dx, -(float)lean.dy, 1));
         double level = Cos(Stone.Elevation);
@@ -113,7 +114,7 @@ internal sealed class GemOutline(Stone s, bool fallback) : Illustration
             var facet = Outline([.. ring.Select(i => Screen(corners[i]))]);
             uint alpha = (uint)Clamp(66 + 90*Vector3.Dot(n, lamp), 30, 156);
             canvas.drawPath(facet, Ink((alpha<<24)|color));
-            canvas.drawPath(facet, Ink(0x80ffffff,.8));
+            if (!smooth) canvas.drawPath(facet, Ink(0x80ffffff,.8));
         }
     }
 

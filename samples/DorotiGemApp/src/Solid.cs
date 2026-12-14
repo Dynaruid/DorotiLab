@@ -3,7 +3,8 @@ using System.Numerics;
 namespace DorotiGemApp;
 
 // The cut as a solid: the planes gem.wgsl traces, their corners and faces, and
-// how the mass lies. Lengths are logical pixels and z rises from the culet.
+// how the mass lies. Lengths are logical pixels and z rises from the culet, or
+// from the flat base of a cabochon.
 internal sealed class Shape
 {
     private static readonly Dictionary<(Cut, double), Shape> cache = [];
@@ -13,9 +14,11 @@ internal sealed class Shape
     public readonly Vector3[] Corners;
     public readonly (Vector3 Normal, int[] Corners)[] Faces;
     public readonly Vector3 Centre;
-    // Moments about the cut's own axes for a unit mass. Both cuts are symmetric about them.
+    // Moments about the cut's own axes for a unit mass. Every cut is symmetric about them.
     public readonly Vector3 Moment;
     public readonly float Radius;
+    // A dome has no facets: its faces only stand in for the curve.
+    public readonly bool Smooth;
 
     public static Shape Of(Cut cut, double wide)
     {
@@ -39,6 +42,77 @@ internal sealed class Shape
     private Shape(Cut cut, double wide)
     {
         var planes = new List<(P N, double H)>();
+        var corners = new List<P>();
+        var faces = new List<(P N, int[] Corners)>();
+        Smooth = cut == Cut.Cabochon;
+        if (Smooth) Dome(wide, planes, corners, faces);
+        else
+        {
+            Facets(cut, wide, planes);
+            Meet(planes, corners, faces);
+        }
+
+        // Volume, centre and second moments from the tetrahedra the faces make with the origin.
+        double volume = 0, xx = 0, yy = 0, zz = 0;
+        var centre = new P();
+        foreach (var (_, ring) in faces)
+            for (int i = 1; i + 1 < ring.Length; i++)
+            {
+                P a = corners[ring[0]], b = corners[ring[i]], c = corners[ring[i + 1]];
+                double part = a.Dot(b.Cross(c)) / 6;
+                volume += part;
+                centre += (a + b + c) * (part / 4);
+                xx += part / 10 * (a.X * a.X + b.X * b.X + c.X * c.X + a.X * b.X + a.X * c.X + b.X * c.X);
+                yy += part / 10 * (a.Y * a.Y + b.Y * b.Y + c.Y * c.Y + a.Y * b.Y + a.Y * c.Y + b.Y * c.Y);
+                zz += part / 10 * (a.Z * a.Z + b.Z * b.Z + c.Z * c.Z + a.Z * b.Z + a.Z * c.Z + b.Z * c.Z);
+            }
+        centre *= 1 / volume;
+        xx = xx / volume - centre.X * centre.X;
+        yy = yy / volume - centre.Y * centre.Y;
+        zz = zz / volume - centre.Z * centre.Z;
+
+        Planes = [.. planes.Select(p => (p.N.Single, (float)p.H))];
+        Centre = centre.Single;
+        Moment = new((float)(yy + zz), (float)(xx + zz), (float)(xx + yy));
+        Corners = [.. corners.Select(p => (p - centre).Single)];
+        Faces = [.. faces.Select(f => (f.N.Single, f.Corners))];
+        Radius = Corners.Max(p => p.Length());
+    }
+
+    // A cabochon: half an ellipsoid on a flat oval base, 128 long and 32 high.
+    // gem.wgsl traces the curve itself. This is the same solid in flat pieces.
+    private static void Dome(double wide, List<(P N, double H)> planes, List<P> corners, List<(P N, int[] Corners)> faces)
+    {
+        const int around = 24, rings = 6;
+        const double high = 32;
+        corners.Add(new(0, 0, high));
+        for (int r = 1; r <= rings; r++)
+            for (int k = 0; k < around; k++)
+            {
+                double polar = Math.PI / 2 * r / rings, turn = 2 * Math.PI * k / around;
+                corners.Add(new(64 * Math.Sin(polar) * Math.Cos(turn), wide * Math.Sin(polar) * Math.Sin(turn),
+                    r == rings ? 0 : high * Math.Cos(polar)));
+            }
+        int At(int r, int k) => 1 + (r - 1) * around + k % around;
+        // Counter-clockwise seen from outside.
+        void Face(params int[] ring)
+        {
+            P a = corners[ring[0]], b = corners[ring[1]], c = corners[ring[2]];
+            var n = (b - a).Cross(c - a);
+            n *= 1 / Math.Sqrt(n.Dot(n));
+            planes.Add((n, n.Dot(a)));
+            faces.Add((n, ring));
+        }
+        for (int k = 0; k < around; k++)
+        {
+            Face(0, At(1, k), At(1, k + 1));
+            for (int r = 1; r < rings; r++) Face(At(r, k), At(r + 1, k), At(r + 1, k + 1), At(r, k + 1));
+        }
+        Face([.. Enumerable.Range(0, around).Select(k => At(rings, around - k))]);
+    }
+
+    private static void Facets(Cut cut, double wide, List<(P N, double H)> planes)
+    {
         void Add(double x, double y, double z, double h) => planes.Add((new(x, y, z), h));
         (double X, double Y) Turned(double x, double y, double degrees)
         {
@@ -47,7 +121,26 @@ internal sealed class Shape
         }
         // The same numbers as hull() in gem.wgsl.
         Add(0, 0, -1, 0);
-        if (cut == Cut.Brilliant)
+        if (cut == Cut.Octahedron)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                var (x, y) = Turned(.57735, .57735, 90 * k);
+                Add(x, y, .57735, 53.116);
+                Add(x, y, -.57735, 0);
+            }
+        }
+        else if (cut == Cut.Prism)
+        {
+            for (int k = 0; k < 6; k++)
+            {
+                var (x, y) = Turned(1, 0, 60 * k);
+                Add(x, y, 0, 22.5);
+                Add(x * .7859, y * .7859, .6184, 69.26 + 4.33 * (k % 2));
+                Add(x * .7859, y * .7859, -.6184, 4.33 * (1 - k % 2));
+            }
+        }
+        else if (cut == Cut.Brilliant)
         {
             Add(0, 0, 1, 55.2);
             for (int k = 0; k < 8; k++)
@@ -88,10 +181,12 @@ internal sealed class Shape
                 (cx, cy) = (-cy, cx);
             }
         }
+    }
 
+    private static void Meet(List<(P N, double H)> planes, List<P> corners, List<(P N, int[] Corners)> faces)
+    {
         // Every corner is where three planes meet inside all the others.
         const double near = .02;
-        var corners = new List<P>();
         for (int i = 0; i < planes.Count; i++)
             for (int j = i + 1; j < planes.Count; j++)
             {
@@ -113,7 +208,6 @@ internal sealed class Shape
                 }
             }
 
-        var faces = new List<(P N, int[] Corners)>();
         foreach (var (n, h) in planes)
         {
             var on = Enumerable.Range(0, corners.Count).Where(i => Math.Abs(n.Dot(corners[i]) - h) < near).ToArray();
@@ -125,32 +219,6 @@ internal sealed class Shape
             Array.Sort(on.Select(i => Math.Atan2((corners[i] - middle).Dot(v), (corners[i] - middle).Dot(u))).ToArray(), on);
             faces.Add((n, on));
         }
-
-        // Volume, centre and second moments from the tetrahedra the faces make with the origin.
-        double volume = 0, xx = 0, yy = 0, zz = 0;
-        var centre = new P();
-        foreach (var (_, ring) in faces)
-            for (int i = 1; i + 1 < ring.Length; i++)
-            {
-                P a = corners[ring[0]], b = corners[ring[i]], c = corners[ring[i + 1]];
-                double part = a.Dot(b.Cross(c)) / 6;
-                volume += part;
-                centre += (a + b + c) * (part / 4);
-                xx += part / 10 * (a.X * a.X + b.X * b.X + c.X * c.X + a.X * b.X + a.X * c.X + b.X * c.X);
-                yy += part / 10 * (a.Y * a.Y + b.Y * b.Y + c.Y * c.Y + a.Y * b.Y + a.Y * c.Y + b.Y * c.Y);
-                zz += part / 10 * (a.Z * a.Z + b.Z * b.Z + c.Z * c.Z + a.Z * b.Z + a.Z * c.Z + b.Z * c.Z);
-            }
-        centre *= 1 / volume;
-        xx = xx / volume - centre.X * centre.X;
-        yy = yy / volume - centre.Y * centre.Y;
-        zz = zz / volume - centre.Z * centre.Z;
-
-        Planes = [.. planes.Select(p => (p.N.Single, (float)p.H))];
-        Centre = centre.Single;
-        Moment = new((float)(yy + zz), (float)(xx + zz), (float)(xx + yy));
-        Corners = [.. corners.Select(p => (p - centre).Single)];
-        Faces = [.. faces.Select(f => (f.N.Single, f.Corners))];
-        Radius = Corners.Max(p => p.Length());
     }
 
     // Where a ray enters and leaves the solid, in the cut's own coordinates.
@@ -220,7 +288,7 @@ internal sealed class Body
         quiet = 0;
     }
 
-    // Balanced on the culet, turned about its axis and tipped a little towards one side.
+    // Balanced on the culet or the base, turned about its axis and tipped a little towards one side.
     public void Stand(float turn, float lean, float towards)
     {
         var tip = Quaternion.CreateFromAxisAngle(new(-MathF.Sin(towards), MathF.Cos(towards), 0), lean);
@@ -286,6 +354,59 @@ internal sealed class Body
     // How much speed a unit impulse along a direction gives the point it acts on.
     private float Give(Vector3 at, Vector3 along) =>
         1 + Vector3.Dot(along, Vector3.Cross(Yield(Vector3.Cross(at, along)), at));
+
+    // The stone rests only where its weight falls well inside the corners that
+    // bear it. The narrowest side of that footing is square to one of its edges,
+    // and that is the way the stone would go over.
+    private bool Footed(int count, out Vector2 weak)
+    {
+        int bearing = 0;
+        for (int k = 0; k < count; k++)
+            if (gap[live[k]] < .25f) live[bearing++] = live[k];
+        weak = new(1, 0);
+        float margin = bearing > 1 ? float.MaxValue : 0;
+        for (int a = 0; a < bearing; a++)
+            for (int b = 0; b < bearing; b++)
+            {
+                var edge = new Vector2(arm[live[b]].Y - arm[live[a]].Y, arm[live[a]].X - arm[live[b]].X);
+                if (a == b || edge.LengthSquared() < 1e-4f) continue;
+                edge = Vector2.Normalize(edge);
+                float reach = float.MinValue;
+                for (int k = 0; k < bearing; k++)
+                    reach = MathF.Max(reach, arm[live[k]].X * edge.X + arm[live[k]].Y * edge.Y);
+                if (reach < margin) (margin, weak) = (reach, edge);
+            }
+        return margin > 3;
+    }
+
+    // A dome has no footing to measure. It rests where leaning any way at all
+    // would lift its weight, and otherwise goes the way that lowers it most.
+    private bool Cradled(out Vector2 weak)
+    {
+        weak = new(1, 0);
+        float least = Height(new(right.Z, ahead.Z, up.Z)) - .25f;
+        bool held = true;
+        for (int k = 0; k < 12; k++)
+        {
+            var (s, c) = MathF.SinCos(k * MathF.Tau / 12);
+            // Leant .3 rad that way.
+            var lean = new Vector3(-.2955f * c, -.2955f * s, .9553f);
+            float then = Height(new(Vector3.Dot(right, lean), Vector3.Dot(ahead, lean), Vector3.Dot(up, lean)));
+            if (then >= least) continue;
+            least = then;
+            weak = new(c, s);
+            held = false;
+        }
+        return held;
+    }
+
+    // How high the centre of mass stands with this direction of the stone's own turned up.
+    private float Height(Vector3 rise)
+    {
+        float low = float.MaxValue;
+        foreach (var p in Shape.Corners) low = MathF.Min(low, Vector3.Dot(p, rise));
+        return -low;
+    }
 
     // One step of 1/480 s under the given acceleration, gravity included.
     public void Advance(Vector3 weight)
@@ -379,25 +500,10 @@ internal sealed class Body
             }
         }
 
-        // The stone rests only where its weight falls well inside the corners that
-        // bear it. The narrowest side of that footing is square to one of its edges.
-        int bearing = 0;
-        for (int k = 0; k < count; k++)
-            if (gap[live[k]] < .25f) live[bearing++] = live[k];
         var weak = new Vector2(1, 0);
-        float margin = bearing > 1 ? float.MaxValue : 0;
-        for (int a = 0; a < bearing; a++)
-            for (int b = 0; b < bearing; b++)
-            {
-                var edge = new Vector2(arm[live[b]].Y - arm[live[a]].Y, arm[live[a]].X - arm[live[b]].X);
-                if (a == b || edge.LengthSquared() < 1e-4f) continue;
-                edge = Vector2.Normalize(edge);
-                float reach = float.MinValue;
-                for (int k = 0; k < bearing; k++)
-                    reach = MathF.Max(reach, arm[live[k]].X * edge.X + arm[live[k]].Y * edge.Y);
-                if (reach < margin) (margin, weak) = (reach, edge);
-            }
-        bool steady = Touching && margin > 3;
+        bool steady = Touching && (Shape.Smooth
+            ? Speed.LengthSquared() < 400 && Spin.LengthSquared() < .3f && Cradled(out weak)
+            : Footed(count, out weak));
 
         // Paper gives a little under a rolling facet, and a fingertip resists a twist.
         float whirl = Spin.Length();

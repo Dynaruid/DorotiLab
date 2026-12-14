@@ -4,12 +4,13 @@
 // The stone is a convex solid lying on the paper however it came to rest.
 // Rays are followed in book space, x and y on the page and z above it, from
 // the point of the paper under the stone's centre of mass. Lengths use the
-// cut's design units: a step cut is 112 units wide, a brilliant 128.
+// cut's design units: a step cut is 112 units wide, a brilliant 128 and a
+// cabochon 128 long. The uncut crystals are 112 and 92 from point to point.
 struct Optics {
     center: vec4f,  // capture-local point of the paper under the stone, capture side, quality
     axes: vec4f,    // screen offsets of the book's x and y unit vectors there
     rise: vec4f,    // screen offset of one unit of height
-    shape: vec4f,   // half sizes, brilliant, pixel ratio
+    shape: vec4f,   // half sizes, cut (step, brilliant, cabochon, prism, octahedron), pixel ratio
     glass: vec4f,   // index above one, dispersion, unused, drop of the far surface
     dye: vec4f,     // absorption per logical pixel, coloured stone
     light: vec4f,   // unit vector towards the lamp in book space, intensity
@@ -17,6 +18,7 @@ struct Optics {
     right: vec4f,   // the cut's own x axis in book space, and x of its culet
     ahead: vec4f,   // its y axis, and y of the culet
     up: vec4f,      // its z axis, from culet to table, and the culet's height
+    body: vec4f,    // milk scattered per logical pixel, play of colour, sheen
 }
 @group(1) @binding(0) var<uniform> g: Optics;
 
@@ -66,6 +68,29 @@ fn culet() -> vec3f { return vec3f(g.right.w, g.ahead.w, g.up.w) / unit(); }
 fn inward(v: vec3f) -> vec3f { return vec3f(dot(g.right.xyz, v), dot(g.ahead.xyz, v), dot(g.up.xyz, v)); }
 fn outward(v: vec3f) -> vec3f { return g.right.xyz*v.x + g.ahead.xyz*v.y + g.up.xyz*v.z; }
 
+// The dome of a cabochon: the upper half of an ellipsoid 32 high.
+fn dome(a: Span, o: vec3f, d: vec3f) -> Span {
+    var s = a;
+    let size = vec3f(64.0, g.shape.y/unit(), 32.0);
+    // Measured from where the ray passes the middle most closely, to keep the roots exact.
+    let shift = -dot(o, d);
+    let p = (o + d*shift)/size;
+    let v = d/size;
+    let vv = dot(v, v);
+    let pv = dot(p, v);
+    let disc = pv*pv - vv*(dot(p, p) - 1.0);
+    if (disc <= 0.0) {
+        s.tin = 1000000.0;
+        return s;
+    }
+    let root = sqrt(disc);
+    let enter = shift + (-pv - root)/vv;
+    let leave = shift + (-pv + root)/vv;
+    if (enter > s.tin) { s.tin = enter; s.nin = normalize((o + d*enter)/(size*size)); }
+    if (leave < s.tout) { s.tout = leave; s.nout = normalize((o + d*leave)/(size*size)); }
+    return s;
+}
+
 // Where a ray in book space enters and leaves the stone. The facets are cut
 // in the stone's own axes, z rising from the culet to the table.
 fn hull(start: vec3f, along: vec3f) -> Span {
@@ -73,7 +98,28 @@ fn hull(start: vec3f, along: vec3f) -> Span {
     let d = inward(along);
     var s = Span(-1000000.0, 1000000.0, vec3f(0.0, 0.0, 1.0), vec3f(0.0, 0.0, 1.0));
     s = cut(s, vec3f(0.0, 0.0, -1.0), 0.0, o, d);
-    if (g.shape.z > 0.5) {
+    if (g.shape.z > 3.5) {
+        // An octahedron stood on one point.
+        var m = vec2f(1.0, 1.0);
+        for (var k = 0; k < 4; k++) {
+            s = cut(s, vec3f(m, 1.0)*0.57735, 53.116, o, d);
+            s = cut(s, vec3f(m, -1.0)*0.57735, 0.0, o, d);
+            m = vec2f(-m.y, m.x);
+        }
+    } else if (g.shape.z > 2.5) {
+        // A quartz crystal: six sides, and at each end three large and three
+        // small faces that close it to a point.
+        var m = vec2f(1.0, 0.0);
+        for (var k = 0; k < 6; k++) {
+            let small = f32(k % 2);
+            s = cut(s, vec3f(m, 0.0), 22.5, o, d);
+            s = cut(s, vec3f(m*0.7859, 0.6184), 69.26 + 4.33*small, o, d);
+            s = cut(s, vec3f(m*0.7859, -0.6184), 4.33*(1.0 - small), o, d);
+            m = turn(m, 0.5, 0.86603);
+        }
+    } else if (g.shape.z > 1.5) {
+        s = dome(s, o, d);
+    } else if (g.shape.z > 0.5) {
         s = cut(s, vec3f(0.0, 0.0, 1.0), 55.2, o, d);
         var m = vec2f(1.0, 0.0);
         for (var k = 0; k < 8; k++) {
@@ -99,6 +145,14 @@ fn hull(start: vec3f, along: vec3f) -> Span {
     s.nin = outward(s.nin);
     s.nout = outward(s.nout);
     return s;
+}
+
+// A sphere that holds the stone: how far above the culet its middle is, and how wide it is.
+fn girth() -> vec2f {
+    if (g.shape.z > 3.5) { return vec2f(46.0, 48.0); }
+    if (g.shape.z > 2.5) { return vec2f(56.0, 58.0); }
+    if (g.shape.z > 0.5) { return vec2f(27.0, 72.0); }
+    return vec2f(27.0, g.shape.x/g.shape.y*56.0 + 20.0);
 }
 
 fn readLight(uv: vec2f, lod: f32) -> vec3f {
@@ -151,15 +205,77 @@ fn seen(pos: vec3f, t: vec3f, lod: f32, eye: vec3f, ground: vec3f) -> vec3f {
 
 fn lampLobe(t: vec3f, lamp: vec3f) -> f32 { return smoothstep(0.86, 0.985, dot(t, lamp)); }
 
+// Which way the lamp lies for something inside the stone, behind a point of its skin.
+fn sunk(lamp: vec3f, n: vec3f, ior: f32) -> vec3f {
+    let eta = 1.0/ior;
+    let c = max(dot(lamp, n), 0.0);
+    return normalize(eta*lamp + (sqrt(1.0 - eta*eta*(1.0 - c*c)) - eta*c)*n);
+}
+
+fn scatter(p: vec3f) -> vec3f {
+    var q = fract(p * vec3f(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yxz + 33.33);
+    return fract((q.xxy + q.yxx) * q.zyx);
+}
+
+// From red at zero through green and blue.
+fn spectrum(h: f32) -> vec3f {
+    return clamp(abs(fract(h + vec3f(0.0, 2.0/3.0, 1.0/3.0))*6.0 - 3.0) - 1.0, vec3f(0.0), vec3f(1.0));
+}
+
+// Opal's play of colour. Its body is grains of ordered spheres. Each grain
+// mirrors one colour, set by its spacing and the angle it is seen at, and
+// mirrors it only where its layers send the lamp towards the eye.
+fn fire(start: vec3f, dir: vec3f, run: f32, within: vec3f, haze: vec3f) -> vec3f {
+    let o = inward(start - culet());
+    let d = inward(dir);
+    let mid = normalize(inward(within) - d);
+    var sum = vec3f(0.0);
+    for (var s = 0; s < 3; s++) {
+        let deep = 3.0 + 13.0*f32(s);
+        if (deep > run) { break; }
+        // Grains are not ruled off straight: their borders wander.
+        let even = (o + d*deep) / vec3f(12.0, 12.0, 18.0);
+        let p = even + 0.3*sin(even.yzx*2.3 + vec3f(0.0, 1.9, 3.7));
+        let base = floor(p - 0.5);
+        var best = 9.0;
+        var next = 9.0;
+        var grain = base;
+        for (var k = 0; k < 8; k++) {
+            let c = base + vec3f(f32(k % 2), f32((k / 2) % 2), f32(k / 4));
+            let reach = c + 0.25 + 0.5*scatter(c) - p;
+            let apart = dot(reach, reach);
+            if (apart < best) {
+                next = best;
+                best = apart;
+                grain = c;
+            } else if (apart < next) {
+                next = apart;
+            }
+        }
+        let r = scatter(grain + 17.0);
+        // The layers of a grain lie mostly across the stone's axis.
+        let m = normalize(vec3f((scatter(grain + 41.0).xy - 0.5)*1.5, 1.0));
+        let facing = abs(dot(d, m));
+        let flash = smoothstep(0.72, 0.99, abs(dot(mid, m)));
+        let lit = flash*flash + 0.07*smoothstep(0.45, 0.95, facing);
+        // Wide spacing sends back red, and a slanting view shifts every grain towards blue.
+        let wave = (0.76 + 0.34*r.x*r.x) * facing;
+        let colour = spectrum(clamp((1.08 - wave)/0.44, 0.0, 1.0) * 0.76);
+        let seam = smoothstep(0.0, 0.3, sqrt(next) - sqrt(best));
+        sum += colour * lit * seam * exp(-haze*deep) * (0.55 + 0.45*r.y);
+    }
+    return sum;
+}
+
 // Follows one ray through the stone. With camera set it returns what the eye
 // sees; otherwise how much lamp light the ray carries back to the paper.
 // Alpha is the chord through the solid, zero when the ray misses.
 fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec3f, lamp: vec3f) -> vec4f {
-    let round = g.shape.z > 0.5;
-    let off = o - (culet() + g.up.xyz*27.0);
+    let ball = girth();
+    let off = o - (culet() + g.up.xyz*ball.x);
     let along = dot(off, d);
-    let bound = select(g.shape.x/g.shape.y*56.0 + 20.0, 72.0, round);
-    if (dot(off, off) - along*along > bound*bound) { return vec4f(0.0); }
+    if (dot(off, off) - along*along > ball.y*ball.y) { return vec4f(0.0); }
     let first = hull(o, d);
     if (first.tin >= first.tout || first.tout <= 0.0) { return vec4f(0.0); }
     let chord = first.tout - first.tin;
@@ -180,11 +296,24 @@ fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec
     var dir = refract(d, first.nin, 1.0/ior);
     var through = vec3f(1.0 - mirror);
     let sigma = g.dye.xyz * unit();
+    // A cloudy body scatters blue the most: it glows bluish and lets a warmer light through.
+    let haze = vec3f(0.62, 0.86, 1.30) * (g.body.x * unit());
+    let within = sunk(lamp, first.nin, ior);
+    var glow = vec3f(0.3);
+    if (camera) { glow = vec3f(0.80, 0.90, 1.0) * g.light.w * (0.18 + 0.56*pow(0.5 + 0.5*dot(first.nin, lamp), 1.5)); }
     for (var i = 0; i < bounces; i++) {
         let wall = hull(pos, dir);
         let run = max(wall.tout, 0.0);
+        if (camera && i == 0) {
+            if (g.body.y > 0.0) { color += through * g.body.y * 4.0 * g.light.w * fire(pos, dir, run, within, haze); }
+            // Moonstone's layers lie across its axis and send back a broad blue glow.
+            let layers = abs(dot(normalize(within - dir), g.up.xyz));
+            color += through * g.body.z * g.light.w * vec3f(0.36, 0.63, 1.0) * 2.4 * pow(layers, 30.0) * (1.0 - exp(-run/20.0));
+        }
+        let clear = exp(-haze*run);
+        color += through * (1.0 - clear) * glow;
         pos += dir*run;
-        through *= exp(-sigma*run);
+        through *= clear * exp(-sigma*run);
         let c = dot(dir, wall.nout);
         let k = 1.0 - ior*ior*(1.0 - c*c);
         if (k > 0.0) {
@@ -194,7 +323,7 @@ fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec
             let blue = bend(dir, wall.nout, c, ior + split);
             var leaving: vec3f;
             if (camera) {
-                let lod = min(2.0, f32(i)*0.9);
+                let lod = max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run));
                 leaving = vec3f(seen(pos, red, lod, eye, ground).r, seen(pos, green, lod, eye, ground).g,
                     seen(pos, blue, lod, eye, ground).b);
             } else {
@@ -207,7 +336,10 @@ fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec
         if (max(through.x, max(through.y, through.z)) < 0.02) { break; }
     }
     // Light still caught inside leaves somewhere farther on, well mixed by then.
-    if (camera) { color += through * exp(-sigma*40.0) * seen(pos, dir, 3.0, eye, ground) * 0.7; }
+    if (camera) {
+        let clear = exp(-haze*40.0);
+        color += through * ((1.0 - clear)*glow + clear * exp(-sigma*40.0) * seen(pos, dir, 3.0, eye, ground) * 0.7);
+    }
     return vec4f(color, chord);
 }
 
