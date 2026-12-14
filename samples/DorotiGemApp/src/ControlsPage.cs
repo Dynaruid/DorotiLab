@@ -8,9 +8,8 @@ namespace DorotiGemApp;
 
 internal static class Tone
 {
-    // Gilt on the desk, iron gall and red ink on the paper.
-    public const uint Gilt = 0xffecd9b0, Ink = 0xff34231c, Red = 0xff893821,
-        Quiet = 0xff604938, Faint = 0xff968571, Hair = 0x55745032;
+    public const uint Oak = 0xffcea16e, DeskInk = 0xff21150e;
+    public const uint Ink = 0xff34231c, Red = 0xff893821, Quiet = 0xff604938, Faint = 0xff968571, Hair = 0x55745032;
     public static Doroti.Framework.Painting.TextStyle Caps(uint color, double size = 10.5) =>
         Type.Face(size, color, bold: true, spacing: size * .24, height: 1.3);
 }

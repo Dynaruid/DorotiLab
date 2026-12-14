@@ -186,16 +186,19 @@ internal sealed class GemScreen : StatefulWidget
                     hint: reading ? "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets."
                         : "Stone preview. Escape returns to the book.",
                     child: new IgnorePointer(ignoring: !reading, child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true))));
-                layers.Add(new Positioned(top: 19,left: 28,child: new IgnorePointer(child:
-                    new Text("L A P I D A R Y",style: Tone.Caps(0xd0ecd9b0,11.5)))));
+                bool compact = v.Width < 28 * MediaQuery.textScalerOf(context).scale(11.5);
+                string action = open ? (compact ? "CLOSE" : "C L O S E") : (compact ? "CONTROLS" : "C O N T R O L S");
+                var label = Tone.Caps(Tone.DeskInk,11.5);
+                layers.Add(new Positioned(top: 15,left: compact ? 14 : 28,child: new IgnorePointer(child:
+                    new Text(compact ? "LAPIDARY" : "L A P I D A R Y",style: label))));
                 if (reading && !stone.Turned)
                     layers.Add(new Positioned(left: 0,right: 0,bottom: 18,child: new IgnorePointer(child:
                         new Text(stone.Moved ? "Turn the page" : "Drag the stone",textAlign: TextAlign.center,
-                            style: Type.Face(15.5,0xb8ecd9b0,italic:true,spacing:.3)))));
-                layers.Add(new Positioned(top: 4,right: 14,child: new TextButton(focusNode: controls,
+                            style: Type.Face(15.5,Tone.DeskInk,italic:true,bold:true,spacing:.3)))));
+                layers.Add(new Positioned(top: 4,right: compact ? 4 : 14,child: new TextButton(focusNode: controls,
                     onPressed: () => SetControls(!stone.Controls), style: TextButton.styleFrom(minimumSize:new Size(96,44),
-                        foregroundColor:new Color(Tone.Gilt)),
-                    child: new Text(open ? "C L O S E" : "C O N T R O L S",style: Tone.Caps(Tone.Gilt,11.5)))));
+                        foregroundColor:new Color(Tone.DeskInk)),
+                    child: new Text(action,style: label))));
                 return new Focus(skipTraversal: true,canRequestFocus: false,onKeyEvent: Keys,
                     child: new Stack(fit: StackFit.expand,children: layers));
             }));

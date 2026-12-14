@@ -107,6 +107,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         var textScale = MediaQuery.textScalerOf(context).scale(17.5)/17.5;
         var children = new List<Widget>
         {
+            Tabletop.Wood(v),
             new RepaintBoundary(child: new CustomPaint(painter: new Desk(v, stone.Beam, curved), isComplex: true))
         };
         double w = v.Wide ? v.Leaf : v.W, h = v.Wide ? v.H : v.Leaf;
@@ -205,15 +206,16 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
             }
             // The leaf bends with the arch it lifts from and settles into.
             var curl = Leafing.Bend(v, side, t, stone.Beam);
+            double lift = Sin(PI * t);
             children.Add(new IgnorePointer(child: new CustomPaint(painter:
                 new LeafShadow(v, stone.Beam, curl.Reach, curl.Height))));
             children.Add(new Positioned(left: 0, top: 0, width: 2 * w + Leafing.Gap, height: h,
                 child: new IgnorePointer(child: new ExcludeSemantics(child: new Bend(curl, new Stack(children:
                 [
                     new Positioned(left: 0, top: 0, width: w, height: h, child:
-                        Paper(Index(side, spread), side, w, h, 0, false, textScale, true)),
+                        Paper(Index(side, spread), side, w, h, lift, false, textScale, true)),
                     new Positioned(left: w + Leafing.Gap, top: 0, width: w, height: h, child:
-                        Paper(Index(-side, spread + side), -side, w, h, 0, false, textScale, true))
+                        Paper(Index(-side, spread + side), -side, w, h, lift, false, textScale, true))
                 ]))))));
         }
         return new Stack(fit: StackFit.expand, children: children);
@@ -263,7 +265,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         double top = small ? 14 : h * .072;
         var children = new List<Widget>
         {
-            new CustomPaint(painter: new Sheet(stone.View.Wide, side, lift, top, small, stone.Beam, stone.View.Gutter, plain))
+            new CustomPaint(painter: new Sheet(stone.View, side, lift, top, small, stone.Beam, plain))
         };
         if (!small)
         {

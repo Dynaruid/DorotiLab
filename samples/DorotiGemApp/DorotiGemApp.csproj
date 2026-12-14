@@ -10,6 +10,7 @@
     <ProjectReference Include="../../Doroti/src/Doroti.Hosting/Doroti.Hosting.csproj" />
     <ProjectReference Include="../../packages/Doroti.Material/Doroti.Material.csproj" />
     <EmbeddedResource Include="assets/fonts/SourceSerif4-*.ttf" LogicalName="Gem.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="assets/oak.jpg" LogicalName="Gem.oak.jpg" />
     <DorotiLicense Include="assets/fonts/LICENSE.txt" />
     <DorotiGpuEffect Include="assets/shaders/gem.wgsl" Definition="assets/shaders/gem.effect.json" />
     <DorotiGpuEffect Include="assets/shaders/book.wgsl" Definition="assets/shaders/book.effect.json" />

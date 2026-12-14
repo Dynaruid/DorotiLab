@@ -2,7 +2,6 @@ using Doroti.Framework.Rendering;
 using Doroti.Framework.Widgets;
 using Doroti.Ui;
 using Path = Doroti.Ui.Path;
-using Image = Doroti.Ui.Image;
 using static System.Math;
 
 namespace DorotiGemApp;
@@ -51,62 +50,28 @@ internal abstract class Illustration : CustomPainter
     public override bool shouldRepaint(CustomPainter oldDelegate) => true;
 }
 
-// Everything that stays put between page turns: the desk, the lamp's pool of
-// light, the solid of the book and the shadow it casts.
-internal sealed class Desk(BookView view, Offset beam, bool curved, Image? baked = null) : Illustration
+// The window light on the wood, the book block and its cast shadow.
+internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustration
 {
-    public override void paint(Canvas c, Size size)
-    {
-        if (baked == null) Draw(c, size, view, beam, curved);
-        else c.drawImageRect(baked, Rect.fromLTWH(0, 0, baked.width, baked.height),
-            Rect.fromLTWH(0, 0, size.width, size.height), new Paint { filterQuality = FilterQuality.low });
-    }
-
     public override bool shouldRepaint(CustomPainter oldDelegate) =>
         oldDelegate is not Desk old || old.Key != Key;
 
-    private (BookView, Offset, bool, Image?) Key => (view, beam, curved, baked);
+    private (BookView, Offset, bool) Key => (view, beam, curved);
 
-    public static void Draw(Canvas c, Size size, BookView v, Offset beam, bool curved)
+    public override void paint(Canvas c, Size size)
     {
-        double w = size.width, h = size.height, span = Max(w, h), floor = -BookView.Thick;
-        var screen = Rect.fromLTWH(0, 0, w, h);
-        var middle = v.Project(new Offset(v.W / 2, v.H / 2));
+        var v = view;
+        const double floor = -BookView.Thick;
         c.save();
-        c.clipRect(screen);
-        c.drawRect(screen, Ink(0xff21160f));
-
-        // Quarter-sawn walnut: long straight figure running left to right.
-        double x0 = -1.3 * span, x1 = v.W + 1.3 * span, y0 = -1.1 * span, y1 = v.H + 1.1 * span;
-        for (int i = 0; i < 30; i++)
-        {
-            double y = y0 + (y1 - y0) * Noise(i * 5 + 3), breadth = 12 + 54 * Noise(i * 9 + 1);
-            bool pale = i % 3 == 0;
-            c.drawPath(Outline(v.Project(x0, y, floor), v.Project(x1, y, floor),
-                v.Project(x1, y + breadth, floor), v.Project(x0, y + breadth, floor)),
-                Soft(pale ? 0x0ea8754au : 0x2c090403u, 4 + breadth * .14));
-        }
+        c.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
         c.save();
         c.transform(v.Level(floor).storage);
-        for (int i = 0; i < 300; i++)
-        {
-            double y = y0 + (y1 - y0) * ((i + Noise(i * 3)) / 300);
-            double sway = 5 * Sin(y * .013) + 2.2 * Sin(y * .071 + 1);
-            double a = x0 + Noise(7 * i) * span * .9, length = span * (.5 + 2.4 * Noise(11 * i + 5));
-            var grain = new Path();
-            grain.moveTo(a, y);
-            grain.cubicTo(a + .3 * length, y + sway, a + .62 * length, y - sway * .8, a + length, y + sway * .3);
-            bool pale = i % 4 == 1;
-            c.drawPath(grain, Ink(pale ? 0x1cd9a878u : 0x42070302u, .35 + 1.25 * Noise(i)));
-        }
+        var mid = v.Table.center;
+        double span = Max(size.width, size.height);
+        c.drawRect(v.Table, new Paint { shader = Gradient.linear(mid - beam * (.45 * span), mid + beam * (.66 * span),
+            [new(0x50fff7e9), new(0x24fffaf4), new(0x16253550)], [0, .45, 1]) });
+        Tabletop.Daylight(c, v, beam, v.Table, Offset.zero, paper: false);
         c.restore();
-
-        // The lamp stands off to one side, so the far corners fall away.
-        var lamp = middle - beam * (.34 * span);
-        c.drawRect(screen, new Paint { shader = Gradient.radial(lamp, span * .78,
-            [new(0x52ffd9a6), new(0x26f2bd85), new(0x00f2bd85)], [0, .42, 1]) });
-        c.drawRect(screen, new Paint { shader = Gradient.radial(middle - beam * (.08 * span), span * .86,
-            [new(0x00000000), new(0x30000000), new(0xb4050302)], [.34, .66, 1]) });
 
         // The boards, and the shadow they and the leaves throw across the desk.
         double o = BookView.Overhang, reach = BookView.Fan + o;
@@ -118,9 +83,9 @@ internal sealed class Desk(BookView view, Offset beam, bool curved, Image? baked
             return Outline(v.Project(left - grow + t.dx, far - grow + t.dy, floor), v.Project(right + grow + t.dx, far - grow + t.dy, floor),
                 v.Project(right + grow + t.dx, near + grow + t.dy, floor), v.Project(left - grow + t.dx, near + grow + t.dy, floor));
         }
-        c.drawPath(Cast(16, BookView.Thick * 1.25), Soft(0x66000000, 30));
-        c.drawPath(Cast(1, BookView.Thick * .9), Soft(0x92000000, 11));
-        c.drawPath(Cast(1, 5), Soft(0xc0000000, 3));
+        c.drawPath(Cast(16, BookView.Thick * 1.25), Soft(0x44202c3a, 27));
+        c.drawPath(Cast(1, BookView.Thick * .9), Soft(0x69202a37, 9));
+        c.drawPath(Cast(1, 5), Soft(0x9617120e, 3));
 
         double board = floor + BookView.Board;
         c.drawPath(Outline(v.Project(left, near, board), v.Project(right, near, board),
@@ -263,24 +228,26 @@ internal sealed class LeafClip(int side, bool wide, double gutter) : CustomClipp
 
 // The face of one leaf: ivory stock, the lamp's gradient, the shade gathering
 // towards the fold, and the printer's rule under the running head.
-internal sealed class Sheet(bool wide, int side, double lift, double top, bool small, Offset beam, double gutter, bool plain) : Illustration
+internal sealed class Sheet(BookView view, int side, double lift, double top, bool small, Offset beam, bool plain) : Illustration
 {
     public override bool shouldRepaint(CustomPainter oldDelegate) =>
         oldDelegate is not Sheet old || old.Key != Key;
 
-    private (bool, int, double, double, bool, Offset, double, bool) Key => (wide, side, lift, top, small, beam, gutter, plain);
+    private (BookView, int, double, double, bool, Offset, bool) Key => (view, side, lift, top, small, beam, plain);
 
     // Shade at the lip of the fold, as an alpha of dark ink.
     public static uint Dusk(double toward) => (uint)Clamp(34 - 20 * toward, 10, 60);
 
     public override void paint(Canvas c, Size size)
     {
+        bool wide = view.Wide;
         double w = size.width, h = size.height, run = wide ? w : h;
         var page = Rect.fromLTWH(0, 0, w, h);
         Offset far = wide ? new(w, 0) : new(0, h);
         Offset spine = side > 0 ? Offset.zero : far, edge = side > 0 ? far : Offset.zero;
-        double toward = side * (wide ? beam.dx : beam.dy), rim = gutter / run;
+        double toward = side * (wide ? beam.dx : beam.dy), rim = view.Gutter / run;
         c.drawRect(page, Ink(Stock));
+        Tabletop.Daylight(c, view, beam, page, side > 0 ? far : Offset.zero, paper: true, lift);
         // Laid over the arch by the shader, a page takes its shading there.
         if (!plain) Shading(c, page, spine, edge, toward, rim, w, h);
         if (small) return;

@@ -13,11 +13,11 @@ public static class App
         () => new MaterialApp(title: "Lapidary", debugShowCheckedModeBanner: false,
             scrollBehavior: new ScrollBehavior().copyWith(scrollbars: false,
                 dragDevices: [PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.stylus, PointerDeviceKind.trackpad]),
-            theme: ThemeData.CreateDark().copyWith(scaffoldBackgroundColor: new Color(0xff17100c)),
+            theme: ThemeData.CreateLight().copyWith(scaffoldBackgroundColor: new Color(Tone.Oak)),
             home: new Scaffold(body: new GemScreen())), LoadFonts);
 
     public static DorotiViewConfiguration ViewConfiguration { get; } = new(
-        "Lapidary", new Size(1080, 760), new Color(0xff17100c), new Color(0xff17100c),
+        "Lapidary", new Size(1080, 760), new Color(Tone.Oak), new Color(Tone.Oak),
         terminateAfterLastWindowClosed: true);
 
     private static async Task LoadFonts()

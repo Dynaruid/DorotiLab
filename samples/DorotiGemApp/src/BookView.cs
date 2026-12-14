@@ -20,6 +20,7 @@ internal sealed class BookView
     public readonly double Width, Height, W, H;
     public readonly bool Wide;
     public readonly Matrix4 Camera;
+    public readonly Rect Table;
     // Where the reader's eye is, in book coordinates.
     public readonly (double X, double Y, double Z) Eye;
     private readonly Matrix4 inverse;
@@ -78,6 +79,13 @@ internal sealed class BookView
         inverse = Matrix4.inverted(plane);
         double n = Sqrt(EyeX * EyeX + EyeY * EyeY + 1), reach = Distance * Max(W, H) / n;
         Eye = (W / 2 + EyeX * reach, H / 2 + EyeY * reach, reach);
+
+        // Continue the four view rays from the paper to the tabletop.
+        var eye = new Offset(Eye.X, Eye.Y);
+        Offset DeskPoint(double x, double y) => eye.LerpTo(Paper(new(x, y)), 1 + Thick / Eye.Z);
+        Offset[] corners = [DeskPoint(0, 0), DeskPoint(width, 0), DeskPoint(width, height), DeskPoint(0, height)];
+        Table = Rect.fromLTRB(corners.Min(p => p.dx), corners.Min(p => p.dy),
+            corners.Max(p => p.dx), corners.Max(p => p.dy)).inflate(2);
     }
 
     // Grows with distance from the eye.
