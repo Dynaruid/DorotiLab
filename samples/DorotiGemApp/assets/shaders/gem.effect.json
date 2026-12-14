@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "assetId": "Gem",
+  "entryPoint": "fs_main",
+  "requiredBackends": ["vulkan-fragment", "webgpu-fragment", "webgl2-fragment", "metal-fragment"],
+  "inputFilter": "linear",
+  "inputMipLevels": 4
+}

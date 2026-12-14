@@ -31,7 +31,14 @@ Errors are returned with a nonzero exit status and `DOROTIWGSL001`; Naga parse a
 validation errors include source positions. Definition/ABI errors currently do
 not have individual diagnostic codes or source spans.
 
-Definition schema 1 has `assetId`, `entryPoint` and `requiredBackends`. The current
+Definition schema 1 has `assetId`, `entryPoint` and `requiredBackends`.
+Two optional fields describe the input texture. `inputFilter` accepts `"nearest"`
+(the default) or `"linear"`. `inputMipLevels` accepts integers from 1 (the default,
+base level only) through 12, including level zero. The runtime caps the chain at
+the available levels for the capture dimensions. For example, use
+`"inputFilter": "linear", "inputMipLevels": 4` for linear filtering with levels 0–3.
+
+The current
 ABI requires a fragment function with one `@location(0) vec2<f32>` UV parameter
 and `@location(0) vec4<f32>` output. Engine bindings are sampled texture 0/0,
 sampler 0/1 and optional 32-byte frame uniform 0/2. User uniforms use 1/0.

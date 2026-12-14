@@ -1,0 +1,198 @@
+using Doroti.Framework.Gestures;
+using Doroti.Framework.Painting;
+using Doroti.Framework.Rendering;
+using Doroti.Framework.Scheduler;
+using Doroti.Framework.Services;
+using Doroti.Framework.Widgets;
+using Doroti.Material;
+using Doroti.Runtime;
+using Doroti.Ui;
+using KeyCode = Doroti.Framework.Services.LogicalKeyboardKey;
+
+namespace DorotiGemApp;
+
+internal sealed class GemScreen : StatefulWidget
+{
+    public override IState createState() => new Screen();
+
+    private sealed class Screen : State<GemScreen>, WidgetsBindingObserver
+    {
+        private readonly FocusNode scene = new(debugLabel: "Stone"), controls = new(debugLabel: "Controls"),
+            first = new(debugLabel: "Stone selection"), editor = new(debugLabel: "Margin note");
+        private readonly TextEditingController note = new("turn slowly");
+        private Stone stone = null!;
+        private GraphicsFeatureSupport? features;
+        private bool open, expanded, active = true;
+        private int attempts;
+        private Widget? book;
+        private (BookView, int, int, double, double, bool, double) painted;
+
+        public override void initState()
+        {
+            base.initState();
+            stone = new Stone(Refresh);
+            WidgetsBinding.instance.addObserver(this);
+            Probe();
+        }
+
+        private void Refresh() { if (mounted) setState(() => { }); }
+
+        private void Probe() => SchedulerBinding.instance.addPostFrameCallback(_ =>
+        {
+            if (!mounted || !active) return;
+            var host = View.of(context).GetCapabilityOrDefault<ISceneHostCapability>(DorotiCapabilityIds.GraphicsScene);
+            setState(() => features = host?.Features);
+            if (features?.Wgsl != true && ++attempts < 6) Probe();
+        });
+
+        public override void didChangeAppLifecycleState(AppLifecycleState state)
+        {
+            active = state == AppLifecycleState.resumed;
+            if (active)
+            {
+                attempts = 0;
+                Probe();
+                SchedulerBinding.instance.scheduleFrame();
+            }
+            else
+            {
+                stone.Cancel();
+                if (editor.hasFocus) editor.unfocus();
+                Refresh();
+            }
+        }
+
+        private void Show()
+        {
+            stone.Cancel();
+            stone.Reveal();
+            setState(() => open = true);
+            SchedulerBinding.instance.addPostFrameCallback(_ => { if (mounted && open) first.requestFocus(); });
+        }
+
+        private void Close()
+        {
+            setState(() => open = false);
+            controls.requestFocus();
+        }
+
+        private KeyEventResult Keys(FocusNode node, KeyEvent e)
+        {
+            var k = e.logicalKey;
+            if (open && k == KeyCode.escape)
+            {
+                if (e is KeyDownEvent) Close();
+                return KeyEventResult.handled;
+            }
+            if (open || !(scene.hasPrimaryFocus || controls.hasPrimaryFocus) || e is KeyUpEvent) return KeyEventResult.ignored;
+            double step = HardwareKeyboard.instance.isShiftPressed ? 32 : 8;
+            if (k == KeyCode.arrowLeft) stone.Nudge(new(-step,0),0);
+            else if (k == KeyCode.arrowRight) stone.Nudge(new(step,0),0);
+            else if (k == KeyCode.arrowUp) stone.Nudge(new(0,-step),0);
+            else if (k == KeyCode.arrowDown) stone.Nudge(new(0,step),0);
+            else if (k == KeyCode.bracketLeft) stone.Nudge(Offset.zero,-Stone.StepAngle);
+            else if (k == KeyCode.bracketRight) stone.Nudge(Offset.zero,Stone.StepAngle);
+            else if (k == KeyCode.pageDown) stone.Page(1);
+            else if (k == KeyCode.pageUp) stone.Page(-1);
+            else if (k == KeyCode.home) stone.Reset();
+            else return KeyEventResult.ignored;
+            Refresh();
+            return KeyEventResult.handled;
+        }
+
+        private Widget Surface(Widget child, bool gem) => new Listener(
+            behavior: gem ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
+            onPointerDown: e =>
+            {
+                if (!active || open || !stone.Begin(e.pointer,e.kind,e.localPosition,e.timeStamp,gem)) return;
+                scene.requestFocus();
+                Refresh();
+            },
+            onPointerMove: e =>
+            {
+                if (e.pointer != stone.Pointer) return;
+                stone.Move(e.pointer,e.localPosition,e.timeStamp);
+                Refresh();
+            },
+            onPointerUp: e =>
+            {
+                if (e.pointer != stone.Pointer) return;
+                stone.Release(e.pointer,e.localPosition,e.timeStamp);
+                Refresh();
+            },
+            onPointerCancel: e =>
+            {
+                if (e.pointer != stone.Pointer) return;
+                stone.Cancel();
+                Refresh();
+            },
+            onPointerSignal: e =>
+            {
+                if (!gem || e is not Doroti.Framework.Gestures.PointerScrollEvent scroll || scroll.scrollDelta.dy == 0) return;
+                stone.Nudge(Offset.zero, Math.Sign(scroll.scrollDelta.dy)*Stone.StepAngle);
+                Refresh();
+            }, child: child);
+
+        public override Widget build(BuildContext context)
+        {
+            double dpr = MediaQuery.devicePixelRatioOf(context);
+            bool reduced = MediaQuery.disableAnimationsOf(context);
+            return new SafeArea(child: new LayoutBuilder(builder: (_, box) =>
+            {
+                stone.Configure(Math.Max(1,box.maxWidth), Math.Max(1,box.maxHeight), reduced);
+                var v = stone.View;
+                bool gpu = features?.Wgsl == true;
+                // Bending the pages needs two textures the size of the book.
+                double cost = v.Width*v.Height*dpr*dpr*4*2.6;
+                bool curved = gpu && (features!.EffectBudgetBytes <= 0 || cost < features.EffectBudgetBytes*.8);
+                var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr);
+                if (book == null || key != painted)
+                {
+                    // The pages keep their picture while only the stone moves.
+                    book = new RepaintBoundary(child: new Book(stone,note,editor,curved,dpr));
+                    painted = key;
+                }
+                List<Widget> layers =
+                [
+                    new Focus(focusNode: scene, autofocus: true, canRequestFocus: !open,
+                        descendantsAreFocusable: !open, child: new AbsorbPointer(absorbing: stone.Pointer != null, child: Surface(book,false)))
+                ];
+                if (gpu) layers.Add(GemLayer.Effect(stone,dpr));
+                layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Cut} cut on {stone.Location}",
+                    hint: "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets.",
+                    child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true)));
+                layers.Add(new Positioned(top: 19,left: 28,child: new IgnorePointer(child:
+                    new Text("L A P I D A R Y",style: Tone.Caps(0xd0ecd9b0,11.5)))));
+                if (!open && !stone.Turned)
+                    layers.Add(new Positioned(left: 0,right: 0,bottom: 18,child: new IgnorePointer(child:
+                        new Text(stone.Moved ? "Turn the page" : "Drag the stone",textAlign: TextAlign.center,
+                            style: Type.Face(15.5,0xb8ecd9b0,italic:true,spacing:.3)))));
+                if (open)
+                {
+                    layers.Add(Positioned.CreateFill(child: new GestureDetector(behavior: HitTestBehavior.opaque,onTap: Close)));
+                    var panel = new Panel(stone,features,first,expanded,() => setState(() => expanded = !expanded), Refresh);
+                    layers.Add(v.Wide ? new Positioned(right: 0,top: 0,bottom: 0,width: v.Panel,child: panel)
+                        : new Positioned(left: 0,right: 0,bottom: 0,height: v.Panel,child: panel));
+                }
+                layers.Add(new Positioned(top: 4,right: 14,child: new TextButton(focusNode: controls,
+                    onPressed: open ? Close : Show, style: TextButton.styleFrom(minimumSize:new Size(96,44),
+                        foregroundColor:new Color(Tone.Gilt)),
+                    child: new Text(open ? "C L O S E" : "C O N T R O L S",style: Tone.Caps(Tone.Gilt,11.5)))));
+                return new Focus(skipTraversal: true,canRequestFocus: false,onKeyEvent: Keys,
+                    child: new Stack(fit: StackFit.expand,children: layers));
+            }));
+        }
+
+        public override void dispose()
+        {
+            WidgetsBinding.instance.removeObserver(this);
+            stone.Dispose();
+            note.dispose();
+            editor.dispose();
+            scene.dispose();
+            controls.dispose();
+            first.dispose();
+            base.dispose();
+        }
+    }
+}

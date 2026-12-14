@@ -251,12 +251,6 @@ public sealed partial class SkiaSceneRenderer
                 ?? throw new PlatformNotSupportedException(
                     $"GPU effect '{gpu.Program.AssetId}' is unsupported by this host."
                 );
-            using var backdropInput = gpu.IsBackdrop
-                ? target.Surface?.Snapshot()
-                    ?? throw new NotSupportedException(
-                        "A GPU backdrop requires the current owned Skia layer."
-                    )
-                : null;
             target.Save();
             try
             {
@@ -289,6 +283,22 @@ public sealed partial class SkiaSceneRenderer
                         > backend.AvailableCaptureBytes)
                         throw new NotSupportedException("Effect exceeds this backend's remaining allocation budget.");
                 }
+                // Snapshot only the visible portion. The shader still sees the full
+                // requested extent, with transparent padding beyond the surface.
+                var subset = new SKRectI(
+                    (int)Math.Clamp(left, 0, width),
+                    (int)Math.Clamp(top, 0, height),
+                    (int)Math.Clamp(left + captureWidth, 0, width),
+                    (int)Math.Clamp(top + captureHeight, 0, height)
+                );
+                if (gpu.IsBackdrop && subset.IsEmpty)
+                    return;
+                using var backdropInput = gpu.IsBackdrop
+                    ? target.Surface?.Snapshot(subset)
+                        ?? throw new NotSupportedException(
+                            "A GPU backdrop requires the current owned Skia layer."
+                        )
+                    : null;
                 var captureMatrix = SKMatrix.Concat(
                     SKMatrix.CreateTranslation(-left, -top),
                     matrix
@@ -309,8 +319,8 @@ public sealed partial class SkiaSceneRenderer
                         if (backdropInput is not null)
                             input.DrawImage(
                                 backdropInput,
-                                -left,
-                                -top,
+                                subset.Left - left,
+                                subset.Top - top,
                                 new SKSamplingOptions(SKFilterMode.Nearest)
                             );
                         else

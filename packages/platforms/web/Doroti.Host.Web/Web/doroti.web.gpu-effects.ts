@@ -171,9 +171,12 @@ function pipeline(gl: WebGL2RenderingContext, key: string, vertex: string, fragm
         for (let element = 0; element < uniform.size; element++) {
           const memberPath = uniform.size > 1 ? path.replace(/\[0\](?!.*\[0\])/, `[${element}]`) : path;
           const name = 'p_' + memberPath.replace(/\[(\d+)\]/g, '_$1').replace(/\./g, '_');
+          const plain = 'p_' + memberPath.replace(/(\d)_(?=\.|\[|$)/g, '$1').replace(/\[(\d+)\]/g, '_$1').replace(/\./g, '_');
           for (let column = 0; column < shape.columns; column++) for (let row = 0; row < shape.rows; row++) {
             const fieldName = name + (shape.columns > 1 ? `_${column}_${row}` : shape.rows > 1 ? `_${row}` : '');
-            const field = mapping.fields.find(field => field.name === fieldName);
+            // The GLSL writer appends an underscore to a member name that ends in a digit.
+            const field = mapping.fields.find(field => field.name === fieldName)
+              ?? mapping.fields.find(field => field.name === plain + fieldName.slice(name.length));
             if (!field) throw new Error(`WGSL field mapping unavailable for ${uniform.name}: ${fieldName}`);
             const destination = offsets[member] + element * arrays[member] + (shape.columns > 1 ? column * matrices[member] : 0) + row * 4;
             if (field.offset + 4 > mapping.size || destination + 4 > size) throw new Error("Invalid reflected uniform byte range.");

@@ -9,9 +9,16 @@ namespace Doroti.Host.Web;
 
 public static partial class DorotiWebWorkerSurface
 {
+    internal const long EffectBudget = 64L * 1024 * 1024;
+
     private sealed class BrowserGpuEffectBackend : ISkiaGpuEffectBackend
     {
-        public long AvailableCaptureBytes => (long)BrowserEffectAvailableBytes();
+        // SceneFeatures may run on the managed UI worker, where the raster
+        // worker's JS module is not imported. Query live usage only during paint.
+        public long AvailableCaptureBytes => ReferenceEquals(SkiaGpuEffectScope.Current, this)
+            ? (long)BrowserEffectAvailableBytes()
+            : EffectBudget;
+
         public void Draw(SKCanvas destination, int width, int height, Action<SKCanvas> capture,
             GpuEffectProgram program, GpuEffectParameters parameters, float logicalWidth = 0, float logicalHeight = 0)
         {

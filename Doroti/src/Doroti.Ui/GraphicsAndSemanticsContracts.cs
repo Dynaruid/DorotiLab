@@ -1463,7 +1463,12 @@ public class Canvas
         _commands.Add(new("transform", Array.AsReadOnly(matrix4.ToArray())));
 
     public void clipRect(Rect rect, Clip clipBehavior = Clip.antiAlias) =>
-        _commands.Add(new("clipRect", [rect.left, rect.top, rect.right, rect.bottom]));
+        _commands.Add(
+            new(
+                "clipRect",
+                [rect.left, rect.top, rect.right, rect.bottom, clipBehavior == Clip.hardEdge ? 0 : 1]
+            )
+        );
 
     public void clipRect(Rect rect, ClipOp clipOp, bool doAntiAlias = true) =>
         _commands.Add(

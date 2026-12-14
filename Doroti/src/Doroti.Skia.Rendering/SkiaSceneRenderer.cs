@@ -2095,17 +2095,23 @@ public sealed partial class SkiaSceneRenderer
                     Concat(canvas, command.Arguments);
                     break;
                 case "clipRect":
+                {
+                    // Arguments: the rect, then either [antialias] or [clip op, antialias].
+                    var arguments = command.Arguments;
+                    bool difference = arguments.Count >= 6 && (int)arguments[4] == (int)ClipOp.difference;
+                    bool antiAlias = arguments.Count < 5 || arguments[arguments.Count - 1] != 0;
                     canvas.ClipRect(
                         new(
-                            (float)command.Arguments[0],
-                            (float)command.Arguments[1],
-                            (float)command.Arguments[2],
-                            (float)command.Arguments[3]
+                            (float)arguments[0],
+                            (float)arguments[1],
+                            (float)arguments[2],
+                            (float)arguments[3]
                         ),
-                        SKClipOperation.Intersect,
-                        true
+                        difference ? SKClipOperation.Difference : SKClipOperation.Intersect,
+                        antiAlias
                     );
                     break;
+                }
                 case "clipRRect" when command.HostPayload is CanvasClipRRectPayload clip:
                     using (var path = ToPath(clip.RRect))
                     {

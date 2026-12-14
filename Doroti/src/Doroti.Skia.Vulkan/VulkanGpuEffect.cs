@@ -52,13 +52,6 @@ internal sealed unsafe class VulkanGpuEffect(
 
     private void AddLive(long size) => PeakBytes = Math.Max(PeakBytes, Interlocked.Add(ref _liveBytes, size));
 
-    private void Charge(Resources resources, ulong size)
-    {
-        ChargeFrame((long)size);
-        resources.Bytes += (long)size;
-        AddLive((long)size);
-    }
-
     // Allocating two or three full-size targets for every effect of every frame cost more CPU
     // time than the passes themselves. A frame's targets return here once its GPU work has
     // completed and the next frame of the same size takes them back. Nothing enters the owner
@@ -68,6 +61,12 @@ internal sealed unsafe class VulkanGpuEffect(
     private const int PoolTimerMilliseconds = 250;
     private readonly object _poolGate = new();
     private readonly List<Texture> _pool = [];
+    private sealed record UniformBuffer(Silk.NET.Vulkan.Buffer Buffer, DeviceMemory Memory, int Size, long Bytes)
+    {
+        public long ReturnedAt;
+    }
+
+    private readonly List<UniformBuffer> _uniforms = [];
     private long _pooledBytes;
     private Timer? _poolTimer;
     private bool _poolTimerArmed, _disposed;
@@ -106,7 +105,7 @@ internal sealed unsafe class VulkanGpuEffect(
         return texture.Image;
     }
 
-    private void Return(List<Texture> textures)
+    private void Return(List<Texture> textures, List<UniformBuffer> uniforms)
     {
         var now = Environment.TickCount64;
         lock (_poolGate)
@@ -119,9 +118,16 @@ internal sealed unsafe class VulkanGpuEffect(
                 Interlocked.Add(ref _pooledBytes, texture.Bytes);
             }
             textures.Clear();
+            foreach (var buffer in uniforms)
+            {
+                buffer.ReturnedAt = now;
+                _uniforms.Add(buffer);
+                Interlocked.Add(ref _pooledBytes, buffer.Bytes);
+            }
+            uniforms.Clear();
             if (_disposed) { Trim(long.MaxValue, 0); return; }
             Trim(now, Budget); // sizes left behind by a resize
-            if (_pool.Count == 0 || _poolTimerArmed) return;
+            if (_pool.Count == 0 && _uniforms.Count == 0 || _poolTimerArmed) return;
             _poolTimer ??= new Timer(_ => Expire());
             _poolTimer.Change(PoolTimerMilliseconds, Timeout.Infinite);
             _poolTimerArmed = true;
@@ -135,7 +141,7 @@ internal sealed unsafe class VulkanGpuEffect(
             _poolTimerArmed = false;
             if (_disposed) return;
             Trim(Environment.TickCount64, Budget);
-            if (_pool.Count == 0) return;
+            if (_pool.Count == 0 && _uniforms.Count == 0) return;
             _poolTimer!.Change(PoolTimerMilliseconds, Timeout.Infinite);
             _poolTimerArmed = true;
         }
@@ -145,6 +151,15 @@ internal sealed unsafe class VulkanGpuEffect(
     // oldest ones until at most `keepBytes` stay pooled.
     private void Trim(long now, long keepBytes)
     {
+        while (_uniforms.Count != 0 && (now - _uniforms[0].ReturnedAt >= PoolIdleMilliseconds || _pooledBytes > keepBytes))
+        {
+            var buffer = _uniforms[0];
+            _uniforms.RemoveAt(0);
+            Interlocked.Add(ref _pooledBytes, -buffer.Bytes);
+            vk.DestroyBuffer(device, buffer.Buffer, null);
+            vk.FreeMemory(device, buffer.Memory, null);
+            Interlocked.Add(ref _liveBytes, -buffer.Bytes);
+        }
         while (_pool.Count != 0 && (now - _pool[0].ReturnedAt >= PoolIdleMilliseconds || _pooledBytes > keepBytes))
         {
             var texture = _pool[0];
@@ -270,38 +285,88 @@ internal sealed unsafe class VulkanGpuEffect(
         }
     }
 
+    // All programs use the same binding ABI and RGBA8 attachment on this device.
+    private DescriptorSetLayout _setLayout, _parameterLayout;
+    private PipelineLayout _pipelineLayout;
+    private RenderPass _pass;
+    private readonly Dictionary<(bool Linear, int Levels), Sampler> _samplers = [];
+
+    private void ReleaseLayouts()
+    {
+        if (_pass.Handle != 0) vk.DestroyRenderPass(device, _pass, null);
+        if (_pipelineLayout.Handle != 0) vk.DestroyPipelineLayout(device, _pipelineLayout, null);
+        if (_setLayout.Handle != 0) vk.DestroyDescriptorSetLayout(device, _setLayout, null);
+        if (_parameterLayout.Handle != 0) vk.DestroyDescriptorSetLayout(device, _parameterLayout, null);
+        _pass = default;
+        _pipelineLayout = default;
+        _setLayout = _parameterLayout = default;
+    }
+
+    private void EnsureLayouts()
+    {
+        if (_pass.Handle != 0) return;
+        try
+        {
+            DescriptorSetLayoutBinding* bindings = stackalloc DescriptorSetLayoutBinding[3];
+            bindings[0] = new() { Binding = 0, DescriptorCount = 1, DescriptorType = DescriptorType.SampledImage, StageFlags = ShaderStageFlags.FragmentBit };
+            bindings[1] = new() { Binding = 1, DescriptorCount = 1, DescriptorType = DescriptorType.Sampler, StageFlags = ShaderStageFlags.FragmentBit };
+            bindings[2] = new() { Binding = 2, DescriptorCount = 1, DescriptorType = DescriptorType.UniformBuffer, StageFlags = ShaderStageFlags.FragmentBit };
+            var layout = new DescriptorSetLayoutCreateInfo
+            { SType = StructureType.DescriptorSetLayoutCreateInfo, BindingCount = 3, PBindings = bindings };
+            Check(vk.CreateDescriptorSetLayout(device, &layout, null, out _setLayout));
+            var parameterBinding = new DescriptorSetLayoutBinding(0, DescriptorType.UniformBuffer, 1, ShaderStageFlags.FragmentBit);
+            var parameterLayout = new DescriptorSetLayoutCreateInfo
+            { SType = StructureType.DescriptorSetLayoutCreateInfo, BindingCount = 1, PBindings = &parameterBinding };
+            Check(vk.CreateDescriptorSetLayout(device, &parameterLayout, null, out _parameterLayout));
+            DescriptorSetLayout* setLayouts = stackalloc DescriptorSetLayout[2] { _setLayout, _parameterLayout };
+            var pipelineLayout = new PipelineLayoutCreateInfo
+            { SType = StructureType.PipelineLayoutCreateInfo, SetLayoutCount = 2, PSetLayouts = setLayouts };
+            Check(vk.CreatePipelineLayout(device, &pipelineLayout, null, out _pipelineLayout));
+            var attachment = new AttachmentDescription
+            {
+                Format = Format.R8G8B8A8Unorm, Samples = SampleCountFlags.Count1Bit,
+                LoadOp = AttachmentLoadOp.DontCare, StoreOp = AttachmentStoreOp.Store,
+                StencilLoadOp = AttachmentLoadOp.DontCare, StencilStoreOp = AttachmentStoreOp.DontCare,
+                InitialLayout = ImageLayout.ColorAttachmentOptimal, FinalLayout = ImageLayout.ColorAttachmentOptimal,
+            };
+            var reference = new AttachmentReference(0, ImageLayout.ColorAttachmentOptimal);
+            var subpass = new SubpassDescription
+            { PipelineBindPoint = PipelineBindPoint.Graphics, ColorAttachmentCount = 1, PColorAttachments = &reference };
+            var renderPass = new RenderPassCreateInfo
+            { SType = StructureType.RenderPassCreateInfo, AttachmentCount = 1, PAttachments = &attachment, SubpassCount = 1, PSubpasses = &subpass };
+            Check(vk.CreateRenderPass(device, &renderPass, null, out _pass));
+        }
+        catch
+        {
+            ReleaseLayouts();
+            throw;
+        }
+    }
+
     private void CreatePipeline(Resources r, int width, int height,
         ReadOnlySpan<byte> vertex, ReadOnlySpan<byte> fragment, string entryPoint, ReadOnlySpan<byte> parameters, float time, float deltaTime, float logicalWidth, float logicalHeight, bool linear)
     {
         using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         hash.AppendData(vertex); hash.AppendData(fragment);
-        var pipelineKey = Convert.ToHexStringLower(hash.GetHashAndReset()) + $"/{entryPoint}/{width}/{height}";
+        var pipelineKey = Convert.ToHexStringLower(hash.GetHashAndReset()) + $"/{entryPoint}";
         var inputView = r.MipLevels > 1 ? View(r.Mips, r, r.MipLevels) : View(r.Input, r);
         var outputView = View(r.Output, r);
-        var filter = linear ? Filter.Linear : Filter.Nearest;
-        var samplerInfo = new SamplerCreateInfo
+        var samplerKey = (linear, r.MipLevels);
+        if (!_samplers.TryGetValue(samplerKey, out var inputSampler))
         {
-            SType = StructureType.SamplerCreateInfo, MagFilter = filter, MinFilter = filter,
-            MipmapMode = r.MipLevels > 1 ? SamplerMipmapMode.Linear : SamplerMipmapMode.Nearest,
-            AddressModeU = SamplerAddressMode.ClampToEdge, AddressModeV = SamplerAddressMode.ClampToEdge,
-            AddressModeW = SamplerAddressMode.ClampToEdge, MaxLod = r.MipLevels - 1,
-        };
-        Check(vk.CreateSampler(device, &samplerInfo, null, out r.Sampler));
-        DescriptorSetLayoutBinding* bindings = stackalloc DescriptorSetLayoutBinding[3];
-        bindings[0] = new() { Binding = 0, DescriptorCount = 1, DescriptorType = DescriptorType.SampledImage, StageFlags = ShaderStageFlags.FragmentBit };
-        bindings[1] = new() { Binding = 1, DescriptorCount = 1, DescriptorType = DescriptorType.Sampler, StageFlags = ShaderStageFlags.FragmentBit };
-        bindings[2] = new() { Binding = 2, DescriptorCount = 1, DescriptorType = DescriptorType.UniformBuffer, StageFlags = ShaderStageFlags.FragmentBit };
-        var layout = new DescriptorSetLayoutCreateInfo
-        { SType = StructureType.DescriptorSetLayoutCreateInfo, BindingCount = 3, PBindings = bindings };
-        Check(vk.CreateDescriptorSetLayout(device, &layout, null, out r.SetLayout));
-        var parameterBinding = new DescriptorSetLayoutBinding(0, DescriptorType.UniformBuffer, 1, ShaderStageFlags.FragmentBit);
-        var parameterLayout = new DescriptorSetLayoutCreateInfo
-        { SType = StructureType.DescriptorSetLayoutCreateInfo, BindingCount = 1, PBindings = &parameterBinding };
-        Check(vk.CreateDescriptorSetLayout(device, &parameterLayout, null, out r.ParameterLayout));
-        DescriptorSetLayout* setLayouts = stackalloc DescriptorSetLayout[2] { r.SetLayout, r.ParameterLayout };
-        var pipelineLayout = new PipelineLayoutCreateInfo
-        { SType = StructureType.PipelineLayoutCreateInfo, SetLayoutCount = 2, PSetLayouts = setLayouts };
-        Check(vk.CreatePipelineLayout(device, &pipelineLayout, null, out r.PipelineLayout));
+            var filter = linear ? Filter.Linear : Filter.Nearest;
+            var samplerInfo = new SamplerCreateInfo
+            {
+                SType = StructureType.SamplerCreateInfo, MagFilter = filter, MinFilter = filter,
+                MipmapMode = r.MipLevels > 1 ? SamplerMipmapMode.Linear : SamplerMipmapMode.Nearest,
+                AddressModeU = SamplerAddressMode.ClampToEdge, AddressModeV = SamplerAddressMode.ClampToEdge,
+                AddressModeW = SamplerAddressMode.ClampToEdge, MaxLod = r.MipLevels - 1,
+            };
+            Check(vk.CreateSampler(device, &samplerInfo, null, out inputSampler));
+            _samplers.Add(samplerKey, inputSampler);
+        }
+        EnsureLayouts();
+        DescriptorSetLayout* setLayouts = stackalloc DescriptorSetLayout[2] { _setLayout, _parameterLayout };
         DescriptorPoolSize* sizes = stackalloc DescriptorPoolSize[3];
         sizes[0] = new(DescriptorType.SampledImage, 1);
         sizes[1] = new(DescriptorType.Sampler, 1);
@@ -316,7 +381,7 @@ internal sealed unsafe class VulkanGpuEffect(
         r.Set = sets[0];
         r.ParameterSet = sets[1];
         var inputInfo = new DescriptorImageInfo(default, inputView, ImageLayout.ShaderReadOnlyOptimal);
-        var sampler = new DescriptorImageInfo(r.Sampler, default, ImageLayout.Undefined);
+        var sampler = new DescriptorImageInfo(inputSampler, default, ImageLayout.Undefined);
         Span<byte> frameBytes = stackalloc byte[32];
         frameBytes.Clear();
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(frameBytes, (uint)width);
@@ -335,21 +400,8 @@ internal sealed unsafe class VulkanGpuEffect(
         writes[3] = new() { SType = StructureType.WriteDescriptorSet, DstSet = r.ParameterSet, DstBinding = 0, DescriptorCount = 1, DescriptorType = DescriptorType.UniformBuffer, PBufferInfo = &userBuffer };
         vk.UpdateDescriptorSets(device, 4, writes, 0, null);
 
-        var attachment = new AttachmentDescription
-        {
-            Format = Format.R8G8B8A8Unorm, Samples = SampleCountFlags.Count1Bit,
-            LoadOp = AttachmentLoadOp.DontCare, StoreOp = AttachmentStoreOp.Store,
-            StencilLoadOp = AttachmentLoadOp.DontCare, StencilStoreOp = AttachmentStoreOp.DontCare,
-            InitialLayout = ImageLayout.ColorAttachmentOptimal, FinalLayout = ImageLayout.ColorAttachmentOptimal,
-        };
-        var reference = new AttachmentReference(0, ImageLayout.ColorAttachmentOptimal);
-        var subpass = new SubpassDescription
-        { PipelineBindPoint = PipelineBindPoint.Graphics, ColorAttachmentCount = 1, PColorAttachments = &reference };
-        var renderPass = new RenderPassCreateInfo
-        { SType = StructureType.RenderPassCreateInfo, AttachmentCount = 1, PAttachments = &attachment, SubpassCount = 1, PSubpasses = &subpass };
-        Check(vk.CreateRenderPass(device, &renderPass, null, out r.Pass));
         var framebuffer = new FramebufferCreateInfo
-        { SType = StructureType.FramebufferCreateInfo, RenderPass = r.Pass, AttachmentCount = 1, PAttachments = &outputView, Width = (uint)width, Height = (uint)height, Layers = 1 };
+        { SType = StructureType.FramebufferCreateInfo, RenderPass = _pass, AttachmentCount = 1, PAttachments = &outputView, Width = (uint)width, Height = (uint)height, Layers = 1 };
         Check(vk.CreateFramebuffer(device, &framebuffer, null, out r.Framebuffer));
         if (_pipelines.TryGetValue(pipelineKey, out var cached))
         {
@@ -371,9 +423,9 @@ internal sealed unsafe class VulkanGpuEffect(
             stages[1] = new() { SType = StructureType.PipelineShaderStageCreateInfo, Stage = ShaderStageFlags.FragmentBit, Module = fs, PName = name };
             var vertexInput = new PipelineVertexInputStateCreateInfo { SType = StructureType.PipelineVertexInputStateCreateInfo };
             var assembly = new PipelineInputAssemblyStateCreateInfo { SType = StructureType.PipelineInputAssemblyStateCreateInfo, Topology = PrimitiveTopology.TriangleList };
-            var viewport = new Viewport(0, 0, width, height, 0, 1);
-            var scissor = new Rect2D(default, new((uint)width, (uint)height));
-            var viewports = new PipelineViewportStateCreateInfo { SType = StructureType.PipelineViewportStateCreateInfo, ViewportCount = 1, PViewports = &viewport, ScissorCount = 1, PScissors = &scissor };
+            DynamicState* states = stackalloc DynamicState[2] { DynamicState.Viewport, DynamicState.Scissor };
+            var dynamicState = new PipelineDynamicStateCreateInfo { SType = StructureType.PipelineDynamicStateCreateInfo, DynamicStateCount = 2, PDynamicStates = states };
+            var viewports = new PipelineViewportStateCreateInfo { SType = StructureType.PipelineViewportStateCreateInfo, ViewportCount = 1, ScissorCount = 1 };
             var raster = new PipelineRasterizationStateCreateInfo { SType = StructureType.PipelineRasterizationStateCreateInfo, PolygonMode = PolygonMode.Fill, CullMode = CullModeFlags.None, FrontFace = FrontFace.CounterClockwise, LineWidth = 1 };
             var multisample = new PipelineMultisampleStateCreateInfo { SType = StructureType.PipelineMultisampleStateCreateInfo, RasterizationSamples = SampleCountFlags.Count1Bit };
             var blendAttachment = new PipelineColorBlendAttachmentState { ColorWriteMask = ColorComponentFlags.RBit | ColorComponentFlags.GBit | ColorComponentFlags.BBit | ColorComponentFlags.ABit };
@@ -381,9 +433,9 @@ internal sealed unsafe class VulkanGpuEffect(
             var pipeline = new GraphicsPipelineCreateInfo
             {
                 SType = StructureType.GraphicsPipelineCreateInfo, StageCount = 2, PStages = stages,
-                PVertexInputState = &vertexInput, PInputAssemblyState = &assembly, PViewportState = &viewports,
+                PVertexInputState = &vertexInput, PInputAssemblyState = &assembly, PViewportState = &viewports, PDynamicState = &dynamicState,
                 PRasterizationState = &raster, PMultisampleState = &multisample, PColorBlendState = &blend,
-                Layout = r.PipelineLayout, RenderPass = r.Pass,
+                Layout = _pipelineLayout, RenderPass = _pass,
             };
             Check(vk.CreateGraphicsPipelines(device, default, 1, &pipeline, null, out r.Pipeline));
         }
@@ -431,11 +483,14 @@ internal sealed unsafe class VulkanGpuEffect(
         Barrier(r.Command, r.Output, ImageLayout.Undefined, ImageLayout.ColorAttachmentOptimal,
             0, AccessFlags.ColorAttachmentWriteBit);
         var pass = new RenderPassBeginInfo
-        { SType = StructureType.RenderPassBeginInfo, RenderPass = r.Pass, Framebuffer = r.Framebuffer, RenderArea = new(default, new((uint)width, (uint)height)) };
+        { SType = StructureType.RenderPassBeginInfo, RenderPass = _pass, Framebuffer = r.Framebuffer, RenderArea = new(default, new((uint)width, (uint)height)) };
         vk.CmdBeginRenderPass(r.Command, &pass, SubpassContents.Inline);
+        var viewport = new Viewport(0, 0, width, height, 0, 1);
+        vk.CmdSetViewport(r.Command, 0, 1, &viewport);
+        vk.CmdSetScissor(r.Command, 0, 1, &pass.RenderArea);
         vk.CmdBindPipeline(r.Command, PipelineBindPoint.Graphics, r.Pipeline);
         DescriptorSet* sets = stackalloc DescriptorSet[2] { r.Set, r.ParameterSet };
-        vk.CmdBindDescriptorSets(r.Command, PipelineBindPoint.Graphics, r.PipelineLayout, 0, 2, sets, 0, null);
+        vk.CmdBindDescriptorSets(r.Command, PipelineBindPoint.Graphics, _pipelineLayout, 0, 2, sets, 0, null);
         vk.CmdDraw(r.Command, 3, 1, 0, 0);
         vk.CmdEndRenderPass(r.Command);
         Barrier(r.Command, r.Input, sampledLayout, inputLayout,
@@ -525,6 +580,9 @@ internal sealed unsafe class VulkanGpuEffect(
         if (LiveBytes != 0) throw new InvalidOperationException("Return effect frame resources before disposing the backend.");
         foreach (var pipeline in _pipelines.Values) pipeline.Release();
         _pipelines.Clear();
+        foreach (var sampler in _samplers.Values) vk.DestroySampler(device, sampler, null);
+        _samplers.Clear();
+        ReleaseLayouts();
         if (_cancellationFence.Handle != 0)
         {
             vk.DestroyFence(device, _cancellationFence, null);
@@ -554,21 +612,14 @@ internal sealed unsafe class VulkanGpuEffect(
         internal VkImage Input, Output, Mips;
         internal int MipLevels = 1;
         internal readonly List<Texture> Textures = [];
-        internal readonly List<DeviceMemory> Memory = [];
+        internal readonly List<UniformBuffer> Uniforms = [];
         internal readonly List<ImageView> Views = [];
         internal readonly List<ShaderModule> Shaders = [];
-        internal readonly List<Silk.NET.Vulkan.Buffer> Buffers = [];
-        internal long Bytes;
         internal SkiaGraphiteSession.VulkanTarget? InputTarget;
         internal SkiaGraphiteSession.VulkanImage? OutputImage;
-        internal Sampler Sampler;
-        internal DescriptorSetLayout SetLayout;
-        internal DescriptorSetLayout ParameterLayout;
         internal DescriptorPool DescriptorPool;
         internal DescriptorSet Set;
         internal DescriptorSet ParameterSet;
-        internal PipelineLayout PipelineLayout;
-        internal RenderPass Pass;
         internal Framebuffer Framebuffer;
         internal Pipeline Pipeline;
         internal CachedPipeline? CachedPipeline;
@@ -594,44 +645,67 @@ internal sealed unsafe class VulkanGpuEffect(
         }
         if (r.Pipeline.Handle != 0 && r.CachedPipeline is null) vk.DestroyPipeline(device, r.Pipeline, null);
         if (r.Framebuffer.Handle != 0) vk.DestroyFramebuffer(device, r.Framebuffer, null);
-        if (r.Pass.Handle != 0) vk.DestroyRenderPass(device, r.Pass, null);
         if (r.DescriptorPool.Handle != 0) vk.DestroyDescriptorPool(device, r.DescriptorPool, null);
-        if (r.PipelineLayout.Handle != 0) vk.DestroyPipelineLayout(device, r.PipelineLayout, null);
-        if (r.SetLayout.Handle != 0) vk.DestroyDescriptorSetLayout(device, r.SetLayout, null);
-        if (r.ParameterLayout.Handle != 0) vk.DestroyDescriptorSetLayout(device, r.ParameterLayout, null);
-        if (r.Sampler.Handle != 0) vk.DestroySampler(device, r.Sampler, null);
         foreach (var shader in r.Shaders) vk.DestroyShaderModule(device, shader, null);
         foreach (var view in r.Views) vk.DestroyImageView(device, view, null);
-        Return(r.Textures);
-        foreach (var buffer in r.Buffers) vk.DestroyBuffer(device, buffer, null);
-        foreach (var memory in r.Memory) vk.FreeMemory(device, memory, null);
+        Return(r.Textures, r.Uniforms);
         r.CachedPipeline?.Release();
-        Interlocked.Add(ref _liveBytes, -r.Bytes);
     }
 
-    private DescriptorBufferInfo Uniform(Resources r, ReadOnlySpan<byte> bytes)
+    // A lease stays with its frame until completion, including cancellation.
+    private UniformBuffer RentUniform(int size)
     {
+        lock (_poolGate)
+        {
+            for (var i = _uniforms.Count - 1; i >= 0; i--)
+            {
+                var candidate = _uniforms[i];
+                if (candidate.Size != size || candidate.Bytes > Remaining) continue;
+                _uniforms.RemoveAt(i);
+                Interlocked.Add(ref _pooledBytes, -candidate.Bytes);
+                return candidate;
+            }
+        }
         vk.GetPhysicalDeviceProperties(physical, out var limits);
-        var size = Math.Max(16, bytes.Length);
         if (size > limits.Limits.MaxUniformBufferRange)
             throw new NotSupportedException("Effect uniform exceeds the physical device limit.");
         var info = new BufferCreateInfo { SType = StructureType.BufferCreateInfo, Size = (ulong)size, Usage = BufferUsageFlags.UniformBufferBit };
         Check(vk.CreateBuffer(device, &info, null, out var buffer));
-        r.Buffers.Add(buffer);
-        vk.GetBufferMemoryRequirements(device, buffer, out var requirements);
-        if (requirements.Size > (ulong)Remaining) throw new NotSupportedException("Effect buffer budget exceeded.");
-        vk.GetPhysicalDeviceMemoryProperties(physical, out var memoryProperties);
-        const MemoryPropertyFlags required = MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit;
-        uint type = uint.MaxValue;
-        for (uint i = 0; i < memoryProperties.MemoryTypeCount; i++)
-            if ((requirements.MemoryTypeBits & (1u << (int)i)) != 0 &&
-                (memoryProperties.MemoryTypes[(int)i].PropertyFlags & required) == required) { type = i; break; }
-        if (type == uint.MaxValue) throw new NotSupportedException("No host coherent uniform memory.");
-        var allocation = new MemoryAllocateInfo { SType = StructureType.MemoryAllocateInfo, AllocationSize = requirements.Size, MemoryTypeIndex = type };
-        Check(vk.AllocateMemory(device, &allocation, null, out var memory));
-        r.Memory.Add(memory);
-        Charge(r, requirements.Size);
-        Check(vk.BindBufferMemory(device, buffer, memory, 0));
+        DeviceMemory memory = default;
+        try
+        {
+            vk.GetBufferMemoryRequirements(device, buffer, out var requirements);
+            if (requirements.Size > (ulong)Remaining) throw new NotSupportedException("Effect buffer budget exceeded.");
+            if (LiveBytes + (long)requirements.Size > LiveLimit)
+                lock (_poolGate) Trim(long.MaxValue, 0);
+            vk.GetPhysicalDeviceMemoryProperties(physical, out var memoryProperties);
+            const MemoryPropertyFlags required = MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit;
+            uint type = uint.MaxValue;
+            for (uint i = 0; i < memoryProperties.MemoryTypeCount; i++)
+                if ((requirements.MemoryTypeBits & (1u << (int)i)) != 0 &&
+                    (memoryProperties.MemoryTypes[(int)i].PropertyFlags & required) == required) { type = i; break; }
+            if (type == uint.MaxValue) throw new NotSupportedException("No host coherent uniform memory.");
+            var allocation = new MemoryAllocateInfo { SType = StructureType.MemoryAllocateInfo, AllocationSize = requirements.Size, MemoryTypeIndex = type };
+            Check(vk.AllocateMemory(device, &allocation, null, out memory));
+            Check(vk.BindBufferMemory(device, buffer, memory, 0));
+            AddLive((long)requirements.Size);
+            return new(buffer, memory, size, (long)requirements.Size);
+        }
+        catch
+        {
+            vk.DestroyBuffer(device, buffer, null);
+            if (memory.Handle != 0) vk.FreeMemory(device, memory, null);
+            throw;
+        }
+    }
+
+    private DescriptorBufferInfo Uniform(Resources r, ReadOnlySpan<byte> bytes)
+    {
+        var size = Math.Max(16, bytes.Length);
+        var lease = RentUniform(size);
+        r.Uniforms.Add(lease);
+        ChargeFrame(lease.Bytes);
+        var memory = lease.Memory;
         void* mapped;
         Check(vk.MapMemory(device, memory, 0, (ulong)size, 0, &mapped));
         try
@@ -641,6 +715,6 @@ internal sealed unsafe class VulkanGpuEffect(
             bytes.CopyTo(destination);
         }
         finally { vk.UnmapMemory(device, memory); }
-        return new DescriptorBufferInfo(buffer, 0, (ulong)size);
+        return new DescriptorBufferInfo(lease.Buffer, 0, (ulong)size);
     }
 }

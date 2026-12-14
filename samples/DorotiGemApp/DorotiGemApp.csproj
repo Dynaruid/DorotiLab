@@ -1,0 +1,18 @@
+<Project>
+  <Import Project="../../Doroti/src/Doroti.App.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <AssemblyName>DorotiGemApp</AssemblyName>
+    <RootNamespace>DorotiGemApp</RootNamespace>
+    <DorotiUseRepositoryProjects>true</DorotiUseRepositoryProjects>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Doroti/src/Doroti.Hosting/Doroti.Hosting.csproj" />
+    <ProjectReference Include="../../packages/Doroti.Material/Doroti.Material.csproj" />
+    <EmbeddedResource Include="assets/fonts/SourceSerif4-*.ttf" LogicalName="Gem.%(Filename)%(Extension)" />
+    <DorotiLicense Include="assets/fonts/LICENSE.txt" />
+    <DorotiGpuEffect Include="assets/shaders/gem.wgsl" Definition="assets/shaders/gem.effect.json" />
+    <DorotiGpuEffect Include="assets/shaders/book.wgsl" Definition="assets/shaders/book.effect.json" />
+  </ItemGroup>
+  <Import Project="../../Doroti/src/Doroti.App.Sdk/Sdk/Sdk.targets" />
+</Project>
