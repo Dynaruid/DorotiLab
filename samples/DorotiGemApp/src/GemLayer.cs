@@ -2,6 +2,8 @@ using Doroti.Framework.Rendering;
 using Doroti.Framework.Widgets;
 using Doroti.Generated;
 using Doroti.Ui;
+using System.Numerics;
+using Vector3 = System.Numerics.Vector3;
 using Path = Doroti.Ui.Path;
 using static System.Math;
 
@@ -13,13 +15,16 @@ internal static class GemLayer
 
     public static Widget Effect(Stone s, double dpr)
     {
-        var axes = s.Axes(s.Center, s.Angle);
-        var rise = s.View.Rise(s.Center);
-        // The square leans towards the shadow and up over the crown.
-        var middle = s.Center + s.Beam*22 + rise*20;
+        var body = s.Body;
+        var center = s.Center;
+        var axes = s.Axes(center);
+        var rise = s.View.Rise(center);
+        // The square leans towards the shadow and up over the stone, the more so the taller it stands.
+        double tall = body.Top;
+        var middle = center + s.Beam*(.4*tall) + rise*(.36*tall);
         double left = Round((middle.dx - Side/2)*dpr)/dpr;
         double top = Round((middle.dy - Side/2)*dpr)/dpr;
-        var p = s.View.Paper(s.Center);
+        var p = s.Place;
         double edge = Min(Min(p.dx, s.View.W-p.dx), Min(p.dy, s.View.H-p.dy));
         double binding = Abs(s.View.Axis(p)-s.View.Leaf);
         // Past the cover the shadow lands on the desk; over the spine it dips into the fold.
@@ -32,18 +37,20 @@ internal static class GemLayer
             _ => (coarse ? 4 : 2, 5)
         };
         double level = Cos(Stone.Elevation);
+        // The cut's own axes as they lie now, and where its culet is.
+        Vector3 x = body.Out(Vector3.UnitX), y = body.Out(Vector3.UnitY), z = body.Out(Vector3.UnitZ);
+        var culet = new Vector3(0, 0, body.At.Z) - body.Out(body.Shape.Centre);
         var data = new GemParameters
         {
-            p_center_0 = (float)(s.Center.dx-left), p_center_1 = (float)(s.Center.dy-top),
+            p_center_0 = (float)(center.dx-left), p_center_1 = (float)(center.dy-top),
             p_center_2 = (float)Side, p_center_3 = (int)s.Quality,
             p_axes_0 = (float)axes.X.dx, p_axes_1 = (float)axes.X.dy,
             p_axes_2 = (float)axes.Y.dx, p_axes_3 = (float)axes.Y.dy,
             p_rise_0 = (float)rise.dx, p_rise_1 = (float)rise.dy,
-            p_rise_2 = (float)Cos(s.Angle), p_rise_3 = (float)Sin(s.Angle),
             p_shape_0 = (float)s.Half.dx, p_shape_1 = (float)s.Half.dy,
             p_shape_2 = (int)s.Cut, p_shape_3 = (float)dpr,
             p_glass_0 = (float)(.9*s.Refraction), p_glass_1 = (float)s.Dispersion,
-            p_glass_2 = (float)(7*s.Lift), p_glass_3 = (float)drop,
+            p_glass_3 = (float)drop,
             p_dye_0 = s.Mineral switch { Mineral.Ruby => .0016f, Mineral.Sapphire => .060f, _ => 0 },
             p_dye_1 = s.Mineral switch { Mineral.Ruby => .038f, Mineral.Sapphire => .056f, _ => 0 },
             p_dye_2 = s.Mineral switch { Mineral.Ruby => .029f, Mineral.Sapphire => .0008f, _ => 0 },
@@ -51,7 +58,10 @@ internal static class GemLayer
             p_light_0 = (float)(-s.Beam.dx*level), p_light_1 = (float)(-s.Beam.dy*level),
             p_light_2 = (float)Sin(Stone.Elevation), p_light_3 = 1,
             p_view_0 = rays, p_view_1 = bounces,
-            p_view_2 = s.Quality == Quality.Low ? 0 : 1
+            p_view_2 = s.Quality == Quality.Low ? 0 : 1,
+            p_right_0 = x.X, p_right_1 = x.Y, p_right_2 = x.Z, p_right_3 = culet.X,
+            p_ahead_0 = y.X, p_ahead_1 = y.Y, p_ahead_2 = y.Z, p_ahead_3 = culet.Y,
+            p_up_0 = z.X, p_up_1 = z.Y, p_up_2 = z.Z, p_up_3 = culet.Z
         };
         return new Positioned(left: left, top: top, width: Side, height: Side, child:
             new IgnorePointer(child: new GpuBackdropEffect(Effects.Gem, parameters: data.Snapshot(), child: new SizedBox())));
@@ -66,55 +76,46 @@ internal sealed class GemOutline(Stone s, bool fallback) : Illustration
     public override void paint(Canvas canvas, Size size)
     {
         if (!fallback) return;
-        var axes = s.Axes(s.Center, s.Angle);
-        var rise = s.View.Rise(s.Center);
-        int count = s.Cut == Cut.Step ? 8 : 16;
-        Offset[] corners = [new(1,.69),new(.69,1),new(-.69,1),new(-1,.69),
-                new(-1,-.69),new(-.69,-1),new(.69,-1),new(1,-.69)];
-        Offset Point(int i, double radius, double height)
+        var body = s.Body;
+        var center = s.Center;
+        var axes = s.Axes(center);
+        var rise = s.View.Rise(center);
+        Offset Screen(Vector3 p) => center + axes.Map(new(p.X, p.Y)) + rise*p.Z;
+        var corners = body.Shape.Corners.Select(p => body.Out(p) + new Vector3(0, 0, body.At.Z)).ToArray();
+
+        // The shadow is the stone's outline thrown along the beam onto the paper.
+        double reach = 1/Tan(Stone.Elevation);
+        var cast = corners.Select(p => Screen(new(p.X + (float)(s.Beam.dx*reach*p.Z), p.Y + (float)(s.Beam.dy*reach*p.Z), 0)))
+            .OrderBy(p => p.dx).ThenBy(p => p.dy).ToArray();
+        var rim = new List<Offset>();
+        for (int pass = 0; pass < 2; pass++)
         {
-            double a = Tau * (i + .5) / count;
-            var p = s.Cut == Cut.Step ? corners[i%8] : new Offset(Cos(a),Sin(a));
-            return s.Center + rise*height + axes.Map(p.scale(s.Half.dx,s.Half.dy)*radius);
+            int floor = rim.Count + 1;
+            foreach (var p in pass == 0 ? cast : Enumerable.Reverse(cast))
+            {
+                while (rim.Count > floor && Turned(rim[^2], rim[^1], p) <= 0) rim.RemoveAt(rim.Count - 1);
+                rim.Add(p);
+            }
+            rim.RemoveAt(rim.Count - 1);
         }
-        var shadow = new Path();
-        for (int i = 0; i < count; i++)
-        {
-            var p = Point(i,.92,0) + s.Beam*22;
-            if (i == 0) shadow.moveTo(p.dx,p.dy); else shadow.lineTo(p.dx,p.dy);
-        }
-        shadow.close();
-        canvas.drawPath(shadow, new Paint { color = new Color(0x4a120b07), maskFilter = MaskFilter.blur(BlurStyle.normal, 9) });
+        canvas.drawPath(Outline([.. rim]), new Paint { color = new Color(0x4a120b07), maskFilter = MaskFilter.blur(BlurStyle.normal, 9) });
+
+        // The facets turned to the reader, pale where they also face the lamp.
         uint color = s.Mineral switch { Mineral.Ruby => 0xb01436, Mineral.Sapphire => 0x1c3f9e, _ => 0xdfe9ee };
-        double table = s.Cut == Cut.Step ? .64 : .56;
-        for (int i = 0; i < count; i++)
+        var lean = axes.Local(rise);
+        var eye = Vector3.Normalize(new(-(float)lean.dx, -(float)lean.dy, 1));
+        double level = Cos(Stone.Elevation);
+        var lamp = new Vector3((float)(-s.Beam.dx*level), (float)(-s.Beam.dy*level), (float)Sin(Stone.Elevation));
+        foreach (var (normal, ring) in body.Shape.Faces)
         {
-            var a = Point(i,1,Stone.Girdle);
-            var b = Point(i+1,1,Stone.Girdle);
-            var c = Point(i+1,table,Stone.Girdle+14);
-            var d = Point(i,table,Stone.Girdle+14);
-            var facet = new Path();
-            facet.moveTo(a.dx,a.dy);
-            facet.lineTo(b.dx,b.dy);
-            facet.lineTo(c.dx,c.dy);
-            facet.lineTo(d.dx,d.dy);
-            facet.close();
-            // Facets turned towards the lamp are the pale ones.
-            var outward = (a + b)*.5 - s.Top(s.Center);
-            double facing = -(outward.dx*s.Beam.dx + outward.dy*s.Beam.dy)/Max(1,outward.distance);
-            uint alpha = (uint)Clamp(74 + 62*facing,24,150);
+            var n = body.Out(normal);
+            if (Vector3.Dot(n, eye) <= 0) continue;
+            var facet = Outline([.. ring.Select(i => Screen(corners[i]))]);
+            uint alpha = (uint)Clamp(66 + 90*Vector3.Dot(n, lamp), 30, 156);
             canvas.drawPath(facet, Ink((alpha<<24)|color));
-            canvas.drawLine(a,b,Ink(0xd0ffffff,1.2));
-            canvas.drawLine(a,d,Ink(0x70ffffff,.8));
-            canvas.drawLine(d,c,Ink(0xb0ffffff,1));
+            canvas.drawPath(facet, Ink(0x80ffffff,.8));
         }
-        var top = new Path();
-        for (int i = 0; i < count; i++)
-        {
-            var p = Point(i,table,Stone.Girdle+14);
-            if (i == 0) top.moveTo(p.dx,p.dy); else top.lineTo(p.dx,p.dy);
-        }
-        top.close();
-        canvas.drawPath(top, Ink(0x30000000|color));
     }
+
+    private static double Turned(Offset a, Offset b, Offset c) => (b.dx-a.dx)*(c.dy-a.dy) - (b.dy-a.dy)*(c.dx-a.dx);
 }

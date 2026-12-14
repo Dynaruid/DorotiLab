@@ -144,6 +144,22 @@ internal sealed class BookView
     public Offset Solid(double axis, double cross, double z) =>
         Wide ? Lift(Camera, axis, cross, z) : Lift(Camera, cross, axis, z);
     public Offset Paper(Offset p) => MatrixUtils.transformPoint(inverse, p);
+    // The reader's line of sight through a screen point: where it meets the
+    // paper, and how far it shifts across the book for each unit of height.
+    public (Offset At, Offset Lean) Sight(Offset p)
+    {
+        var s = Camera.storage;
+        Offset Level(double z)
+        {
+            double a = s[0] - p.dx * s[3], b = s[4] - p.dx * s[7], c = p.dx * (s[11] * z + s[15]) - s[8] * z - s[12];
+            double d = s[1] - p.dy * s[3], e = s[5] - p.dy * s[7], f = p.dy * (s[11] * z + s[15]) - s[9] * z - s[13];
+            double det = a * e - b * d;
+            return new((c * e - b * f) / det, (a * f - c * d) / det);
+        }
+        var at = Level(0);
+        return (at, Level(1) - at);
+    }
+
     // Screen offset of one unit of height above the paper point under p.
     public Offset Rise(Offset p)
     {
