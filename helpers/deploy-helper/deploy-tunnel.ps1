@@ -42,16 +42,31 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+# VS Code terminals report "c:\..."; MSBuild treats any case change in a project
+# path as a new path and recompiles every library. Use the casing stored on disk.
+function ConvertTo-CanonicalCase([string] $Path) {
+    if (-not $IsWindows) { return $Path }
+    $item = [IO.DirectoryInfo]::new($Path)
+    $names = [Collections.Generic.List[string]]::new()
+    while ($item.Parent) {
+        $match = @($item.Parent.EnumerateFileSystemInfos($item.Name))[0]
+        $names.Insert(0, $(if ($match) { $match.Name } else { $item.Name }))
+        $item = $item.Parent
+    }
+    $root = $item.FullName
+    if ($root -match '^[a-zA-Z]:') { $root = $root.Substring(0, 1).ToUpperInvariant() + $root.Substring(1) }
+    return [IO.Path]::Combine([string[]](@($root) + $names))
+}
+$repositoryRoot = ConvertTo-CanonicalCase ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
 $composeDirectory = Join-Path $PSScriptRoot 'cloudflared'
 $composePath = Join-Path $composeDirectory 'compose.yaml'
 $urlPath = Join-Path $composeDirectory 'generated-url.txt'
 $previewPort = if ($PSBoundParameters.ContainsKey('Port')) { $Port.ToString([Globalization.CultureInfo]::InvariantCulture) }
-$appRoot = if ([IO.Path]::IsPathFullyQualified($App)) {
+$appRoot = ConvertTo-CanonicalCase $(if ([IO.Path]::IsPathFullyQualified($App)) {
     [IO.Path]::GetFullPath($App)
 } else {
     [IO.Path]::GetFullPath((Join-Path $repositoryRoot $App))
-}
+})
 $webRoot = if ($PublishRoot) { [IO.Path]::GetFullPath($PublishRoot, $PWD.ProviderPath) } else { Join-Path $appRoot 'web/bin/Release/net10.0/publish/wwwroot' }
 if ([IO.Path]::GetFileName($webRoot.TrimEnd('\', '/')) -ne 'wwwroot') { throw 'PublishRoot must name a published wwwroot directory.' }
 

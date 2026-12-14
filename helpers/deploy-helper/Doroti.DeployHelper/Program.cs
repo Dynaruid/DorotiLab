@@ -63,7 +63,22 @@ internal static class Program
             for (var directory = new DirectoryInfo(start); directory is not null; directory = directory.Parent)
                 if (File.Exists(Path.Combine(directory.FullName, "global.json")) &&
                     File.Exists(Path.Combine(directory.FullName, "samples/DorotiCupertinoApp2/ios/DorotiCupertinoApp2.iOS.csproj")))
-                    return directory.FullName;
+                    return CanonicalCase(directory);
         throw new DeployException("Cannot locate the DorotiLab repository from the CLI location or current directory.");
+    }
+
+    // VS Code terminals start in "c:\..." while other shells use "C:\...". MSBuild
+    // writes the project path into each project's generated editorconfig, so a
+    // case change alone recompiles every library and reruns the whole Web AOT.
+    // Use the casing stored on disk for every segment, and an upper-case drive.
+    private static string CanonicalCase(DirectoryInfo directory)
+    {
+        if (!OperatingSystem.IsWindows()) return directory.FullName;
+        var names = new Stack<string>();
+        for (; directory.Parent is { } parent; directory = parent)
+            names.Push(parent.EnumerateDirectories(directory.Name).FirstOrDefault()?.Name ?? directory.Name);
+        var root = directory.FullName;
+        if (root.Length >= 2 && root[1] == ':') root = char.ToUpperInvariant(root[0]) + root[1..];
+        return Path.Combine([root, .. names]);
     }
 }
