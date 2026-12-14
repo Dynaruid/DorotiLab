@@ -43,7 +43,22 @@ internal sealed class Stone
     public double Lift { get; private set; }
     public bool Moved, Turned;
     public long? Pointer { get; private set; }
-    public bool Turning => Turn != 0;
+    public bool Turning => Turn != 0 || Riffling;
+    // Keep Spread as a bookmark. Each leaf follows the same timeline in reverse on return.
+    public const int ControlsSpread = 5;
+    private const double LeafTime = .36, Interval = .125;
+    private double riffle;
+    private Offset bookmark;
+    // Centre the visible outline, accounting for its height above the specimen plate.
+    private Offset Preview => View.Specimen - View.Rise(View.Specimen) * Girdle;
+    private double DurationToControls => (ControlsSpread - Spread - 1) * Interval + LeafTime;
+    public bool Controls { get; private set; }
+    public bool Riffling => riffle != (Controls ? DurationToControls : 0);
+    public double LeafProgress(int spread)
+    {
+        double t = Clamp((riffle - (spread - Spread) * Interval) / LeafTime, 0, 1);
+        return t + .55 * t * (1 - t) * (2 * t - 1);
+    }
     public bool OnBook => View.Inside(View.Paper(Center));
     public string Location => !OnBook ? "desk" : View.Axis(View.Paper(Center)) < View.Leaf
         ? View.Wide ? "left page" : "upper page" : View.Wide ? "right page" : "lower page";
@@ -69,10 +84,12 @@ internal sealed class Stone
         if (View != null && View.Width == width && View.Height == height && reduced == Reduced) return;
         Cancel();
         var next = new BookView(width, height);
-        Center = View == null ? next.Start : next.Relocate(View, Center);
+        if (View == null) Center = next.Start;
+        else if (Controls) bookmark = next.Relocate(View, bookmark);
+        else Center = next.Relocate(View, Center);
         View = next;
         Reduced = reduced;
-        Center = Bound(Center);
+        Center = Controls ? Preview : Bound(Center);
     }
 
     public Basis Axes(Offset center, double angle)
@@ -96,32 +113,43 @@ internal sealed class Stone
     public void Reset()
     {
         Cancel();
-        Center = View.Start;
+        if (Controls) bookmark = View.Start;
+        else Center = View.Start;
         Angle = -.18;
     }
 
     public void Nudge(Offset distance, double radians)
     {
-        if (Pointer != null || Turning) return;
+        if (Pointer != null || Turning || Controls) return;
         StopMotion();
         Center = Bound(Center + distance);
         Angle += radians;
         Moved = true;
     }
 
-    public void Reveal()
+    public void ShowControls(bool show)
     {
-        double limit = (View.Wide ? View.Width : View.Height) - View.Panel - 96;
-        if (View.Axis(Center) > limit)
+        if (show == Controls) return;
+        if (!Riffling)
         {
-            Slide(View.Point(Max(0, limit), View.Cross(Center)));
-            Animate();
+            Cancel();
+            if (show) bookmark = Center;
         }
+        Controls = show;
+        if (Reduced || !Riffling) SetRiffle(show ? DurationToControls : 0);
+        else Animate();
+    }
+
+    private void SetRiffle(double time)
+    {
+        riffle = Clamp(time, 0, DurationToControls);
+        double t = Min(1, riffle / .21);
+        Center = bookmark.LerpTo(Preview, t * t * (3 - 2 * t));
     }
 
     public bool Begin(long id, PointerDeviceKind kind, Offset point, Duration time, bool stone)
     {
-        if (Pointer != null || Turning) return false;
+        if (Pointer != null || Turning || Controls) return false;
         var p = View.Paper(point);
         if (!stone)
         {
@@ -195,7 +223,7 @@ internal sealed class Stone
 
     public void Page(int side)
     {
-        if (Turning || Pointer != null || !CanTurn(side)) return;
+        if (Turning || Controls || Pointer != null || !CanTurn(side)) return;
         StopMotion();
         Turn = side;
         Finish(true);
@@ -265,6 +293,7 @@ internal sealed class Stone
         double now = elapsed.inMicroseconds / 1e6;
         double dt = now - previous;
         previous = now;
+        if (Riffling) SetRiffle(riffle + (Controls ? dt : -dt));
         if (completing)
         {
             SetProgress(Clamp(Progress + (commit ? dt : -dt) / .52, 0, 1));
@@ -288,7 +317,7 @@ internal sealed class Stone
             Angle += spinSpeed * (travel - old);
             if (next != Center || coastTime >= .24) velocity = Offset.zero;
         }
-        if (!sliding && !completing && liftTime <= 0 && velocity == Offset.zero) ticker.stop();
+        if (!Riffling && !sliding && !completing && liftTime <= 0 && velocity == Offset.zero) ticker.stop();
         redraw();
     }
 
@@ -302,6 +331,7 @@ internal sealed class Stone
 
     public void Cancel()
     {
+        if (Riffling) SetRiffle(Controls ? DurationToControls : 0);
         Pointer = null;
         commit = false;
         EndTurn();

@@ -22,10 +22,10 @@ internal sealed class GemScreen : StatefulWidget
         private readonly TextEditingController note = new("turn slowly");
         private Stone stone = null!;
         private GraphicsFeatureSupport? features;
-        private bool open, expanded, active = true;
+        private bool focusFirst, expanded, active = true;
         private int attempts;
         private Widget? book;
-        private (BookView, int, int, double, double, bool, double) painted;
+        private (BookView, int, int, double, double, bool, double)? painted;
 
         public override void initState()
         {
@@ -72,29 +72,25 @@ internal sealed class GemScreen : StatefulWidget
             }
         }
 
-        private void Show()
+        private void SetControls(bool show)
         {
-            stone.Cancel();
-            stone.Reveal();
-            setState(() => open = true);
-            SchedulerBinding.instance.addPostFrameCallback(_ => { if (mounted && open) first.requestFocus(); });
-        }
-
-        private void Close()
-        {
-            setState(() => open = false);
+            setState(() =>
+            {
+                focusFirst = show;
+                stone.ShowControls(show);
+            });
             controls.requestFocus();
         }
 
         private KeyEventResult Keys(FocusNode node, KeyEvent e)
         {
             var k = e.logicalKey;
-            if (open && k == KeyCode.escape)
+            if (stone.Controls && k == KeyCode.escape)
             {
-                if (e is KeyDownEvent) Close();
+                if (e is KeyDownEvent) SetControls(false);
                 return KeyEventResult.handled;
             }
-            if (open || !(scene.hasPrimaryFocus || controls.hasPrimaryFocus) || e is KeyUpEvent) return KeyEventResult.ignored;
+            if (stone.Controls || stone.Riffling || !(scene.hasPrimaryFocus || controls.hasPrimaryFocus) || e is KeyUpEvent) return KeyEventResult.ignored;
             double step = HardwareKeyboard.instance.isShiftPressed ? 32 : 8;
             if (k == KeyCode.arrowLeft) stone.Nudge(new(-step,0),0);
             else if (k == KeyCode.arrowRight) stone.Nudge(new(step,0),0);
@@ -114,7 +110,7 @@ internal sealed class GemScreen : StatefulWidget
             behavior: gem ? HitTestBehavior.deferToChild : HitTestBehavior.opaque,
             onPointerDown: e =>
             {
-                if (!active || open || !stone.Begin(e.pointer,e.kind,e.localPosition,e.timeStamp,gem)) return;
+                if (!active || !stone.Begin(e.pointer,e.kind,e.localPosition,e.timeStamp,gem)) return;
                 scene.requestFocus();
                 Refresh();
             },
@@ -151,41 +147,53 @@ internal sealed class GemScreen : StatefulWidget
             {
                 stone.Configure(Math.Max(1,box.maxWidth), Math.Max(1,box.maxHeight), reduced);
                 var v = stone.View;
+                bool open = stone.Controls;
+                bool reading = !open && !stone.Riffling;
+                if (focusFirst && !stone.Riffling)
+                {
+                    focusFirst = false;
+                    SchedulerBinding.instance.addPostFrameCallback(_ =>
+                    {
+                        if (mounted && stone.Controls && !stone.Riffling) first.requestFocus();
+                    });
+                }
                 bool gpu = features?.Wgsl == true;
                 // Bending the pages needs two textures the size of the book.
                 double cost = v.Width*v.Height*dpr*dpr*4*2.6;
                 bool curved = gpu && (features!.EffectBudgetBytes <= 0 || cost < features.EffectBudgetBytes*.8);
                 var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr);
-                if (book == null || key != painted)
+                if (!reading || book == null || key != painted)
                 {
                     // The pages keep their picture while only the stone moves.
-                    book = new RepaintBoundary(child: new Book(stone,note,editor,curved,dpr));
-                    painted = key;
+                    var page = reading ? null : new ControlsPage(stone,features,first,expanded,
+                        () => setState(() => expanded = !expanded), Refresh);
+                    book = new RepaintBoundary(child: new Book(stone,note,editor,curved,dpr,page));
+                    painted = reading ? key : null;
                 }
                 List<Widget> layers =
                 [
-                    new Focus(focusNode: scene, autofocus: true, canRequestFocus: !open,
-                        descendantsAreFocusable: !open, child: new AbsorbPointer(absorbing: stone.Pointer != null, child: Surface(book,false)))
+                    new Focus(focusNode: scene, autofocus: true, canRequestFocus: reading,
+                        descendantsAreFocusable: !stone.Riffling,
+                        child: new AbsorbPointer(absorbing: stone.Pointer != null || stone.Riffling,
+                            child: new GestureDetector(onTapUp: open ? e =>
+                            {
+                                var p = v.Paper(e.localPosition);
+                                if (!v.Inside(p) || v.Axis(p) < v.Leaf) SetControls(false);
+                            } : null, excludeFromSemantics: true, child: Surface(book,false))))
                 ];
                 if (gpu) layers.Add(GemLayer.Effect(stone,dpr));
                 layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Cut} cut on {stone.Location}",
-                    hint: "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets.",
-                    child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true)));
+                    hint: reading ? "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets."
+                        : "Stone preview. Escape returns to the book.",
+                    child: new IgnorePointer(ignoring: !reading, child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true))));
                 layers.Add(new Positioned(top: 19,left: 28,child: new IgnorePointer(child:
                     new Text("L A P I D A R Y",style: Tone.Caps(0xd0ecd9b0,11.5)))));
-                if (!open && !stone.Turned)
+                if (reading && !stone.Turned)
                     layers.Add(new Positioned(left: 0,right: 0,bottom: 18,child: new IgnorePointer(child:
                         new Text(stone.Moved ? "Turn the page" : "Drag the stone",textAlign: TextAlign.center,
                             style: Type.Face(15.5,0xb8ecd9b0,italic:true,spacing:.3)))));
-                if (open)
-                {
-                    layers.Add(Positioned.CreateFill(child: new GestureDetector(behavior: HitTestBehavior.opaque,onTap: Close)));
-                    var panel = new Panel(stone,features,first,expanded,() => setState(() => expanded = !expanded), Refresh);
-                    layers.Add(v.Wide ? new Positioned(right: 0,top: 0,bottom: 0,width: v.Panel,child: panel)
-                        : new Positioned(left: 0,right: 0,bottom: 0,height: v.Panel,child: panel));
-                }
                 layers.Add(new Positioned(top: 4,right: 14,child: new TextButton(focusNode: controls,
-                    onPressed: open ? Close : Show, style: TextButton.styleFrom(minimumSize:new Size(96,44),
+                    onPressed: () => SetControls(!stone.Controls), style: TextButton.styleFrom(minimumSize:new Size(96,44),
                         foregroundColor:new Color(Tone.Gilt)),
                     child: new Text(open ? "C L O S E" : "C O N T R O L S",style: Tone.Caps(Tone.Gilt,11.5)))));
                 return new Focus(skipTraversal: true,canRequestFocus: false,onKeyEvent: Keys,

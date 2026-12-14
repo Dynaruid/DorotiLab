@@ -25,7 +25,6 @@ internal sealed class BookView
     private readonly Matrix4 inverse;
     public double Leaf => (Wide ? W : H) / 2;
     public double Across => Wide ? H : W;
-    public double Panel => Min(340, (Wide ? Width : Height) / 3);
     // Half-width of the fold, and the tilt that brings a page's outer edge down to rest.
     public double Gutter => Leaf * .052;
     public double Droop => Asin(Swell / Leaf);
@@ -184,6 +183,8 @@ internal sealed class BookView
     public Offset Point(double axis, double cross) => Wide ? new(axis, cross) : new(cross, axis);
     public bool Inside(Offset p) => p.dx >= 0 && p.dx <= W && p.dy >= 0 && p.dy <= H;
     public Offset Start => Project(Point(Leaf * 1.52, Across * .56));
+    public const double PlateCenter = .54;
+    public Offset Specimen => Project(Wide ? new(Leaf * .5, H * PlateCenter) : new(W * .5, Leaf * PlateCenter));
     public Offset Relocate(BookView old, Offset center)
     {
         var p = old.Paper(center);

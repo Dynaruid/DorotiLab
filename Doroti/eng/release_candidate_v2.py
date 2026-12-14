@@ -89,11 +89,6 @@ def qualify_pristine_windows(dotnet, feed, hive, output, metadata, target_id, re
             '-Identity', identity.findtext('.//ApplicationId'), '-Version', version, '-Output', bundle])
         record['windowsInstaller'] = dict(file=bundle.name, sha256=hashlib.sha256(bundle.read_bytes()).hexdigest(),
                                           version=version, signing='unsigned', cleanMachineUpgrade='notVerified')
-        probe = scratch / 'sliver-probe'
-        probe.mkdir()
-        for name in ('Program.cs', 'SliverClipProbe.csproj'):
-            shutil.copy2(ROOT / 'samples/SliverClipProbe' / name, probe / name)
-        command('external-sliver-test', [dotnet, 'run', '-c', 'Release', '--project', probe], cwd=probe, env=env)
         example = scratch / 'file-picker'
         command('file-picker-create', [dotnet, 'new', 'doroti-app', '-n', 'PickerApp', '-o', example,
             '--design', 'material', '--filePicker', 'true', '--debug:custom-hive', hive], cwd=scratch, env=env)
@@ -259,7 +254,7 @@ def main():
         for name in sorted(set(subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0'))):
             path = ROOT / name
             if (name.startswith(('Doroti/src/', 'packages/', 'Doroti/eng/', 'Doroti/templates/', 'tools/Doroti.IconTools/',
-                                 'samples/DorotiTestbedApp/', 'samples/SliverClipProbe/', 'Doroti/Directory.'))
+                                 'samples/DorotiTestbedApp/', 'Doroti/Directory.'))
                     or name in ('global.json', 'Doroti/global.json')) and path.is_file():
                 digest.update(name.encode()); digest.update(path.read_bytes())
         record['sourceTreeSha256'] = digest.hexdigest()

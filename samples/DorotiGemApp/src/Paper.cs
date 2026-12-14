@@ -310,6 +310,43 @@ internal sealed class Sheet(bool wide, int side, double lift, double top, bool s
     }
 }
 
+// Optical plates between the field notes and the controls. The final one
+// leaves a clear centre for the real stone and the ink samples beneath it.
+internal sealed class Plate(int index, bool specimen) : Illustration
+{
+    public override void paint(Canvas c, Size size)
+    {
+        var center = new Offset(size.width * .5, size.height * BookView.PlateCenter);
+        double radius = Min(size.width * .33, size.height * (size.height < 360 ? .315 : .23));
+        var fine = Ink(0x99785434, .75);
+        var ink = Ink(0xff80452c, 1.1);
+        Offset At(double t, double r) => center + new Offset(Cos(t * Tau), Sin(t * Tau)) * (r * radius);
+        c.drawCircle(center, radius, ink);
+        c.drawCircle(center, radius * .965, fine);
+        c.drawCircle(center, radius * .805, fine);
+        for (int i = 0; i < 96; i++)
+        {
+            double a = i / 96.0;
+            c.drawLine(At(a, .965), At(a, i % 4 == 0 ? .865 : .925), i % 12 == 0 ? ink : fine);
+            if (i % 24 == 0)
+            {
+                c.drawLine(At(a, .72), At(a, 1.18), fine);
+                c.drawPath(Outline(At(a, 1.22), At(a - .004, 1.15), At(a, 1.09), At(a + .004, 1.15)), Ink(0xff80452c));
+            }
+        }
+        if (specimen) return;
+        int facets = 6 + 2 * index;
+        for (int i = 0; i < facets; i++)
+        {
+            double a = (double)i / facets, b = (i + 1.0) / facets;
+            var table = At((a + b) / 2, .42);
+            c.drawPath(Outline(At(a, .805), At(b, .805), table), ink);
+            c.drawLine(table, At((a + b) / 2 + 1.0 / facets, .42), fine);
+            c.drawLine(At(a, .805), At(a + .5, .805), fine);
+        }
+    }
+}
+
 // A lifted leaf darkens the pages on both sides of it.
 internal sealed class LeafShadow(BookView view, Offset beam, double reach, double height) : Illustration
 {

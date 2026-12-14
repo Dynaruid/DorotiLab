@@ -18,7 +18,8 @@ internal static class Type
 }
 
 // Static leaves and the desk keep their widgets while only the stone moves.
-internal sealed class Book(Stone stone, TextEditingController note, FocusNode editor, bool curved, double dpr) : StatelessWidget
+internal sealed class Book(Stone stone, TextEditingController note, FocusNode editor, bool curved, double dpr,
+    Widget? controls) : StatelessWidget
 {
     private record Entry(string Title, string Story, string Coda, string Red, string Blue);
 
@@ -109,7 +110,31 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
             new RepaintBoundary(child: new CustomPaint(painter: new Desk(v, stone.Beam, curved), isComplex: true))
         };
         double w = v.Wide ? v.Leaf : v.W, h = v.Wide ? v.H : v.Leaf;
-        int Shown(int side) => stone.Spread + (side == stone.Turn ? side : 0);
+        int left = stone.Spread, right = left;
+        var turning = new List<(int Side, int Spread, double Progress)>();
+        if (stone.Riffling)
+        {
+            // A settled leaf belongs to the left stack. Every lifted leaf uncovers one on the right.
+            for (int spread = stone.Spread; spread < Stone.ControlsSpread; spread++)
+            {
+                double t = stone.LeafProgress(spread);
+                if (t <= 0) break;
+                right = spread + 1;
+                if (t >= 1) left = right;
+                else turning.Add((1, spread, t));
+            }
+            // The leaf seen edge-on is closest. Draw from the two stacks towards it.
+            double edge = v.Wide ? .43 : .29;
+            turning.Sort((a, b) => Abs(b.Progress - edge).CompareTo(Abs(a.Progress - edge)));
+        }
+        else if (stone.Controls) left = right = Stone.ControlsSpread;
+        else if (stone.Turning)
+        {
+            if (stone.Turn > 0) right++;
+            else left--;
+            turning.Add((stone.Turn, stone.Spread, stone.Progress));
+        }
+        int Shown(int side) => side < 0 ? left : right;
         int Index(int side, int spread) => spread * 2 + (side > 0 ? 1 : 0);
         Widget Leaf(int side, int spread, double angle, bool moving) =>
             new Positioned(left: 0, top: 0, width: w, height: h,
@@ -168,29 +193,28 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                 children.Add(Leaf(side, Shown(side), 0, false));
             children.Add(new IgnorePointer(child: new CustomPaint(painter: new Fold(v, stone.Beam))));
         }
-        if (stone.Turning && curved)
+        foreach (var (side, spread, t) in turning)
         {
+            if (!curved)
+            {
+                bool front = t < .5;
+                children.Add(new IgnorePointer(child: new CustomPaint(painter:
+                    new LeafShadow(v, stone.Beam, side * Cos(PI * t) * v.Leaf, Sin(PI * t)))));
+                children.Add(Leaf(front ? side : -side, spread + (front ? 0 : side), PI * (front ? t : 1-t), true));
+                continue;
+            }
             // The leaf bends with the arch it lifts from and settles into.
-            var curl = Leafing.Bend(v, stone.Turn, stone.Progress, stone.Beam);
+            var curl = Leafing.Bend(v, side, t, stone.Beam);
             children.Add(new IgnorePointer(child: new CustomPaint(painter:
                 new LeafShadow(v, stone.Beam, curl.Reach, curl.Height))));
             children.Add(new Positioned(left: 0, top: 0, width: 2 * w + Leafing.Gap, height: h,
                 child: new IgnorePointer(child: new ExcludeSemantics(child: new Bend(curl, new Stack(children:
                 [
                     new Positioned(left: 0, top: 0, width: w, height: h, child:
-                        Paper(Index(stone.Turn, stone.Spread), stone.Turn, w, h, 0, false, textScale, true)),
+                        Paper(Index(side, spread), side, w, h, 0, false, textScale, true)),
                     new Positioned(left: w + Leafing.Gap, top: 0, width: w, height: h, child:
-                        Paper(Index(-stone.Turn, stone.Spread + stone.Turn), -stone.Turn, w, h, 0, false, textScale, true))
+                        Paper(Index(-side, spread + side), -side, w, h, 0, false, textScale, true))
                 ]))))));
-        }
-        else if (stone.Turning)
-        {
-            double t = stone.Progress;
-            bool front = t < .5;
-            children.Add(new IgnorePointer(child: new CustomPaint(painter:
-                new LeafShadow(v, stone.Beam, stone.Turn * Cos(PI * t) * v.Leaf, Sin(PI * t)))));
-            children.Add(Leaf(front ? stone.Turn : -stone.Turn,
-                stone.Spread + (front ? 0 : stone.Turn), PI * (front ? t : 1-t), true));
         }
         return new Stack(fit: StackFit.expand, children: children);
     }
@@ -205,12 +229,64 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         return entry.Story.Length > 1 && entry.Story[1] == ' ' ? initial + Width("a a", false) - Width("aa", false) : initial;
     }
 
+    private void AddPlate(List<Widget> children, int index, double w, double h, double top, bool small, double scale)
+    {
+        bool specimen = index == Stone.ControlsSpread * 2;
+        children.Add(new CustomPaint(painter: new Plate(index - Pages.Length, specimen)));
+        if (!small)
+        {
+            children.Add(new Positioned(left: 0, right: 0, top: top + 38,
+                child: new Text(specimen ? "The specimen" : "Studies in light", textAlign: TextAlign.center,
+                    maxLines: 1, style: Type.Face(Min(w * .082, 33) / scale, Ink, italic: true))));
+            if (specimen && h > 460)
+                children.Add(new Positioned(left: 0, right: 0, bottom: h * .105,
+                    child: new Text($"{stone.Mineral}   ·   {stone.Cut} cut", textAlign: TextAlign.center,
+                        style: Type.Face(15, Tone.Quiet, italic: true))));
+        }
+        if (!specimen) return;
+        // Keep the two ink samples inside the stone even with large UI text.
+        double center = h * BookView.PlateCenter;
+        children.Add(new Positioned(top: center - 18, left: 0, right: 0,
+            child: new Text("a thread of light", textAlign: TextAlign.center, style: Type.Face(17 / scale, Ink, italic: true))));
+        children.Add(new Positioned(top: center + 4, left: 0, right: 0,
+            child: new Row(mainAxisAlignment: MainAxisAlignment.center, children:
+            [
+                new Text("ruby   ", style: Type.Face(16 / scale, 0xffee2b2f, italic: true)),
+                new Text("sapphire", style: Type.Face(16 / scale, 0xff1450dc, italic: true))
+            ])));
+    }
+
     private Widget Paper(int index, int side, double w, double h, double lift, bool interactive, double textScale, bool plain)
     {
-        var entry = Pages[index];
         double inset = Clamp(w * .125, 16, 60);
         bool small = h < 360 || w < 260;
         double top = small ? 14 : h * .072;
+        var children = new List<Widget>
+        {
+            new CustomPaint(painter: new Sheet(stone.View.Wide, side, lift, top, small, stone.Beam, stone.View.Gutter, plain))
+        };
+        if (!small)
+        {
+            string head = index >= Pages.Length ? (side < 0 ? "O P T I C S" : "L A P I D A R Y")
+                : side < 0 ? "A   L A P I D A R Y" : "F I E L D   N O T E S";
+            children.Add(new Positioned(top: top, left: inset, right: inset,
+                child: new Text(head, textAlign: TextAlign.center, style: Type.Face(9.5, 0xff8b7655, bold: true, spacing: 1.4))));
+            children.Add(new Positioned(bottom: 16, left: 0, right: 0,
+                child: new Text($"{index + 1}", textAlign: TextAlign.center, style: Type.Face(12.5, 0xff8b7655, italic: true))));
+        }
+        if (index >= Pages.Length)
+        {
+            if (index == Stone.ControlsSpread * 2 + 1)
+            {
+                // The controls are always on the resting sheet, never in the strip painter.
+                double margin = Min(inset, 42);
+                children.Add(new Positioned(top: small ? (stone.View.Wide ? 10 : stone.View.Gutter + 8) : top + 32,
+                    left: margin, right: margin, bottom: small ? 10 : 38, child: controls!));
+            }
+            else AddPlate(children, index, w, h, top, small, textScale);
+            return new Stack(fit: StackFit.expand, children: children);
+        }
+        var entry = Pages[index];
         double firstLine = top + (small ? 46 : 104);
         double bottom = small ? 53 : 84;
         double pitch = Body * Leading * textScale;
@@ -242,14 +318,6 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                         contentPadding: EdgeInsets.zero)))
                 : new Text(index == 1 ? note.text : entry.Blue, style: blue, maxLines: 1))
         ]);
-        var children = new List<Widget>
-        {
-            new CustomPaint(painter: new Sheet(stone.View.Wide, side, lift, top, small, stone.Beam, stone.View.Gutter, plain))
-        };
-        if (!small)
-            children.Add(new Positioned(top: top, left: inset, right: inset,
-                child: new Text(side < 0 ? "A   L A P I D A R Y" : "F I E L D   N O T E S",
-                    textAlign: TextAlign.center, style: Type.Face(9.5, 0xff8b7655, bold: true, spacing: 1.4))));
         children.Add(new Positioned(top: top + (small ? 0 : 38), left: inset / 2, right: inset / 2,
             child: new Text(entry.Title, textAlign: TextAlign.center, maxLines: 1,
                 style: Type.Face(small ? 23 : Min(w * .082, 37), 0xff2f221b, italic: side > 0, spacing: -.2))));
@@ -268,9 +336,6 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         }
         children.Add(new Positioned(left: side < 0 ? inset : Max(inset, w - inset - 132), right: inset,
             bottom: small ? 6 : 34, height: 44, child: Transform.CreateRotate(angle: -.058, child: memo)));
-        if (!small)
-            children.Add(new Positioned(bottom: 16, left: 0, right: 0,
-                child: new Text($"{index + 1}", textAlign: TextAlign.center, style: Type.Face(12.5, 0xff8b7655, italic: true))));
         return new Stack(fit: StackFit.expand, children: children);
     }
 }

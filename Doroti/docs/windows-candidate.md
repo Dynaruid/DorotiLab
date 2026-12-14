@@ -6,7 +6,7 @@ Run this from the repository root with the SDK in `global.json`, the v145 C++ to
 python Doroti/eng/release-candidate.py --targets windows --design material --pristine-windows --output Doroti/artifacts/release/windows-material
 ```
 
-The check creates a Material app outside the checkout, adds a NuGet configuration in its parent, and publishes against an empty package cache. It compares the resolved Windows App SDK components and WebView2 SDK with the Windows provider pins, then compares the published native DLLs with the target package by SHA-256. The WebView2 browser runtime version is a property of the test machine. The sibling `samples/SliverClipProbe` console app exercises rectangular and rounded clipping against the same feed.
+The check creates a Material app outside the checkout, adds a NuGet configuration in its parent, and publishes against an empty package cache. It compares the resolved Windows App SDK components and WebView2 SDK with the Windows provider pins, then compares the published native DLLs with the target package by SHA-256. The WebView2 browser runtime version is a property of the test machine.
 
 ## Package and use the file picker
 

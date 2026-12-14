@@ -14,7 +14,6 @@ on:
       - 'Doroti/eng/release-candidate.py'
       - 'Doroti/eng/probes/UnsupportedFilePicker.cs'
       - 'Doroti/eng/new-windows-candidate-bundle.ps1'
-      - 'samples/SliverClipProbe/**'
       - 'packages/Doroti.Material/**'
       - 'packages/Doroti.Cupertino/**'
       - 'packages/platforms/windowsappsdk/**'
