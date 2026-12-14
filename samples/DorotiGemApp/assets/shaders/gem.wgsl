@@ -7,14 +7,14 @@
 // cut's design units: a step cut is 112 units wide, a brilliant 128 and a
 // cabochon 128 long. The uncut crystals are 112 and 92 from point to point.
 struct Optics {
-    center: vec4f,  // capture-local point of the paper under the stone, capture side, quality
+    center: vec4f,  // capture-local point of the paper under the stone, capture side, unused
     axes: vec4f,    // screen offsets of the book's x and y unit vectors there
     rise: vec4f,    // screen offset of one unit of height
     shape: vec4f,   // half sizes, cut (step, brilliant, cabochon, prism, octahedron), pixel ratio
-    glass: vec4f,   // index above one, dispersion, unused, drop of the far surface
+    glass: vec4f,   // index above one, dispersion, colour split, drop of the far surface
     dye: vec4f,     // absorption per logical pixel, coloured stone
     light: vec4f,   // unit vector towards the lamp in book space, intensity
-    view: vec4f,    // rays per pixel, internal bounces, caustics
+    view: vec4f,    // rays per pixel, internal bounces, caustics, extra shadow rays
     right: vec4f,   // the cut's own x axis in book space, and x of its culet
     ahead: vec4f,   // its y axis, and y of the culet
     up: vec4f,      // its z axis, from culet to table, and the culet's height
@@ -318,16 +318,23 @@ fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec
         let k = 1.0 - ior*ior*(1.0 - c*c);
         if (k > 0.0) {
             let inside = fresnel(sqrt(k), f0);
-            let red = bend(dir, wall.nout, c, ior - split);
             let green = bend(dir, wall.nout, c, ior);
-            let blue = bend(dir, wall.nout, c, ior + split);
             var leaving: vec3f;
-            if (camera) {
-                let lod = max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run));
-                leaving = vec3f(seen(pos, red, lod, eye, ground).r, seen(pos, green, lod, eye, ground).g,
-                    seen(pos, blue, lod, eye, ground).b);
+            if (g.glass.z > 0.5) {
+                let red = bend(dir, wall.nout, c, ior - split);
+                let blue = bend(dir, wall.nout, c, ior + split);
+                if (camera) {
+                    let lod = max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run));
+                    leaving = vec3f(seen(pos, red, lod, eye, ground).r, seen(pos, green, lod, eye, ground).g,
+                        seen(pos, blue, lod, eye, ground).b);
+                } else {
+                    leaving = vec3f(lampLobe(red, lamp), lampLobe(green, lamp), lampLobe(blue, lamp));
+                }
+            } else if (camera) {
+                // Without the split all three colours leave together.
+                leaving = seen(pos, green, max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run)), eye, ground);
             } else {
-                leaving = vec3f(lampLobe(red, lamp), lampLobe(green, lamp), lampLobe(blue, lamp));
+                leaving = vec3f(lampLobe(green, lamp));
             }
             color += through * (1.0 - inside) * leaving;
             through *= inside;
@@ -364,7 +371,7 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     let bounces = i32(g.view.y);
 
     // What reaches this point of the paper from the lamp. The lamp has some
-    // breadth, so the shadow is taken from five rays across it.
+    // breadth, so a soft shadow is taken from four more rays across it.
     let origin = vec3f(q, -g.glass.w/scale);
     let glints = g.view.z > 0.5;
     var shade = vec3f(1.0);
@@ -374,15 +381,18 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     var dark = own;
     let acrossLamp = normalize(vec3f(-lamp.y, lamp.x, 0.0));
     var lean = (acrossLamp + cross(lamp, acrossLamp)) * 0.06;
-    for (var i = 0; i < 4; i++) {
+    let around = i32(g.view.w);
+    for (var i = 0; i < around; i++) {
         dark += smoothstep(0.0, 30.0, trace(origin, normalize(lamp + lean), false, 0, eye, vec3f(0.0), lamp).a);
         lean = cross(lamp, lean);
     }
+    // Coverage of the lamp, from none to whole.
+    dark /= 1.0 + f32(around);
     let solid = min(1.0, g.glass.x*8.0 + g.dye.w);
     if (dark > 0.0) {
         veiled = true;
         // What the stone lets through fades in with its own thickness on the middle ray.
-        shade = mix(vec3f(1.0), 0.44 + 0.5*own*select(vec3f(0.0), fall.rgb, glints), dark*0.2*solid);
+        shade = mix(vec3f(1.0), 0.44 + 0.5*own*select(vec3f(0.0), fall.rgb, glints), dark*solid);
     }
     // Close under the stone the paper sees almost none of the room.
     let roof = trace(origin, vec3f(0.0, 0.0, 1.0), false, 0, eye, vec3f(0.0), lamp);
@@ -399,7 +409,7 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
             glow += trace(origin, aim, false, bounces, eye, vec3f(0.0), lamp).rgb * (0.35 + aim.z);
         }
         // Only where the shadow falls: stray light is lost on lit paper.
-        glow *= 0.34 * near * solid * dark*0.2;
+        glow *= 0.34 * near * solid * dark;
         if (max(glow.x, max(glow.y, glow.z)) > 0.004) {
             veiled = true;
             shade += glow;

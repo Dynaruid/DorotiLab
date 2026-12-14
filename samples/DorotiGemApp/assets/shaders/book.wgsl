@@ -8,7 +8,7 @@ struct Spread {
     book: vec4f,    // flat width and height, leaf length, texels per page unit
     form: vec4f,    // swell, depth of the fold, its width over the leaf, pages run along x
     lamp: vec4f,    // unit vector towards the lamp, pixel ratio
-    low0: vec4f,    // screen to book on the plane of the resting fore-edge
+    low0: vec4f,    // screen to book on the plane of the resting fore-edge; w: steps down the view ray
     low1: vec4f,
     low2: vec4f,
     high0: vec4f,   // and one unit above it
@@ -37,7 +37,8 @@ fn plane(r0: vec4f, r1: vec4f, r2: vec4f, p: vec2f) -> vec2f {
     let leaf = b.book.z;
     // Walk the view ray down to the paper.
     var z = 0.0;
-    for (var i = 0; i < 6; i++) {
+    let steps = i32(b.low0.w);
+    for (var i = 0; i < steps; i++) {
         let at = low + climb*z;
         z = lift(min(1.0, abs(select(at.y, at.x, wide) - leaf)/leaf)).x;
     }

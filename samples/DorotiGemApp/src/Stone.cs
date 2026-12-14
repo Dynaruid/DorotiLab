@@ -11,7 +11,6 @@ namespace DorotiGemApp;
 internal enum Mineral { Crystal, Ruby, Sapphire, Emerald, Amethyst, Topaz, Opal, Moonstone }
 // The last two are not cut at all: crystals as they grew.
 internal enum Cut { Step, Brilliant, Cabochon, Prism, Octahedron }
-internal enum Quality { Low, Medium, High }
 
 // What a mineral does to the light inside it. Dye is what it absorbs of red,
 // green and blue, and Milk what its cloudy body scatters, over one logical
@@ -79,6 +78,15 @@ internal sealed class Stone
         }
     }
     public Quality Quality = Quality.High;
+    private Fidelity custom;
+    // A preset depends on the screen, so it is resolved for the pixel ratio at hand.
+    public Fidelity Fidelity(double dpr) => Quality == Quality.Custom ? custom : DorotiGemApp.Fidelity.Of(Quality, dpr);
+    // Changing one setting keeps the others as they were shown, and makes them custom.
+    public void Tune(double dpr, Func<Fidelity, Fidelity> change)
+    {
+        custom = change(Fidelity(dpr));
+        Quality = Quality.Custom;
+    }
     public double Refraction = .56, Dispersion = .5, Light = .135;
     public Offset Beam => new(Cos(Light * Tau), Sin(Light * Tau));
     // For the uncut crystals this only says that their units are logical pixels.

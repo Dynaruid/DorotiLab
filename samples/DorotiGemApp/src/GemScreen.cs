@@ -25,7 +25,7 @@ internal sealed class GemScreen : StatefulWidget
         private bool focusFirst, expanded, active = true;
         private int attempts;
         private Widget? book;
-        private (BookView, int, int, double, double, bool, double)? painted;
+        private (BookView, int, int, double, double, bool, double, Fidelity)? painted;
 
         public override void initState()
         {
@@ -159,9 +159,10 @@ internal sealed class GemScreen : StatefulWidget
                 }
                 bool gpu = features?.Wgsl == true;
                 // Bending the pages needs two textures the size of the book.
-                double cost = v.Width*v.Height*dpr*dpr*4*2.6;
+                double scale = stone.Fidelity(dpr).PageScale/Fidelity.DefaultPageScale(dpr);
+                double cost = v.Width*v.Height*dpr*dpr*4*2.6*scale*scale;
                 bool curved = gpu && (features!.EffectBudgetBytes <= 0 || cost < features.EffectBudgetBytes*.8);
-                var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr);
+                var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr,stone.Fidelity(dpr));
                 if (!reading || book == null || key != painted)
                 {
                     // The pages keep their picture while only the stone moves.

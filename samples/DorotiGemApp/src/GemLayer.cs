@@ -29,13 +29,7 @@ internal static class GemLayer
         double binding = Abs(s.View.Axis(p)-s.View.Leaf);
         // Past the cover the shadow lands on the desk; over the spine it dips into the fold.
         double drop = BookView.Thick*Clamp((10-edge)/24,0,1) + 6*Clamp(1-binding/30,0,1)*Clamp(edge/22,0,1);
-        bool coarse = dpr < 1.5;
-        var (rays, bounces) = s.Quality switch
-        {
-            Quality.Low => (coarse ? 2 : 1, 2),
-            Quality.Medium => (coarse ? 2 : 1, 3),
-            _ => (coarse ? 4 : 2, 5)
-        };
+        var f = s.Fidelity(dpr);
         double level = Cos(Stone.Elevation);
         // The cut's own axes as they lie now, and where its culet is.
         Vector3 x = body.Out(Vector3.UnitX), y = body.Out(Vector3.UnitY), z = body.Out(Vector3.UnitZ);
@@ -44,20 +38,20 @@ internal static class GemLayer
         var data = new GemParameters
         {
             p_center_0 = (float)(center.dx-left), p_center_1 = (float)(center.dy-top),
-            p_center_2 = (float)Side, p_center_3 = (int)s.Quality,
+            p_center_2 = (float)Side,
             p_axes_0 = (float)axes.X.dx, p_axes_1 = (float)axes.X.dy,
             p_axes_2 = (float)axes.Y.dx, p_axes_3 = (float)axes.Y.dy,
             p_rise_0 = (float)rise.dx, p_rise_1 = (float)rise.dy,
             p_shape_0 = (float)s.Half.dx, p_shape_1 = (float)s.Half.dy,
             p_shape_2 = (int)s.Cut, p_shape_3 = (float)dpr,
-            p_glass_0 = (float)(.9*s.Refraction), p_glass_1 = (float)s.Dispersion,
+            p_glass_0 = (float)(.9*s.Refraction), p_glass_1 = (float)s.Dispersion, p_glass_2 = f.ColourSplit ? 1 : 0,
             p_glass_3 = (float)drop,
             p_dye_0 = matter.Dye.X, p_dye_1 = matter.Dye.Y, p_dye_2 = matter.Dye.Z,
             p_dye_3 = s.Mineral == Mineral.Crystal ? 0 : 1,
             p_light_0 = (float)(-s.Beam.dx*level), p_light_1 = (float)(-s.Beam.dy*level),
             p_light_2 = (float)Sin(Stone.Elevation), p_light_3 = 1,
-            p_view_0 = rays, p_view_1 = bounces,
-            p_view_2 = s.Quality == Quality.Low ? 0 : 1,
+            p_view_0 = f.Samples, p_view_1 = f.Bounces,
+            p_view_2 = f.Caustics ? 1 : 0, p_view_3 = f.SoftShadow ? 4 : 0,
             p_right_0 = x.X, p_right_1 = x.Y, p_right_2 = x.Z, p_right_3 = culet.X,
             p_ahead_0 = y.X, p_ahead_1 = y.Y, p_ahead_2 = y.Z, p_ahead_3 = culet.Y,
             p_up_0 = z.X, p_up_1 = z.Y, p_up_2 = z.Z, p_up_3 = culet.Z,

@@ -146,7 +146,8 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         if (curved)
         {
             // Draw the pages flat inside the effect and let the shader lay them over the arch.
-            double fine = dpr < 1.5 ? 1.5 : 1;
+            var f = stone.Fidelity(dpr);
+            double fine = f.PageScale;
             var box = v.Pages;
             var origin = new Offset(Floor(box.left) - 2, Floor(box.top) - 2);
             double wide = Ceiling(Max(box.right + 2 - origin.dx, v.W * fine)), tall = Ceiling(Max(box.bottom + 2 - origin.dy, v.H * fine));
@@ -177,7 +178,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                 p_form_3 = v.Wide ? 1 : 0,
                 p_lamp_0 = (float)(-stone.Beam.dx * level), p_lamp_1 = (float)(-stone.Beam.dy * level),
                 p_lamp_2 = (float)Sin(Stone.Elevation), p_lamp_3 = (float)dpr,
-                p_low0_0 = low[0], p_low0_1 = low[1], p_low0_2 = low[2],
+                p_low0_0 = low[0], p_low0_1 = low[1], p_low0_2 = low[2], p_low0_3 = f.PageSteps,
                 p_low1_0 = low[3], p_low1_1 = low[4], p_low1_2 = low[5],
                 p_low2_0 = low[6], p_low2_1 = low[7], p_low2_2 = low[8],
                 p_high0_0 = high[0], p_high0_1 = high[1], p_high0_2 = high[2],

@@ -22,35 +22,50 @@ internal sealed class ControlsPage(Stone s, GraphicsFeatureSupport? gpu, FocusNo
 
     private static Widget Rule() => new SizedBox(height: 1, child: new ColoredBox(color: new Color(Tone.Hair)));
 
-    private static Widget Heading(string text) => new Padding(padding: EdgeInsets.CreateOnly(top: 10),
-        child: new Text(text.ToUpperInvariant(), style: Tone.Caps(Tone.Quiet)));
+    private static Widget Heading(string text, bool enabled = true) => new Padding(padding: EdgeInsets.CreateOnly(top: 10),
+        child: new Text(text.ToUpperInvariant(), style: Tone.Caps(enabled ? Tone.Quiet : Tone.Faint)));
 
-    private static Widget ActionButton(Widget child, Action action, FocusNode? focus = null) =>
+    private static Widget ActionButton(Widget child, Action? action, FocusNode? focus = null) =>
         new TextButton(onPressed: action, focusNode: focus, style: TextButton.styleFrom(
             foregroundColor: new Color(Tone.Red), minimumSize: new Size(44, 44), padding: EdgeInsets.CreateSymmetric(horizontal: 2),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap), child: child);
 
     // The chosen word carries a hairline beneath it.
-    private static Widget Word(string title, bool selected) => new Column(mainAxisSize: MainAxisSize.min, children:
-    [
-        Label(title, selected ? Tone.Red : Tone.Quiet),
-        new SizedBox(height: 3),
-        new SizedBox(width: 18, height: 1, child: new ColoredBox(color: new Color(selected ? Tone.Red : 0x00000000)))
-    ]);
-
-    private Widget Choice<T>(string name, T current, Action<T> set, FocusNode? focus = null) where T : struct, Enum
+    private static Widget Word(string title, bool selected, bool enabled = true)
     {
-        var values = Enum.GetValues<T>();
-        var choices = values.Select((value, i) => (Widget)new Semantics(selected: value.Equals(current),
-            child: ActionButton(Word(value.ToString(), value.Equals(current)), () => { set(value); refresh(); },
-                i == 0 ? focus : null))).ToList();
+        uint color = !enabled ? Tone.Faint : selected ? Tone.Red : Tone.Quiet;
+        return new Column(mainAxisSize: MainAxisSize.min, children:
+        [
+            Label(title, color),
+            new SizedBox(height: 3),
+            new SizedBox(width: 18, height: 1, child: new ColoredBox(color: new Color(selected ? color : 0x00000000)))
+        ]);
+    }
+
+    private Widget Options<T>(string name, IEnumerable<(string Label, T Value)> options, T current, Action<T> set,
+        FocusNode? focus = null, bool enabled = true)
+    {
+        var choices = options.Select((o, i) =>
+        {
+            bool on = EqualityComparer<T>.Default.Equals(o.Value, current);
+            return (Widget)new Semantics(selected: on, enabled: enabled, child: ActionButton(Word(o.Label, on, enabled),
+                enabled ? () => { set(o.Value); refresh(); } : null, i == 0 ? focus : null));
+        }).ToList();
         return new Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children:
         [
-            Heading(name),
+            Heading(name, enabled),
             new Wrap(alignment: WrapAlignment.spaceBetween, spacing: 6, children: choices),
             new SizedBox(height: 6)
         ]);
     }
+
+    private Widget Choice<T>(string name, T current, Action<T> set, FocusNode? focus = null) where T : struct, Enum =>
+        Options(name, Enum.GetValues<T>().Select(value => (value.ToString(), value)), current, set, focus);
+
+    private Widget Toggle(string name, bool current, Action<bool> set, bool enabled) =>
+        Options(name, [("Off", false), ("On", true)], current, set, enabled: enabled);
+
+    private static IEnumerable<(string, int)> Counts(int[] values) => values.Select(n => (n.ToString(), n));
 
     private Widget Level(string label, double value, Action<double> set, bool enabled, bool compact)
     {
@@ -72,6 +87,9 @@ internal sealed class ControlsPage(Stone s, GraphicsFeatureSupport? gpu, FocusNo
     public override Widget build(BuildContext context)
     {
         bool supported = gpu?.Wgsl == true;
+        double dpr = MediaQuery.devicePixelRatioOf(context);
+        var fidelity = s.Fidelity(dpr);
+        void Tune(Func<Fidelity, Fidelity> change) => s.Tune(dpr, change);
         double width = s.View.Wide ? s.View.Leaf : s.View.W;
         bool compact = width < 300 || MediaQuery.textScalerOf(context).scale(15) > 17;
         List<Widget> items =
@@ -81,7 +99,7 @@ internal sealed class ControlsPage(Stone s, GraphicsFeatureSupport? gpu, FocusNo
             Choice("Stone", s.Mineral, x => s.Mineral = x, first), Rule(),
             Choice("Form", s.Cut, x => s.Cut = x), Rule(), new SizedBox(height: 12),
             Level("Refraction", s.Refraction, x => s.Refraction = x, supported, compact),
-            Level("Dispersion", s.Dispersion, x => s.Dispersion = x, supported, compact),
+            Level("Dispersion", s.Dispersion, x => s.Dispersion = x, supported && fidelity.ColourSplit, compact),
             Level("Light", s.Light, x => s.Light = x, true, compact),
             new Wrap(spacing: 22, children:
             [
@@ -97,7 +115,26 @@ internal sealed class ControlsPage(Stone s, GraphicsFeatureSupport? gpu, FocusNo
         ];
         if (expanded)
         {
-            items.Add(Choice("Quality", s.Quality, x => s.Quality = x));
+            items.Add(Choice("Quality", s.Quality, x =>
+            {
+                // Custom starts from whatever was in use.
+                if (x == Quality.Custom) Tune(f => f);
+                else s.Quality = x;
+            }));
+            items.Add(Options("Rays per pixel", Counts(Fidelity.SampleChoices), fidelity.Samples,
+                n => Tune(f => f with { Samples = n }), enabled: supported));
+            items.Add(Options("Bounces", Counts(Fidelity.BounceChoices), fidelity.Bounces,
+                n => Tune(f => f with { Bounces = n }), enabled: supported));
+            items.Add(Toggle("Caustics", fidelity.Caustics, x => Tune(f => f with { Caustics = x }), supported));
+            items.Add(Toggle("Soft shadow", fidelity.SoftShadow, x => Tune(f => f with { SoftShadow = x }), supported));
+            items.Add(Toggle("Colour split", fidelity.ColourSplit, x => Tune(f => f with { ColourSplit = x }), supported));
+            items.Add(Rule());
+            items.Add(Options("Page curve steps", Counts(Fidelity.StepChoices), fidelity.PageSteps,
+                n => Tune(f => f with { PageSteps = n }), enabled: supported));
+            items.Add(Options("Page resolution", Fidelity.ScaleChoices.Select(x => (x.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\u00d7", x)), fidelity.PageScale,
+                x => Tune(f => f with { PageScale = x }), enabled: supported));
+            items.Add(Rule());
+            items.Add(new SizedBox(height: 10));
             items.Add(Label(gpu?.Backend ?? "Renderer pending", Tone.Ink, size: 14));
             items.Add(new SizedBox(height: 4));
             items.Add(Label(supported ? "WGSL supported" :
