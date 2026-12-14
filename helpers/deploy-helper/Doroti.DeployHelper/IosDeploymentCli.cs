@@ -260,7 +260,7 @@ public sealed class IosDeploymentCli(string repositoryRoot, ICommandRunner runne
             return;
         }
         var dotnet = Executables.Resolve(options.DotnetPath);
-        var app = await SelectAsync("Sample app", SampleApp.All, item => item.Folder, "--app / -App", ct, options.App,
+        var app = await SelectAsync("Sample app", SampleApp.For("ios", "iOS", options.App), item => item.Folder, "--app / -App", ct, options.App,
             (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
         if (targets.Count == 0) throw new DeployException("No iOS targets found. Connect/trust a device or install an iOS Simulator runtime in Xcode.");
         var target = await SelectAsync("iPhone/iPad or Simulator", targets, item => item.Label, "--device / -Device", ct, options.Device,

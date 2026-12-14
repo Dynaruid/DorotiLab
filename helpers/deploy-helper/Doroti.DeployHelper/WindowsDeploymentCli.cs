@@ -16,13 +16,13 @@ public sealed class WindowsDeploymentCli(string repositoryRoot, ICommandRunner r
         if (options.List)
         {
             ui.WriteLine($"\n{backend} samples (.NET 10 / Release / {profile} / {Rid})");
-            foreach (var item in SampleApp.All) ui.WriteLine($"  {item.Key}: {Project(item)}");
+            foreach (var item in SampleApp.For(isMaui ? "windows-maui" : "windows", backend)) ui.WriteLine($"  {item.Key}: {Project(item)}");
             return;
         }
         if (!OperatingSystem.IsWindows() && !options.DryRun)
             throw new DeployException($"{backend} publishing requires Windows.");
 
-        var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.All, item => item.Folder, "--app / -App", ct,
+        var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.For(isMaui ? "windows-maui" : "windows", backend, options.App), item => item.Folder, "--app / -App", ct,
             options.App, (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
         var project = Project(app);
         if (!File.Exists(project)) throw new DeployException($"{backend} project not found: {project}");

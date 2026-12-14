@@ -8,7 +8,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-windows.ps1 -App Testbed -N
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
+    [ValidateSet('Sample2', 'Testbed', 'Carousel', 'Gem')][string]$App,
     [string[]]$Environment,
     [switch]$NoLaunch,
     [switch]$List,

@@ -161,7 +161,8 @@ public sealed class Options
 
           --platform ios|android|web|windows|windows-maui  Omit to select interactively.
                                           'windows' selects Windows App SDK. iOS requires macOS.
-          --app Sample2|Testbed|Carousel  Omit to select the sample interactively.
+          --app Sample2|Testbed|Carousel|Gem  Omit to select the sample interactively.
+                                          Gem has Android, Web and Windows App SDK runners only.
           --target auto|device|simulator|emulator  Default: combined targets; simulator is iOS, emulator is Android.
           --device ID, --serial ID          iOS UDID/CoreDevice ID or exact adb serial.
           --dotnet-version 10|11           App target framework. Default: 11 for iOS, 10 elsewhere.

@@ -134,13 +134,13 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         if (options.List)
         {
             ui.WriteLine("\nWeb samples");
-            foreach (var item in SampleApp.All) ui.WriteLine($"  {item.Key}: {item.WebProject(RepositoryRoot)}");
+            foreach (var item in SampleApp.For("web", "Web")) ui.WriteLine($"  {item.Key}: {item.WebProject(RepositoryRoot)}");
             ui.WriteLine("\nInstalled stable Web SDKs");
             foreach (var sdk in ParseSdks(await runner.RunAsync(new(dotnet, ["--list-sdks"], RepositoryRoot), ct)))
                 ui.WriteLine($"  {sdk.Version}: {sdk.EntryPoint}");
             return;
         }
-        var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.All, item => item.Folder, "--app / -App", ct,
+        var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.For("web", "Web", options.App), item => item.Folder, "--app / -App", ct,
             options.App, (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
         options.WebAction ??= ui.IsInteractive
             ? await new Selector(ui).SelectAsync("Web deployment", new[] { "localhost", "tunnel", "build" },

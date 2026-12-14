@@ -17,7 +17,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy.ps1 -Platform windows-maui 
 [CmdletBinding()]
 param(
     [ValidateSet('ios', 'android', 'web', 'windows', 'windows-maui')][string]$Platform,
-    [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
+    [ValidateSet('Sample2', 'Testbed', 'Carousel', 'Gem')][string]$App,
     [ValidateSet('auto', 'device', 'simulator', 'emulator')][string]$Target = 'auto',
     [Alias('Serial')][string]$Device,
     [ValidateSet(10, 11)][int]$DotnetVersion,

@@ -1,8 +1,9 @@
 # 모바일 배포·Web 미리보기·Windows 샘플 실행 CLI
 
-`DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`을 선택해
+`DorotiCupertinoApp2`·`DorotiTestbedApp`·`DorotiCarouselApp`·`DorotiGemApp`을 선택해
 iOS·Android에 설치하거나 Web에 게시하고, Windows에서는 App SDK 또는 MAUI 게시본을 실행합니다.
-`-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`이며, 생략하면 메뉴에서 선택합니다.
+`-App` 값은 각각 `Sample2`·`Testbed`·`Carousel`·`Gem`이며, 생략하면 메뉴에서 선택합니다.
+`Gem`은 Android·Web·Windows App SDK 러너만 있어 iOS·Windows MAUI 메뉴에는 나타나지 않습니다.
 [Doroti.DeployHelper](Doroti.DeployHelper/Doroti.DeployHelper.csproj)는 외부 NuGet 패키지가 없는
 .NET 11 콘솔 CLI입니다. Web 로컬 미리보기는 .NET SDK의 ASP.NET Core 공유 런타임을 사용하며,
 공개 HTTPS 터널은 Docker Compose로 실행합니다. CLI의 SDK는 [global.json](global.json)이 선택하며,
@@ -127,7 +128,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 
 | Web 옵션 | 동작 |
 | --- | --- |
-| `-App Sample2\|Testbed\|Carousel` | 생략하면 앱 선택 |
+| `-App Sample2\|Testbed\|Carousel\|Gem` | 생략하면 앱 선택 |
 | `-WebAction localhost\|tunnel\|build` | 로컬 미리보기, Cloudflare Quick Tunnel, 게시만 수행. Enter 기본값은 `localhost` |
 | `-DotnetVersion 10\|11` | 대상 .NET 버전. Enter 기본값은 `10`. 호환되는 정식 SDK를 선택해 빌드 |
 | `-Mode MonoAot\|Mono` | Release 메뉴의 Enter 기본값은 `MonoAot`; `Mono`는 AOT를 끈 비교용 게시본 |
@@ -204,6 +205,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Sample2 -Target device
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -Mode CoreClrJit
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Carousel -Target device
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Gem -Target device
 
 # .NET 11 기본: Release / CoreCLR ReadyToRun
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -DotnetVersion 11
@@ -220,7 +222,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 
 | Android 옵션 | 동작 |
 | --- | --- |
-| `-App Sample2\|Testbed\|Carousel` | 생략 시 앱 선택 |
+| `-App Sample2\|Testbed\|Carousel\|Gem` | 생략 시 앱 선택 |
 | `-Target auto\|device\|emulator` | 기본 `auto`; 실기기와 실행 중인 에뮬레이터 목록 |
 | `-Device <serial>` / `-Serial <serial>` | `adb devices -l`의 정확한 시리얼 |
 | `-DotnetVersion 10\|11` | 대상 .NET 버전. 기본값은 `10` |
@@ -245,7 +247,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Testbed -D
 
 연결·디버깅 권한·부팅 완료를 확인하고 `arm64-v8a`는 `android-arm64`, `x86_64`는 `android-x64`로 빌드합니다.
 다른 ABI는 빌드 전에 거부합니다. 빌드는 20분 제한이며, 빌드 성공 후 선택한 앱의 signed APK가 하나인지 확인합니다.
-산출물은 `Doroti/artifacts/<sample2|testbed|carousel>-android-<mono|aot|jit|r2r>-net<10|11>-<debug|release>-<arm64|x64>`에 분리합니다.
+산출물은 `Doroti/artifacts/<sample2|testbed|carousel|gem>-android-<mono|aot|jit|r2r>-net<10|11>-<debug|release>-<arm64|x64>`에 분리합니다.
 모드 이름은 각각 `Mono`·`MonoAot`·`CoreClrJit`·`CoreClrR2R`에 대응하며 Windows 리소스 도구를 위해 경로를 짧게 유지합니다.
 예: `testbed-android-jit-net11-release-arm64`. Debug APK에도 managed assembly를 포함해
 별도 fast deployment 없이 `adb install`로 설치할 수 있게 합니다.

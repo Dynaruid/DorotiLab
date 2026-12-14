@@ -5,10 +5,12 @@ Build, install and launch a Doroti Android sample on a device or running emulato
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Sample2 -Mode CoreClrJit
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Carousel
+.EXAMPLE
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-android.ps1 -App Gem
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Sample2', 'Testbed', 'Carousel')][string]$App,
+    [ValidateSet('Sample2', 'Testbed', 'Carousel', 'Gem')][string]$App,
     [ValidateSet('auto', 'device', 'emulator')][string]$Target = 'auto',
     [Alias('Serial')][string]$Device,
     [ValidateSet(10, 11)][int]$DotnetVersion = 10,

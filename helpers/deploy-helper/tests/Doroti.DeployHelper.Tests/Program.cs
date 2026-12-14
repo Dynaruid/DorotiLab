@@ -140,8 +140,8 @@ Test("Windows MAUI lists all sample runners and plans the Carousel publish", asy
     var inventory = new TestUi();
     await new WindowsDeploymentCli(repository, runner, inventory).RunAsync(options, ct);
     Require(inventory.Lines[0].Contains("Windows MAUI", StringComparison.Ordinal) &&
-        inventory.Lines.Skip(1).SequenceEqual(SampleApp.All.Select(app => $"  {app.Key}: {app.WindowsMauiProject(repository)}")) &&
-        SampleApp.All.All(app => File.Exists(app.WindowsMauiProject(repository))), "Unexpected Windows MAUI inventory.");
+        inventory.Lines.Skip(1).SequenceEqual(SampleApp.All.Where(app => app.Key != "Gem")
+            .Select(app => $"  {app.Key}: {app.WindowsMauiProject(repository)}")), "Unexpected Windows MAUI inventory.");
 
     options.List = false;
     options.DryRun = true;
@@ -154,6 +154,27 @@ Test("Windows MAUI lists all sample runners and plans the Carousel publish", asy
         plan.Contains("-p:PublishReadyToRun=false", StringComparison.Ordinal) &&
         plan.Contains("windows-maui-jit-net10-release-x64", StringComparison.Ordinal) && runner.Publishes == 0,
         "Unexpected Windows MAUI publish plan.");
+});
+
+Test("Gem is offered only where it has a runner project", async () =>
+{
+    var gem = SampleApp.All.Single(app => app.Key == "Gem");
+    foreach (var platform in new[] { "ios", "android", "web", "windows", "windows-maui" })
+        Require(SampleApp.For(platform, platform).Contains(gem) == File.Exists(platform switch
+        {
+            "ios" => gem.Project(repository),
+            "android" => gem.AndroidProject(repository),
+            "web" => gem.WebProject(repository),
+            "windows" => gem.WindowsProject(repository),
+            _ => gem.WindowsMauiProject(repository),
+        }), $"Gem availability on {platform} does not match its runner project.");
+    try
+    {
+        await new WindowsDeploymentCli(repository, new FakeRunner(""), new TestUi()).RunAsync(
+            Options.Parse(["--platform", "windows-maui", "--app", "Gem", "--dry-run", "--dotnet-path", dotnet]), ct);
+        throw new Exception("Gem without a Windows MAUI project was accepted.");
+    }
+    catch (DeployException error) when (error.Message.StartsWith("Gem has no Windows MAUI runner", StringComparison.Ordinal)) { }
 });
 
 Test("Windows backends reject mobile, Web and incompatible build options", () =>

@@ -163,7 +163,7 @@ public sealed class AndroidDeploymentCli(string repositoryRoot, ICommandRunner r
             return;
         }
         var select = new Selector(ui);
-        var app = await select.SelectAsync("Sample app", SampleApp.All, item => item.Folder, "--app / -App", ct, options.App,
+        var app = await select.SelectAsync("Sample app", SampleApp.For("android", "Android", options.App), item => item.Folder, "--app / -App", ct, options.App,
             (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
         var target = await select.SelectAsync("Android device or running emulator", targets, item => item.Label, "--device / -Device", ct,
             options.Device, (item, value) => item.Serial == value);
