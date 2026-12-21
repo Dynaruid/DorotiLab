@@ -20,7 +20,7 @@ internal static class ParagraphMeasurement
             "probe", "probe", "probe", fallbackFonts: fonts);
         var invoke = DorotiUiInvocation.Managed("CPU paragraph measurement");
         var draw = typeof(SkiaSceneRenderer).GetMethod("DrawPicture", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .CreateDelegate<Action<SKCanvas, IReadOnlyList<PathCommand>>>(renderer);
+            .CreateDelegate<Action<SKCanvas, IReadOnlyList<CanvasCommand>>>(renderer);
         using var bitmap = new SKBitmap(640, 300);
         using var raster = new SKCanvas(bitmap);
 

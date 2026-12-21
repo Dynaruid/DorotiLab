@@ -54,17 +54,15 @@ internal static class FrozenScrollRecordingRegression
         canvas.drawPath(recordedPath, new Paint());
         canvas.drawParagraph(recordedParagraph, Offset.zero);
         using var picture = recorder.endRecording();
-        Check(picture.Commands[0].Arguments is IList<double> { IsReadOnly: true },
-            "the recorder closes numeric arguments before publishing its picture");
         var builder = new SceneBuilder();
         builder.addPicture(Offset.zero, picture);
         using var sourceScene = builder.build();
-        IReadOnlyList<PathCommand> DrawingCommands(DorotiFrozenScene scene)
+        IReadOnlyList<CanvasCommand> DrawingCommands(DorotiFrozenScene scene)
         {
             var list = (IReadOnlyList<SceneCommand>)commands.GetValue(scene)!;
             var payload = typeof(SceneCommand).GetProperty("HostPayload", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .GetValue(list[0])!;
-            return (IReadOnlyList<PathCommand>)payload.GetType().GetProperty("Commands")!.GetValue(payload)!;
+            return (IReadOnlyList<CanvasCommand>)payload.GetType().GetProperty("Commands")!.GetValue(payload)!;
         }
         using (var one = freeze(sourceScene))
         using (var two = freeze(sourceScene))
@@ -75,31 +73,19 @@ internal static class FrozenScrollRecordingRegression
                 && ReferenceEquals(DrawingCommands(one), DrawingCommands(two)),
                 "closed picture command storage is reused across frames without retaining a scene");
         }
-        double[] mutableArguments = [3.5, 7.25];
-        using (var publicPicture = new Picture([new PathCommand("translate", mutableArguments)]))
+        double[] matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3.5, 7.25, 0, 1];
+        var transformRecorder = new PictureRecorder();
+        new Canvas(transformRecorder).transform(matrix);
+        using (var transformed = transformRecorder.endRecording())
         {
-            var publicBuilder = new SceneBuilder();
-            publicBuilder.addPicture(Offset.zero, publicPicture);
-            using var publicScene = publicBuilder.build();
-            using var closed = freeze(publicScene);
-            mutableArguments[0] = 999;
-            Check(DrawingCommands(closed)[0].Arguments[0] == 3.5,
-                "externally supplied mutable arguments never alias the frozen frame");
-        }
-        var translateRecorder = new PictureRecorder();
-        new Canvas(translateRecorder).translate(3.5, 7.25);
-        using (var recordedTranslate = translateRecorder.endRecording())
-        {
-            double[] replacement = [5.5, 9.25];
-            var modified = recordedTranslate.Commands[0] with { Arguments = replacement };
-            using var publicPicture = new Picture([modified]);
-            var publicBuilder = new SceneBuilder();
-            publicBuilder.addPicture(Offset.zero, publicPicture);
-            using var publicScene = publicBuilder.build();
-            using var closed = freeze(publicScene);
-            replacement[0] = 999;
-            Check(DrawingCommands(closed)[0].Arguments[0] == 5.5,
-                "a public record with-expression cannot certify replacement mutable arguments as closed");
+            var transformBuilder = new SceneBuilder();
+            transformBuilder.addPicture(Offset.zero, transformed);
+            using var transformScene = transformBuilder.build();
+            using var closed = freeze(transformScene);
+            matrix[12] = 999;
+            Check(DrawingCommands(closed)[0].HostPayload is CanvasTransformPayload { Matrix4: { } recorded }
+                && recorded[12] == 3.5 && recorded is IList<double> { IsReadOnly: true },
+                "a caller's matrix never aliases the frozen frame");
         }
         var frozen = freeze(sourceScene);
         var pure = Capture(frozen, (_, _) => throw new InvalidOperationException("No texture exists in this scene"));

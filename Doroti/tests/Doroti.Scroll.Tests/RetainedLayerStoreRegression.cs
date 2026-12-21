@@ -60,7 +60,9 @@ internal static class RetainedLayerStoreRegression
     private static (WeakReference Store, OffsetEngineLayer Root, OffsetEngineLayer Reused, OffsetEngineLayer Offstage,
         OffsetEngineLayer Disposed, SceneCommand[] ReusedRun) FirstFrame()
     {
-        using var picture = new Picture([new PathCommand("translate", [1.0, 2.0])]);
+        var recorder = new PictureRecorder();
+        new Canvas(recorder).translate(1, 2);
+        using var picture = recorder.endRecording();
         var builder = new SceneBuilder(1);
         var root = builder.pushOffset(0, 0);
         var reused = builder.pushOffset(1, 1);
@@ -79,7 +81,7 @@ internal static class RetainedLayerStoreRegression
             "popping a layer keeps a run of the builder's commands");
         Check(reused.OwnCommands is null && root.StoreCount == store.Count, "popping copies nothing");
         var run = store.Skip(reused.StoreStart).Take(reused.StoreCount).ToArray();
-        Check(run.Length == 3 && run[0].Operation == "offset" && run[2].Operation == "pop", "a run spans push to pop");
+        Check(run.Length == 3 && run[0].Operation == SceneOp.offset && run[2].Operation == SceneOp.pop, "a run spans push to pop");
         scene.Dispose();
         return (new WeakReference(store), root, reused, offstage, disposed, run);
     }

@@ -700,7 +700,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
 
     private static bool ContainsTexture(IReadOnlyList<SceneCommand> commands) =>
         commands.Any(command =>
-            command.Operation == "texture"
+            command.Operation == SceneOp.texture
             || command.RetainedCommands is { } retainedCommands
                 && ContainsTexture(retainedCommands)
         );

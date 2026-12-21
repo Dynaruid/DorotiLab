@@ -13,7 +13,7 @@ internal static class ClipPictureRegression
     {
         using var renderer = new SkiaSceneRenderer(1, new ShadowPictureRegression.Host(), null, null, "test", "test", "test");
         var draw = typeof(SkiaSceneRenderer).GetMethod("DrawPicture", Members)!
-            .CreateDelegate<Action<SKCanvas, IReadOnlyList<PathCommand>>>(renderer);
+            .CreateDelegate<Action<SKCanvas, IReadOnlyList<CanvasCommand>>>(renderer);
         var clip = Rect.fromLTRB(10.5, 10.5, 40.5, 40.5);
         using (var hard = Render(c => c.clipRect(clip, doAntiAlias: false)))
             Check(Partial(hard) == 0, "a hard-edged canvas clip leaves no partly covered pixels");

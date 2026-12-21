@@ -15,7 +15,7 @@ internal static class WindowsPlatformSceneInspection
         for (var i = 0; i < commands.Count; i++)
         {
             var command = commands[i];
-            if (command.Operation is "platformView" or "inputShield"
+            if (command.Operation.IsNative()
                 || command.RetainedCommands is { } retained && HasPlatformCommands(retained, depth + 1))
                 return true;
         }

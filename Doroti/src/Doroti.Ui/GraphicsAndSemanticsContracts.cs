@@ -225,7 +225,7 @@ public sealed class Path
             var verb = _verbs[i];
             var count = PathVerbs.ArgumentCount(verb);
             var arguments = Array.AsReadOnly(_values[at..(at + count)]);
-            commands[i] = new(PathVerbs.Operation(verb), arguments);
+            commands[i] = new(verb, arguments);
             at += count;
         }
         return Array.AsReadOnly(commands);
@@ -581,7 +581,8 @@ public sealed class Path
         ).contains(point);
 }
 
-internal enum PathVerb : byte
+/// <summary>One segment kind of a <see cref="Path"/>, named after the method that adds it.</summary>
+public enum PathVerb : byte
 {
     MoveTo,
     LineTo,
@@ -627,26 +628,6 @@ internal static class PathVerbs
             or PathVerb.AddRSuperellipse or PathVerb.ArcTo => 2,
         _ => 0,
     };
-
-    internal static string Operation(PathVerb verb) => verb switch
-    {
-        PathVerb.MoveTo => "moveTo",
-        PathVerb.LineTo => "lineTo",
-        PathVerb.Close => "close",
-        PathVerb.RelativeMoveTo => "relativeMoveTo",
-        PathVerb.RelativeLineTo => "relativeLineTo",
-        PathVerb.QuadraticBezierTo => "quadraticBezierTo",
-        PathVerb.ConicTo => "conicTo",
-        PathVerb.CubicTo => "cubicTo",
-        PathVerb.AddRect => "addRect",
-        PathVerb.AddOval => "addOval",
-        PathVerb.AddArc => "addArc",
-        PathVerb.AddRRect => "addRRect",
-        PathVerb.AddRSuperellipse => "addRSuperellipse",
-        PathVerb.ArcToPoint => "arcToPoint",
-        PathVerb.ArcTo => "arcTo",
-        _ => throw new ArgumentOutOfRangeException(nameof(verb)),
-    };
 }
 
 public sealed class SystemColorPalette
@@ -678,17 +659,8 @@ public static class SystemColor
         };
 }
 
-public sealed record PathCommand(string Operation, IReadOnlyList<double> Arguments)
-{
-    internal object? HostPayload { get; init; }
-    // Only the recorder may certify that the numeric storage is closed. Public
-    // Picture/PathCommand inputs still get a defensive copy at scene freeze.
-    // A public record with-expression can replace Arguments. Bind the
-    // certification to its exact storage rather than copying a boolean flag.
-    internal IReadOnlyList<double>? ClosedArgumentStorage { get; init; }
-    internal bool HasClosedArguments => ClosedArgumentStorage is not null
-        && ReferenceEquals(Arguments, ClosedArgumentStorage);
-}
+/// <summary>One segment of a <see cref="Path"/>, as <see cref="Path.Commands"/> lists it.</summary>
+public sealed record PathCommand(PathVerb Verb, IReadOnlyList<double> Arguments);
 
 public interface ISceneHostCapability
 {
@@ -811,28 +783,17 @@ public sealed class Scene : IDisposable
     public void dispose() => Dispose();
 }
 
-public sealed record SceneCommand(string Operation, object? Payload)
-{
-    internal object? HostPayload { get; init; }
-    /// <summary>Typed retained scene traversal for provider composition. The submission owns the resource lease.</summary>
-    public IReadOnlyList<SceneCommand>? RetainedCommands => (HostPayload as SceneRetainedPayload)?.Commands;
-    public PlatformViewHandle? PlatformView => (HostPayload as ScenePlatformViewPayload)?.Handle;
-}
-
 internal sealed record ScenePicturePayload(
     long SnapshotIdentity,
     Offset Offset,
-    IReadOnlyList<PathCommand> Commands,
+    IReadOnlyList<CanvasCommand> Commands,
     Rect? CanvasBounds,
     bool IsComplexHint,
     bool WillChangeHint
 )
 {
-    // State-only recordings around composited children have no pixels. Grouped blends
-    // and unknown operations remain drawing because they may affect the destination.
-    internal bool HasDrawing => Commands.Any(command => command.Operation is not (
-        "save" or "restore" or "translate" or "scale" or "rotate" or "skew" or "transform"
-        or "clipRect" or "clipRRect" or "clipRSuperellipse" or "clipPath"));
+    // State-only recordings around composited children have no pixels.
+    internal bool HasDrawing => Commands.Any(static command => command.Operation.Draws());
 }
 
 internal sealed record SceneOffsetPayload(double Dx, double Dy);
@@ -876,6 +837,19 @@ internal sealed record SceneRetainedPayload(
     ulong ViewId,
     long Generation
 );
+
+internal sealed record CanvasTranslatePayload(double Dx, double Dy);
+
+internal sealed record CanvasScalePayload(double Sx, double Sy);
+
+internal sealed record CanvasRotatePayload(double Radians);
+
+internal sealed record CanvasSkewPayload(double Sx, double Sy);
+
+// The canvas copies the caller's matrix, so the list never changes.
+internal sealed record CanvasTransformPayload(IReadOnlyList<double> Matrix4);
+
+internal sealed record CanvasClipRectPayload(Rect Rect, ClipOp ClipOp, bool DoAntiAlias);
 
 internal sealed record CanvasSaveLayerPayload(Rect? Bounds, PaintSnapshot Paint);
 
@@ -1028,8 +1002,8 @@ internal sealed record GradientShaderSnapshot(
 {
     // Certifies that the lists are this snapshot's own copies, so freezing a scene
     // need not copy them (nor the picture around them) again every frame. Bound to
-    // the exact lists, like PathCommand.ClosedArgumentStorage: a with-expression
-    // that swaps one keeps the old reference here, and the match fails.
+    // the exact lists: a with-expression that swaps one keeps the old reference
+    // here, and the match fails.
     private (IReadOnlyList<Color>, IReadOnlyList<double>, IReadOnlyList<double>?)? _closedLists;
 
     internal bool HasClosedLists =>
@@ -1164,7 +1138,7 @@ public class EngineLayer : IDisposable
         Interlocked.Increment(ref _active);
     }
 
-    internal string? Operation { get; set; }
+    internal SceneOp? Operation { get; set; }
 
     // The layer's commands from its last pop. Until the layer outlives the frame
     // that built it they are a run of that frame's SceneCommandStore (Store is
@@ -1362,8 +1336,6 @@ internal sealed class SceneCommandStore : IList<SceneCommand>, IReadOnlyList<Sce
 public sealed class SceneBuilder
 {
     private static long _nextRetainedGeneration;
-    // A command record is immutable and pop has no payload, so all pops share one.
-    private static readonly SceneCommand PopCommand = new("pop", null);
     private readonly ulong _viewId;
     private SceneCommandStore _commands = new();
     private bool _built;
@@ -1398,7 +1370,7 @@ public sealed class SceneBuilder
         if (!_moreEarlier.Contains(store)) _moreEarlier.Add(store);
     }
 
-    public void addPicture(Offset offset, IReadOnlyList<PathCommand> picture)
+    public void addPicture(Offset offset, IReadOnlyList<CanvasCommand> picture)
     {
         ArgumentNullException.ThrowIfNull(picture);
         using var recording = new Picture(picture);
@@ -1430,78 +1402,53 @@ public sealed class SceneBuilder
     {
         ArgumentNullException.ThrowIfNull(picture);
         ObjectDisposedException.ThrowIf(picture.debugDisposed, picture);
-        var commands = picture.Commands;
+        // Picture is a Dart-side handle whose dispose may run as soon as a
+        // replacement layer is built. The scene owns the immutable command
+        // snapshot so raster/replay never observes that handle's lifetime.
         Add(
-            new SceneCommand(
-                "picture",
-                new
-                {
-                    offset,
-                    picture = commands,
-                    isComplexHint,
-                    willChangeHint,
-                }
-            )
-            {
-                // Picture is a Dart-side handle whose dispose may run as soon as a
-                // replacement layer is built. The scene owns the immutable command
-                // snapshot so raster/replay never observes that handle's lifetime.
-                HostPayload = new ScenePicturePayload(
+            new(
+                SceneOp.picture,
+                new ScenePicturePayload(
                     picture.SnapshotIdentity,
                     offset,
-                    commands,
+                    picture.Commands,
                     canvasBounds,
                     isComplexHint,
                     willChangeHint
-                ),
-            }
+                )
+            )
         );
     }
 
     public OffsetEngineLayer pushOffset(double dx, double dy, OffsetEngineLayer? oldLayer = null) =>
-        Push(oldLayer, "offset", new { dx, dy }, new SceneOffsetPayload(dx, dy));
+        Push(oldLayer, SceneOp.offset, new SceneOffsetPayload(dx, dy));
 
     public ClipRectEngineLayer pushClipRect(
         Rect rect,
         Clip clipBehavior = Clip.antiAlias,
         ClipRectEngineLayer? oldLayer = null
     ) =>
-        Push(
-            oldLayer,
-            "clipRect",
-            new { rect, clipBehavior },
-            new SceneClipRectPayload(rect, clipBehavior)
-        );
+        Push(oldLayer, SceneOp.clipRect, new SceneClipRectPayload(rect, clipBehavior));
 
     public ClipRRectEngineLayer pushClipRRect(
         RRect rrect,
         Clip clipBehavior = Clip.antiAlias,
         ClipRRectEngineLayer? oldLayer = null
-    ) => Push(oldLayer, "clipRRect", new { rrect, clipBehavior }, new SceneClipRRectPayload(rrect));
+    ) => Push(oldLayer, SceneOp.clipRRect, new SceneClipRRectPayload(rrect));
 
     public ClipRSuperellipseEngineLayer pushClipRSuperellipse(
         RSuperellipse rse,
         Clip clipBehavior = Clip.antiAlias,
         ClipRSuperellipseEngineLayer? oldLayer = null
     ) =>
-        Push(
-            oldLayer,
-            "clipRSuperellipse",
-            new { rse, clipBehavior },
-            new SceneClipRSuperellipsePayload(rse)
-        );
+        Push(oldLayer, SceneOp.clipRSuperellipse, new SceneClipRSuperellipsePayload(rse));
 
     public ClipPathEngineLayer pushClipPath(
         Path path,
         Clip clipBehavior = Clip.antiAlias,
         ClipPathEngineLayer? oldLayer = null
     ) =>
-        Push(
-            oldLayer,
-            "clipPath",
-            new { path, clipBehavior },
-            new SceneClipPathPayload(path.SnapshotForPainting())
-        );
+        Push(oldLayer, SceneOp.clipPath, new SceneClipPathPayload(path.SnapshotForPainting()));
 
     public ColorFilterEngineLayer pushColorFilter(
         ColorFilter filter,
@@ -1509,8 +1456,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "colorFilter",
-            filter,
+            SceneOp.colorFilter,
             new SceneColorFilterPayload(ColorFilterSnapshot.Capture(filter))
         );
 
@@ -1524,13 +1470,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "imageFilter",
-            new
-            {
-                filter,
-                offset,
-                bounds,
-            },
+            SceneOp.imageFilter,
             new SceneImageFilterPayload(
                 ImageFilterSnapshot.Capture(filter),
                 offset,
@@ -1542,8 +1482,7 @@ public sealed class SceneBuilder
 
     public GpuEffectEngineLayer pushGpuEffect(GpuEffectProgram program, GpuEffectParameters parameters,
         Rect bounds, Offset offset = default, GpuEffectEngineLayer? oldLayer = null, bool isBackdrop = false) =>
-        Push(oldLayer, "gpuEffect", new { program.AssetId, program.ContentHash, bounds, offset, isBackdrop },
-            new SceneGpuEffectPayload(program, parameters, offset, bounds, isBackdrop));
+        Push(oldLayer, SceneOp.gpuEffect, new SceneGpuEffectPayload(program, parameters, offset, bounds, isBackdrop));
 
     public TransformEngineLayer pushTransform(
         IReadOnlyList<double> matrix4,
@@ -1551,8 +1490,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "transform",
-            matrix4,
+            SceneOp.transform,
             new SceneTransformPayload(Array.AsReadOnly(matrix4.ToArray()))
         );
 
@@ -1563,8 +1501,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "opacity",
-            new { alpha, offset },
+            SceneOp.opacity,
             new SceneOpacityPayload(Math.Clamp(alpha, 0, 255) / 255d, offset)
         );
 
@@ -1576,13 +1513,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "shaderMask",
-            new
-            {
-                shader,
-                maskRect,
-                blendMode,
-            },
+            SceneOp.shaderMask,
             new SceneShaderMaskPayload(ShaderSnapshot.Capture(shader), maskRect, blendMode)
         );
 
@@ -1594,13 +1525,7 @@ public sealed class SceneBuilder
     ) =>
         Push(
             oldLayer,
-            "backdropFilter",
-            new
-            {
-                filter,
-                blendMode,
-                backdropId,
-            },
+            SceneOp.backdropFilter,
             new SceneBackdropFilterPayload(
                 ImageFilterSnapshot.Capture(filter),
                 blendMode,
@@ -1615,7 +1540,7 @@ public sealed class SceneBuilder
             throw new InvalidOperationException("SceneBuilder pop is unbalanced.");
         }
 
-        Add(PopCommand);
+        Add(SceneCommand.Pop);
         var (layer, start) = _scopes.Pop();
         // No copy: the layer keeps its run of this builder's commands.
         _commands.Attach(layer, start, _commands.Count - start);
@@ -1639,20 +1564,18 @@ public sealed class SceneBuilder
         // it holds its own commands, and this frame does not refer to that one.
         var commands = SceneCommandStore.OwnCommandsOf(layer);
         Add(
-            new SceneCommand("retained", layer)
-            {
-                HostPayload = new SceneRetainedPayload(
-                    commands,
-                    layer.OwnerViewId,
-                    layer.Generation
-                ),
-            }
+            new(
+                SceneOp.retained,
+                new SceneRetainedPayload(commands, layer.OwnerViewId, layer.Generation)
+            )
         );
         EngineLayer.RecordReuse();
     }
 
+    /// <summary>Not implemented: no renderer draws an overlay. It fails here, where the
+    /// layer that asked for it is still on the stack, and not later on the raster thread.</summary>
     public void addPerformanceOverlay(long enabledOptions, Rect bounds) =>
-        Add(new("performanceOverlay", new { enabledOptions, bounds }));
+        throw new NotSupportedException("SceneBuilder.addPerformanceOverlay is not implemented by Doroti.");
 
     public void addPlatformView(
         long viewId,
@@ -1691,8 +1614,7 @@ public sealed class SceneBuilder
             null,
             0
         ).Validate();
-        var payload = new ScenePlatformViewPayload(handle, bounds);
-        Add(new("platformView", payload) { HostPayload = payload });
+        Add(new(SceneOp.platformView, new ScenePlatformViewPayload(handle, bounds)));
     }
 
     public void addInputShield(Rect bounds, bool debug = false)
@@ -1704,8 +1626,7 @@ public sealed class SceneBuilder
             null,
             0
         ).Validate();
-        var payload = new SceneInputShieldPayload(bounds, debug);
-        Add(new("inputShield", payload) { HostPayload = payload });
+        Add(new(SceneOp.inputShield, new SceneInputShieldPayload(bounds, debug)));
     }
 
     public void addTexture(
@@ -1725,11 +1646,10 @@ public sealed class SceneBuilder
             );
         if (!Enum.IsDefined(filterQuality))
             throw new ArgumentOutOfRangeException(nameof(filterQuality));
-        var payload = new SceneTexturePayload(textureId, bounds, freeze, filterQuality);
-        Add(new SceneCommand("texture", payload) { HostPayload = payload });
+        Add(new(SceneOp.texture, new SceneTexturePayload(textureId, bounds, freeze, filterQuality)));
     }
 
-    private T Push<T>(T? oldLayer, string operation, object? payload, object? hostPayload = null)
+    private T Push<T>(T? oldLayer, SceneOp operation, object hostPayload)
         where T : EngineLayer, new()
     {
         if (oldLayer is not null) NoteEarlierStore(oldLayer);
@@ -1740,7 +1660,7 @@ public sealed class SceneBuilder
         layer.Operation = operation;
         layer.OwnerViewId = _viewId;
         var start = _commands.Count;
-        Add(new SceneCommand(operation, payload) { HostPayload = hostPayload });
+        Add(new(operation, hostPayload));
         _scopes.Push((layer, start));
         return layer;
     }
@@ -1771,41 +1691,25 @@ public sealed class SceneBuilder
 
 public class Canvas
 {
-    private readonly List<PathCommand> _commands;
+    private readonly List<CanvasCommand> _commands;
     private int _saveCount = 1;
 
     protected Canvas() => _commands = [];
 
-    public Canvas(List<PathCommand> commands) =>
+    public Canvas(List<CanvasCommand> commands) =>
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
 
-    // The canvas's own commands own their numbers from the start, so ending the
-    // recording has nothing to copy (see Picture.FromOwnedCommands).
-    private void Record(
-        string operation,
-        ReadOnlySpan<double> arguments,
-        object? hostPayload = null
-    )
-    {
-        var closed = arguments.IsEmpty
-            ? System.Collections.ObjectModel.ReadOnlyCollection<double>.Empty
-            : Array.AsReadOnly(arguments.ToArray());
-        _commands.Add(
-            new PathCommand(operation, closed)
-            {
-                HostPayload = hostPayload,
-                ClosedArgumentStorage = closed,
-            }
-        );
-    }
+    // Every payload is the recording's own snapshot: nothing the caller changes
+    // after a call reaches it.
+    private void Record(CanvasOp operation, object hostPayload) =>
+        _commands.Add(new(operation, hostPayload));
 
     public void drawPath(Path path, Paint paint)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(paint);
         Record(
-            "drawPath",
-            [path.CommandCount, paint.color.value, paint.strokeWidth],
+            CanvasOp.drawPath,
             new CanvasPathPayload(path.SnapshotForPainting(), PaintSnapshot.Capture(paint))
         );
     }
@@ -1821,7 +1725,7 @@ public class Canvas
     public void save()
     {
         _saveCount++;
-        Record("save", []);
+        _commands.Add(CanvasCommand.Save);
     }
 
     public void restore()
@@ -1830,105 +1734,69 @@ public class Canvas
         {
             _saveCount--;
         }
-        Record("restore", []);
+        _commands.Add(CanvasCommand.Restore);
     }
 
     public void saveLayer(Rect? bounds, Paint paint)
     {
         _saveCount++;
-        Record("saveLayer", [], new CanvasSaveLayerPayload(bounds, PaintSnapshot.Capture(paint)));
+        Record(CanvasOp.saveLayer, new CanvasSaveLayerPayload(bounds, PaintSnapshot.Capture(paint)));
     }
 
     public long getSaveCount() => _saveCount;
 
-    public void translate(double dx, double dy) => Record("translate", [dx, dy]);
+    public void translate(double dx, double dy) =>
+        Record(CanvasOp.translate, new CanvasTranslatePayload(dx, dy));
 
-    public void scale(double sx, double? sy = null) => Record("scale", [sx, sy ?? sx]);
+    public void scale(double sx, double? sy = null) =>
+        Record(CanvasOp.scale, new CanvasScalePayload(sx, sy ?? sx));
 
-    public void rotate(double radians) => Record("rotate", [radians]);
+    public void rotate(double radians) => Record(CanvasOp.rotate, new CanvasRotatePayload(radians));
 
-    public void skew(double sx, double sy) => Record("skew", [sx, sy]);
+    public void skew(double sx, double sy) => Record(CanvasOp.skew, new CanvasSkewPayload(sx, sy));
 
     public void transform(IReadOnlyList<double> matrix4) =>
-        Record("transform", matrix4 as double[] ?? matrix4.ToArray());
+        Record(CanvasOp.transform, new CanvasTransformPayload(Array.AsReadOnly(matrix4.ToArray())));
 
     public void clipRect(Rect rect, Clip clipBehavior = Clip.antiAlias) =>
-        Record(
-            "clipRect",
-            [rect.left, rect.top, rect.right, rect.bottom, clipBehavior == Clip.hardEdge ? 0 : 1]
-        );
+        clipRect(rect, clipBehavior != Clip.hardEdge);
 
     public void clipRect(Rect rect, ClipOp clipOp, bool doAntiAlias = true) =>
-        Record(
-            "clipRect",
-            [rect.left, rect.top, rect.right, rect.bottom, (double)clipOp, doAntiAlias ? 1 : 0]
-        );
+        Record(CanvasOp.clipRect, new CanvasClipRectPayload(rect, clipOp, doAntiAlias));
 
     public void clipRect(Rect rect, bool doAntiAlias) =>
-        Record("clipRect", [rect.left, rect.top, rect.right, rect.bottom, doAntiAlias ? 1 : 0]);
+        clipRect(rect, ClipOp.intersect, doAntiAlias);
 
     public void clipRRect(RRect rrect, bool doAntiAlias = true) =>
-        Record(
-            "clipRRect",
-            [rrect.left, rrect.top, rrect.right, rrect.bottom],
-            new CanvasClipRRectPayload(rrect, doAntiAlias)
-        );
+        Record(CanvasOp.clipRRect, new CanvasClipRRectPayload(rrect, doAntiAlias));
 
     public void clipRSuperellipse(RSuperellipse rse, bool doAntiAlias = true) =>
-        Record(
-            "clipRSuperellipse",
-            [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom],
-            new CanvasClipRSuperellipsePayload(rse, doAntiAlias)
-        );
+        Record(CanvasOp.clipRSuperellipse, new CanvasClipRSuperellipsePayload(rse, doAntiAlias));
 
     public void clipPath(Path path, bool doAntiAlias = true) =>
-        Record(
-            "clipPath",
-            [path.CommandCount],
-            new CanvasClipPathPayload(path.SnapshotForPainting(), doAntiAlias)
-        );
+        Record(CanvasOp.clipPath, new CanvasClipPathPayload(path.SnapshotForPainting(), doAntiAlias));
 
     public void drawRect(Rect rect, Paint paint) =>
-        Record(
-            "drawRect",
-            [rect.left, rect.top, rect.right, rect.bottom, paint.color.value],
-            new CanvasRectPayload(rect, PaintSnapshot.Capture(paint))
-        );
+        Record(CanvasOp.drawRect, new CanvasRectPayload(rect, PaintSnapshot.Capture(paint)));
 
     public void drawRRect(RRect rrect, Paint paint) =>
-        Record(
-            "drawRRect",
-            [rrect.left, rrect.top, rrect.right, rrect.bottom],
-            new CanvasRRectPayload(rrect, PaintSnapshot.Capture(paint))
-        );
+        Record(CanvasOp.drawRRect, new CanvasRRectPayload(rrect, PaintSnapshot.Capture(paint)));
 
     public void drawRSuperellipse(RSuperellipse rse, Paint paint) =>
         Record(
-            "drawRSuperellipse",
-            [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom],
+            CanvasOp.drawRSuperellipse,
             new CanvasRSuperellipsePayload(rse, PaintSnapshot.Capture(paint))
         );
 
     public void drawDRRect(RRect outer, RRect inner, Paint paint) =>
         Record(
-            "drawDRRect",
-            [
-                outer.left,
-                outer.top,
-                outer.right,
-                outer.bottom,
-                inner.left,
-                inner.top,
-                inner.right,
-                inner.bottom,
-            ],
+            CanvasOp.drawDRRect,
             new CanvasDRRectPayload(outer, inner, PaintSnapshot.Capture(paint))
         );
 
     public void drawCircle(Offset center, double radius, Paint paint) =>
         Record(
-            "drawCircle",
-            [center.dx, center.dy, radius],
+            CanvasOp.drawCircle,
             new CanvasCirclePayload(center, radius, PaintSnapshot.Capture(paint))
         );
 
@@ -1940,16 +1808,7 @@ public class Canvas
         Paint paint
     ) =>
         Record(
-            "drawArc",
-            [
-                rect.left,
-                rect.top,
-                rect.right,
-                rect.bottom,
-                startAngle,
-                sweepAngle,
-                useCenter ? 1 : 0,
-            ],
+            CanvasOp.drawArc,
             new CanvasArcPayload(
                 rect,
                 startAngle,
@@ -1961,18 +1820,15 @@ public class Canvas
 
     public void drawLine(Offset point1, Offset point2, Paint paint) =>
         Record(
-            "drawLine",
-            [point1.dx, point1.dy, point2.dx, point2.dy],
+            CanvasOp.drawLine,
             new CanvasLinePayload(point1, point2, PaintSnapshot.Capture(paint))
         );
 
-    public void drawPaint(Paint paint) =>
-        Record("drawPaint", [paint.color.value], PaintSnapshot.Capture(paint));
+    public void drawPaint(Paint paint) => Record(CanvasOp.drawPaint, PaintSnapshot.Capture(paint));
 
     public void drawShadow(Path path, Color color, double elevation, bool transparentOccluder) =>
         Record(
-            "drawShadow",
-            [path.CommandCount, color.value, elevation, transparentOccluder ? 1 : 0],
+            CanvasOp.drawShadow,
             new CanvasShadowPayload(
                 path.SnapshotForPainting(),
                 color,
@@ -1982,16 +1838,11 @@ public class Canvas
         );
 
     public void drawColor(Color color, BlendMode blendMode) =>
-        Record(
-            "drawColor",
-            [color.value, (double)blendMode],
-            new CanvasColorPayload(color, blendMode)
-        );
+        Record(CanvasOp.drawColor, new CanvasColorPayload(color, blendMode));
 
     public void drawImage(Image image, Offset offset, Paint paint) =>
         Record(
-            "drawImage",
-            [image.width, image.height, offset.dx, offset.dy],
+            CanvasOp.drawImage,
             new CanvasImagePayload(
                 image,
                 Rect.fromLTWH(0, 0, image.width, image.height),
@@ -2006,11 +1857,13 @@ public class Canvas
     {
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(paint);
-        var capturedPoints = Array.AsReadOnly(points.ToArray());
         Record(
-            "drawPoints",
-            [(double)pointMode, capturedPoints.Count, paint.color.value],
-            new CanvasPointsPayload(pointMode, capturedPoints, PaintSnapshot.Capture(paint))
+            CanvasOp.drawPoints,
+            new CanvasPointsPayload(
+                pointMode,
+                Array.AsReadOnly(points.ToArray()),
+                PaintSnapshot.Capture(paint)
+            )
         );
     }
 
@@ -2033,14 +1886,16 @@ public class Canvas
                 .ToArray()
         );
         Record(
-            "drawRawPoints",
-            [(double)pointMode, capturedPoints.Count, paint.color.value],
+            CanvasOp.drawRawPoints,
             new CanvasPointsPayload(pointMode, capturedPoints, PaintSnapshot.Capture(paint))
         );
     }
 
+    /// <summary>Not implemented, like <see cref="drawAtlas"/> and <see cref="drawRawAtlas"/>:
+    /// <see cref="Vertices"/> holds no geometry and no renderer draws these. They fail
+    /// here, where the caller is still on the stack, and not later on the raster thread.</summary>
     public void drawVertices(Vertices vertices, BlendMode blendMode, Paint paint) =>
-        Record("drawVertices", [(double)blendMode, paint.color.value]);
+        throw NotImplemented(nameof(drawVertices));
 
     public void drawAtlas(
         Image atlas,
@@ -2050,11 +1905,7 @@ public class Canvas
         BlendMode? blendMode,
         Rect? cullRect,
         Paint paint
-    ) =>
-        Record(
-            "drawAtlas",
-            [atlas.width, atlas.height, transforms.Count, rects.Count, colors?.Count ?? 0]
-        );
+    ) => throw NotImplemented(nameof(drawAtlas));
 
     public void drawRawAtlas(
         Image atlas,
@@ -2064,59 +1915,35 @@ public class Canvas
         BlendMode? blendMode,
         Rect? cullRect,
         Paint paint
-    ) =>
-        Record(
-            "drawRawAtlas",
-            [atlas.width, atlas.height, rstTransforms.Count, rects.Count, colors?.Count ?? 0]
-        );
+    ) => throw NotImplemented(nameof(drawRawAtlas));
+
+    private static NotSupportedException NotImplemented(string method) =>
+        new($"Canvas.{method} is not implemented by Doroti.");
 
     public void drawOval(Rect rect, Paint paint) =>
-        Record(
-            "drawOval",
-            [rect.left, rect.top, rect.right, rect.bottom],
-            new CanvasOvalPayload(rect, PaintSnapshot.Capture(paint))
-        );
+        Record(CanvasOp.drawOval, new CanvasOvalPayload(rect, PaintSnapshot.Capture(paint)));
 
-    public void drawImageRect(Image image, Rect src, Rect dst, Paint paint) =>
+    public void drawImageRect(Image image, Rect src, Rect dst, Paint paint)
+    {
+        ArgumentNullException.ThrowIfNull(image);
         Record(
-            "drawImageRect",
-            [
-                image.width,
-                image.height,
-                src.left,
-                src.top,
-                src.right,
-                src.bottom,
-                dst.left,
-                dst.top,
-                dst.right,
-                dst.bottom,
-            ],
+            CanvasOp.drawImageRect,
             new CanvasImagePayload(image, src, dst, PaintSnapshot.Capture(paint))
         );
+    }
 
-    public void drawImageNine(Image image, Rect center, Rect dst, Paint paint) =>
+    public void drawImageNine(Image image, Rect center, Rect dst, Paint paint)
+    {
+        ArgumentNullException.ThrowIfNull(image);
         Record(
-            "drawImageNine",
-            [
-                image.width,
-                image.height,
-                center.left,
-                center.top,
-                center.right,
-                center.bottom,
-                dst.left,
-                dst.top,
-                dst.right,
-                dst.bottom,
-            ],
+            CanvasOp.drawImageNine,
             new CanvasImageNinePayload(image, center, dst, PaintSnapshot.Capture(paint))
         );
+    }
 
     public void drawParagraph(Paragraph paragraph, Offset offset) =>
         Record(
-            "drawParagraph",
-            [offset.dx, offset.dy, paragraph.width, paragraph.height],
+            CanvasOp.drawParagraph,
             new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset)
         );
 }

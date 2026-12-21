@@ -330,6 +330,21 @@ public class RawKeyUpEvent : RawKeyEvent
 
 public delegate bool RawKeyEventHandler(RawKeyEvent @event);
 
+/// <summary>Flutter's older keyboard API. It is kept so that ported code compiles,
+/// but it receives no events in Doroti: use <see cref="HardwareKeyboard"/>, or
+/// KeyboardListener and Focus.onKeyEvent in the widgets library.</summary>
+// State as of 2026-12. Doroti hosts deliver keys only as KeyData, through
+// PlatformDispatcher.onKeyData and KeyEventManager.handleKeyData. None of them
+// sends the "flutter/keyevent" messages a RawKeyEvent is made from. So:
+// - listeners added here, RawKeyboardListener.onKey, Focus.onKey and
+//   FocusNode.onKey are never called;
+// - keysPressed and physicalKeysPressed stay empty, and KeyMessage.rawEvent is null.
+//
+// ServicesBinding still registers the handler for that channel. The registration
+// makes this class, the RawKeyEventData classes of every platform and their
+// tables in keyboard_maps.cs reachable, so trimming may keep them in published
+// apps. How much that adds has not been measured. To remove the API, drop the
+// registration first, then the public members listed above.
 public class RawKeyboard
 {
     private static readonly Doroti.Ui.DispatcherLocal<RawKeyboard> _contextLocalinstance = new(() => new RawKeyboard());

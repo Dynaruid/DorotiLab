@@ -51,6 +51,14 @@ dotnet run --project ./tools/Doroti.DartToCSharp -- `
 
 명령은 한 줄로 입력해도 됩니다. 성공 시 exit code `0`, review가 필요하면 `2`, 잘못된 input이나 처리하지 못한 실패에는 `1`을 반환합니다.
 
+## 테스트
+
+[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/)는 작은 Dart fixture를 번역해 `==`와 `switch` 상수가 어떤 C# 형태가 되는지 확인하고, 결과를 컴파일해 실행합니다. 답이 Dart와 같은지, 값 비교가 메모리를 할당하지 않는지 봅니다. Dart SDK는 필요하지만 Flutter checkout은 필요하지 않습니다.
+
+```powershell
+python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project tools/Doroti.DartToCSharp.Tests -c Release
+```
+
 ## Selection compilation
 
 주요 option은 다음과 같습니다.

@@ -87,6 +87,8 @@ public class Focus : StatefulWidget
         DartRuntimePrimitives.ConvertValue<Func<FocusNode, KeyEvent, KeyEventResult>>(
             _onKeyEvent ?? (focusNode?.onKeyEvent)
         );
+    /// <summary>Never called in Doroti, whose hosts send no raw key events (see
+    /// RawKeyboard). Use <see cref="onKeyEvent"/>.</summary>
     public virtual Func<FocusNode, RawKeyEvent, KeyEventResult>? onKey =>
         DartRuntimePrimitives.ConvertValue<Func<FocusNode, RawKeyEvent, KeyEventResult>>(
             _onKey ?? (focusNode?.onKey)

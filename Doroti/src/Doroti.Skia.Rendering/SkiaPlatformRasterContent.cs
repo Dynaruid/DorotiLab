@@ -124,17 +124,7 @@ public static class SkiaPlatformRasterContent
         var viewport = Rect.fromLTWH(0, 0, width, height);
         if (
             commands.Any(c =>
-                c.Operation
-                    is not (
-                        "picture"
-                        or "offset"
-                        or "transform"
-                        or "clipRect"
-                        or "clipRRect"
-                        or "clipRSuperellipse"
-                        or "clipPath"
-                        or "pop"
-                    )
+                !c.Operation.OnlyPlaces() && c.Operation is not (SceneOp.picture or SceneOp.pop)
             )
         )
         {
@@ -150,7 +140,7 @@ public static class SkiaPlatformRasterContent
         );
         foreach (var command in commands)
         {
-            if (command.Operation == "pop")
+            if (command.Operation == SceneOp.pop)
             {
                 if (stack.Count == 0)
                 {
@@ -161,7 +151,7 @@ public static class SkiaPlatformRasterContent
                 scopes.RemoveAt(scopes.Count - 1);
                 continue;
             }
-            if (command.Operation == "picture")
+            if (command.Operation == SceneOp.picture)
             {
                 if (
                     command.HostPayload is ScenePicturePayload picture
@@ -187,7 +177,7 @@ public static class SkiaPlatformRasterContent
                     new(
                         scopes
                             .Append(command)
-                            .Concat(scopes.Select(_ => new SceneCommand("pop", null)))
+                            .Concat(Enumerable.Repeat(SceneCommand.Pop, scopes.Count))
                             .ToArray(),
                         bounds
                     )
@@ -300,23 +290,17 @@ public static class SkiaPlatformRasterContent
         commands.Any(command =>
             command.Operation switch
             {
-                "offset"
-                or "transform"
-                or "clipRect"
-                or "clipRRect"
-                or "clipRSuperellipse"
-                or "clipPath"
-                or "opacity"
-                or "pop" => false,
-                "picture" when command.HostPayload is ScenePicturePayload picture =>
+                SceneOp.opacity or SceneOp.pop => false,
+                SceneOp.picture when command.HostPayload is ScenePicturePayload picture =>
                     PictureHasDrawing(picture),
+                var operation when operation.OnlyPlaces() => false,
                 _ => true,
             }
         );
 
     // Recording transform/clip scopes around composited children produces pictures
     // containing no drawing. They must not allocate full-window transparent bitmaps.
-    // saveLayer and unknown operations remain conservative (their blend can affect pixels).
+    // A saveLayer counts as drawing (its blend can affect pixels).
     private static bool PictureHasDrawing(ScenePicturePayload picture) => picture.HasDrawing;
 
     public static bool Equivalent(
@@ -340,19 +324,19 @@ public static class SkiaPlatformRasterContent
 
             var equal = (a.Operation, a.HostPayload, b.HostPayload) switch
             {
-                ("pop", null, null) => true,
-                ("offset", SceneOffsetPayload x, SceneOffsetPayload y) => x == y,
-                ("clipRect", SceneClipRectPayload x, SceneClipRectPayload y) => x == y,
-                ("clipRRect", SceneClipRRectPayload x, SceneClipRRectPayload y) => x == y,
+                (SceneOp.pop, null, null) => true,
+                (SceneOp.offset, SceneOffsetPayload x, SceneOffsetPayload y) => x == y,
+                (SceneOp.clipRect, SceneClipRectPayload x, SceneClipRectPayload y) => x == y,
+                (SceneOp.clipRRect, SceneClipRRectPayload x, SceneClipRRectPayload y) => x == y,
                 (
-                    "clipRSuperellipse",
+                    SceneOp.clipRSuperellipse,
                     SceneClipRSuperellipsePayload x,
                     SceneClipRSuperellipsePayload y
                 ) => x == y,
-                ("transform", SceneTransformPayload x, SceneTransformPayload y) =>
+                (SceneOp.transform, SceneTransformPayload x, SceneTransformPayload y) =>
                     x.Matrix4.SequenceEqual(y.Matrix4),
-                ("opacity", SceneOpacityPayload x, SceneOpacityPayload y) => x == y,
-                ("picture", ScenePicturePayload x, ScenePicturePayload y) => !x.WillChangeHint
+                (SceneOp.opacity, SceneOpacityPayload x, SceneOpacityPayload y) => x == y,
+                (SceneOp.picture, ScenePicturePayload x, ScenePicturePayload y) => !x.WillChangeHint
                     && !y.WillChangeHint
                     && x.SnapshotIdentity == y.SnapshotIdentity
                     && x.Offset == y.Offset,
@@ -403,7 +387,7 @@ public static class SkiaPlatformRasterContent
         );
         foreach (var command in slice.Commands)
         {
-            if (command.Operation == "pop")
+            if (command.Operation == SceneOp.pop)
             {
                 if (!stack.TryPop(out state))
                 {
@@ -413,7 +397,7 @@ public static class SkiaPlatformRasterContent
                 continue;
             }
             if (
-                command.Operation == "picture"
+                command.Operation == SceneOp.picture
                 && command.HostPayload is ScenePicturePayload picture
             )
             {
@@ -440,12 +424,12 @@ public static class SkiaPlatformRasterContent
             stack.Push(state);
             switch (command.Operation, command.HostPayload)
             {
-                case ("offset", SceneOffsetPayload offset):
+                case (SceneOp.offset, SceneOffsetPayload offset):
                     state.Transform = state.Transform.ThenLocal(
                         new(1, 0, 0, 1, offset.Dx, offset.Dy)
                     );
                     break;
-                case ("transform", SceneTransformPayload transform):
+                case (SceneOp.transform, SceneTransformPayload transform):
                     var m = transform.Matrix4;
                     if (
                         m.Count != 16
@@ -468,7 +452,7 @@ public static class SkiaPlatformRasterContent
                         new(m[0], m[1], m[4], m[5], m[12], m[13])
                     );
                     break;
-                case ("clipRect", SceneClipRectPayload { Behavior: Clip.hardEdge } clip):
+                case (SceneOp.clipRect, SceneClipRectPayload { Behavior: Clip.hardEdge } clip):
                     var a = state.Transform.Map(clip.Rect.topLeft);
                     var b = state.Transform.Map(clip.Rect.bottomRight);
                     state.Clip = state.Clip.intersect(new Rect(a.dx, a.dy, b.dx, b.dy));

@@ -4,6 +4,8 @@ using Doroti.Runtime;
 
 namespace Doroti.Framework.Widgets;
 
+/// <summary>Its <see cref="onKey"/> is never called in Doroti, whose hosts send no raw
+/// key events (see RawKeyboard). Use <see cref="KeyboardListener"/>.</summary>
 public class RawKeyboardListener : StatefulWidget
 {
     public virtual FocusNode focusNode { get; private set; } = default!;

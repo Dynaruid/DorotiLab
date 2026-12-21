@@ -53,7 +53,7 @@ public sealed partial class SkiaSceneRenderer
         for (var i = start; i < end; i++)
         {
             if (
-                (commands[i].Operation == "texture"
+                (commands[i].Operation == SceneOp.texture
                     && (includeFrozen || commands[i].HostPayload is SceneTexturePayload { Freeze: false }))
                 || (
                     commands[i].HostPayload is SceneRetainedPayload retained

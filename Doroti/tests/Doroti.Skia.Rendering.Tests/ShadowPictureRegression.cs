@@ -13,7 +13,7 @@ internal static class ShadowPictureRegression
         CheckRasterPromotionPolicy();
         using var renderer = new SkiaSceneRenderer(1, new Host(), null, null, "test", "test", "test");
         var draw = typeof(SkiaSceneRenderer).GetMethod("DrawPicture", Members)!
-            .CreateDelegate<Action<SKCanvas, IReadOnlyList<PathCommand>>>(renderer);
+            .CreateDelegate<Action<SKCanvas, IReadOnlyList<CanvasCommand>>>(renderer);
         var retained = typeof(SkiaSceneRenderer).GetMethod("DrawRetainedPicture", Members)!;
         var scaleField = typeof(SkiaSceneRenderer).GetField("_shadowDeviceScale", Members)!;
         var cache = (IDictionary)typeof(SkiaSceneRenderer).GetField("_pictureCommandCache", Members)!.GetValue(renderer)!;

@@ -859,31 +859,16 @@ public sealed class Picture : IDisposable
     internal long SnapshotIdentity { get; } = Interlocked.Increment(ref _nextSnapshotIdentity);
     private int _disposed;
 
-    public Picture(IReadOnlyList<PathCommand>? commands = null)
+    public Picture(IReadOnlyList<CanvasCommand>? commands = null)
         : this((commands ?? []).ToArray()) { }
 
-    private Picture(PathCommand[] ownedCommands) => Commands = Array.AsReadOnly(ownedCommands);
+    private Picture(CanvasCommand[] ownedCommands) => Commands = Array.AsReadOnly(ownedCommands);
 
-    // The array is the caller's to give away. Commands a Canvas recorded already own
-    // their numbers; only those added to the list from outside are copied.
-    internal static Picture FromOwnedCommands(PathCommand[] ownedCommands)
-    {
-        ArgumentNullException.ThrowIfNull(ownedCommands);
-        for (var i = 0; i < ownedCommands.Length; i++)
-        {
-            var command = ownedCommands[i];
-            if (command.HasClosedArguments) continue;
-            var arguments = Array.AsReadOnly(command.Arguments.ToArray());
-            ownedCommands[i] = command with
-            {
-                Arguments = arguments,
-                ClosedArgumentStorage = arguments,
-            };
-        }
-        return new(ownedCommands);
-    }
+    // The array is the caller's to give away. The commands in it never change.
+    internal static Picture FromOwnedCommands(CanvasCommand[] ownedCommands) =>
+        new(ownedCommands ?? throw new ArgumentNullException(nameof(ownedCommands)));
 
-    public IReadOnlyList<PathCommand> Commands { get; }
+    public IReadOnlyList<CanvasCommand> Commands { get; }
     public bool debugDisposed => Volatile.Read(ref _disposed) != 0;
 
     public void Dispose() => Interlocked.Exchange(ref _disposed, 1);
@@ -931,9 +916,9 @@ public sealed class Picture : IDisposable
 
 public sealed class PictureRecorder
 {
-    private readonly List<PathCommand> _commands = [];
+    private readonly List<CanvasCommand> _commands = [];
     public bool isRecording { get; private set; } = true;
-    internal List<PathCommand> commands => _commands;
+    internal List<CanvasCommand> commands => _commands;
 
     public Picture endRecording()
     {

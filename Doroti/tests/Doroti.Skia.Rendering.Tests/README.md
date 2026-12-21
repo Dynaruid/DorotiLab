@@ -20,6 +20,15 @@ opaque/transparent occluders, clips, affine transforms and DPR changes. Fraction
 translations must reuse the same vector recording, while changed scale/DPR and
 font registration retire old native pictures. Perspective retains direct drawing.
 
+Drawing command checks walk every `CanvasOp` and `SceneOp`: each one is recorded,
+frozen, played, and planned beside and around an input shield and a native view.
+An operation added without a kind (`DrawingCommands.cs`) or without a sample here
+does not compile; one the renderer does not play fails here. GPU effects need a
+GPU surface, so only their scope and their refusal without one are checked.
+Nine-slice images are compared by pixel, and the canvas and scene methods Doroti
+does not implement must fail at the call. Every `BlendMode` must become the Skia
+mode of the same name without allocating.
+
 Web hosts opt in to deferring new raster cache surfaces during active scrolling
 and the final quiet interval. A virtual clock checks settled resumption and the
 unchanged default policy for other hosts. Empty font variation keys/normalization

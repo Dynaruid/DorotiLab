@@ -4,6 +4,9 @@ using Doroti.Runtime;
 
 namespace Doroti.Framework.Services;
 
+// These tables translate the key codes in "flutter/keyevent" messages, for every
+// platform at once. Only the RawKeyEventData classes read them, and no Doroti host
+// sends those messages (see RawKeyboard). The first use of any one table builds them all.
 public static partial class Keyboard_maps_gLibrary
 {
     public static DartMap<long, LogicalKeyboardKey> kAndroidToLogicalKey = new DartMap<

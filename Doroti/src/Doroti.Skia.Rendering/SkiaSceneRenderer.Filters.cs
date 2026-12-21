@@ -110,7 +110,7 @@ public sealed partial class SkiaSceneRenderer
                 );
                 continue;
             }
-            if (!IsSceneScopeStart(command.Operation))
+            if (!command.Operation.OpensScope())
                 throw new NotSupportedException(
                     $"Unsupported GPU filter scene operation '{command.Operation}'."
                 );
@@ -169,7 +169,7 @@ public sealed partial class SkiaSceneRenderer
             {
                 target.Save();
                 state.Add(
-                    new(change, command.Operation.StartsWith("clip", StringComparison.Ordinal))
+                    new(change, command.Operation.Kind() == SceneOpKind.Clip)
                 );
                 try
                 {
@@ -475,7 +475,7 @@ public sealed partial class SkiaSceneRenderer
         }
         using var layer = CreateFilterSurface(target, width, height);
         RecordVariableBlurWork("owned-scene-layer", width, height, width, height,
-            target.DeviceClipBounds, command.Operation);
+            target.DeviceClipBounds, command.Operation.ToString());
         var canvas = layer.Canvas;
         // Image filters may read beyond the output clip (blur/morphology halos).
         // Apply ancestor clips when compositing the result, not to the input.

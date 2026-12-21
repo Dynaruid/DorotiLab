@@ -150,8 +150,8 @@ public sealed class PlatformViewCoordinator
             if (depth > 256) return false;
             foreach (var command in nested)
             {
-                if (command.Operation == "platformView" && command.HostPayload is ScenePlatformViewPayload native && _retiredHandles.Contains(native.Handle)) return true;
-                if (command.Operation == "retained" && command.HostPayload is SceneRetainedPayload retained && retained.ViewId == OwnerViewId &&
+                if (command.HostPayload is ScenePlatformViewPayload native && _retiredHandles.Contains(native.Handle)) return true;
+                if (command.HostPayload is SceneRetainedPayload retained && retained.ViewId == OwnerViewId &&
                     retained.Generation > 0 && Contains(retained.Commands, depth + 1)) return true;
             }
             return false;

@@ -1214,6 +1214,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
     {
         _firstChild = null;
         _lastChild = null;
+        _hasVisualOverflow = false;
         _activeChildrenForLayoutPass.Clear();
         _childManager._startLayout();
         layoutChildSequence();
@@ -1463,10 +1464,16 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
+        // Differs from Flutter, which compares layoutOffset (an Offset) with
+        // _paintExtent (a Size). Those are never equal, and Flutter never clears the
+        // flag, so its viewport clips whenever it has laid out a child. Here only a
+        // painted child that the viewport cuts off needs the clip, and performLayout
+        // starts each pass without it. _paintChildren skips children that are not
+        // visible. As in RenderStack, what a child paints outside its own size does
+        // not count.
         _hasVisualOverflow =
             _hasVisualOverflow
-            || (!Equals(childParentData.layoutOffset, childParentData._paintExtent))
-            || !childParentData.isVisible;
+            || (childParentData.isVisible && !Equals(childParentData._paintExtent, child.size));
     }
 
     public virtual Size computeChildPaintExtent(Offset layoutOffset, Size childSize)

@@ -1328,7 +1328,7 @@ public sealed partial class SkiaSceneRenderer
                     throw new DorotiCapabilityException(DorotiCapabilityIds.GraphicsSceneSnapshot, _viewId, invocation, "GPU filter snapshots require a renderer-specific async capability");
                 foreach (var command in commands)
                 {
-                    if (command.Operation is "platformView" or "inputShield" or "texture")
+                    if (command.Operation.IsNative() || command.Operation == SceneOp.texture)
                         throw new DorotiCapabilityException(DorotiCapabilityIds.GraphicsSceneSnapshot, _viewId, invocation, "CPU snapshot cannot capture native views or GPU textures");
                     if (command.HostPayload is SceneRetainedPayload retained) Validate(retained.Commands, depth + 1);
                 }
@@ -1741,21 +1741,21 @@ public sealed partial class SkiaSceneRenderer
                 var command = source[commandIndex];
                 switch (command.Operation)
                 {
-                    case "texture" when command.HostPayload is SceneTexturePayload texture:
+                    case SceneOp.texture when command.HostPayload is SceneTexturePayload texture:
                         DrawTexture(canvas, texture);
                         break;
-                    case "picture" when command.HostPayload is ScenePicturePayload picture:
+                    case SceneOp.picture when command.HostPayload is ScenePicturePayload picture:
                         canvas.Save();
                         canvas.Translate((float)picture.Offset.dx, (float)picture.Offset.dy);
                         DrawPictureLayer(canvas, picture);
                         canvas.Restore();
                         break;
-                    case "offset" when command.HostPayload is SceneOffsetPayload offset:
+                    case SceneOp.offset when command.HostPayload is SceneOffsetPayload offset:
                         canvas.Save();
                         canvas.Translate((float)offset.Dx, (float)offset.Dy);
                         restoreCounts.Push(1);
                         break;
-                    case "clipRect" when command.HostPayload is SceneClipRectPayload clip:
+                    case SceneOp.clipRect when command.HostPayload is SceneClipRectPayload clip:
                         canvas.Save();
                         restoreCounts.Push(1);
                         if (clip.Behavior != Clip.none)
@@ -1768,7 +1768,7 @@ public sealed partial class SkiaSceneRenderer
                         }
 
                         break;
-                    case "clipRRect" when command.HostPayload is SceneClipRRectPayload clip:
+                    case SceneOp.clipRRect when command.HostPayload is SceneClipRRectPayload clip:
                         canvas.Save();
                         restoreCounts.Push(1);
                         using (var path = ToPath(clip.RRect))
@@ -1777,7 +1777,7 @@ public sealed partial class SkiaSceneRenderer
                         }
 
                         break;
-                    case "clipRSuperellipse"
+                    case SceneOp.clipRSuperellipse
                         when command.HostPayload is SceneClipRSuperellipsePayload clip:
                         canvas.Save();
                         restoreCounts.Push(1);
@@ -1787,7 +1787,7 @@ public sealed partial class SkiaSceneRenderer
                         }
 
                         break;
-                    case "clipPath" when command.HostPayload is SceneClipPathPayload clip:
+                    case SceneOp.clipPath when command.HostPayload is SceneClipPathPayload clip:
                         canvas.Save();
                         restoreCounts.Push(1);
                         using (var path = ToPath(clip.Path))
@@ -1796,12 +1796,12 @@ public sealed partial class SkiaSceneRenderer
                         }
 
                         break;
-                    case "transform" when command.HostPayload is SceneTransformPayload transform:
+                    case SceneOp.transform when command.HostPayload is SceneTransformPayload transform:
                         canvas.Save();
                         restoreCounts.Push(1);
                         Concat(canvas, transform.Matrix4);
                         break;
-                    case "opacity" when command.HostPayload is SceneOpacityPayload opacity:
+                    case SceneOp.opacity when command.HostPayload is SceneOpacityPayload opacity:
                         var opacityPop = FindMatchingPop(source, commandIndex, sourceEnd);
                         if (CanInheritBackdropOpacity(source, commandIndex + 1, opacityPop))
                         {
@@ -1834,7 +1834,7 @@ public sealed partial class SkiaSceneRenderer
                         restoreCounts.Push(1);
                         canvas.Translate((float)opacity.Offset.dx, (float)opacity.Offset.dy);
                         break;
-                    case "colorFilter" when command.HostPayload is SceneColorFilterPayload color:
+                    case SceneOp.colorFilter when command.HostPayload is SceneColorFilterPayload color:
                         using (var filter = ToColorFilter(color.Filter))
                         using (var paint = new SKPaint { ColorFilter = filter })
                         {
@@ -1850,7 +1850,7 @@ public sealed partial class SkiaSceneRenderer
                             }
                         }
                         break;
-                    case "shaderMask" when command.HostPayload is SceneShaderMaskPayload mask:
+                    case SceneOp.shaderMask when command.HostPayload is SceneShaderMaskPayload mask:
                     {
                         // A shader mask is a source drawn into the alpha of its already-rendered
                         // child. Supplying the shader paint to SaveLayer instead applies srcIn
@@ -1877,7 +1877,7 @@ public sealed partial class SkiaSceneRenderer
                         commandIndex = matchingPop;
                         break;
                     }
-                    case "imageFilter"
+                    case SceneOp.imageFilter
                         when command.HostPayload is SceneImageFilterPayload image
                             && image.Filter.Shader is FragmentShaderSnapshot fragment:
                     {
@@ -1926,7 +1926,7 @@ public sealed partial class SkiaSceneRenderer
                         commandIndex = matchingPop;
                         break;
                     }
-                    case "imageFilter" when command.HostPayload is SceneImageFilterPayload image:
+                    case SceneOp.imageFilter when command.HostPayload is SceneImageFilterPayload image:
                         canvas.Save();
                         var imageRestoreCount = 1;
                         if (
@@ -1951,7 +1951,7 @@ public sealed partial class SkiaSceneRenderer
                         canvas.Translate((float)image.Offset.dx, (float)image.Offset.dy);
                         restoreCounts.Push(imageRestoreCount);
                         break;
-                    case "backdropFilter"
+                    case SceneOp.backdropFilter
                         when command.HostPayload is SceneBackdropFilterPayload backdrop:
                         using (var paint = new SKPaint
                         {
@@ -1993,18 +1993,18 @@ public sealed partial class SkiaSceneRenderer
                             commandIndex = backdropPop;
                         }
                         break;
-                    case "retained" when command.HostPayload is SceneRetainedPayload retained:
+                    case SceneOp.retained when command.HostPayload is SceneRetainedPayload retained:
                         DrawCommands(retained.Commands, inheritedBackdropOpacity: inheritedBackdropOpacity);
                         break;
-                    case "platformView":
-                    case "inputShield":
+                    case SceneOp.platformView:
+                    case SceneOp.inputShield:
                         throw new DorotiCapabilityException(
                             DorotiCapabilityIds.PlatformViews,
                             null,
                             DorotiUiInvocation.Managed("SkiaSceneRenderer.DrawScene"),
                             "Native and shield commands require a host composition plan before raster replay."
                         );
-                    case "pop" when restoreCounts.Count > 0:
+                    case SceneOp.pop when restoreCounts.Count > 0:
                         for (var count = restoreCounts.Pop(); count > 0; count--)
                         {
                             canvas.Restore();
@@ -2025,11 +2025,11 @@ public sealed partial class SkiaSceneRenderer
         var depth = 1;
         for (var index = scopeStart + 1; index < end; index++)
         {
-            if (IsSceneScopeStart(source[index].Operation))
+            if (source[index].Operation.OpensScope())
             {
                 depth++;
             }
-            else if (source[index].Operation == "pop" && --depth == 0)
+            else if (source[index].Operation == SceneOp.pop && --depth == 0)
             {
                 return index;
             }
@@ -2039,22 +2039,7 @@ public sealed partial class SkiaSceneRenderer
         );
     }
 
-    private static bool IsSceneScopeStart(string operation) =>
-        operation
-            is "offset"
-                or "clipRect"
-                or "clipRRect"
-                or "clipRSuperellipse"
-                or "clipPath"
-                or "transform"
-                or "opacity"
-                or "colorFilter"
-                or "shaderMask"
-                or "imageFilter"
-                or "gpuEffect"
-                or "backdropFilter";
-
-    private void DrawPicture(SKCanvas canvas, IReadOnlyList<PathCommand> commands)
+    private void DrawPicture(SKCanvas canvas, IReadOnlyList<CanvasCommand> commands)
     {
         using var costProfile = FrameworkWorkCounters.Enabled
             ? FrameworkWorkProfile.Begin(typeof(SkiaSceneRenderer), 21)
@@ -2063,10 +2048,10 @@ public sealed partial class SkiaSceneRenderer
         {
             switch (command.Operation)
             {
-                case "save":
+                case CanvasOp.save:
                     canvas.Save();
                     break;
-                case "saveLayer" when command.HostPayload is CanvasSaveLayerPayload layer:
+                case CanvasOp.saveLayer when command.HostPayload is CanvasSaveLayerPayload layer:
                     using (var paint = ToPaint(layer.Paint))
                     {
                         if (layer.Bounds is { } bounds)
@@ -2079,71 +2064,65 @@ public sealed partial class SkiaSceneRenderer
                         }
                     }
                     break;
-                case "restore":
+                case CanvasOp.restore:
                     canvas.Restore();
                     break;
-                case "translate":
-                    canvas.Translate((float)command.Arguments[0], (float)command.Arguments[1]);
+                case CanvasOp.translate when command.HostPayload is CanvasTranslatePayload move:
+                    canvas.Translate((float)move.Dx, (float)move.Dy);
                     break;
-                case "scale":
-                    canvas.Scale((float)command.Arguments[0], (float)command.Arguments[1]);
+                case CanvasOp.scale when command.HostPayload is CanvasScalePayload scale:
+                    canvas.Scale((float)scale.Sx, (float)scale.Sy);
                     break;
-                case "rotate":
-                    canvas.RotateRadians((float)command.Arguments[0]);
+                case CanvasOp.rotate when command.HostPayload is CanvasRotatePayload rotate:
+                    canvas.RotateRadians((float)rotate.Radians);
                     break;
-                case "transform":
-                    Concat(canvas, command.Arguments);
+                case CanvasOp.skew when command.HostPayload is CanvasSkewPayload skew:
+                    canvas.Skew((float)skew.Sx, (float)skew.Sy);
                     break;
-                case "clipRect":
-                {
-                    // Arguments: the rect, then either [antialias] or [clip op, antialias].
-                    var arguments = command.Arguments;
-                    bool difference = arguments.Count >= 6 && (int)arguments[4] == (int)ClipOp.difference;
-                    bool antiAlias = arguments.Count < 5 || arguments[arguments.Count - 1] != 0;
+                case CanvasOp.transform when command.HostPayload is CanvasTransformPayload transform:
+                    Concat(canvas, transform.Matrix4);
+                    break;
+                case CanvasOp.clipRect when command.HostPayload is CanvasClipRectPayload clip:
                     canvas.ClipRect(
-                        new(
-                            (float)arguments[0],
-                            (float)arguments[1],
-                            (float)arguments[2],
-                            (float)arguments[3]
-                        ),
-                        difference ? SKClipOperation.Difference : SKClipOperation.Intersect,
-                        antiAlias
+                        ToRect(clip.Rect),
+                        clip.ClipOp == ClipOp.difference
+                            ? SKClipOperation.Difference
+                            : SKClipOperation.Intersect,
+                        clip.DoAntiAlias
                     );
                     break;
-                }
-                case "clipRRect" when command.HostPayload is CanvasClipRRectPayload clip:
+                case CanvasOp.clipRRect when command.HostPayload is CanvasClipRRectPayload clip:
                     using (var path = ToPath(clip.RRect))
                     {
                         canvas.ClipPath(path, SKClipOperation.Intersect, clip.DoAntiAlias);
                     }
                     break;
-                case "clipRSuperellipse"
+                case CanvasOp.clipRSuperellipse
                     when command.HostPayload is CanvasClipRSuperellipsePayload clip:
                     using (var path = SkiaRSuperellipsePath.Create(clip.RSuperellipse))
                     {
                         canvas.ClipPath(path, SKClipOperation.Intersect, clip.DoAntiAlias);
                     }
                     break;
-                case "clipPath" when command.HostPayload is CanvasClipPathPayload clip:
+                case CanvasOp.clipPath when command.HostPayload is CanvasClipPathPayload clip:
                     using (var path = ToPath(clip.Path))
                     {
                         canvas.ClipPath(path, SKClipOperation.Intersect, clip.DoAntiAlias);
                     }
                     break;
-                case "drawRect" when command.HostPayload is CanvasRectPayload draw:
+                case CanvasOp.drawRect when command.HostPayload is CanvasRectPayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawRect(ToRect(draw.Rect), paint);
                     }
                     break;
-                case "drawRRect" when command.HostPayload is CanvasRRectPayload draw:
+                case CanvasOp.drawRRect when command.HostPayload is CanvasRRectPayload draw:
                     DrawRRect(canvas, draw);
                     break;
-                case "drawDRRect" when command.HostPayload is CanvasDRRectPayload draw:
+                case CanvasOp.drawDRRect when command.HostPayload is CanvasDRRectPayload draw:
                     DrawDRRect(canvas, draw);
                     break;
-                case "drawRSuperellipse"
+                case CanvasOp.drawRSuperellipse
                     when command.HostPayload is CanvasRSuperellipsePayload draw:
                     using (var path = SkiaRSuperellipsePath.Create(draw.RSuperellipse))
                     using (var paint = ToPaint(draw.Paint))
@@ -2151,20 +2130,20 @@ public sealed partial class SkiaSceneRenderer
                         canvas.DrawPath(path, paint);
                     }
                     break;
-                case "drawPath" when command.HostPayload is CanvasPathPayload draw:
+                case CanvasOp.drawPath when command.HostPayload is CanvasPathPayload draw:
                     using (var path = ToPath(draw.Path))
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawPath(path, paint);
                     }
                     break;
-                case "drawPaint" when command.HostPayload is PaintSnapshot draw:
+                case CanvasOp.drawPaint when command.HostPayload is PaintSnapshot draw:
                     using (var paint = ToPaint(draw))
                     {
                         canvas.DrawPaint(paint);
                     }
                     break;
-                case "drawCircle" when command.HostPayload is CanvasCirclePayload draw:
+                case CanvasOp.drawCircle when command.HostPayload is CanvasCirclePayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawCircle(
@@ -2175,13 +2154,13 @@ public sealed partial class SkiaSceneRenderer
                         );
                     }
                     break;
-                case "drawOval" when command.HostPayload is CanvasOvalPayload draw:
+                case CanvasOp.drawOval when command.HostPayload is CanvasOvalPayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawOval(ToRect(draw.Rect), paint);
                     }
                     break;
-                case "drawLine" when command.HostPayload is CanvasLinePayload draw:
+                case CanvasOp.drawLine when command.HostPayload is CanvasLinePayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawLine(
@@ -2193,8 +2172,8 @@ public sealed partial class SkiaSceneRenderer
                         );
                     }
                     break;
-                case "drawPoints"
-                or "drawRawPoints" when command.HostPayload is CanvasPointsPayload draw:
+                case CanvasOp.drawPoints
+                or CanvasOp.drawRawPoints when command.HostPayload is CanvasPointsPayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawPoints(
@@ -2205,7 +2184,7 @@ public sealed partial class SkiaSceneRenderer
                     }
 
                     break;
-                case "drawArc" when command.HostPayload is CanvasArcPayload draw:
+                case CanvasOp.drawArc when command.HostPayload is CanvasArcPayload draw:
                     using (var paint = ToPaint(draw.Paint))
                     {
                         canvas.DrawArc(
@@ -2217,14 +2196,14 @@ public sealed partial class SkiaSceneRenderer
                         );
                     }
                     break;
-                case "drawColor" when command.HostPayload is CanvasColorPayload draw:
+                case CanvasOp.drawColor when command.HostPayload is CanvasColorPayload draw:
                     canvas.DrawColor(ToColor(draw.Color), ToBlend(draw.BlendMode));
                     break;
-                case "drawParagraph" when command.HostPayload is CanvasParagraphPayload draw:
+                case CanvasOp.drawParagraph when command.HostPayload is CanvasParagraphPayload draw:
                     DrawParagraphText(canvas, draw.Paragraph, draw.Offset);
                     break;
-                case "drawImageRect"
-                or "drawImage"
+                case CanvasOp.drawImageRect
+                or CanvasOp.drawImage
                     when command.HostPayload is CanvasImagePayload draw
                         && draw.Image.HostHandle is SkiaImageHandle handle:
                     using (var paint = ToPaint(draw.Paint))
@@ -2239,7 +2218,12 @@ public sealed partial class SkiaSceneRenderer
                     }
 
                     break;
-                case "drawShadow" when command.HostPayload is CanvasShadowPayload draw:
+                case CanvasOp.drawImageNine
+                    when command.HostPayload is CanvasImageNinePayload draw
+                        && draw.Image.HostHandle is SkiaImageHandle handle:
+                    DrawImageNine(canvas, handle.Image, draw);
+                    break;
+                case CanvasOp.drawShadow when command.HostPayload is CanvasShadowPayload draw:
                     DrawShadow(canvas, draw);
                     break;
                 default:
@@ -2248,6 +2232,26 @@ public sealed partial class SkiaSceneRenderer
                     );
             }
         }
+    }
+
+    private void DrawImageNine(SKCanvas canvas, SKImage image, CanvasImageNinePayload draw)
+    {
+        using var paint = ToPaint(draw.Paint);
+        var center = SKRectI.Round(ToRect(draw.Center));
+        // Skia stretches the whole image when the center is not inside it.
+        // SkiaSharp throws instead, which would fail the frame.
+        if (!new SKRectI(0, 0, image.Width, image.Height).Contains(center))
+        {
+            canvas.DrawImage(image, ToRect(draw.Destination), ToSamplingOptions(draw.Paint.FilterQuality), paint);
+            return;
+        }
+        canvas.DrawImageNinePatch(
+            image,
+            center,
+            ToRect(draw.Destination),
+            draw.Paint.FilterQuality == FilterQuality.none ? SKFilterMode.Nearest : SKFilterMode.Linear,
+            paint
+        );
     }
 
     private void DrawPictureLayer(SKCanvas canvas, ScenePicturePayload payload)
@@ -2501,7 +2505,7 @@ public sealed partial class SkiaSceneRenderer
         canvas.Restore();
     }
 
-    private static bool HasDownscaledImage(SKCanvas canvas, IReadOnlyList<PathCommand> commands)
+    private static bool HasDownscaledImage(SKCanvas canvas, IReadOnlyList<CanvasCommand> commands)
     {
         // Only short, otherwise cheap pictures reach this heuristic. Compare the
         // sampled source with physical edge lengths, including picture-local scale.
@@ -2513,32 +2517,34 @@ public sealed partial class SkiaSceneRenderer
         {
             switch (command.Operation)
             {
-                case "save" or "saveLayer":
+                case CanvasOp.save or CanvasOp.saveLayer:
                     saved[depth++] = matrix;
                     break;
-                case "restore":
+                case CanvasOp.restore:
                     if (depth == 0) return false;
                     matrix = saved[--depth];
                     break;
-                case "scale":
-                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateScale((float)command.Arguments[0], (float)command.Arguments[1]));
-                    break;
-                case "rotate":
-                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateRotation((float)command.Arguments[0]));
-                    break;
-                case "transform":
-                    matrix = SKMatrix.Concat(matrix, ToMatrix(command.Arguments));
-                    break;
-                case "translate":
-                    matrix = SKMatrix.Concat(matrix, SKMatrix.CreateTranslation((float)command.Arguments[0], (float)command.Arguments[1]));
-                    break;
-                case "drawImage" or "drawImageRect" when command.HostPayload is CanvasImagePayload image:
+                case CanvasOp.drawImage or CanvasOp.drawImageRect when command.HostPayload is CanvasImagePayload image:
                     if (IsDownscaledImage(matrix, image.Source, image.Destination)) return true;
+                    break;
+                default:
+                    if (command.Operation.Kind() == CanvasOpKind.Transform)
+                        matrix = SKMatrix.Concat(matrix, ToMatrix(command));
                     break;
             }
         }
         return false;
     }
+
+    private static SKMatrix ToMatrix(CanvasCommand transform) => transform.HostPayload switch
+    {
+        CanvasTranslatePayload move => SKMatrix.CreateTranslation((float)move.Dx, (float)move.Dy),
+        CanvasScalePayload scale => SKMatrix.CreateScale((float)scale.Sx, (float)scale.Sy),
+        CanvasRotatePayload rotate => SKMatrix.CreateRotation((float)rotate.Radians),
+        CanvasSkewPayload skew => SKMatrix.CreateSkew((float)skew.Sx, (float)skew.Sy),
+        CanvasTransformPayload matrix => ToMatrix(matrix.Matrix4),
+        _ => throw new InvalidDataException($"Canvas operation '{transform.Operation}' is not a transform."),
+    };
 
     internal static bool IsDownscaledImage(SKMatrix matrix, Rect source, Rect destination)
     {
@@ -2554,13 +2560,13 @@ public sealed partial class SkiaSceneRenderer
         PictureCompositePolicy
     > PictureCompositePolicies = new();
 
-    private static bool PictureCanCompositeOverBackground(IReadOnlyList<PathCommand> commands) =>
+    private static bool PictureCanCompositeOverBackground(IReadOnlyList<CanvasCommand> commands) =>
         PictureCompositePolicies
             .GetValue(
                 commands,
                 static key =>
                     new(
-                        ((IReadOnlyList<PathCommand>)key).All(static command =>
+                        ((IReadOnlyList<CanvasCommand>)key).All(static command =>
                             command.HostPayload switch
                             {
                                 CanvasColorPayload color => color.BlendMode == BlendMode.srcOver,
@@ -4107,9 +4113,18 @@ public sealed partial class SkiaSceneRenderer
     private static SKColor ToColor(UiColor value) =>
         new((byte)value.red, (byte)value.green, (byte)value.blue, (byte)value.alpha);
 
-    private static SKBlendMode ToBlend(BlendMode value) =>
-        Enum.TryParse<SKBlendMode>(value.ToString(), true, out var result)
-            ? result
+    // Indexed by BlendMode. The two enums are matched by name, once, so the table
+    // does not depend on the numbers SkiaSharp gives its values.
+    private static readonly SKBlendMode[] SkiaBlendModes = Array.ConvertAll(
+        Enum.GetNames<BlendMode>(),
+        name =>
+            Enum.TryParse<SKBlendMode>(name, true, out var result) ? result : SKBlendMode.SrcOver
+    );
+
+    // Every paint goes through here.
+    internal static SKBlendMode ToBlend(BlendMode value) =>
+        (uint)value < (uint)SkiaBlendModes.Length
+            ? SkiaBlendModes[(int)value]
             : SKBlendMode.SrcOver;
 
     private static void Concat(SKCanvas canvas, IReadOnlyList<double> matrix)

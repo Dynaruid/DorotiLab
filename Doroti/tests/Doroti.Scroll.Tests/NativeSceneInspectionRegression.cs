@@ -8,7 +8,7 @@ internal static class NativeSceneInspectionRegression
     {
         using var ordinary = Retained(24, builder => builder.addTexture(42, width: 10, height: 10));
         using var shield = Retained(24, builder => builder.addInputShield(Rect.fromLTWH(0, 0, 10, 10)));
-        using var native = new Scene(0, [new SceneCommand("platformView", null)]);
+        using var native = new Scene(0, [new SceneCommand(SceneOp.platformView, null)]);
         using var atLimit = Retained(256, _ => { });
         using var overLimit = Retained(257, _ => { });
         Check(NativeFrameSceneInspection.IsShaderOnly(ordinary.Commands), "retained textures use shader admission");

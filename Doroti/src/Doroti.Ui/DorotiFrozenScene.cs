@@ -89,7 +89,7 @@ public sealed class DorotiFrozenScene : IDisposable
                         changed = new SceneCommand[commands.Count];
                         for (var previous = 0; previous < i; previous++) changed[previous] = commands[previous];
                     }
-                    changed[i] = command with { HostPayload = payload };
+                    changed[i] = new(command.Operation, payload);
                 }
                 else if (changed is not null) changed[i] = command;
             }
@@ -182,30 +182,27 @@ public sealed class DorotiFrozenScene : IDisposable
             for (var i = 0; i < copied.Length; i++)
             {
                 var command = commands[i];
-                // Diagnostic/anonymous payloads can contain EngineLayer or arbitrary
-                // app state. The consumer receives only the closed host contract.
-                // A command without one whose host payload is already closed (pop)
-                // is that contract as it stands.
+                // A command never changes, so one whose payload is closed is shared.
                 var payload = Payload(command.HostPayload);
-                copied[i] = command.Payload is null && ReferenceEquals(payload, command.HostPayload)
+                copied[i] = ReferenceEquals(payload, command.HostPayload)
                     ? command
-                    : new SceneCommand(command.Operation, null) { HostPayload = payload };
+                    : new(command.Operation, payload);
             }
             return Array.AsReadOnly(copied);
         }
 
-        private IReadOnlyList<PathCommand> PictureCommands(IReadOnlyList<PathCommand> commands)
+        private IReadOnlyList<CanvasCommand> PictureCommands(IReadOnlyList<CanvasCommand> commands)
         {
             // Picture owns its read-only outer storage. Keep that identity when
             // every command is already closed; image/filter resource captures
             // still get independent payloads and leases on each submission.
-            PathCommand[]? changed = null;
+            CanvasCommand[]? changed = null;
             for (var i = 0; i < commands.Count; i++)
             {
                 var command = PictureCommand(commands[i]);
                 if (!ReferenceEquals(command, commands[i]) && changed is null)
                 {
-                    changed = new PathCommand[commands.Count];
+                    changed = new CanvasCommand[commands.Count];
                     for (var previous = 0; previous < i; previous++) changed[previous] = commands[previous];
                 }
                 if (changed is not null) changed[i] = command;
@@ -213,13 +210,10 @@ public sealed class DorotiFrozenScene : IDisposable
             return changed is null ? commands : Array.AsReadOnly(changed);
         }
 
-        private PathCommand PictureCommand(PathCommand command)
+        private CanvasCommand PictureCommand(CanvasCommand command)
         {
             var payload = Payload(command.HostPayload);
-            if (command.HasClosedArguments && ReferenceEquals(payload, command.HostPayload)) return command;
-            var arguments = command.HasClosedArguments ? command.Arguments : Copy(command.Arguments);
-            return new(command.Operation, arguments)
-            { HostPayload = payload, ClosedArgumentStorage = arguments };
+            return ReferenceEquals(payload, command.HostPayload) ? command : new(command.Operation, payload);
         }
 
         private Image Image(Image source)
@@ -272,6 +266,8 @@ public sealed class DorotiFrozenScene : IDisposable
         private object? Payload(object? payload) => payload switch
         {
             null => null,
+            CanvasTranslatePayload or CanvasClipRectPayload or CanvasScalePayload or CanvasTransformPayload or
+                CanvasRotatePayload or CanvasSkewPayload => payload,
             SceneClipPathPayload clip when clip.Path.IsPaintingSnapshot => clip,
             CanvasSaveLayerPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasPathPayload draw when draw.Path.IsPaintingSnapshot && IsClosedPaint(draw.Paint) => draw,

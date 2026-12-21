@@ -266,7 +266,7 @@ internal sealed class UIKitPlatformViewHost : IDisposable
         }
 
         return commands.Any(command =>
-            command.Operation is "platformView" or "inputShield"
+            command.Operation.IsNative()
             || (
                 command.RetainedCommands is { } retainedCommands
                 && HasPlatformCommands(retainedCommands, depth + 1)

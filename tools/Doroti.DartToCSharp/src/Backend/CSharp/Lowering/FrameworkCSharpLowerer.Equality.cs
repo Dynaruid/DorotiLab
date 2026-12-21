@@ -1,0 +1,197 @@
+using System.Reflection;
+using Doroti.Runtime;
+
+namespace Doroti.DartToCSharp;
+
+internal sealed partial class FrameworkCSharpLowerer
+{
+    /// <summary>How Dart's <c>==</c> is written in C#.</summary>
+    private enum EqualityForm
+    {
+        /// <summary><c>a == b</c>.</summary>
+        Operator,
+
+        /// <summary><c>EqualityComparer&lt;T&gt;.Default.Equals(a, b)</c>.</summary>
+        Comparer,
+
+        /// <summary><c>object.Equals(a, b)</c>, which boxes every value-type operand.</summary>
+        Object,
+    }
+
+    private static readonly (string Namespace, Assembly Assembly)[] RuntimeLibraries =
+    [
+        ("Doroti.Ui.", typeof(global::Doroti.Ui.Color).Assembly),
+        ("Doroti.Runtime.", typeof(DartRuntimePrimitives).Assembly),
+    ];
+
+    /// <summary>
+    /// An operator is chosen only where it gives the same answer as <c>object.Equals</c> (or, for
+    /// numbers, as Dart): both operands are the same enum, record struct or core value, nullable
+    /// or not. Reference types keep the virtual <c>Equals</c>, and so does a type this compiler
+    /// does not know.
+    /// </summary>
+    private EqualityForm SelectEqualityForm(string? leftDartType, string? rightDartType)
+    {
+        if (string.IsNullOrEmpty(leftDartType) || string.IsNullOrEmpty(rightDartType))
+        {
+            return EqualityForm.Object;
+        }
+        // A nullable T is a different C# type when T is constrained to a struct.
+        if (
+            leftDartType == rightDartType
+            && _session.ActiveMethodTypeParameters.Contains(leftDartType)
+        )
+        {
+            return EqualityForm.Comparer;
+        }
+        var left = MapType(leftDartType).TrimEnd('?');
+        var right = MapType(rightDartType).TrimEnd('?');
+        return
+            left == right && HasValueOperator(left)
+            || left is "long" or "double" && right is "long" or "double"
+            ? EqualityForm.Operator
+            : EqualityForm.Object;
+    }
+
+    private bool HasValueOperator(string mappedType) =>
+        mappedType is "bool" or "long" or "double" or "string" or "DateTime"
+        || IsEnumValue(mappedType)
+        || FindRuntimeType(mappedType) is { IsValueType: true } type
+            && type.GetMethod("op_Equality", [type, type]) is not null;
+
+    private bool IsEnumValue(string mappedType) =>
+        FindRuntimeType(mappedType) is { } type
+            ? type.IsEnum
+            : FindGlobalDeclaration(mappedType)?.Ast.Kind == CoreNodeKind.EnumDeclaration;
+
+    /// <summary>
+    /// Compares a switched value with a constant that C# does not accept as a pattern.
+    /// </summary>
+    private void EmitConstantComparison(
+        CsSyntaxBuilder builder,
+        string matchName,
+        CoreAstNode constant,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var isOperator =
+            SelectEqualityForm(_session.SwitchedType, constant.StaticType) == EqualityForm.Operator;
+        builder.Append(isOperator ? $"{matchName} == " : $"object.Equals({matchName}, ");
+        LowerExpression(builder, constant, declaration, package, library, inputPath, diagnostics);
+        if (!isOperator)
+        {
+            builder.Append(')');
+        }
+    }
+
+    /// <summary>Whether the constants of a pattern are compared with the switched value itself.</summary>
+    private static bool MatchesSwitchedValue(CoreAstNode? pattern) =>
+        pattern?.Kind switch
+        {
+            CoreNodeKind.ConstantPattern => true,
+            CoreNodeKind.GuardedPattern
+            or CoreNodeKind.ParenthesizedPattern
+            or CoreNodeKind.LogicalOrPattern => pattern
+                .Children.Where(item => item.Category == "pattern")
+                .All(MatchesSwitchedValue),
+            _ => false,
+        };
+
+    /// <summary>
+    /// Dart compares values of any two types. When one is a value type and the other can never
+    /// hold it, the result is fixed, which is almost always a mistake in the source: Flutter's
+    /// two-dimensional viewport compares an Offset with a Size.
+    /// </summary>
+    private void ReportUnrelatedOperands(
+        CoreAstNode node,
+        CoreAstNode left,
+        CoreAstNode right,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var leftType = MapType(left.StaticType ?? string.Empty).TrimEnd('?');
+        var rightType = MapType(right.StaticType ?? string.Empty).TrimEnd('?');
+        if (
+            leftType == rightType
+            || !(
+                HasValueOperator(leftType) && CannotHold(rightType, leftType)
+                || HasValueOperator(rightType) && CannotHold(leftType, rightType)
+            )
+        )
+        {
+            return;
+        }
+        diagnostics.Add(
+            new(
+                "DOTCONV903",
+                "warning",
+                package,
+                library,
+                inputPath,
+                node.Offset,
+                node.Length,
+                declaration.Name,
+                $"{left.StaticType} and {right.StaticType} are unrelated: this comparison is equal only when both are null.",
+                "unrelated-equality-operands",
+                "generated",
+                "Check which values the source meant to compare; the generated code keeps its result.",
+                declaration.Element.CanonicalId
+            )
+        );
+    }
+
+    /// <summary>Whether a variable of a class or value type can never hold a given value type.</summary>
+    private bool CannotHold(string mappedType, string valueType)
+    {
+        if (HasValueOperator(mappedType))
+        {
+            return true;
+        }
+        if (FindRuntimeType(mappedType) is { } type)
+        {
+            return !type.IsInterface;
+        }
+        return FindGlobalDeclaration(mappedType)
+                is { Ast.Kind: CoreNodeKind.ClassDeclaration } declaration
+            // A Dart enum can implement a class.
+            && !(
+                FindGlobalDeclaration(valueType) is { } value && IsDescendantOf(value, declaration)
+            );
+    }
+
+    /// <summary>
+    /// The product type behind a mapped name. Its kind is read from the assembly instead of a
+    /// list of names here, so it cannot disagree with the product. A selected declaration hides
+    /// a product type of the same simple name.
+    /// </summary>
+    private Type? FindRuntimeType(string mappedType)
+    {
+        var name = mappedType.StartsWith("global::", StringComparison.Ordinal)
+            ? mappedType["global::".Length..]
+            : mappedType;
+        if (name.Contains('<', StringComparison.Ordinal))
+        {
+            return null;
+        }
+        if (name.Contains('.', StringComparison.Ordinal))
+        {
+            return RuntimeLibraries
+                .Where(item => name.StartsWith(item.Namespace, StringComparison.Ordinal))
+                .Select(item => item.Assembly.GetType(name))
+                .FirstOrDefault();
+        }
+        return FindGlobalDeclaration(name) is not null
+            ? null
+            : RuntimeLibraries
+                .Select(item => item.Assembly.GetType(item.Namespace + name))
+                .FirstOrDefault(type => type is not null);
+    }
+}

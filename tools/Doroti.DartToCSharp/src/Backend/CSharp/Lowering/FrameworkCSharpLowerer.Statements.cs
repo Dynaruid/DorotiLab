@@ -1702,6 +1702,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 EmitPatternForSwitch(
                     builder,
                     pattern,
+                    expression?.StaticType,
                     declaration,
                     package,
                     library,
@@ -1878,6 +1879,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 EmitPatternForSwitch(
                     builder,
                     pattern,
+                    expression?.StaticType,
                     declaration,
                     package,
                     library,

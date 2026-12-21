@@ -206,6 +206,8 @@ public class FocusNode : ChangeNotifier, DiagnosticableTree
     internal virtual bool _descendantsAreTraversable { get; set; } = default!;
     internal virtual BuildContext? _context { get; set; } = default;
     internal DorotiView? _ownerView { get; set; }
+    /// <summary>Never called in Doroti, whose hosts send no raw key events (see
+    /// RawKeyboard). Use <see cref="onKeyEvent"/>.</summary>
     public virtual Func<FocusNode, RawKeyEvent, KeyEventResult>? onKey { get; set; } = default;
     public virtual Func<FocusNode, KeyEvent, KeyEventResult>? onKeyEvent { get; set; } = default;
     internal virtual FocusManager? _manager { get; set; } = default;

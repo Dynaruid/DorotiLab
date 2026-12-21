@@ -68,6 +68,10 @@ public abstract class ServicesBinding : SchedulerBinding
                 (_) =>
                 {
                     platformDispatcher.onKeyData = _keyEventManager.handleKeyData;
+                    // No Doroti host sends on this channel; see RawKeyboard for what
+                    // that means. A message that did arrive before the first KeyData
+                    // would switch KeyEventManager to raw events for good, and it
+                    // would then drop every KeyData.
                     SystemChannels.keyEvent.setMessageHandler(_keyEventManager.handleRawKeyMessage);
                 }
             );

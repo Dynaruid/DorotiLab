@@ -51,6 +51,14 @@ dotnet run --project ./tools/Doroti.DartToCSharp -- `
 
 The command may also be entered on one line. The process exits with `0` on success, `2` when review is required, and `1` for invalid input or an unhandled failure.
 
+## Tests
+
+[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/) translates a small Dart fixture, checks which C# form each `==` and `switch` constant gets, then compiles and runs the result. It checks that the answers match Dart's and that comparing values allocates nothing. It needs the Dart SDK but no Flutter checkout.
+
+```powershell
+python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project tools/Doroti.DartToCSharp.Tests -c Release
+```
+
 ## Selection compilation
 
 Useful options include:

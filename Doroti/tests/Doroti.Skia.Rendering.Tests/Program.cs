@@ -81,6 +81,7 @@ foreach (var (text, letter, word, italic) in new (string, float, float, bool)[]
 Console.WriteLine($"PASS: {count} exact spaced-text pixel comparisons, Unicode/fallback/spacing/transforms, zero-allocation replay and native cache retirement");
 ShadowPictureRegression.Run();
 ClipPictureRegression.Run();
+DrawingCommandRegression.Run();
 ParagraphWrapRegression.Run();
 ImageRasterRegression.Run();
 SkiaFontVariations.Key(null); SkiaFontVariations.Normalize(null);
@@ -94,6 +95,16 @@ Check(GC.GetAllocatedBytesForCurrentThread() == emptyBytes, "empty font variatio
 Check(SkiaFontVariations.Key([new("wght", 400), new("bad", 1), new("wdth", 90), new("wght", 600), new("slnt", double.NaN)])
     == "wdth=90;wght=600", "nonempty axes retain validation, last-value priority and ordinal ordering");
 Console.WriteLine("PASS: allocation-free empty font variation keys and normalization");
+var blendModes = Enum.GetValues<Doroti.Ui.BlendMode>();
+foreach (var mode in blendModes)
+    Check(string.Equals(SkiaSceneRenderer.ToBlend(mode).ToString(), mode.ToString(), StringComparison.OrdinalIgnoreCase),
+        $"{mode} draws with Skia's blend mode of the same name");
+Check(SkiaSceneRenderer.ToBlend((Doroti.Ui.BlendMode)(-1)) == SKBlendMode.SrcOver
+    && SkiaSceneRenderer.ToBlend((Doroti.Ui.BlendMode)blendModes.Length) == SKBlendMode.SrcOver, "an unknown blend mode falls back to srcOver");
+var blendBytes = GC.GetAllocatedBytesForCurrentThread();
+for (var i = 0; i < 1000; i++) SkiaSceneRenderer.ToBlend(blendModes[i % blendModes.Length]);
+Check(GC.GetAllocatedBytesForCurrentThread() == blendBytes, "blend mode lookup allocates nothing");
+Console.WriteLine($"PASS: {blendModes.Length} blend modes match Skia by name without allocating");
 
 IDisposable Create(float letter, float word, bool italic)
 {

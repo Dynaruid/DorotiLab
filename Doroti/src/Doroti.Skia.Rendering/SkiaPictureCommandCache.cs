@@ -61,7 +61,7 @@ public sealed partial class SkiaSceneRenderer
             var maximumElevation = 0.0;
             foreach (var command in commands)
             {
-                if (command.Operation is "drawColor" or "drawPaint")
+                if (command.Operation.Kind() == CanvasOpKind.Fill)
                 {
                     DrawPicture(canvas, commands);
                     return;
@@ -216,13 +216,13 @@ public sealed partial class SkiaSceneRenderer
     // CanvasBounds describes the unfiltered geometry. Until filter outsets are
     // tracked through transforms, replay blurred pictures on the destination:
     // both a recording's cull rect and a raster cache can otherwise cut off halos.
-    private static bool HasBlurredPaint(IReadOnlyList<PathCommand> commands) =>
+    private static bool HasBlurredPaint(IReadOnlyList<CanvasCommand> commands) =>
         BlurPolicies
             .GetValue(
                 commands,
                 static key =>
                     new(
-                        ((IReadOnlyList<PathCommand>)key).Any(static command =>
+                        ((IReadOnlyList<CanvasCommand>)key).Any(static command =>
                             (
                                 command.HostPayload switch
                                 {

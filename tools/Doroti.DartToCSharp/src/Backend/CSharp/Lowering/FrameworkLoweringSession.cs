@@ -12,6 +12,12 @@ internal sealed class FrameworkLoweringSession
     public string? ActivePatternExtensionTypeName { get; set; }
     public bool SuppressSyntheticPatternDesignation { get; set; }
     public List<CsSyntaxDocument>? PatternGuards { get; set; }
+
+    /// <summary>
+    /// The Dart type of the switched value while a constant is compared with that value itself;
+    /// null inside a nested pattern, whose matched type is not tracked.
+    /// </summary>
+    public string? SwitchedType { get; set; }
     public IReadOnlyDictionary<string, string> TypeParameterSubstitutions { get; set; } =
         new Dictionary<string, string>(StringComparer.Ordinal);
     public IReadOnlyDictionary<string, string> ActiveMemberContractSubstitutions { get; set; } =

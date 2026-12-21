@@ -105,6 +105,7 @@ InheritedDependencyRegression.Run();
 ScrollSemanticsRegression.Run();
 BrowserSemanticsRegression.Run();
 CachedSectionRegression.Run();
+TwoDimensionalViewportRegression.Run();
 await WebViewRegression.RunAsync();
 Console.WriteLine("PASS: release velocity, ballistic continuation, semantic changes, native inertia lifecycle");
 

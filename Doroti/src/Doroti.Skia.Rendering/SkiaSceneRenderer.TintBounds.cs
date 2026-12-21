@@ -102,7 +102,7 @@ public sealed partial class SkiaSceneRenderer
         return bounds;
     }
 
-    private static SKRect? MeasureTintPicture(IReadOnlyList<PathCommand> commands)
+    private static SKRect? MeasureTintPicture(IReadOnlyList<CanvasCommand> commands)
     {
         var bounds = SKRect.Empty;
         foreach (var command in commands)
@@ -123,7 +123,7 @@ public sealed partial class SkiaSceneRenderer
                     using (var skPath = ToPath(path.Path)) rect = skPath.Bounds;
                     break;
                 default:
-                    if (command.Operation is "save" or "restore" or "clipRect" or "clipRRect" or "clipPath" or "clipRSuperellipse")
+                    if (command.Operation.Kind() is CanvasOpKind.Stack or CanvasOpKind.Clip)
                         continue;
                     // Stroke and blur outsets, picture-local transforms, text,
                     // unbounded paint and nested effects retain the original layer.

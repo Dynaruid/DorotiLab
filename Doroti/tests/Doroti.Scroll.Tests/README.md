@@ -26,12 +26,12 @@ insertion order, callback-time mutation, deactivation and collection after
 removal retain their existing behavior.
 
 The frozen-recording regression checks that repeated scroll frames share closed
-path/text/numeric recordings, while later producer mutation or disposal cannot
-change an admitted frame. Public mutable command inputs still require defensive
-copies. Nested live/frozen textures are captured once per texture/freeze pair,
+path/text recordings, while later producer mutation or disposal cannot change an
+admitted frame. Commands are immutable and only a canvas or scene builder creates
+them; a matrix the caller passes is copied when it is recorded.
+Nested live/frozen textures are captured once per texture/freeze pair,
 refresh independently on replay, and release exactly once after the last lease.
-Closed pictures also share their outer command storage. A public record
-`with` expression replacing numeric arguments must regain defensive copying.
+Closed pictures also share their outer command storage.
 Native composition admission traverses retained layers without allocating and
 keeps platform views, input shields and excessive depth on the conservative path.
 Both Windows hosts also use the linked production Windows inspection helper;
@@ -65,6 +65,10 @@ cross-subtree layout mutations and inherited layout-boundary paths raise errors:
 ```powershell
 python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project Doroti/tests/Doroti.Scroll.Tests/Doroti.Scroll.Tests.csproj -c Debug -- --cached-sections
 ```
+
+Two-dimensional viewport checks lay out a small test viewport and look for the
+clip layer in the painted tree: it appears only while the viewport cuts off a
+child it paints, and goes away when a later layout fits. Flutter keeps the clip.
 
 Native callback checks preserve exact frame timestamps for live owners and allow
 late pulses after teardown. Managed dispatcher work stays alive until delivery;

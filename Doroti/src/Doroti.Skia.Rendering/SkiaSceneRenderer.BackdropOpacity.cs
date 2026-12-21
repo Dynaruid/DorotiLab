@@ -16,13 +16,12 @@ public sealed partial class SkiaSceneRenderer
         if (command.HostPayload is SceneRetainedPayload retained)
             return start + 1 == end
                 && CanInheritBackdropOpacity(retained.Commands, 0, retained.Commands.Count);
-        if (!IsSceneScopeStart(command.Operation) || FindMatchingPop(commands, start, end) != end - 1)
+        if (!command.Operation.OpensScope() || FindMatchingPop(commands, start, end) != end - 1)
             return false;
         if (command.HostPayload is SceneBackdropFilterPayload backdrop)
             return backdrop.BlendMode == BlendMode.srcOver
                 && !RequiresGpuFilterLayers(commands, start, end);
-        return (command.Operation is "offset" or "transform" or "clipRect" or "clipRRect"
-            or "clipRSuperellipse" or "clipPath" or "opacity")
+        return (command.Operation.OnlyPlaces() || command.Operation == SceneOp.opacity)
             && CanInheritBackdropOpacity(commands, start + 1, end - 1);
     }
 }

@@ -176,6 +176,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 EmitPatternForSwitch(
                     caseBuilder,
                     armPattern,
+                    unwrapExtensionValue ? null : expression?.StaticType,
                     declaration,
                     package,
                     library,
@@ -1025,9 +1026,9 @@ internal sealed partial class FrameworkCSharpLowerer
                         var matchName = $"__constant{node.Offset}";
                         builder.Append("var ").Append(matchName);
                         var guardBuilder = new CsSyntaxBuilder();
-                        guardBuilder.Append("object.Equals(").Append(matchName).Append(", ");
-                        LowerExpression(
+                        EmitConstantComparison(
                             guardBuilder,
+                            matchName,
                             constant,
                             declaration,
                             package,
@@ -1035,7 +1036,6 @@ internal sealed partial class FrameworkCSharpLowerer
                             inputPath,
                             diagnostics
                         );
-                        guardBuilder.Append(')');
                         _session.PatternGuards?.Add(guardBuilder.Build());
                     }
                     else
@@ -1235,31 +1235,22 @@ internal sealed partial class FrameworkCSharpLowerer
 
                         var value = alternatives[index]
                             .Children.FirstOrDefault(child => child.Category == "expression");
-                        if (value?.Kind == CoreNodeKind.NullLiteral)
+                        if (value is null or { Kind: CoreNodeKind.NullLiteral })
                         {
                             guardBuilder.Append(matchName).Append(" is null");
                         }
                         else
                         {
-                            guardBuilder.Append("object.Equals(").Append(matchName).Append(", ");
-                            if (value is null)
-                            {
-                                guardBuilder.Append("null");
-                            }
-                            else
-                            {
-                                LowerExpression(
-                                    guardBuilder,
-                                    value,
-                                    declaration,
-                                    package,
-                                    library,
-                                    inputPath,
-                                    diagnostics
-                                );
-                            }
-
-                            guardBuilder.Append(')');
+                            EmitConstantComparison(
+                                guardBuilder,
+                                matchName,
+                                value,
+                                declaration,
+                                package,
+                                library,
+                                inputPath,
+                                diagnostics
+                            );
                         }
                     }
                     guardBuilder.Append(')');
@@ -1369,8 +1360,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return true;
         }
-        var type = MapType(expression.StaticType ?? string.Empty).TrimEnd('?');
-        return IsEnumType(type);
+        return IsEnumValue(MapType(expression.StaticType ?? string.Empty).TrimEnd('?'));
     }
 
     private void EmitIfCaseCondition(
@@ -1476,6 +1466,7 @@ internal sealed partial class FrameworkCSharpLowerer
     private void EmitPatternForSwitch(
         CsSyntaxBuilder builder,
         CoreAstNode? pattern,
+        string? switchedType,
         CoreResolvedDeclaration declaration,
         string package,
         string library,
@@ -1484,8 +1475,10 @@ internal sealed partial class FrameworkCSharpLowerer
     )
     {
         var previous = _session.PatternGuards;
+        var previousSwitchedType = _session.SwitchedType;
         var guards = new List<CsSyntaxDocument>();
         _session.PatternGuards = guards;
+        _session.SwitchedType = MatchesSwitchedValue(pattern) ? switchedType : null;
         try
         {
             EmitPattern(builder, pattern, declaration, package, library, inputPath, diagnostics);
@@ -1497,6 +1490,7 @@ internal sealed partial class FrameworkCSharpLowerer
         finally
         {
             _session.PatternGuards = previous;
+            _session.SwitchedType = previousSwitchedType;
         }
     }
 

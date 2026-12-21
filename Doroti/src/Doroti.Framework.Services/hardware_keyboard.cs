@@ -457,6 +457,7 @@ public enum KeyDataTransitMode
 public class KeyMessage
 {
     public virtual List<KeyEvent> events { get; private set; } = default!;
+    // Always null in Doroti: hosts send KeyData only (see RawKeyboard).
     public virtual RawKeyEvent? rawEvent { get; private set; }
 
     public KeyMessage(List<KeyEvent> events, RawKeyEvent? rawEvent)
@@ -560,6 +561,7 @@ public class KeyEventManager
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
+    // Registered for "flutter/keyevent", which no Doroti host sends (see RawKeyboard).
     public virtual async Future<DartMap<string, object>> handleRawKeyMessage(object? message)
     {
         if (_transitMode is null)

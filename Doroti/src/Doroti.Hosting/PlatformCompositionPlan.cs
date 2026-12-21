@@ -207,8 +207,8 @@ public static class PlatformCompositionPlanner
 
         var flattened = new List<SceneCommand>();
         Flatten(commands, flattened, token.OwnerViewId, 0);
-        var nativeCount = flattened.Count(command => command.Operation == "platformView");
-        if (nativeCount == 0 && !flattened.Any(command => command.Operation == "inputShield"))
+        var nativeCount = flattened.Count(command => command.Operation == SceneOp.platformView);
+        if (nativeCount == 0 && !flattened.Any(command => command.Operation == SceneOp.inputShield))
         {
             return new(
                 token,
@@ -224,7 +224,7 @@ public static class PlatformCompositionPlanner
         // Backdrop sampling may reach earlier native siblings even outside their scope.
         if (
             nativeCount != 0
-            && flattened.Any(command => command.Operation == "backdropFilter")
+            && flattened.Any(command => command.Operation == SceneOp.backdropFilter)
             && (
                 !allowNativeBackdrop
                 || composition != PlatformViewComposition.InterleavedComposition
@@ -232,6 +232,14 @@ public static class PlatformCompositionPlanner
         )
         {
             throw Failure("backdrop sampling across native content is unsupported");
+        }
+        // Unlike backdropFilter, a GPU effect has no native counterpart a host could use.
+        if (
+            nativeCount != 0
+            && flattened.Any(command => command.HostPayload is SceneGpuEffectPayload { IsBackdrop: true })
+        )
+        {
+            throw Failure("a GPU effect that samples its backdrop is unsupported with native content");
         }
 
         var parts = new List<PlatformCompositionPart>();
@@ -249,7 +257,7 @@ public static class PlatformCompositionPlanner
         var precedingNativeBounds = new List<Rect>();
         foreach (var command in flattened)
         {
-            if (allowNativeBackdrop && nativeCount != 0 && command.Operation == "backdropFilter")
+            if (allowNativeBackdrop && nativeCount != 0 && command.Operation == SceneOp.backdropFilter)
             {
                 if (
                     command.HostPayload is not SceneBackdropFilterPayload backdrop
@@ -327,10 +335,7 @@ public static class PlatformCompositionPlanner
                 );
                 // The host draws the filtered backdrop. Keep a balanced no-op scope
                 // for its sharp foreground child, and reject native children inside it.
-                var scope = new SceneCommand("offset", null)
-                {
-                    HostPayload = new SceneOffsetPayload(0, 0),
-                };
+                var scope = new SceneCommand(SceneOp.offset, new SceneOffsetPayload(0, 0));
                 states.Push(state);
                 scopes.Add(scope);
                 raster.AddRange(scopes);
@@ -340,7 +345,7 @@ public static class PlatformCompositionPlanner
                 };
                 continue;
             }
-            if (command.Operation == "platformView")
+            if (command.Operation == SceneOp.platformView)
             {
                 if (command.HostPayload is not ScenePlatformViewPayload native)
                 {
@@ -400,7 +405,7 @@ public static class PlatformCompositionPlanner
                 raster.AddRange(scopes);
                 continue;
             }
-            if (command.Operation == "inputShield")
+            if (command.Operation == SceneOp.inputShield)
             {
                 if (command.HostPayload is not SceneInputShieldPayload shield)
                 {
@@ -426,7 +431,7 @@ public static class PlatformCompositionPlanner
                 raster.AddRange(scopes);
                 continue;
             }
-            if (command.Operation == "pop")
+            if (command.Operation == SceneOp.pop)
             {
                 if (states.Count == 0)
                 {
@@ -436,7 +441,7 @@ public static class PlatformCompositionPlanner
                 state = states.Pop();
                 scopes.RemoveAt(scopes.Count - 1);
             }
-            else if (IsScope(command.Operation))
+            else if (command.Operation.OpensScope())
             {
                 states.Push(state);
                 scopes.Add(command);
@@ -525,7 +530,7 @@ public static class PlatformCompositionPlanner
             // Reopen and close transform/clip scopes for every independent raster surface.
             // Group effects crossing native boundaries have already been rejected.
             var commands = raster
-                .Concat(scopes.Select(_ => new SceneCommand("pop", null)))
+                .Concat(Enumerable.Repeat(SceneCommand.Pop, scopes.Count))
                 .ToArray();
             parts.Add(new PlatformRasterSegment(parts.Count, Array.AsReadOnly(commands)));
             raster.Clear();
@@ -555,7 +560,7 @@ public static class PlatformCompositionPlanner
 
         foreach (var command in commands)
         {
-            if (command.Operation == "retained")
+            if (command.Operation == SceneOp.retained)
             {
                 if (
                     command.HostPayload is not SceneRetainedPayload retained
@@ -574,20 +579,6 @@ public static class PlatformCompositionPlanner
             }
         }
     }
-
-    private static bool IsScope(string operation) =>
-        operation
-            is "offset"
-                or "transform"
-                or "clipRect"
-                or "clipRRect"
-                or "clipRSuperellipse"
-                or "clipPath"
-                or "opacity"
-                or "colorFilter"
-                or "imageFilter"
-                or "shaderMask"
-                or "backdropFilter";
 
     private static State Apply(State state, SceneCommand command)
     {

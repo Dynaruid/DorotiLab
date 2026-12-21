@@ -2890,12 +2890,8 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (opToken is "==" or "!=")
         {
-            var leftEqualityType = (left.StaticType ?? string.Empty).TrimEnd('?');
-            var rightEqualityType = (right.StaticType ?? string.Empty).TrimEnd('?');
-            if (
-                IsPrimitiveEqualityType(leftEqualityType)
-                && IsPrimitiveEqualityType(rightEqualityType)
-            )
+            var form = SelectEqualityForm(left.StaticType, right.StaticType);
+            if (form == EqualityForm.Operator)
             {
                 LowerExpression(
                     builder,
@@ -2918,12 +2914,29 @@ internal sealed partial class FrameworkCSharpLowerer
                 );
                 return;
             }
+            if (form == EqualityForm.Object)
+            {
+                ReportUnrelatedOperands(
+                    node,
+                    left,
+                    right,
+                    declaration,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics
+                );
+            }
             if (opToken == "!=")
             {
                 builder.Append('!');
             }
 
-            builder.Append("object.Equals(");
+            builder.Append(
+                form == EqualityForm.Comparer
+                    ? $"EqualityComparer<{MapType(left.StaticType!)}>.Default.Equals("
+                    : "object.Equals("
+            );
             EmitEqualityOperand(
                 builder,
                 left,
@@ -3241,9 +3254,6 @@ internal sealed partial class FrameworkCSharpLowerer
         var functionMarker = type.IndexOf(" Function(", StringComparison.Ordinal);
         return functionMarker > 0 ? type[..functionMarker] : type;
     }
-
-    private bool IsPrimitiveEqualityType(string type) =>
-        type is "bool" or "int" or "double" or "num" or "String" or "string";
 
     private static bool TryGetDelegateAdapterParameter(
         string leftType,
