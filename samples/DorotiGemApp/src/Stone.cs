@@ -77,8 +77,18 @@ internal sealed class Stone
             Raise(heading);
         }
     }
-    public Quality Quality = Quality.High;
+    private Quality quality;
     private Fidelity custom;
+    // Each change is kept for the next run.
+    public Quality Quality
+    {
+        get => quality;
+        set
+        {
+            quality = value;
+            Settings.Save(quality, custom);
+        }
+    }
     // A preset depends on the screen, so it is resolved for the pixel ratio at hand.
     public Fidelity Fidelity(double dpr) => Quality == Quality.Custom ? custom : DorotiGemApp.Fidelity.Of(Quality, dpr);
     // Changing one setting keeps the others as they were shown, and makes them custom.
@@ -139,6 +149,7 @@ internal sealed class Stone
     public Stone(Action redraw)
     {
         this.redraw = redraw;
+        (quality, custom) = Settings.Load();
         ticker = new Ticker(Tick);
         Body = new(Form);
     }

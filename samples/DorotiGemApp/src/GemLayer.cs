@@ -12,6 +12,8 @@ namespace DorotiGemApp;
 internal static class GemLayer
 {
     public const double Side = 320;
+    // How bright the studio is against the paper. At one, white paper lit by the studio alone would show as white.
+    private const float Exposure = 1;
 
     public static Widget Effect(Stone s, double dpr)
     {
@@ -35,6 +37,8 @@ internal static class GemLayer
         Vector3 x = body.Out(Vector3.UnitX), y = body.Out(Vector3.UnitY), z = body.Out(Vector3.UnitZ);
         var culet = new Vector3(0, 0, body.At.Z) - body.Out(body.Shape.Centre);
         var matter = Matter.Of(s.Mineral);
+        // Turn the studio until most of its light comes from where the lamp stands.
+        double turn = Studio.Turn(s.Beam);
         var data = new GemParameters
         {
             p_center_0 = (float)(center.dx-left), p_center_1 = (float)(center.dy-top),
@@ -51,14 +55,24 @@ internal static class GemLayer
             p_light_0 = (float)(-s.Beam.dx*level), p_light_1 = (float)(-s.Beam.dy*level),
             p_light_2 = (float)Sin(Stone.Elevation), p_light_3 = 1,
             p_view_0 = f.Samples, p_view_1 = f.Bounces,
-            p_view_2 = f.Caustics ? 1 : 0, p_view_3 = f.SoftShadow ? 4 : 0,
+            p_view_2 = f.Caustics, p_view_3 = f.ShadowRays,
             p_right_0 = x.X, p_right_1 = x.Y, p_right_2 = x.Z, p_right_3 = culet.X,
             p_ahead_0 = y.X, p_ahead_1 = y.Y, p_ahead_2 = y.Z, p_ahead_3 = culet.Y,
             p_up_0 = z.X, p_up_1 = z.Y, p_up_2 = z.Z, p_up_3 = culet.Z,
-            p_body_0 = matter.Milk, p_body_1 = matter.Fire, p_body_2 = matter.Sheen
+            p_body_0 = matter.Milk, p_body_1 = matter.Fire, p_body_2 = matter.Sheen,
+            p_studio_0 = (float)Cos(turn), p_studio_1 = (float)Sin(turn), p_studio_2 = Exposure,
+            p_studio_3 = f.Studio ? 1 : 0
         };
+        var parameters = data.Snapshot();
+        if (f.Studio)
+        {
+            // The map is the last thing in the uniforms, too long to set field by field.
+            var bytes = parameters.Bytes.ToArray();
+            Studio.Texels.CopyTo(bytes, bytes.Length - Studio.Texels.Length);
+            parameters = new GpuEffectParameters(bytes);
+        }
         return new Positioned(left: left, top: top, width: Side, height: Side, child:
-            new IgnorePointer(child: new GpuBackdropEffect(Effects.Gem, parameters: data.Snapshot(), child: new SizedBox())));
+            new IgnorePointer(child: new GpuBackdropEffect(Effects.Gem, parameters: parameters, child: new SizedBox())));
     }
 }
 

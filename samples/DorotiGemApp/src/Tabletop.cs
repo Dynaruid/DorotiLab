@@ -18,13 +18,14 @@ internal static class Tabletop
         return new MemoryImage(new Uint8List(bytes));
     }
 
-    public static Widget Wood(BookView v)
+    public static Widget Wood(BookView v, bool studio)
     {
         var table = v.Table;
         var plane = v.Level(-BookView.Thick);
         plane.translate(table.left, table.top);
         return new Positioned(left: 0, top: 0, width: table.width, height: table.height,
             child: new Transform(transform: plane, child: new Image(image: Oak, fit: BoxFit.cover,
+                color: studio ? Studio.Filter : null, colorBlendMode: BlendMode.modulate,
                 excludeFromSemantics: true)));
     }
 

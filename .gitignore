@@ -160,3 +160,8 @@ $RECYCLE.BIN/
 *.orig
 *.rej
 *.pid
+
+# Studio panoramas, fetched by samples/DorotiGemApp/assets/FetchStudio.ps1 to bake
+# assets/studio.bin, which is kept.
+/samples/DorotiGemApp/assets/*.hdr
+/samples/DorotiGemApp/assets/*.hdr.part

@@ -105,10 +105,13 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
     {
         var v = stone.View;
         var textScale = MediaQuery.textScalerOf(context).scale(17.5)/17.5;
+        // One studio lights the wood, the book and the stone.
+        var fidelity = stone.Fidelity(dpr);
+        bool studio = fidelity.Studio;
         var children = new List<Widget>
         {
-            Tabletop.Wood(v),
-            new RepaintBoundary(child: new CustomPaint(painter: new Desk(v, stone.Beam, curved), isComplex: true))
+            Tabletop.Wood(v, studio),
+            new RepaintBoundary(child: new CustomPaint(painter: new Desk(v, stone.Beam, curved, studio, fidelity.Window), isComplex: true))
         };
         double w = v.Wide ? v.Leaf : v.W, h = v.Wide ? v.H : v.Leaf;
         int left = stone.Spread, right = left;
@@ -183,17 +186,22 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                 p_low2_0 = low[6], p_low2_1 = low[7], p_low2_2 = low[8],
                 p_high0_0 = high[0], p_high0_1 = high[1], p_high0_2 = high[2],
                 p_high1_0 = high[3], p_high1_1 = high[4], p_high1_2 = high[5],
-                p_high2_0 = high[6], p_high2_1 = high[7], p_high2_2 = high[8]
+                p_high2_0 = high[6], p_high2_1 = high[7], p_high2_2 = high[8],
+                p_studio_0 = (float)Cos(Studio.Turn(stone.Beam)), p_studio_1 = (float)Sin(Studio.Turn(stone.Beam)),
+                p_studio_3 = studio ? 1 : 0
             };
+            // The studio's nine weights close the uniforms.
+            var bytes = data.Snapshot().Bytes.ToArray();
+            Studio.SkyBytes.CopyTo(bytes, bytes.Length - Studio.SkyBytes.Length);
             children.Add(new Positioned(left: origin.dx, top: origin.dy, width: wide, height: tall,
-                child: new GpuEffect(Effects.Book, parameters: data.Snapshot(),
+                child: new GpuEffect(Effects.Book, parameters: new GpuEffectParameters(bytes),
                     child: new Stack(fit: StackFit.expand, children: leaves))));
         }
         else
         {
             foreach (var side in new[] { -1, 1 })
                 children.Add(Leaf(side, Shown(side), 0, false));
-            children.Add(new IgnorePointer(child: new CustomPaint(painter: new Fold(v, stone.Beam))));
+            children.Add(new IgnorePointer(child: new CustomPaint(painter: new Fold(v, stone.Beam, studio))));
         }
         foreach (var (side, spread, t) in turning)
         {
@@ -206,7 +214,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
                 continue;
             }
             // The leaf bends with the arch it lifts from and settles into.
-            var curl = Leafing.Bend(v, side, t, stone.Beam);
+            var curl = Leafing.Bend(v, side, t, stone.Beam, studio);
             double lift = Sin(PI * t);
             children.Add(new IgnorePointer(child: new CustomPaint(painter:
                 new LeafShadow(v, stone.Beam, curl.Reach, curl.Height))));
@@ -266,7 +274,7 @@ internal sealed class Book(Stone stone, TextEditingController note, FocusNode ed
         double top = small ? 14 : h * .072;
         var children = new List<Widget>
         {
-            new CustomPaint(painter: new Sheet(stone.View, side, lift, top, small, stone.Beam, plain))
+            new CustomPaint(painter: new Sheet(stone.View, side, lift, top, small, stone.Beam, plain, stone.Fidelity(dpr).Studio, stone.Fidelity(dpr).Window))
         };
         if (!small)
         {

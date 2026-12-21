@@ -20,7 +20,7 @@ internal static class Leafing
     public const double Gap = 8;
     private const int Count = 14;
 
-    public static Curl Bend(BookView v, int turn, double t, Offset beam)
+    public static Curl Bend(BookView v, int turn, double t, Offset beam, bool studio)
     {
         double leaf = v.Leaf, w = v.Wide ? v.Leaf : v.W, h = v.Wide ? v.H : v.Leaf;
         var strips = new List<Strip>(Count);
@@ -29,7 +29,8 @@ internal static class Leafing
         // The away term of the page shader, split off as its own gradient.
         var c = new Offset(v.W / 2, v.H / 2);
         double reachOut = Abs(beam.dx) * v.W / 2 + Abs(beam.dy) * v.H / 2;
-        double k = 1 + .07 * reachOut / v.W;
+        // The studio lights the whole spread alike.
+        double k = studio ? 1 : 1 + .07 * reachOut / v.W;
         double u = 0, z = v.Profile(leaf), height = 0;
         var tilt = new double[Count];
         var lengths = new double[Count];
@@ -88,7 +89,7 @@ internal static class Leafing
             var origin = side > 0 ? v.Point(leaf, 0) : Offset.zero;
             var centre = c - origin + face;
             strips.Add(new(back, clip, page, m, v.Depth(mid.X, mid.Y, mid.Z), At(x0), At(x1),
-                Tint(v, s0, -side * Sin(j0), Cos(j0), beam, fold, k, t), Tint(v, s1, -side * Sin(j1), Cos(j1), beam, fold, k, t),
+                Tint(v, s0, -side * Sin(j0), Cos(j0), beam, fold, k, t, studio), Tint(v, s1, -side * Sin(j1), Cos(j1), beam, fold, k, t, studio),
                 centre - beam * reachOut, centre + beam * reachOut, Gray(1), Gray((2 - k) / k)));
             u = u1;
             z = z1;
@@ -110,7 +111,7 @@ internal static class Leafing
 
     // The tone book.wgsl gives a page at this distance from the spine, as a
     // multiplier. The light that thins out across the spread is applied apart.
-    private static Color Tint(BookView v, double s, double na, double nz, Offset beam, double fold, double k, double t)
+    private static Color Tint(BookView v, double s, double na, double nz, Offset beam, double fold, double k, double t, bool studio)
     {
         double d = Min(1, s / v.Leaf), level = Cos(Stone.Elevation), high = Sin(Stone.Elevation);
         double lamp = (v.Wide ? -beam.dx : -beam.dy) * level;
@@ -119,10 +120,18 @@ internal static class Leafing
         double seam = 1 - .5 * (1 - Smooth(0, 1.6, s));
         double edge = 1 - .05 * (1 - Smooth(0, .035, 1 - d));
         // A raised leaf also takes light back from the pages beneath it.
-        double tone = Max(.37 + .62 * lit + .12 * Sin(PI * t), .37 + .3 * Sin(PI * t)) * (1 - fold * (1 - closed * seam)) * edge;
-        double mix = Clamp(tone, 0, 1);
-        uint Channel(double warm) => (uint)Clamp(Round(tone * (warm + (1 - warm) * mix) * k * 255), 0, 255);
-        return new(0xff000000 | Channel(.86) << 16 | Channel(.78) << 8 | Channel(.70));
+        double shut = (1 - fold * (1 - closed * seam)) * edge, raised = Sin(PI * t);
+        var light = new System.Numerics.Vector3((float)Max(.37 + .62 * lit + .12 * raised, .37 + .3 * raised));
+        if (studio)
+        {
+            // As the page shader has it: the facing page gives back some of the light.
+            var whole = System.Numerics.Vector3.Lerp(Studio.Light(beam, 0, 0, 1),
+                v.Wide ? Studio.Light(beam, na, 0, nz) : Studio.Light(beam, 0, na, nz), .7f);
+            light = Studio.Adapted(System.Numerics.Vector3.Max(whole, System.Numerics.Vector3.Zero)) * (float)(.99 + .12 * raised);
+        }
+        double tone = Studio.Brightness(light) * shut, mix = Clamp(tone, 0, 1);
+        uint Channel(double warm, float part) => (uint)Clamp(Round(part * shut * (warm + (1 - warm) * mix) * k * 255), 0, 255);
+        return new(0xff000000 | Channel(.86, light.X) << 16 | Channel(.78, light.Y) << 8 | Channel(.70, light.Z));
     }
 
     private static double Smooth(double a, double b, double x)

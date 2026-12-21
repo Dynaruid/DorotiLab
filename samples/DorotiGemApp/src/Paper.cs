@@ -38,9 +38,10 @@ internal abstract class Illustration : CustomPainter
         return alpha << 24 | Channel(16) << 16 | Channel(8) << 8 | Channel(0);
     }
 
-    // How brightly the lamp falls on a surface, relative to a level sheet.
-    protected static double Lit(Offset beam, double nx, double ny, double nz)
+    // How brightly the lamp, or else the whole studio, falls on a surface, relative to a level sheet.
+    protected static double Lit(Offset beam, double nx, double ny, double nz, bool studio = false)
     {
+        if (studio) return Studio.Brightness(Studio.Light(beam, nx, ny, nz)) / Studio.Brightness(Studio.Light(beam, 0, 0, 1));
         double level = Cos(Stone.Elevation), high = Sin(Stone.Elevation);
         return (-beam.dx * level * nx - beam.dy * level * ny + high * nz) / Sqrt(nx * nx + ny * ny + nz * nz) / high;
     }
@@ -50,13 +51,13 @@ internal abstract class Illustration : CustomPainter
     public override bool shouldRepaint(CustomPainter oldDelegate) => true;
 }
 
-// The window light on the wood, the book block and its cast shadow.
-internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustration
+// The light on the wood, the shadow of the window's bars, the book block and its cast shadow.
+internal sealed class Desk(BookView view, Offset beam, bool curved, bool studio, bool window) : Illustration
 {
     public override bool shouldRepaint(CustomPainter oldDelegate) =>
         oldDelegate is not Desk old || old.Key != Key;
 
-    private (BookView, Offset, bool) Key => (view, beam, curved);
+    private (BookView, Offset, bool, bool, bool) Key => (view, beam, curved, studio, window);
 
     public override void paint(Canvas c, Size size)
     {
@@ -70,7 +71,7 @@ internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustrati
         double span = Max(size.width, size.height);
         c.drawRect(v.Table, new Paint { shader = Gradient.linear(mid - beam * (.45 * span), mid + beam * (.66 * span),
             [new(0x50fff7e9), new(0x24fffaf4), new(0x16253550)], [0, .45, 1]) });
-        Tabletop.Daylight(c, v, beam, v.Table, Offset.zero, paper: false);
+        if (window) Tabletop.Daylight(c, v, beam, v.Table, Offset.zero, paper: false);
         c.restore();
 
         // The boards, and the shadow they and the leaves throw across the desk.
@@ -99,16 +100,16 @@ internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustrati
             [new(0xff2c4438), new(0xff15231c)]) });
         c.drawRRect(cloth.deflate(.6), Ink(0x55a9c2ad, .7));
         c.restore();
-        Leaves(c, v, beam, board, curved);
+        Leaves(c, v, beam, board, curved, studio);
         c.restore();
     }
 
     // The block of leaves. Its fore-edges fan outwards, and the edge facing the
     // reader shows the pages arching up to the spine and falling into the fold.
-    private static void Leaves(Canvas c, BookView v, Offset beam, double board, bool curved)
+    private static void Leaves(Canvas c, BookView v, Offset beam, double board, bool curved, bool studio)
     {
         double length = 2 * v.Leaf, fan = BookView.Fan, across = v.Across;
-        const uint edge = 0xffe6dcc5;
+        uint edge = studio ? Studio.Tinted(0xffe6dcc5) : 0xffe6dcc5;
         const int sheets = 13;
 
         // Contact shade where the block meets the board.
@@ -119,7 +120,7 @@ internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustrati
         {
             // Normal of the fanned face, in book space.
             double rise = -board, run = to - from;
-            double light = v.Wide ? Lit(beam, Sign(run) * rise, 0, fan) : Lit(beam, 0, Sign(run) * rise, fan);
+            double light = v.Wide ? Lit(beam, Sign(run) * rise, 0, fan, studio) : Lit(beam, 0, Sign(run) * rise, fan, studio);
             light = .42 + .62 * Clamp(light, 0, 1.25);
             var a0 = v.Solid(from, 0, 0); var b0 = v.Solid(from, across, 0);
             var a1 = v.Solid(to, 0, board); var b1 = v.Solid(to, across, board);
@@ -143,7 +144,7 @@ internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustrati
         steps.Add(length + fan);
         steps.Sort();
         double Top(double a) => a < 0 ? board * -a / fan : a > length ? board * (a - length) / fan : curved ? v.Profile(a) : v.Hinged(a);
-        double facing = v.Wide ? Lit(beam, 0, 1, 0) : Lit(beam, 1, 0, 0);
+        double facing = v.Wide ? Lit(beam, 0, 1, 0, studio) : Lit(beam, 1, 0, 0, studio);
         double tone = .5 + .5 * Clamp(facing, 0, 1);
         Offset At(double a, double t) => v.Solid(a, across, Top(a) + (board - Top(a)) * t);
         var face = new Path();
@@ -179,15 +180,16 @@ internal sealed class Desk(BookView view, Offset beam, bool curved) : Illustrati
 }
 
 // The fold between the two pages, drawn over their inner edges.
-internal sealed class Fold(BookView view, Offset beam) : Illustration
+internal sealed class Fold(BookView view, Offset beam, bool studio) : Illustration
 {
     public override bool shouldRepaint(CustomPainter oldDelegate) =>
         oldDelegate is not Fold old || old.Key != Key;
 
-    private (BookView, Offset) Key => (view, beam);
+    private (BookView, Offset, bool) Key => (view, beam, studio);
 
     public override void paint(Canvas c, Size size)
     {
+        uint Stock = studio ? Studio.Tinted(Illustration.Stock) : Illustration.Stock;
         double g = view.Gutter + .5, rim = view.Hinged(view.Leaf + g), across = view.Across;
         foreach (int side in new[] { -1, 1 })
         {
@@ -228,12 +230,14 @@ internal sealed class LeafClip(int side, bool wide, double gutter) : CustomClipp
 
 // The face of one leaf: ivory stock, the lamp's gradient, the shade gathering
 // towards the fold, and the printer's rule under the running head.
-internal sealed class Sheet(BookView view, int side, double lift, double top, bool small, Offset beam, bool plain) : Illustration
+internal sealed class Sheet(BookView view, int side, double lift, double top, bool small, Offset beam, bool plain,
+    bool studio, bool window) : Illustration
 {
     public override bool shouldRepaint(CustomPainter oldDelegate) =>
         oldDelegate is not Sheet old || old.Key != Key;
 
-    private (BookView, int, double, double, bool, Offset, bool) Key => (view, side, lift, top, small, beam, plain);
+    private (BookView, int, double, double, bool, Offset, bool, bool, bool) Key =>
+        (view, side, lift, top, small, beam, plain, studio, window);
 
     // Shade at the lip of the fold, as an alpha of dark ink.
     public static uint Dusk(double toward) => (uint)Clamp(34 - 20 * toward, 10, 60);
@@ -246,8 +250,9 @@ internal sealed class Sheet(BookView view, int side, double lift, double top, bo
         Offset far = wide ? new(w, 0) : new(0, h);
         Offset spine = side > 0 ? Offset.zero : far, edge = side > 0 ? far : Offset.zero;
         double toward = side * (wide ? beam.dx : beam.dy), rim = view.Gutter / run;
-        c.drawRect(page, Ink(Stock));
-        Tabletop.Daylight(c, view, beam, page, side > 0 ? far : Offset.zero, paper: true, lift);
+        // Laid over the arch, a page takes the studio's colour there with the rest of its light.
+        c.drawRect(page, Ink(studio && !plain ? Studio.Tinted(Stock) : Stock));
+        if (window) Tabletop.Daylight(c, view, beam, page, side > 0 ? far : Offset.zero, paper: true, lift);
         // Laid over the arch by the shader, a page takes its shading there.
         if (!plain) Shading(c, page, spine, edge, toward, rim, w, h);
         if (small) return;
@@ -261,7 +266,7 @@ internal sealed class Sheet(BookView view, int side, double lift, double top, bo
     private void Shading(Canvas c, Rect page, Offset spine, Offset edge, double toward, double rim, double w, double h)
     {
         // Lamp light thins out across the spread.
-        c.drawRect(page, new Paint { shader = Gradient.linear(new Offset(w, h) * .5 - beam * (w + h) * .5,
+        if (!studio) c.drawRect(page, new Paint { shader = Gradient.linear(new Offset(w, h) * .5 - beam * (w + h) * .5,
             new Offset(w, h) * .5 + beam * (w + h) * .5, [new(0x12fffdf6), new(0x00d9c4a0), new(0x2cb89b74)], [0, .45, 1]) });
         // The page turned from the lamp is the darker one, most of all near the fold.
         uint deep = Dusk(toward);

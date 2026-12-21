@@ -14,6 +14,8 @@ struct Spread {
     high0: vec4f,   // and one unit above it
     high1: vec4f,
     high2: vec4f,
+    studio: vec4f,  // cosine and sine of the turn that brings the studio's main light over the lamp, unused, in use
+    sky: array<vec4f, 9>,  // the studio's light on a matt surface; BakeStudio names the polynomial
 }
 @group(1) @binding(0) var<uniform> b: Spread;
 
@@ -22,6 +24,14 @@ fn lift(d: f32) -> vec2f {
     let e = exp(-d/b.form.z);
     return vec2f(b.form.x*(1.0 - d)*(1.0 - e) + b.form.y*e,
         -b.form.x*(1.0 - e) + (b.form.x*(1.0 - d) - b.form.y)*e/b.form.z);
+}
+
+// What white paper facing n shows under the studio. Level paper shows about one.
+fn studioLight(n: vec3f) -> vec3f {
+    let x = n.x*b.studio.x + n.y*b.studio.y;
+    let y = n.y*b.studio.x - n.x*b.studio.y;
+    return b.sky[0].xyz + b.sky[1].xyz*y + b.sky[2].xyz*n.z + b.sky[3].xyz*x + b.sky[4].xyz*(x*y)
+        + b.sky[5].xyz*(y*n.z) + b.sky[6].xyz*(3.0*n.z*n.z - 1.0) + b.sky[7].xyz*(x*n.z) + b.sky[8].xyz*(x*x - y*y);
 }
 
 fn plane(r0: vec4f, r1: vec4f, r2: vec4f, p: vec2f) -> vec2f {
@@ -59,9 +69,17 @@ fn plane(r0: vec4f, r1: vec4f, r2: vec4f, p: vec2f) -> vec2f {
     let away = dot((at - b.book.xy*0.5)/b.book.x, normalize(-b.lamp.xy));
     let seam = 1.0 - 0.5*(1.0 - smoothstep(0.0, 1.6, abs(along)));
     let edge = 1.0 - 0.05*(1.0 - smoothstep(0.0, 0.035, 1.0 - d));
-    let tone = (0.37 + 0.62*lit) * closed * (1.0 - 0.07*away) * seam * edge;
-    // Shade falls a little warm, as lamplight does on ivory stock.
-    color *= tone * mix(vec3f(0.86, 0.78, 0.70), vec3f(1.0), clamp(tone, 0.0, 1.0));
+    var light = vec3f((0.37 + 0.62*lit) * (1.0 - 0.07*away));
+    if (b.studio.w > 0.5) {
+        // The studio lights the whole spread alike, and the facing page gives some of it
+        // back to a page that leans away. The eye is half adapted to its colour.
+        let whole = max(mix(studioLight(vec3f(0.0, 0.0, 1.0)), studioLight(normal), 0.7), vec3f(0.0)) * 0.99;
+        light = mix(vec3f(dot(whole, vec3f(0.2126, 0.7152, 0.0722))), whole, 0.5);
+    }
+    let shut = closed * seam * edge;
+    let tone = dot(light, vec3f(0.2126, 0.7152, 0.0722)) * shut;
+    // Shade falls a little warm, as light does on ivory stock.
+    color *= light * shut * mix(vec3f(0.86, 0.78, 0.70), vec3f(1.0), clamp(tone, 0.0, 1.0));
     let noise = fract(52.982 * fract(dot(floor(p*b.lamp.w), vec2f(0.06711, 0.00584)))) - 0.5;
     return vec4f((color + noise/255.0)*cover, cover);
 }

@@ -22,7 +22,7 @@ internal sealed class GemScreen : StatefulWidget
         private readonly TextEditingController note = new("turn slowly");
         private Stone stone = null!;
         private GraphicsFeatureSupport? features;
-        private bool focusFirst, expanded, active = true;
+        private bool focusFirst, active = true;
         private int attempts;
         private Widget? book;
         private (BookView, int, int, double, double, bool, double, Fidelity)? painted;
@@ -81,6 +81,8 @@ internal sealed class GemScreen : StatefulWidget
             });
             controls.requestFocus();
         }
+
+        private void ShowGraphics() => GraphicsDialog.Show(context,stone,features,Refresh);
 
         private KeyEventResult Keys(FocusNode node, KeyEvent e)
         {
@@ -157,17 +159,17 @@ internal sealed class GemScreen : StatefulWidget
                         if (mounted && stone.Controls && !stone.Riffling) first.requestFocus();
                     });
                 }
-                bool gpu = features?.Wgsl == true;
+                var fidelity = stone.Fidelity(dpr);
+                bool gpu = features?.Wgsl == true, traced = gpu && fidelity.Traced;
                 // Bending the pages needs two textures the size of the book.
-                double scale = stone.Fidelity(dpr).PageScale/Fidelity.DefaultPageScale(dpr);
+                double scale = fidelity.PageScale/Fidelity.DefaultPageScale(dpr);
                 double cost = v.Width*v.Height*dpr*dpr*4*2.6*scale*scale;
-                bool curved = gpu && (features!.EffectBudgetBytes <= 0 || cost < features.EffectBudgetBytes*.8);
-                var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr,stone.Fidelity(dpr));
+                bool curved = gpu && fidelity.Curved && (features!.EffectBudgetBytes <= 0 || cost < features.EffectBudgetBytes*.8);
+                var key = (v,stone.Spread,stone.Turn,stone.Progress,stone.Light,curved,dpr,fidelity);
                 if (!reading || book == null || key != painted)
                 {
                     // The pages keep their picture while only the stone moves.
-                    var page = reading ? null : new ControlsPage(stone,features,first,expanded,
-                        () => setState(() => expanded = !expanded), Refresh);
+                    var page = reading ? null : new ControlsPage(stone,features,first,ShowGraphics,Refresh);
                     book = new RepaintBoundary(child: new Book(stone,note,editor,curved,dpr,page));
                     painted = reading ? key : null;
                 }
@@ -182,11 +184,11 @@ internal sealed class GemScreen : StatefulWidget
                                 if (!v.Inside(p) || v.Axis(p) < v.Leaf) SetControls(false);
                             } : null, excludeFromSemantics: true, child: Surface(book,false))))
                 ];
-                if (gpu) layers.Add(GemLayer.Effect(stone,dpr));
+                if (traced) layers.Add(GemLayer.Effect(stone,dpr));
                 layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Make} on {stone.Location}",
                     hint: reading ? "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets."
                         : "Stone preview. Drag to move it. Escape returns to the book.",
-                    child: new IgnorePointer(ignoring: stone.Riffling, child: Surface(new CustomPaint(painter: new GemOutline(stone,!gpu)),true))));
+                    child: new IgnorePointer(ignoring: stone.Riffling, child: Surface(new CustomPaint(painter: new GemOutline(stone,!traced)),true))));
                 bool compact = v.Width < 28 * MediaQuery.textScalerOf(context).scale(11.5);
                 string action = open ? (compact ? "CLOSE" : "C L O S E") : (compact ? "CONTROLS" : "C O N T R O L S");
                 var label = Tone.Caps(Tone.DeskInk,11.5);

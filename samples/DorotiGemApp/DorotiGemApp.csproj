@@ -14,6 +14,46 @@
     <DorotiLicense Include="assets/fonts/LICENSE.txt" />
     <DorotiGpuEffect Include="assets/shaders/gem.wgsl" Definition="assets/shaders/gem.effect.json" />
     <DorotiGpuEffect Include="assets/shaders/book.wgsl" Definition="assets/shaders/book.effect.json" />
+    <Compile Remove="assets/**/*.cs" />
   </ItemGroup>
+  <!-- The studio the stone stands in. A panorama is reduced to the small map
+       gem.wgsl carries in its uniforms; its size is repeated there.
+       A room with one strong light standing about half way up suits the scene: the
+       stone's facets need contrast, and the shadows are drawn for a lamp at 45 degrees.
+       brown_photostudio_02 is from polyhaven.com, CC0.
+       The map, assets/studio.bin, is kept in the repository and the panorama is not,
+       so a build needs neither the panorama nor the network. To bake the map again,
+       fetch the panorama with assets/FetchStudio.ps1: while it is there the build
+       bakes it into assets/studio.bin, which is then committed. Another panorama can
+       be tried with -p:StudioPanorama=path. -->
+  <PropertyGroup>
+    <StudioPanoramaNamed Condition="'$(StudioPanorama)' != ''">true</StudioPanoramaNamed>
+    <StudioPanorama Condition="'$(StudioPanorama)' == ''">$(MSBuildProjectDirectory)/assets/brown_photostudio_02_2k.hdr</StudioPanorama>
+    <StudioMap>$(MSBuildProjectDirectory)/assets/studio.bin</StudioMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets/studio.bin" LogicalName="Gem.studio.bin" />
+  </ItemGroup>
+  <UsingTask TaskName="BakeStudio" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildProjectDirectory)/assets/BakeStudio.cs" />
+    </Task>
+  </UsingTask>
+  <!-- Notes which panorama the map is baked from, so that naming another bakes again. -->
+  <Target Name="NoteStudio" BeforeTargets="AssignLinkMetadata;SplitResourcesByCulture">
+    <Error Condition="'$(StudioPanoramaNamed)' == 'true' and !Exists('$(StudioPanorama)')" Text="StudioPanorama names $(StudioPanorama), which is not there." />
+    <PropertyGroup Condition="Exists('$(StudioPanorama)')">
+      <StudioSource>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'studio.source'))</StudioSource>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'$(StudioSource)' != ''" File="$(StudioSource)" Lines="$([System.IO.Path]::GetFullPath('$(StudioPanorama)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup Condition="'$(StudioSource)' != ''">
+      <FileWrites Include="$(StudioSource)" />
+    </ItemGroup>
+  </Target>
+  <!-- Not in FileWrites: a clean must not take the committed map away. -->
+  <Target Name="BakeStudio" BeforeTargets="AssignLinkMetadata;SplitResourcesByCulture" DependsOnTargets="NoteStudio" Condition="Exists('$(StudioPanorama)')" Inputs="$(StudioPanorama);$(StudioSource);$(MSBuildProjectDirectory)/assets/BakeStudio.cs;$(MSBuildProjectFullPath)" Outputs="$(StudioMap)">
+    <BakeStudio Source="$(StudioPanorama)" Output="$(StudioMap)" Width="112" Height="34" Span="102" Balance="1" />
+    <Message Importance="high" Text="Baked $(StudioPanorama) into $(StudioMap); commit it if it changed." />
+  </Target>
   <Import Project="../../Doroti/src/Doroti.App.Sdk/Sdk/Sdk.targets" />
 </Project>

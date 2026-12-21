@@ -14,12 +14,18 @@ struct Optics {
     glass: vec4f,   // index above one, dispersion, colour split, drop of the far surface
     dye: vec4f,     // absorption per logical pixel, coloured stone
     light: vec4f,   // unit vector towards the lamp in book space, intensity
-    view: vec4f,    // rays per pixel, internal bounces, caustics, extra shadow rays
+    view: vec4f,    // rays per pixel, internal bounces, caustic rays, extra shadow rays
     right: vec4f,   // the cut's own x axis in book space, and x of its culet
     ahead: vec4f,   // its y axis, and y of the culet
     up: vec4f,      // its z axis, from culet to table, and the culet's height
     body: vec4f,    // milk scattered per logical pixel, play of colour, sheen
+    studio: vec4f,  // cosine and sine of the turn that brings the studio's main light over the lamp, exposure, in use
+    env: array<vec4u, 952>,  // the studio above the book, STUDIO texels packed as RGB9E5, four to an element
 }
+// The studio map's width and height in texels, and the texels per radian down from the zenith.
+// BakeStudio in the project file makes the map; these repeat its size.
+const STUDIO = vec2i(112, 34);
+const STUDIO_ROWS = 19.098593;
 @group(1) @binding(0) var<uniform> g: Optics;
 
 struct Span { tin: f32, tout: f32, nin: vec3f, nout: vec3f }
@@ -57,8 +63,8 @@ fn turn(m: vec2f, c: f32, s: f32) -> vec2f { return vec2f(m.x*c - m.y*s, m.x*s +
 // Upper girdle, girdle and lower girdle facets of the brilliant share an azimuth.
 fn roundSide(a: Span, m: vec2f, o: vec3f, d: vec3f) -> Span {
     var s = cut(a, vec3f(m, 0.0), 62.770, o, d);
-    s = cut(s, vec3f(m*0.56641, 0.82413), 68.683, o, d);
-    s = cut(s, vec3f(m*0.52547, -0.85081), 1.334, o, d);
+    s = cut(s, vec3f(m*0.68016, 0.73306), 82.476, o, d);
+    s = cut(s, vec3f(m*0.64038, -0.76805), 1.626, o, d);
     return s;
 }
 
@@ -120,12 +126,12 @@ fn hull(start: vec3f, along: vec3f) -> Span {
     } else if (g.shape.z > 1.5) {
         s = dome(s, o, d);
     } else if (g.shape.z > 0.5) {
-        s = cut(s, vec3f(0.0, 0.0, 1.0), 55.2, o, d);
+        s = cut(s, vec3f(0.0, 0.0, 1.0), 74.52, o, d);
         var m = vec2f(1.0, 0.0);
         for (var k = 0; k < 8; k++) {
-            s = cut(s, vec3f(m*0.47886, 0.87789), 65.938, o, d);
-            s = cut(s, vec3f(m*0.51052, -0.85987), 0.687, o, d);
-            s = cut(s, vec3f(turn(m, 0.92388, 0.38268)*0.29237, 0.95630), 62.647, o, d);
+            s = cut(s, vec3f(m*0.59296, 0.80523), 81.649, o, d);
+            s = cut(s, vec3f(m*0.62542, -0.78029), 0.842, o, d);
+            s = cut(s, vec3f(turn(m, 0.92388, 0.38268)*0.38152, 0.92436), 81.749, o, d);
             s = roundSide(s, turn(m, 0.98079, 0.19509), o, d);
             s = roundSide(s, turn(m, 0.98079, -0.19509), o, d);
             m = turn(m, 0.70711, 0.70711);
@@ -151,7 +157,8 @@ fn hull(start: vec3f, along: vec3f) -> Span {
 fn girth() -> vec2f {
     if (g.shape.z > 3.5) { return vec2f(46.0, 48.0); }
     if (g.shape.z > 2.5) { return vec2f(56.0, 58.0); }
-    if (g.shape.z > 0.5) { return vec2f(27.0, 72.0); }
+    if (g.shape.z > 1.5) { return vec2f(27.0, 72.0); }
+    if (g.shape.z > 0.5) { return vec2f(37.0, 72.0); }
     return vec2f(27.0, g.shape.x/g.shape.y*56.0 + 20.0);
 }
 
@@ -160,8 +167,34 @@ fn readLight(uv: vec2f, lod: f32) -> vec3f {
     return pow(c, vec3f(2.2));
 }
 
-// A dim room with one warm lamp, a cool window opposite and the reader's own shade.
+fn studioTexel(x: i32, y: i32) -> vec3f {
+    let i = y*STUDIO.x + x;
+    let w = g.env[i/4][i%4];
+    return vec3f(vec3u(w, w >> 9u, w >> 18u) & vec3u(511u)) * exp2(f32(w >> 27u) - 24.0);
+}
+
+// The photographed studio in the direction d. It turns about the book's
+// upright axis, so most of its light always comes from where the lamp stands.
+fn studio(d: vec3f) -> vec3f {
+    let t = vec2f(d.x*g.studio.x + d.y*g.studio.y, d.y*g.studio.x - d.x*g.studio.y);
+    let u = (atan2(t.y, t.x)*0.15915494 + 0.5)*f32(STUDIO.x) - 0.5;
+    let v = clamp(acos(clamp(d.z, -1.0, 1.0))*STUDIO_ROWS - 0.5, 0.0, f32(STUDIO.y - 1));
+    let x0 = (i32(floor(u)) + STUDIO.x) % STUDIO.x;
+    let x1 = (x0 + 1) % STUDIO.x;
+    let y0 = i32(floor(v));
+    let y1 = min(y0 + 1, STUDIO.y - 1);
+    let f = vec2f(u, v) - floor(vec2f(u, v));
+    return mix(mix(studioTexel(x0, y0), studioTexel(x1, y0), f.x),
+        mix(studioTexel(x0, y1), studioTexel(x1, y1), f.x), f.y) * g.studio.z;
+}
+
+// What the stone sees around it: the studio, or else a dim room with one warm
+// lamp and a cool window opposite. Either way the reader's own shade falls on it.
 fn room(d: vec3f, eye: vec3f, ground: vec3f) -> vec3f {
+    if (g.studio.w > 0.5) {
+        let s = studio(d) * (1.0 - 0.85*smoothstep(0.90, 0.985, dot(d, eye))) * g.light.w;
+        return mix(s, ground*0.62, smoothstep(0.02, -0.16, d.z));
+    }
     let lamp = g.light.xyz;
     let window = normalize(vec3f(-lamp.x*0.8 + lamp.y*0.5, -lamp.y*0.8 - lamp.x*0.5, 0.62));
     let above = normalize(vec3f(lamp.y, -lamp.x, 2.4));
@@ -370,8 +403,27 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     let lamp = g.light.xyz;
     let bounces = i32(g.view.y);
 
+    let count = i32(g.view.x);
+    var jitter = select(select(vec2f(0.0), vec2f(0.25), count == 2), vec2f(0.125, 0.375), count > 2);
+    var sum = vec3f(0.0);
+    var covered = 0.0;
+    var ground = vec3f(0.0);
+    for (var i = 0; i < count; i++) {
+        let at = q + (inv*jitter)/(scale*g.shape.w);
+        let start = vec3f(at, 0.0) - ray*400.0;
+        if (i == 0) { ground = readLight(paperUv(vec2f(0.0)), 3.0); }
+        let hit = trace(start, ray, true, bounces, eye, ground, lamp);
+        if (hit.a > 0.0) {
+            sum += hit.rgb;
+            covered += 1.0;
+        }
+        jitter = select(-jitter, vec2f(-jitter.y, jitter.x), count > 2);
+    }
+    // Where every ray meets the stone the paper under it is out of sight, and so is its shadow.
+    if (covered == f32(count)) { return outputColor(sum/covered, p); }
+
     // What reaches this point of the paper from the lamp. The lamp has some
-    // breadth, so a soft shadow is taken from four more rays across it.
+    // breadth, so a soft shadow is taken from more rays across it.
     let origin = vec3f(q, -g.glass.w/scale);
     let glints = g.view.z > 0.5;
     var shade = vec3f(1.0);
@@ -381,10 +433,19 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     var dark = own;
     let acrossLamp = normalize(vec3f(-lamp.y, lamp.x, 0.0));
     var lean = (acrossLamp + cross(lamp, acrossLamp)) * 0.06;
+    // The extra rays stand evenly round the lamp. Each pixel turns the ring by its own
+    // angle and draws it in a little, so the edge of the shadow shades off in a fine
+    // grain and not in as many steps as there are rays.
     let around = i32(g.view.w);
+    let spin = 6.2831853/max(f32(around), 1.0);
+    let cell = floor(uv*g.center.z*g.shape.w);
+    let grain = fract(52.9829189 * fract(dot(cell, vec2f(0.06711056, 0.00583715))));
+    let turned = grain*spin;
+    let drawn = fract(52.9829189 * fract(dot(cell.yx + 47.0, vec2f(0.06711056, 0.00583715))));
+    lean = (lean*cos(turned) + cross(lamp, lean)*sin(turned)) * sqrt(0.3 + 0.7*drawn);
     for (var i = 0; i < around; i++) {
         dark += smoothstep(0.0, 30.0, trace(origin, normalize(lamp + lean), false, 0, eye, vec3f(0.0), lamp).a);
-        lean = cross(lamp, lean);
+        lean = lean*cos(spin) + cross(lamp, lean)*sin(spin);
     }
     // Coverage of the lamp, from none to whole.
     dark /= 1.0 + f32(around);
@@ -403,35 +464,22 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     // Light the stone throws back onto the paper around it.
     let near = 1.0 - smoothstep(88.0, 128.0, length(q));
     if (glints && near > 0.0 && solid > 0.0 && dark > 0.0) {
+        // The rays aim at points over the stone, from just above the paper upwards.
+        let rays = i32(g.view.z);
         var glow = vec3f(0.0);
-        for (var i = 0; i < 3; i++) {
-            let aim = normalize(vec3f(0.0, 0.0, 8.0 + 15.0*f32(i)) - origin);
+        for (var i = 0; i < rays; i++) {
+            let up = select(0.5, f32(i)/max(f32(rays - 1), 1.0), rays > 1);
+            let aim = normalize(vec3f(0.0, 0.0, 8.0 + 30.0*up) - origin);
             glow += trace(origin, aim, false, bounces, eye, vec3f(0.0), lamp).rgb * (0.35 + aim.z);
         }
         // Only where the shadow falls: stray light is lost on lit paper.
-        glow *= 0.34 * near * solid * dark;
+        glow *= 1.02/f32(rays) * near * solid * dark;
         if (max(glow.x, max(glow.y, glow.z)) > 0.004) {
             veiled = true;
             shade += glow;
         }
     }
 
-    let count = i32(g.view.x);
-    var jitter = select(select(vec2f(0.0), vec2f(0.25), count == 2), vec2f(0.125, 0.375), count > 2);
-    var sum = vec3f(0.0);
-    var covered = 0.0;
-    var ground = vec3f(0.0);
-    for (var i = 0; i < count; i++) {
-        let at = q + (inv*jitter)/(scale*g.shape.w);
-        let start = vec3f(at, 0.0) - ray*400.0;
-        if (i == 0) { ground = readLight(paperUv(vec2f(0.0)), 3.0); }
-        let hit = trace(start, ray, true, bounces, eye, ground, lamp);
-        if (hit.a > 0.0) {
-            sum += hit.rgb;
-            covered += 1.0;
-        }
-        jitter = select(-jitter, vec2f(-jitter.y, jitter.x), count > 2);
-    }
     if (covered == 0.0 && !veiled) { return base; }
     let paper = pow(base.rgb, vec3f(2.2)) * shade;
     return outputColor((sum + (f32(count) - covered)*paper)/f32(count), p);
