@@ -2,6 +2,7 @@ import { selectRendererPolicy, resolveRendererPolicy } from "./doroti.web.policy
 import type { RendererPolicy } from "./doroti.web.policy.js";
 import { attachDorotiSplash } from "./doroti.web.splash.js";
 import { executionMode, loadExecutionSelection } from "./doroti.web.execution.js";
+import { assertRendererStart, resolveCurrentDotnetModuleUrl } from "./doroti.web.startup.js";
 import type { ExecutionMode, ExecutionSelection } from "./doroti.web.execution.js";
 export type { ExecutionMode, ExecutionSelection } from "./doroti.web.execution.js";
 export type DorotiBootstrapStage = "before-start" | "starting" | "started" | "failed";
@@ -56,7 +57,17 @@ async function runStart(options: DorotiBootstrapOptions): Promise<DorotiBootstra
       selectRendererPolicy(globalThis.location.search, navigator), context.runtimeLocation ?? "main");
     context.rendererMode = context.rendererPolicy.selected;
     document.documentElement.dataset.dorotiRenderer = context.rendererMode;
-    const module = await import("./doroti.web.js");
+    const hostModule = import("./doroti.web.js");
+    if (context.runtimeLocation === "main") {
+      // The threaded runtime belongs to the page: start its download now rather
+      // than after the host module graph. The host awaits the same runtime.
+      assertRendererStart(context.rendererMode, "main", context.execution.renderers);
+      const hostModuleUrl = typeof import.meta.resolve === "function"
+        ? import.meta.resolve("./doroti.web.js") : new URL("./doroti.web.js", import.meta.url).href;
+      const { prestartMainRuntime } = await import("./doroti.web.managed-worker.js");
+      prestartMainRuntime(context.execution.loaderUrl ?? resolveCurrentDotnetModuleUrl(hostModuleUrl), context.execution);
+    }
+    const module = await hostModule;
     await module.startDorotiWorkerHost(context.rendererMode, context.runtimeLocation, context.rendererPolicy, context.execution);
     notifyStage("started", context, options);
     splash.complete();

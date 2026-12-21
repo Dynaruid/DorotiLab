@@ -6,7 +6,7 @@ import {
 } from "./_content/Doroti.Host.Web/doroti.loader.js";
 
 await startDoroti({
-  splash: true, // Set to false to disable the built-in loading screen.
+  splash: true, // false disables the loading screen; also delete #doroti-splash from index.html.
   configure(context: DorotiBootstrapContext) {
     context.executionMode = "auto";
   },

@@ -147,7 +147,8 @@ export function createRuntimeWithIcuDiagnostics<T>(builder: DotnetRuntimeBuilder
     if (type !== "globalization") return undefined;
     // Mono can leave create() pending after reporting a failed boot asset.
     // Report the selected ICU asset to the owner while retaining browser integrity checking.
-    return fetch(url, { cache: "no-cache", integrity }).then(response => {
+    // The shard name is fingerprinted, so ordinary HTTP caching cannot serve stale data.
+    return fetch(url, { integrity }).then(response => {
       if (!response.ok) fail(new Error(`Could not load ICU globalization data '${name}' (HTTP ${response.status}).`));
       return response;
     }, cause => {

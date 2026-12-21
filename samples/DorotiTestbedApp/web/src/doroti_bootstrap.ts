@@ -8,7 +8,7 @@ import {
 const runtimeLocation = new URL(location.href).searchParams.get("dorotiRuntimeLocation");
 
 await startDoroti({
-  splash: true, // Set to false to disable the built-in loading screen.
+  splash: true, // false disables the loading screen; also delete #doroti-splash from index.html.
   configure(context: DorotiBootstrapContext) {
     if (runtimeLocation === "main" || runtimeLocation === "worker") context.runtimeLocation = runtimeLocation;
     document.documentElement.dataset.dorotiBootstrapConfigured = "true";

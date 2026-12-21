@@ -1029,8 +1029,12 @@ async function startManagedRuntime(): Promise<void> {
     post("runtime-stage", { stage: "dotnet-create" });
     const dotnetUrl = dotnetModuleUrl || new URL("../../_framework/dotnet.js", import.meta.url).href;
     const dotnetModule = managedPort ? null : await startupLifetime.wait(import(dotnetUrl)) as { dotnet: {
+      withConfig(config: { disableNoCacheFetch: boolean }): unknown;
       withEnvironmentVariables(values: Record<string, string>): DotnetRuntimeBuilder<DotnetRuntime>;
     } };
+    // Boot resources are fingerprinted and integrity-checked. Let HTTP caching
+    // decide instead of forcing a revalidation per resource.
+    dotnetModule?.dotnet.withConfig({ disableNoCacheFetch: true });
     const runtime = managedPort
       ? (globalThis as unknown as { getDotnetRuntime(id: number): DotnetRuntime }).getDotnetRuntime(0)
       : await startupLifetime.wait(createRuntimeWithIcuDiagnostics(dotnetModule!.dotnet.withEnvironmentVariables({

@@ -124,7 +124,10 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -List
 출력된 `Preview URL`을 열고, **해당 터미널에서 `Ctrl+C`를 누르면 서버와 deploy-helper가 함께 종료**됩니다.
 `-NoLaunch`를 사용하면 브라우저 대신 터미널에서 주소를 확인할 수 있습니다.
 `threaded`·`auto`에는 COOP/COEP 격리 헤더를 제공하고, `compatible`에는 제공하지 않습니다.
-모든 응답에 `Cache-Control: no-store`를 적용하며 없는 runtime 자산은 404로 응답합니다.
+캐시는 게시 서버 규칙을 따릅니다. 지문(`.<소문자·숫자 10자>.`)이 붙은 `_framework`·`runtimes/<mode>/_framework`
+파일은 `public, max-age=31536000, immutable`, `doroti.runtime-profile.json`은 `no-store`, 그 밖(HTML, `_content`,
+`doroti_bootstrap.js`)은 `no-cache`이며 `ETag`로 304를 돌려줍니다. 게시본의 `.br`·`.gz`를 `Accept-Encoding`에 따라
+br, gzip 순으로 고릅니다. 없는 runtime 자산은 404로 응답합니다.
 
 | Web 옵션 | 동작 |
 | --- | --- |

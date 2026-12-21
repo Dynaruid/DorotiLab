@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
@@ -312,5 +314,137 @@ public sealed class DorotiValidateWebPublish : Microsoft.Build.Utilities.Task
             !Regex.IsMatch((string?)profile["runtimeVersion"] ?? "", runtime == "mono-11" ? @"^11\.\d+\.\d+(?:[-+].*)?$" : @"^10\.\d+\.\d+(?:[-+].*)?$") ||
             !(profile["provenance"] is JObject))
             throw new InvalidDataException("Invalid runtime generation/Mono/toolchain profile.");
+    }
+}
+
+/// <summary>
+/// Adds modulepreload links for the static import graph of Doroti's loader and
+/// host modules to a published index.html, so they are requested with the
+/// document instead of one import depth at a time. Idempotent: the marked block
+/// is replaced. Keeps the publish's .br/.gz companions and the SDK endpoint
+/// manifest entries for index.html consistent with the rewritten document.
+/// </summary>
+public sealed class DorotiWebModulePreload : Microsoft.Build.Utilities.Task
+{
+    [Required] public string Root { get; set; } = string.Empty;
+    public string EndpointsManifest { get; set; } = string.Empty;
+    [Output] public int ModuleCount { get; set; }
+    internal const string HostFolder = "_content/Doroti.Host.Web/";
+    private const string BlockStart = "<!-- doroti:modulepreload -->", BlockEnd = "<!-- /doroti:modulepreload -->";
+    private static readonly string[] Roots = { "doroti.loader.js", "doroti.web.js" };
+
+    public override bool Execute()
+    {
+        try
+        {
+            ModuleCount = Apply(Path.GetFullPath(Root), string.IsNullOrEmpty(EndpointsManifest) ? null : Path.GetFullPath(EndpointsManifest));
+            return true;
+        }
+        catch (Exception error) when (error is IOException || error is InvalidDataException || error is UnauthorizedAccessException || error is JsonException)
+        {
+            Log.LogError("DOROTIWEB057: Could not add module preload links: " + error.Message);
+            return false;
+        }
+    }
+
+    internal static IReadOnlyList<string> StaticGraph(string hostDirectory)
+    {
+        var order = new List<string>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var pending = new Stack<string>(Enumerable.Reverse(Roots));
+        while (pending.Count > 0)
+        {
+            var module = pending.Pop();
+            if (!seen.Add(module)) continue;
+            var path = Path.Combine(hostDirectory, module);
+            if (!File.Exists(path)) throw new InvalidDataException("Missing statically imported module: " + HostFolder + module);
+            order.Add(module);
+            var source = File.ReadAllText(path);
+            var imports = new List<string>();
+            // Compiled ES module output: import/export ... from "./x.js" and import "./x.js".
+            foreach (Match match in Regex.Matches(source,
+                @"(?:^|[;}\n])\s*(?:import|export)\b(?:[^;'""()`]*?\bfrom\b)?\s*[""'](\./[^""'/]+\.js)[""']", RegexOptions.CultureInvariant))
+                imports.Add(match.Groups[1].Value.Substring(2));
+            for (var i = imports.Count - 1; i >= 0; i--) pending.Push(imports[i]);
+        }
+        return order;
+    }
+
+    internal static int Apply(string root, string? endpointsManifest)
+    {
+        var htmlPath = Path.Combine(root, "index.html");
+        var hostDirectory = Path.Combine(root, HostFolder.TrimEnd('/'));
+        if (!File.Exists(htmlPath) || !File.Exists(Path.Combine(hostDirectory, "doroti.loader.js"))) return 0;
+        var modules = StaticGraph(hostDirectory);
+        var html = File.ReadAllText(htmlPath);
+        html = Regex.Replace(html, @"\s*" + Regex.Escape(BlockStart) + ".*?" + Regex.Escape(BlockEnd), "", RegexOptions.Singleline);
+        var block = "\n  " + BlockStart + string.Concat(modules.Select(module =>
+            "\n  <link rel=\"modulepreload\" href=\"" + HostFolder + module + "\" />")) + "\n  " + BlockEnd;
+        // After the import map: a module request before it would fix resolution early.
+        var importMaps = Regex.Matches(html, @"<script\b[^>]*type\s*=\s*[""']importmap[""'][^>]*>.*?</script\s*>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        int at;
+        if (importMaps.Count > 0) { var last = importMaps[importMaps.Count - 1]; at = last.Index + last.Length; }
+        else
+        {
+            var head = Regex.Match(html, @"</head\s*>", RegexOptions.IgnoreCase);
+            if (!head.Success) throw new InvalidDataException("Application HTML must contain a head element.");
+            at = head.Index;
+        }
+        html = html.Insert(at, block);
+        var bytes = new UTF8Encoding(false).GetBytes(html);
+        File.WriteAllBytes(htmlPath, bytes);
+        var written = new Dictionary<string, byte[]>(StringComparer.Ordinal) { ["index.html"] = bytes };
+        if (File.Exists(htmlPath + ".gz"))
+        {
+            using var output = new MemoryStream();
+            using (var gzip = new GZipStream(output, CompressionLevel.SmallestSize, true)) gzip.Write(bytes, 0, bytes.Length);
+            File.WriteAllBytes(htmlPath + ".gz", written["index.html.gz"] = output.ToArray());
+        }
+        if (File.Exists(htmlPath + ".br"))
+        {
+            using var output = new MemoryStream();
+            using (var brotli = new BrotliStream(output, CompressionLevel.SmallestSize, true)) brotli.Write(bytes, 0, bytes.Length);
+            File.WriteAllBytes(htmlPath + ".br", written["index.html.br"] = output.ToArray());
+        }
+        if (endpointsManifest != null && File.Exists(endpointsManifest)) UpdateEndpoints(endpointsManifest, root, written);
+        return modules.Count;
+    }
+
+    // ASP.NET MapStaticAssets serves a publish from this manifest; its
+    // Content-Length, ETag and integrity must describe the rewritten files.
+    private static void UpdateEndpoints(string manifestPath, string root, IReadOnlyDictionary<string, byte[]> written)
+    {
+        var manifest = JObject.Parse(File.ReadAllText(manifestPath));
+        if (manifest["Endpoints"] is not JArray endpoints) return;
+        var original = Convert.ToBase64String(SHA256Hash(written["index.html"]));
+        var changed = false;
+        foreach (var endpoint in endpoints.OfType<JObject>())
+        {
+            var asset = (string?)endpoint["AssetFile"];
+            if (asset == null || !written.TryGetValue(asset, out var content)) continue;
+            var hash = Convert.ToBase64String(SHA256Hash(content));
+            var modified = File.GetLastWriteTimeUtc(Path.Combine(root, asset)).ToString("R", CultureInfo.InvariantCulture);
+            foreach (var header in (endpoint["ResponseHeaders"] as JArray ?? new JArray()).OfType<JObject>())
+                switch ((string?)header["Name"])
+                {
+                    case "Content-Length": header["Value"] = content.Length.ToString(CultureInfo.InvariantCulture); break;
+                    case "ETag": header["Value"] = "\"" + hash + "\""; break;
+                    case "Last-Modified": header["Value"] = modified; break;
+                }
+            foreach (var property in (endpoint["EndpointProperties"] as JArray ?? new JArray()).OfType<JObject>())
+                switch ((string?)property["Name"])
+                {
+                    case "integrity": property["Value"] = "sha256-" + hash; break;
+                    case "original-resource": property["Value"] = "\"" + original + "\""; break;
+                }
+            changed = true;
+        }
+        if (changed) File.WriteAllText(manifestPath, manifest.ToString(Formatting.Indented), new UTF8Encoding(false));
+    }
+
+    private static byte[] SHA256Hash(byte[] content)
+    {
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        return sha.ComputeHash(content);
     }
 }

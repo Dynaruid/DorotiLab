@@ -1,3 +1,6 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using Microsoft.Build.Framework;
 using Newtonsoft.Json.Linq;
 
@@ -142,6 +145,70 @@ foreach (var scenario in new[] { "merge", "mono11", "conflict", "generation", "m
         else if (engine.Errors.Count != 1 || !engine.Errors[0].Contains("DOROTIWEB045") || File.ReadAllText(manifestPath) != "previous deployment")
             throw new InvalidOperationException("Preflight failure changed the previous deployment or lost its diagnostic.");
         Console.WriteLine("PASS " + scenario);
+        passed++;
+    }
+    finally { Directory.Delete(root, true); }
+}
+// Module preload: the static graph of both roots in first-visit order, one
+// idempotent block after the import map, and compressed companions and SDK
+// endpoint entries that still describe the rewritten document.
+{
+    var root = Path.Combine(Path.GetTempPath(), "doroti-preload-tests-" + Guid.NewGuid().ToString("N"));
+    var web = Path.Combine(root, "wwwroot");
+    var host = Path.Combine(web, "_content", "Doroti.Host.Web");
+    Directory.CreateDirectory(host);
+    try
+    {
+        File.WriteAllText(Path.Combine(host, "doroti.loader.js"), "import { a } from \"./a.js\";\nexport { b } from './b.js';\nconst late = () => import(\"./doroti.web.js\");\n");
+        File.WriteAllText(Path.Combine(host, "a.js"), "import \"./c.js\";\nexport const a = 1;\n");
+        File.WriteAllText(Path.Combine(host, "b.js"), "export const b = 2;\n");
+        File.WriteAllText(Path.Combine(host, "c.js"), "import { a } from \"./a.js\";\n");
+        File.WriteAllText(Path.Combine(host, "doroti.web.js"), "import { b } from \"./b.js\";\nimport d from \"./d.js\";\nconst lazy = await import(\"./lazy.js\");\n");
+        File.WriteAllText(Path.Combine(host, "d.js"), "export default 0;\n");
+        File.WriteAllText(Path.Combine(host, "lazy.js"), "");
+        File.WriteAllText(Path.Combine(web, "index.html"), "<!doctype html><html><head><script type=\"importmap\">{\"imports\":{}}</script></head><body></body></html>");
+        File.WriteAllBytes(Path.Combine(web, "index.html.gz"), [0]);
+        File.WriteAllBytes(Path.Combine(web, "index.html.br"), [0]);
+        var endpoints = Path.Combine(root, "App.staticwebassets.endpoints.json");
+        JObject Endpoint(string asset) => new() { ["Route"] = "index.html", ["AssetFile"] = asset,
+            ["ResponseHeaders"] = new JArray(new JObject { ["Name"] = "Content-Length", ["Value"] = "1" }, new JObject { ["Name"] = "ETag", ["Value"] = "\"stale\"" }),
+            ["EndpointProperties"] = new JArray(new JObject { ["Name"] = "integrity", ["Value"] = "sha256-stale" }) };
+        File.WriteAllText(endpoints, new JObject { ["Endpoints"] = new JArray(Endpoint("index.html"), Endpoint("index.html.br"), Endpoint("index.html.gz")) }.ToString());
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var preload = new DorotiWebModulePreload { Root = web, EndpointsManifest = endpoints, BuildEngine = new TestBuildEngine() };
+            if (!preload.Execute() || preload.ModuleCount != 6) throw new InvalidOperationException("Module preload failed on pass " + pass);
+        }
+        var document = File.ReadAllBytes(Path.Combine(web, "index.html"));
+        var html = System.Text.Encoding.UTF8.GetString(document);
+        var links = Regex.Matches(html, "rel=\"modulepreload\" href=\"_content/Doroti.Host.Web/([^\"]+)\"").Select(match => match.Groups[1].Value).ToArray();
+        if (!links.SequenceEqual(["doroti.loader.js", "a.js", "c.js", "b.js", "doroti.web.js", "d.js"]) ||
+            html.IndexOf("modulepreload", StringComparison.Ordinal) < html.IndexOf("</script>", StringComparison.Ordinal))
+            throw new InvalidOperationException("Unexpected module preload block: " + html);
+        byte[] Inflate(string file, Func<Stream, Stream> open)
+        {
+            using var input = open(File.OpenRead(Path.Combine(web, file)));
+            using var output = new MemoryStream();
+            input.CopyTo(output);
+            return output.ToArray();
+        }
+        if (!Inflate("index.html.gz", stream => new GZipStream(stream, CompressionMode.Decompress)).SequenceEqual(document) ||
+            !Inflate("index.html.br", stream => new BrotliStream(stream, CompressionMode.Decompress)).SequenceEqual(document))
+            throw new InvalidOperationException("Compressed index.html companions are stale.");
+        foreach (var endpoint in JObject.Parse(File.ReadAllText(endpoints))["Endpoints"]!.OfType<JObject>())
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(web, (string)endpoint["AssetFile"]!));
+            var hash = Convert.ToBase64String(SHA256.HashData(bytes));
+            var headers = endpoint["ResponseHeaders"]!.ToDictionary(header => (string)header["Name"]!, header => (string)header["Value"]!);
+            if (headers["Content-Length"] != bytes.Length.ToString() || headers["ETag"] != "\"" + hash + "\"" ||
+                (string?)endpoint["EndpointProperties"]![0]!["Value"] != "sha256-" + hash)
+                throw new InvalidOperationException("SDK endpoint entry is stale: " + endpoint["AssetFile"]);
+        }
+        File.Delete(Path.Combine(host, "d.js"));
+        var failure = new TestBuildEngine();
+        if (new DorotiWebModulePreload { Root = web, BuildEngine = failure }.Execute() || failure.Errors.Count != 1 || !failure.Errors[0].Contains("DOROTIWEB057"))
+            throw new InvalidOperationException("A missing static import did not fail the publish.");
+        Console.WriteLine("PASS module-preload");
         passed++;
     }
     finally { Directory.Delete(root, true); }

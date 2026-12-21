@@ -163,6 +163,9 @@ async function initializeMainRuntime(dotnetUrl: string, selection: ExecutionSele
     module.dotnet.withModuleConfig({ onConfigLoaded: (config: MonoWorkerConfig) => {
       workerUrls = monoWorkerUrls(selection.runtimeContract, dotnetUrl, config);
     } });
+    // Boot resources are fingerprinted and integrity-checked. Let HTTP caching
+    // decide instead of forcing a revalidation per resource.
+    module.dotnet.withConfig({ disableNoCacheFetch: true });
     if (selection.runtimeContract === "mono-11")
       module.dotnet.withConfig({ pthreadPoolInitialSize: mono11InitialWorkerPoolSize });
     // .NET 10's SDK Hot Reload agent uses synchronous JSExport entry points.
@@ -187,6 +190,19 @@ async function initializeMainRuntime(dotnetUrl: string, selection: ExecutionSele
     clearTimeout(startupTimer);
     globalThis.removeEventListener("securitypolicyviolation", policyViolation);
   }
+}
+
+/**
+ * Start creating the page's shared runtime while the host module graph is
+ * still loading. createManagedDorotiWorker then awaits the same runtime; it
+ * must be called with the same loader URL. A startup failure surfaces there.
+ */
+export function prestartMainRuntime(dotnetUrl: string, selection: ExecutionSelection): void {
+  if (runtimeLoaderUrl !== undefined) return;
+  runtimeLoaderUrl = dotnetUrl;
+  runtimePromise = initializeMainRuntime(dotnetUrl, selection);
+  // Observed by createManagedDorotiWorker; not an unhandled rejection meanwhile.
+  runtimePromise.catch(() => undefined);
 }
 
 export async function createManagedDorotiWorker(dotnetUrl: string, roleUrl: URL, selection: ExecutionSelection, signal?: AbortSignal): Promise<DorotiWorkerEndpoint> {

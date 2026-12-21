@@ -40,6 +40,13 @@
            Text="Doroti Web publish is missing the compiled application bootstrap module." />
     <Error Code="DOROTIWEB026" Condition="!Exists('$(_DorotiPublishRoot)\_content\Doroti.Host.Web\doroti.raster.worker.js')"
            Text="Doroti Web publish is missing the persistent offscreen worker runtime module." />
+    <!-- Request Doroti's loader/host module graph with the document instead of
+         one import depth at a time. Idempotent for auto publish children and merge. -->
+    <ItemGroup Condition="'$(DorotiWebModulePreload)' != 'false'">
+      <_DorotiPublishEndpointsManifest Include="$(PublishDir)*.staticwebassets.endpoints.json" />
+    </ItemGroup>
+    <DorotiWebModulePreload Condition="'$(DorotiWebModulePreload)' != 'false'" Root="$(_DorotiPublishRoot)"
+                            EndpointsManifest="@(_DorotiPublishEndpointsManifest)" />
     <DorotiValidateWebPublish Root="$(_DorotiPublishRoot)" BuildId="$(DorotiWebBuildId)" />
   </Target>
 </Project>

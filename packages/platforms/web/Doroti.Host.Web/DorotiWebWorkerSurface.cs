@@ -84,7 +84,8 @@ public static partial class DorotiWebWorkerSurface
                 lastPaintThreadId = _lastPaintThreadId,
                 graphiteImageProviderCalls = _graphiteImageRequests,
                 graphiteBudgetedBytes = _graphiteContext?.CurrentBudgetedBytes ?? 0,
-            }
+            },
+            BrowserDiagnosticsJson.Options
         );
 
     private static object? CaptureGaneshMemory()
@@ -170,7 +171,8 @@ public static partial class DorotiWebWorkerSurface
                     .GroupBy(e => e.ScrollPositionId)
                     .Select(g => g.Last())
                     .ToArray(),
-            }
+            },
+            BrowserDiagnosticsJson.Options
         );
     }
 

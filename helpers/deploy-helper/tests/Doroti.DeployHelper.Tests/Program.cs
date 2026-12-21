@@ -614,6 +614,13 @@ foreach (var isolated in new[] { true, false })
         File.WriteAllText(Path.Combine(webRoot, "index.html"), "<html>Published preview</html>");
         File.WriteAllText(Path.Combine(webRoot, "module.mjs"), "export const ready = true;");
         File.WriteAllBytes(Path.Combine(webRoot, "app.wasm"), [0, 97, 115, 109, 1, 0, 0, 0]);
+        File.WriteAllText(Path.Combine(webRoot, "doroti.runtime-profile.json"), "{}");
+        var framework = Path.Combine(webRoot, "runtimes", "threaded", "_framework");
+        Directory.CreateDirectory(framework);
+        File.WriteAllBytes(Path.Combine(framework, "dotnet.native.0g3s39b0y2.wasm"), [0, 97, 115, 109, 1, 0, 0, 0]);
+        File.WriteAllBytes(Path.Combine(framework, "dotnet.native.0g3s39b0y2.wasm.br"), [1, 2, 3]);
+        File.WriteAllBytes(Path.Combine(framework, "dotnet.native.0g3s39b0y2.wasm.gz"), [4, 5, 6, 7]);
+        File.WriteAllText(Path.Combine(framework, "dotnet.js"), "export {};");
         File.WriteAllText(Path.Combine(root, "outside.txt"), "outside-publish-root");
         var ui = new TestUi();
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -625,7 +632,30 @@ foreach (var isolated in new[] { true, false })
             using var client = new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromMinutes(20) };
             using var page = await client.GetAsync("/", ct);
             Require(page.IsSuccessStatusCode && (await page.Content.ReadAsStringAsync(ct)).Contains("Published preview", StringComparison.Ordinal), "Published index was not served.");
-            Require(page.Headers.CacheControl?.NoStore == true, "Preview can reuse stale browser cache.");
+            Require(page.Headers.CacheControl?.NoCache == true && page.Headers.CacheControl.NoStore == false, "Application HTML must be revalidated, not cached as fresh.");
+            using (var profile = await client.GetAsync("/doroti.runtime-profile.json", ct))
+                Require(profile.Headers.CacheControl?.NoStore == true, "Runtime profile can be reused from cache.");
+            const string nativeWasm = "/runtimes/threaded/_framework/dotnet.native.0g3s39b0y2.wasm";
+            foreach (var (accept, encoding, length) in new[] { ("br, gzip", "br", 3), ("gzip", "gzip", 4), ("br;q=0, gzip", "gzip", 4), ("identity", (string?)null, 8) })
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, nativeWasm);
+                request.Headers.TryAddWithoutValidation("Accept-Encoding", accept);
+                using var asset = await client.SendAsync(request, ct);
+                Require(asset.IsSuccessStatusCode && asset.Content.Headers.ContentType?.MediaType == "application/wasm" &&
+                    asset.Content.Headers.ContentEncoding.SingleOrDefault() == encoding &&
+                    (await asset.Content.ReadAsByteArrayAsync(ct)).Length == length, $"Precompressed selection failed for '{accept}'.");
+                Require(asset.Headers.CacheControl is { Public: true, NoCache: false } cacheControl && cacheControl.MaxAge == TimeSpan.FromDays(365) &&
+                    cacheControl.Extensions.Any(value => value.Name == "immutable") && asset.Headers.Vary.Contains("Accept-Encoding"),
+                    "Fingerprinted runtime asset is not immutable per encoding.");
+                if (isolated) Require(asset.Headers.GetValues("Cross-Origin-Resource-Policy").Single() == "same-origin", "Immutable asset lost isolation headers.");
+                using var revalidate = new HttpRequestMessage(HttpMethod.Get, nativeWasm);
+                revalidate.Headers.TryAddWithoutValidation("Accept-Encoding", accept);
+                revalidate.Headers.IfNoneMatch.Add(asset.Headers.ETag!);
+                using var notModified = await client.SendAsync(revalidate, ct);
+                Require(notModified.StatusCode == HttpStatusCode.NotModified, "ETag revalidation did not return 304.");
+            }
+            using (var stable = await client.GetAsync("/runtimes/threaded/_framework/dotnet.js", ct))
+                Require(stable.IsSuccessStatusCode && stable.Headers.CacheControl?.NoCache == true, "Unfingerprinted framework file must be revalidated.");
             Require(page.Headers.TryGetValues("Cross-Origin-Opener-Policy", out var coop) == isolated, "COOP isolation mode mismatch.");
             if (isolated) Require(coop!.Single() == "same-origin" && page.Headers.GetValues("Cross-Origin-Embedder-Policy").Single() == "require-corp", "Threaded isolation headers are incomplete.");
             using var wasm = await client.GetAsync("/app.wasm", ct);

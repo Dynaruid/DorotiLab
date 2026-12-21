@@ -101,12 +101,18 @@ WebGL2를 사용합니다. Android에서 WebGPU API·어댑터를 사용할 수 
   `Cross-Origin-Embedder-Policy: require-corp`를 페이지·JS·WASM·워커 응답에
   붙입니다. HTTPS와 함께 Doroti의 WASM 스레드/`SharedArrayBuffer` 조건을 충족합니다.
 - `.wasm` MIME은 Nginx 기본 `mime.types`의 `application/wasm`을 사용합니다.
-  `.mjs` 워커는 별도로 `application/javascript`를 지정합니다. 게시된 `.gz`
-  파일은 요청의 `Accept-Encoding`에 따라 제공됩니다.
+  `.mjs` 워커는 별도로 `application/javascript`를 지정합니다. 게시된 `.br`·`.gz`
+  파일은 요청의 `Accept-Encoding`에 따라 br, gzip 순으로 제공됩니다.
+- 지문 붙은 `_framework` 파일은 `public, max-age=31536000, immutable`,
+  `doroti.runtime-profile.json`은 `no-store`, 나머지는 `no-cache`입니다. 규칙은
+  `nginx.conf`의 `map` 하나에 있어 격리 헤더 세 개와 같은 서버 단계의 `add_header`로 붙습니다.
+  location 안에 `add_header`를 새로 쓰면 격리 헤더가 상속되지 않으므로 그렇게 하지 마세요.
 - 로컬 확인 주소는 `http://localhost:5089`입니다. 기존 `doroti.ps1 run`의
   5088 포트 및 `launchSettings.json`과 독립적입니다.
 - 다른 호스트 포트를 쓰려면 `-Port 5090` 또는 `$env:DOROTI_PREVIEW_PORT = '5090'`을 지정합니다.
-- 이미지: `nginx:1.29-alpine`, `cloudflare/cloudflared`(태그 미지정).
+- 이미지: `web.Dockerfile`로 만드는 `doroti-web-tunnel-nginx:alpine3.23`(공식 `alpine:3.23`과
+  Alpine main 저장소의 `nginx`·`nginx-mod-http-brotli`), `cloudflare/cloudflared`(태그 미지정).
+  처음 `up` 때 이미지를 빌드합니다. Dockerfile을 바꾼 뒤에는 `docker compose build`로 다시 만드세요.
   cloudflared는 UDP 통신 환경에 영향을 덜 받도록 HTTP/2를 사용합니다.
 - 시작 시 공개 HTTP 응답만 자동 확인합니다. 실제 기기의 렌더링·터치·브라우저
   WebGPU 지원 여부는 그 기기에서 별도로 확인해야 합니다.

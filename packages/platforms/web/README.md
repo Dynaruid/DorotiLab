@@ -16,7 +16,10 @@ DLLs are not bundled into the tool package or browser publish assets.
 
 ## Startup splash
 
-The shared TypeScript bootstrap creates a splash using the official transparent
+The template's `index.html` contains the splash markup (`#doroti-splash`), so
+the browser paints it with the first HTML and `doroti.web.css`, before any
+script loads. The loader adopts that element; a page without it gets the same
+markup from the loader. The splash uses the official transparent
 `Doroti/branding/doroti-symbol-color.svg`, served by the host as
 `_content/Doroti.Host.Web/doroti-symbol-color.svg`. The SVG logo is displayed at
 112 × 112 CSS pixels on the blue splash background. The bootstrap keeps
@@ -25,7 +28,15 @@ it out only after the engine reports runtime readiness (`started`) and commits
 its first canvas frame; startup
 failure keeps the splash visible with a retry button. Reduced motion disables
 the loading animation and fade. Pass `splash: false` to `startDoroti` to disable
-the splash; it is enabled by default.
+the splash and also delete `#doroti-splash` from `index.html` (the loader
+removes a leftover element); it is enabled by default.
+
+Publishing adds `<link rel="modulepreload">` for the static import graph of
+`doroti.loader.js` and `doroti.web.js` to `index.html`, after the import map,
+between `<!-- doroti:modulepreload -->` markers. The browser then fetches the
+host modules in parallel instead of one import level at a time. The step updates
+`index.html.gz`/`.br` and the SDK endpoint manifest's size, ETag and integrity
+for `index.html`. Set `DorotiWebModulePreload=false` to skip it.
 
 ## Publishing and AOT
 
@@ -167,9 +178,23 @@ server's configured header overrides and missing-runtime 404 responses.
 gzip/Brotli WASM and MIME, generation IDs and missing-asset 404s. Pass `--firefox`
 to `browser-smoke.mjs` to run the same first-frame/owner/input/restart/shutdown
 checks in Firefox. `measure-execution.mjs <before-wwwroot> <after-wwwroot>
-<report.json>` compares recorded compiler/runtime settings with three fresh
-browser/warm reload pairs, WebGL2, input-to-commit/paint timing, memory and transfer
-sizes. Run it after native builds finish. These software-capable browser results
+<report.json> [headless|hardware] [--cache=none|production] [--network=loopback,rtt150]
+[--repeats=3]` compares recorded compiler/runtime settings with three cache cells per
+run (new browser profile, same-page reload, same profile in a new page), WebGL2,
+input-to-commit/paint timing, memory and transfer sizes. It also records requests
+that reached the server and their 304s, the `dotnet.native.*.wasm` request start,
+splash visibility and the frames of the first 3 s after the first frame.
+`--cache=production` serves the deployment cache rule (`serve-publish.mjs --cache
+production`; the default stays `no-store`), and `rtt150` adds a DevTools-emulated
+150 ms RTT, 10 Mbps cell. `--modes=threaded` compares two single-mode threaded
+publishes (for example two `DorotiWebPublishChild` outputs), and `--compare-interpret`
+allows the two builds to differ in `DorotiWebInterpretAssemblies`.
+`cache-contracts.mjs <wwwroot>` checks that every boot-config file falls under
+the immutable rule (and, for a single publish, agrees with the SDK endpoint
+manifest) and that the production test server sends the expected headers and 304s.
+`measure-gem-scenes.mjs <gem-wwwroot> <report.json> [hardware]` records the
+first-use paint cost of Lapidary's first stone, page turn and Controls in a new
+and a warm browser profile. Run the measurements after native builds finish. These software-capable browser results
 do not qualify hardware GPU, physical IME/accessibility or Safari devices.
 Legacy manifests omit some pack metadata; the report preserves those unknowns
 and records the original provenance beside the normalized comparison axes.
@@ -229,6 +254,15 @@ includes the widget, rendering and runtime assemblies in AOT for `localhost` and
 
 The shared Web build interprets `SkiaSharp.dll` for .NET 10 Mono WASM AOT
 publishes on Windows hosts to avoid a Mono cross-compiler assertion.
+
+`DorotiWebInterpretAssemblies` lists further assembly names (without `.dll`,
+separated by `;`) that an AOT publish runs in the interpreter, for example
+`-p:DorotiWebInterpretAssemblies="System.Text.RegularExpressions;Microsoft.JSInterop"`.
+The list is part of the WebCIL cache identity and of the runtime profile
+provenance (`interpretAssemblies`), so changing it never reuses stripped method
+bodies and `measure-execution.mjs` refuses to compare builds that differ in it
+unless `--compare-interpret` is given. It is empty by default (see `work2.md`
+W4-1 for the measured size and frame cost).
 
 ## File selection
 

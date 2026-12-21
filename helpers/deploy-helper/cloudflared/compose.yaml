@@ -2,7 +2,11 @@ name: doroti-web-tunnel
 
 services:
   web:
-    image: nginx:1.29-alpine
+    # nginx with ngx_brotli for the publish's .br files; see web.Dockerfile.
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+    image: doroti-web-tunnel-nginx:alpine3.23
     ports:
       - "127.0.0.1:${DOROTI_PREVIEW_PORT:-5089}:80"
     volumes:
@@ -14,7 +18,7 @@ services:
           create_host_path: false
       - type: bind
         source: ./nginx.conf
-        target: /etc/nginx/conf.d/default.conf
+        target: /etc/nginx/http.d/default.conf
         read_only: true
     healthcheck:
       test:

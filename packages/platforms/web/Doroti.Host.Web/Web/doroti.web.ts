@@ -17,6 +17,7 @@ import { createWorkerVisibleSurface } from "./doroti.web.surface.js";
 import { closeExternalLeases, closeRetiredWorkerMessage, createDorotiWorker } from "./doroti.web.worker-host.js";
 import { createManagedDorotiWorker, type DorotiWorkerEndpoint } from "./doroti.web.managed-worker.js";
 import { loadExecutionSelection, type ExecutionSelection } from "./doroti.web.execution.js";
+import { assertRendererStart, resolveCurrentDotnetModuleUrl } from "./doroti.web.startup.js";
 import { applicationEnvironment } from "./doroti.web.session.js";
 import { TextInputTapFocus } from "./doroti.web.text-focus.js";
 import { BrowserTextActions } from "./doroti.web.text-actions.js";
@@ -1914,21 +1915,13 @@ export async function startDorotiWorkerHost(
   mode = selectedRendererPolicy.selected;
   Object.assign(document.documentElement.dataset, { dorotiRenderer: mode, dorotiRendererRequested: selectedRendererPolicy.requested,
     dorotiRendererReason: selectedRendererPolicy.reason, dorotiMemoryProfile: selectedRendererPolicy.memoryProfile });
-  if (mode === "worker-direct-webgpu" && runtimeLocation !== "main")
-    throw new Error("Doroti WebGPU requires runtimeLocation=main and a threaded build.");
-  if (!execution.renderers.includes(mode))
-    throw new Error(`DOROTIWEB052: Renderer '${mode}' is not supported by the selected execution variant.`);
-  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" ||
-      typeof HTMLCanvasElement.prototype.transferControlToOffscreen !== "function")
-    throw new Error(`Doroti ${mode} required browser capabilities are unavailable.`);
-  if (mode === "worker-direct-webgl" && !new OffscreenCanvas(1, 1).getContext("webgl2"))
-    throw new Error("Doroti requires OffscreenCanvas WebGL2 support.");
+  assertRendererStart(mode, runtimeLocation, execution.renderers);
   const app = document.getElementById("app");
   if (!app) throw new Error("Doroti worker bootstrap could not find '#app'.");
   const endpoints = createDorotiDomEndpoints(app);
   const root = endpoints.root;
   let canvas = endpoints.canvas;
-  const dotnetModuleUrl = execution.loaderUrl ?? resolveCurrentDotnetModuleUrl();
+  const dotnetModuleUrl = execution.loaderUrl ?? resolveCurrentDotnetModuleUrl(import.meta.url);
 
   let activeWorker: DorotiWorkerEndpoint;
   const connectionLifetime = new AbortController();
@@ -2625,25 +2618,6 @@ export async function startDorotiWorkerHost(
     else activeWorker.postMessage({ protocolVersion: dorotiProtocolVersion, kind: "dispose" });
   }, { once: true });
   return readyPromise;
-}
-
-function resolveCurrentDotnetModuleUrl(): string {
-  const stableUrl = new URL("./_framework/dotnet.js", document.baseURI).href;
-  // The development static-web-assets loader fingerprints this module and
-  // pairs the stable dotnet alias with the current native Skia relink. The
-  // published module is served under its stable name and must receive the
-  // document import map's fingerprinted standalone runtime URL instead.
-  if (!new URL(import.meta.url).pathname.endsWith("/doroti.web.js")) return stableUrl;
-  for (const script of document.querySelectorAll<HTMLScriptElement>('script[type="importmap"]')) {
-    try {
-      const imports = (JSON.parse(script.textContent ?? "{}") as { imports?: Record<string, string> }).imports;
-      const mapped = imports?.["./_framework/dotnet.js"] ?? imports?.["/_framework/dotnet.js"];
-      if (mapped) return new URL(mapped, document.baseURI).href;
-    } catch {
-      // Ignore unrelated or malformed maps and use the stable development alias.
-    }
-  }
-  return stableUrl;
 }
 
 function requireHost(hostId: number): BrowserHost {

@@ -1,6 +1,6 @@
 # Web 로드·시작 성능 개선
 
-2026-12-21 KST · 저장소 기준 **`4d94fefa`** · 대상: net10 Mono Web(threaded · compatible) · [근거](#0-근거) · [측정 준비](#1-측정-준비) · [W1 캐시](#w1-캐시-정책) · [W2 시작 순서](#w2-시작-순서) · [W3 폰트](#w3-시작-폰트) · [W4 엔진](#w4-엔진) · [순서](#순서와-완료-기준)
+2026-12-21 KST · 저장소 기준 **`4d94fefa`** · 대상: net10 Mono Web(threaded · compatible) · [근거](#0-근거) · [측정 준비](#1-측정-준비) · [W1 캐시](#w1-캐시-정책) · [W2 시작 순서](#w2-시작-순서) · [W3 폰트](#w3-시작-폰트) · [W4 엔진](#w4-엔진) · [순서](#순서와-완료-기준) · [결과](#결과)
 
 **재방문이 느린 것은 캐시가 꺼져 있어서이고, 첫 방문이 느린 것은 가장 큰 다운로드가 늦게 시작해서다.** 런타임 자산은 모두 내용 해시가 든 파일명과 SRI를 갖는데도, .NET 로더와 배포 서버가 매번 다시 받거나 다시 확인하게 만든다. 첫 방문에서는 brotli 8 MB인 `dotnet.native.wasm` 요청이 JS 모듈과 설정 파일을 여덟 번쯤 직렬로 주고받은 뒤에야 나간다. 엔진 쪽에서는 모든 어셈블리를 AOT한 38.5 MB native wasm과, 세션마다 처음 쓰는 셰이더의 컴파일이 다음 후보다. W1은 변경이 작고 위험이 낮으므로 먼저 하고, W2~W4는 측정으로 효과를 확인하며 진행한다.
 
@@ -125,6 +125,112 @@
 | 5 | W4-1 · W4-3 실험 | 채택 · 기각과 근거 수치를 이 문서에 기록 |
 | 6 (낮은 우선순위) | W3-1 · W3-2 | W3 표 |
 | 하지 않음 | W4-2 WebKit 변형, W3-3 폰트 미리 받기 | 2026-12-21 결정 |
+
+## 결과
+
+2026-12-21 KST. 변경은 커밋하지 않은 작업 트리에 있다. 측정 원본은 `Doroti/artifacts/web-perf/`에 있다.
+
+**측정 조건.** 변경 전은 `4d94fefa`의 코드로, 변경 후는 이 작업의 코드로 만든 Testbed AOT auto 게시본(threaded + compatible)이다. headless Chromium 158(SwiftShader)에서 테스트 서버의 production 캐시 규칙으로 쟀고, 칸마다 3회의 중앙값이다. RTT 150 ms 칸은 CDP 에뮬레이션(10 Mbps)이며, 전용 Worker의 fetch에도 걸리는 것을 확인했다(main 986 ms, Worker 979 ms, 기대 950 ms). 테스트 서버는 HTTP/1.1이라 호스트당 연결이 6개다. 원본: `testbed-production-headless.json`.
+
+| threaded 칸 | 첫 프레임 | `dotnet.native.wasm` 요청 시작 | 스플래시가 보인 시각 | 지문 `_framework` 서버 요청 |
+| --- | --- | --- | --- | --- |
+| 루프백 · 새 브라우저 | 3438 → 3226 ms | 214 → 186 ms | 126 → 116 ms | 63 → 63 |
+| 루프백 · 새 페이지 | 2025 → 2029 ms | 150 → 121 ms | 97 → 86 ms | 1 → 0 |
+| RTT 150 · 새 브라우저 | 20169 → 19803 ms | 2384 → 2019 ms | 790 → 453 ms | 63 → 63 |
+| RTT 150 · 재로드 | 5171 → 4797 ms | 2117 → 1743 ms | 710 → 370 ms | 1 → 0 |
+| RTT 150 · 새 페이지 | 5248 → 4806 ms | 2150 → 1781 ms | 743 → 396 ms | 1 → 0 |
+
+compatible의 RTT 150 칸은 새 브라우저 첫 프레임 19780 → 19389 ms, 새 페이지 5046 → 4697 ms다. wasm 요청 시작은 3573 → 3191 ms와 3328 → 2992 ms, 스플래시는 755 → 410 ms와 711 → 372 ms로 당겨졌다. compatible에는 W2-2가 없으므로 이 차이는 modulepreload와 정적 스플래시에서 온다.
+
+- RTT 150 · 새 브라우저의 첫 프레임은 16.4 MB를 10 Mbps로 받는 시간(약 13 s)이 대부분이다.
+- 재방문에 남은 비용은 `_content/*` 등 이름이 고정된 파일의 304 재확인 약 75건이다(`no-cache`). HTTP/1.1 테스트 서버에서는 왕복 13번쯤이 되고, HTTP/2인 Cloudflare 터널에서는 더 작다. 더 줄이려면 호스트 모듈에 지문을 붙이거나 번들링해야 한다. W2-3에서 미룬 번들러 판단의 근거가 이것이다.
+- Testbed 첫 화면은 첫 프레임 뒤 다시 그리지 않는다. 그래서 "첫 3초 프레임 간격"은 첫 paint 하나(16–28 ms)뿐이고 전후 차이가 없다.
+- 루프백 · 새 페이지 threaded의 managedPaint p95(9.9 → 12.9 ms)와 commit 간격 p95(79 → 95 ms)가 10% 검토 기준을 넘었다. 반복별 값이 전 9.5–11.8 ms, 후 9.4–13.5 ms로 겹치고, SwiftShader 측정이며, paint 경로는 바꾸지 않았다. 하드웨어 GPU로 잰 W4-1 측정(같은 코드 기준)에서는 이 두 값의 차이가 ±4% 안이었다. 잡음으로 본다.
+
+### §1 측정 준비 — 완료
+
+- [serve-publish.mjs](packages/platforms/web/tests/serve-publish.mjs) `--cache production`: 공통 규칙, sha256 `ETag`, `If-None-Match` → 304, br → gzip 선택. 기본값은 그대로 `no-store`다.
+- [measure-execution.mjs](packages/platforms/web/tests/measure-execution.mjs): 캐시 세 칸(새 브라우저, 같은 페이지 재로드, 같은 프로필의 새 페이지), `--network=loopback,rtt150`, `--modes`, `--compare-interpret`. 요청 · 304 수, wasm 요청 시작, 스플래시와 FCP, 첫 3초의 paint · commit을 기록한다.
+- [cache-contracts.mjs](packages/platforms/web/tests/cache-contracts.mjs): boot 설정이 가리키는 모든 파일이 `immutable` 규칙에 들고, 단일 게시는 SDK endpoints 매니페스트와 일치하며, 서버 헤더 · `ETag` · 304가 맞는지 검사한다.
+- [measure-gem-scenes.mjs](packages/platforms/web/tests/measure-gem-scenes.mjs): W4-3 장면.
+
+### W1 — 완료
+
+**근거 표의 ".NET 로더" 행은 이 앱들에 맞지 않았다.** .NET 10 boot 설정은 `wasmNative` · `icu` · `coreAssembly`에 `cache: "force-cache"`를 붙이고, Doroti 앱의 어셈블리는 모두 `coreAssembly`다(Testbed 57개). .NET 로더는 `cache`가 지정된 자원에는 `no-cache`를 쓰지 않는다. 그래서 변경 전에도 재방문 때 지문 파일을 다시 받지 않았고, 예외는 Doroti ICU 로더의 `no-cache` 한 건(304)뿐이었다. 이전 기록의 재로드 13 MB는 측정 서버의 `no-store` 때문이었다. `disableNoCacheFetch`는 `cache`가 없는 자원(위성 어셈블리, pdb, lazy 어셈블리)에만 영향을 준다. 따라서 W1의 효과는 주로 서버 쪽에서 나온다.
+
+- 로컬 미리보기: 전에는 `no-store`라 HTTP 캐시에 저장되지 않아 방문마다 전부(Testbed br 약 14 MB)를 다시 받았다. 이제 지문 파일은 `immutable`이다.
+- 터널 nginx: 전에도 `no-cache` 응답이 저장되어 `force-cache`로 다시 쓰였다. 이번에 달라진 것은 ICU 재확인이 없어진 것과 brotli다(Gem native wasm gzip 12.3 MB → br 8.1 MB).
+
+| 완료 기준 | 결과 |
+| --- | --- |
+| 새 페이지 · 재로드에서 지문 붙은 `_framework` 전송 0, 304 0 | 통과. 서버 요청 1(ICU 304) → 0. nginx를 거친 새 페이지의 `_framework` `transferSize` 합도 0이다. |
+| 다시 게시한 뒤 재로드하면 새 내용, SRI 오류 · DOROTIWEB055 없음 | 통과. Carousel non-AOT auto 게시 A → B(문자열 하나 변경)를 같은 URL에 차례로 올렸다. 같은 페이지 재로드에서 바뀐 지문 파일 25개만 200으로 받고, 바뀌지 않은 파일은 요청하지 않았다. 빌드 ID는 B로 바뀌었고 오류는 없었다. threaded · compatible 모두 같다. |
+| run/watch 개발 경로에서 수정 · 재빌드 반영 | run 통과. Carousel Debug를 `dotnet run`으로 띄우고, 문자열 수정 → 빌드 → 다시 run 하자 같은 브라우저 프로필에서 새 앱 어셈블리(`vryqlf7owq` → `o0lu17t5j8`)를 받았다. watch(핫 리로드)는 따로 보지 않았다. |
+| threaded · compatible, Chrome · Firefox | 통과. 변경 후 Testbed 게시본에서 `browser-smoke.mjs`를 Chrome과 `--firefox`로 돌렸다. 변경 전 게시본도 Chrome에서 통과한다. |
+| 기존 계약 테스트 | 통과. `run-contract-tests.ps1` 27/27, PublishContracts 30/30(새 module-preload 포함), `http-contracts.mjs`, `cache-contracts.mjs`, deploy-helper 테스트 38/38. |
+| 터널에서 threaded 시작 | 로컬에서 확인. compose의 `web` 서비스(Alpine 3.23의 nginx 1.28.3 + `nginx-mod-http-brotli`, [web.Dockerfile](helpers/deploy-helper/cloudflared/web.Dockerfile))를 `127.0.0.1`에 띄웠다. 변경 후 게시본에서 threaded 시작, `crossOriginIsolated`, br, `immutable`, 304를 확인했다. 공개 터널(cloudflared)은 열지 않았다. |
+| 새 페이지 칸의 첫 프레임과 첫 3초 프레임 간격 | 위 표 |
+
+nginx는 `location`마다 `add_header`를 두지 않고, server 단계의 `map $uri $doroti_cache_control`과 `add_header` 하나로 COOP · COEP · CORP와 함께 붙였다. 그래서 `add_header` 상속 문제가 생기지 않는다. 미리보기 서버는 [WebPreviewServer.cs](helpers/deploy-helper/Doroti.DeployHelper/WebPreviewServer.cs)의 `WebCachePolicy`가 같은 규칙과 br · gzip 선택을 맡는다.
+
+### W2 — 완료
+
+| 완료 기준 | 결과 |
+| --- | --- |
+| 스플래시가 첫 페인트에 보인다. 실패 시 재시도 버튼과 동작 줄이기 처리가 그대로다 | 통과. 스크립트를 모두 막아도 스플래시가 그려진다(`splash/splash-no-script.png`). 정상 로드에서는 loader가 정적 요소 하나를 이어받아 첫 프레임 뒤에 지운다. 런타임 wasm을 404로 만든 threaded · compatible 실패에서 재시도 버튼, 상태 문구, `prefers-reduced-motion`의 애니메이션 중지가 변경 전 게시본과 같다. |
+| RTT 150 ms 칸의 wasm 요청 시작과 첫 프레임 | threaded 새 브라우저 2384 → 2019 ms(−365 ms), 새 페이지 2150 → 1781 ms(−369 ms). 첫 프레임은 각각 −366 ms, −442 ms다. |
+| threaded 시작 실패(CSP `worker-src`, 런타임 404)의 진단이 이전과 같다 | 통과. `browser-smoke.mjs`의 CSP 경로, `http-contracts.mjs`의 런타임 404. |
+
+- W2-2: [doroti.web.startup.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.startup.ts)에 렌더러 시작 검사, WebGL2 확인, dotnet URL 해석을 모아 loader와 host가 같이 쓴다. loader는 threaded일 때 `assertRendererStart`를 거친 뒤 `prestartMainRuntime`을 부르므로, 실패 메시지는 .NET을 가져오기 전에 이전과 같은 문구로 난다.
+- W2-3: [MergeWebPublish.cs](packages/platforms/build/MergeWebPublish.cs)의 `DorotiWebModulePreload` 작업이 게시 검증 단계(`DorotiValidatePublishedBrowserProduct`)에서 돈다. 정적 import 그래프 36개를 import map 뒤의 마커 사이에 넣고, `index.html.gz` · `.br`와 endpoints 매니페스트의 크기 · ETag · integrity를 갱신한다. auto 게시는 자식의 HTML을 병합이 그대로 쓴다. `DorotiWebModulePreload=false`로 끈다.
+- 번들러는 도입하지 않았다. 첫 방문에서 남은 직렬 단계는 HTML → bootstrap → 런타임 프로필 → `dotnet.js` → wasm이다. 재방문 비용은 위의 304 재확인이다.
+
+### W3 — 완료
+
+**W3-1 Gem.** Gem의 글은 모두 `Type.Face` · `Tone.Caps`(Source Serif 4)로 그려진다. 계획의 `AssetsOnly(...)` 대신 [WebFonts.cs](samples/DorotiGemApp/web/WebFonts.cs)에서 `DefaultFamily = "Source Serif 4"`와 `LoadDefaultFontsFromCdn = false`를 지정하고, Source Serif 4 Regular를 내장 자산으로 등록했다. `AssetsOnly`는 대체 글꼴 다운로드까지 끄므로, 책 여백 메모에 한글을 입력하면 글자가 빈칸으로 나온다. 이 방식은 시작할 때 외부 요청을 하지 않고, 필요한 글자가 나올 때만 Noto 부분집합을 받는다.
+
+| 완료 기준 | 결과 |
+| --- | --- |
+| Gem 게시본이 fonts.gstatic.com에 요청하지 않는다 | 시작 기준 통과. 변경 전 게시본은 시작할 때 `fonts.gstatic.com/s/roboto`를 받았고, 변경 후 게시본은 외부 요청이 없다. 첫 화면 캡처는 전후 픽셀이 같다. Controls 화면은 페이드 중의 작은 차이(채널 차 40 이하)뿐이다. 여백 메모에 "가나다"를 입력하면 그때 Noto Sans KR 부분집합을 받아 그린다. 캡처는 `gem-fonts/`에 있다. |
+
+**W3-2 preconnect.** `fonts.gstatic.com`은 템플릿과 Carousel의 `index.html`에, `fonts.gstatic.com`과 `cdn.jsdelivr.net`은 CupertinoApp2에, `cdn.jsdelivr.net`은 Testbed에 넣었다. Testbed에는 `fonts.gstatic.com`이 이미 있었다. Carousel은 계획에 없었지만 템플릿처럼 CDN 기본 폰트를 쓰므로 함께 넣었다. Gem은 이제 시작할 때 CDN을 쓰지 않으므로 넣지 않았다. preconnect의 효과는 따로 재지 않았고, 위에서 잰 Testbed 게시본에는 jsDelivr preconnect가 들어 있지 않다.
+
+### W4
+
+**W4-1 AOT 범위 — 기본값으로 채택하지 않는다.** `DorotiWebInterpretAssemblies` 목록 속성을 만들었다. 이 값은 WebCIL 캐시 식별자와 런타임 프로필 provenance(`interpretAssemblies`)에 들어간다. 기본값은 비어 있다. 후보 여섯 개(`System.Text.RegularExpressions`, `Microsoft.AspNetCore.Components.WebAssembly`, `Microsoft.JSInterop`, `System.Net.Http`, `System.IO.Compression`, `System.Private.Uri`)를 한꺼번에 인터프리터로 돌린 Testbed threaded 게시본과 비교했다.
+
+| 항목 | AOT 전부 | 여섯 개 인터프리터 |
+| --- | --- | --- |
+| `dotnet.native.wasm` raw · br | 48.64 MB · 9.86 MB | 46.49 MB · 9.46 MB |
+| boot 파일 전체 raw · br | 65.71 MB · 14.44 MB | 63.56 MB · 14.10 MB (−341 KB, −2.4%) |
+| 첫 프레임(루프백, 새 브라우저 · 새 페이지) | 3480 · 1997 ms | 3553 · 1971 ms |
+| 스크롤 managedPaint p95 · commit 간격 p95 · 입력 → commit p95(새 페이지) | 8.1 · 28.2 · 88.2 ms | 8.1 · 27.5 · 87.8 ms |
+
+하드웨어 GPU(AMD Radeon 780M, ANGLE D3D11), production 캐시 규칙, 5회 중앙값이다. 원본은 `w41-testbed-threaded-hardware.json`이다. 프레임 p95는 모든 칸에서 ±4% 안이었다. 인터프리터로 돌린 어셈블리는 IL 본문을 남기므로 그 파일들이 br 58 KB 커진다. 그래서 줄어드는 양은 boot 전체의 2.4%(10 Mbps에서 약 0.27 s)에 그치고, 첫 프레임에서는 차이가 보이지 않았다. 반면 Regex · Http · Uri를 많이 쓰는 앱은 느려질 수 있다. 의미 있게 줄지 않았으므로 크기 조건에서 기각하며, Gem 끌기 · 책장 넘김 비교와 하나씩 나눠 재는 실험은 하지 않았다. 속성은 opt-in으로 남긴다.
+
+**W4-3 첫 셰이더 컴파일 — 처음 한 번에 몰린다. 워밍업은 만들지 않는다.** 하드웨어 GPU(AMD Radeon 780M, ANGLE D3D11, Chromium 158)에서 Gem 터널 게시본(`4d94fefa`)을 3회 쟀다. 원본은 `gem-scenes-hardware.json`이다.
+
+| 장면 | 새 프로필(첫 방문) | 같은 프로필의 새 페이지 |
+| --- | --- | --- |
+| 첫 프레임 | 49.7–62.3 s | 1.53–1.66 s |
+| 첫 보석 표시의 최대 paint | 47.4–59.3 s | 144–156 ms |
+| 책장 넘김 최대 paint, 1회째 / 2회째 | 68–72 / 21–25 ms | 34–35 / 20 ms |
+| Controls 열기 최대 paint, 1회째 / 2회째 | 86–109 / 60–70 ms | 64–66 / 56–66 ms |
+
+원인은 Gem 효과의 GLSL(37 KB, WGSL의 중첩 루프 10개) 링크다. 따로 재 보니 새 프로필에서 `linkProgram` + `LINK_STATUS`가 50.1 s 걸렸고, 같은 프로필에서는 11 ms였다. Book 효과는 32 ms다. ANGLE이 HLSL로 옮긴 셰이더를 D3D 컴파일러가 컴파일하는 시간이다. 근거 표의 "세션마다 처음 쓰는 셰이더를 컴파일한다"와 달리, Chrome은 같은 프로필에서 컴파일 결과를 디스크에 캐시한다. 그래서 비용은 세션마다가 아니라 첫 방문(또는 캐시가 비워진 뒤)에 한 번 든다.
+
+계획한 워밍업(스플래시가 떠 있는 동안 오프스크린에 그리기)은 Gem에 도움이 되지 않는다. 보석은 첫 프레임에 나오므로 지금도 스플래시가 그 컴파일 시간을 가리고 있고, 위치를 옮겨도 50 s는 그대로다. 책장 넘김과 Controls의 첫 회 추가 비용은 30–50 ms로 작다. 대신 다음을 남긴다.
+
+1. **셰이더 자체(가장 큼, 별도 작업).** D3D 컴파일러가 루프를 펼치는 비용으로 보인다. 루프 상한을 uniform으로 두어 펼치지 않게 하거나, 반복 수와 분기를 줄이고 ANGLE D3D11에서 링크 시간을 다시 잰다.
+2. **비동기 링크.** 이 GPU에서 `KHR_parallel_shader_compile`을 쓸 수 있다. [doroti.web.gpu-effects.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.gpu-effects.ts)의 `pipeline()`은 `COMPILE_STATUS` · `LINK_STATUS`를 바로 물어 렌더 Worker를 막는다. 링크를 걸어 두고 `COMPLETION_STATUS_KHR`를 프레임마다 확인하면서 끝날 때까지 효과 대신 대체 그리기를 쓰면, 첫 프레임과 UI가 셰이더를 기다리지 않는다. 대체 그리기의 모양은 앱이 정해야 한다.
+3. 위 두 가지가 들어가기 전에는, Windows Chrome의 첫 방문에서 Gem 스플래시가 1분 가까이 떠 있을 수 있다.
+
+**W4-4 — 완료.** [doroti.web.startup.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.startup.ts)의 `offscreenWebGl2Available()`이 확인용 context를 `WEBGL_lose_context`로 바로 놓고 결과를 기억한다. loader와 host가 같은 결과를 쓴다.
+
+### 작업 중 발견한 것
+
+- deploy-helper의 auto AOT 게시(Testbed)는 처음부터 빌드하면 20분 제한(`Command timed out after 1200s`)을 넘는다. threaded 자식과 compatible 자식이 각각 약 14분, 합쳐 약 28분 걸렸다. 이 문서의 게시본은 자식 게시와 병합을 직접 돌려 만들었다.
+- Carousel에서 `browser-smoke.mjs`가 실패한다. 클릭 · 스크롤 뒤 `__dorotiDirectDiagnostics()`가 `ManagedError: SpecialNumberValuesNotSupported`(NaN · Infinity를 JSON으로 직렬화)를 던지기 때문이다. 이번 변경과 무관하며, Testbed는 전후 모두 통과한다.
 
 ## 범위 밖
 
