@@ -184,9 +184,9 @@ public class BottomNavigationBarThemeData : Diagnosticable
             && Equals(__other.unselectedLabelStyle, unselectedLabelStyle)
             && (__other.showSelectedLabels == showSelectedLabels)
             && (__other.showUnselectedLabels == showUnselectedLabels)
-            && Equals(__other.type, type)
+            && __other.type == type
             && (__other.enableFeedback == enableFeedback)
-            && Equals(__other.landscapeLayout, landscapeLayout)
+            && __other.landscapeLayout == landscapeLayout
             && Equals(__other.mouseCursor, mouseCursor);
     }
 

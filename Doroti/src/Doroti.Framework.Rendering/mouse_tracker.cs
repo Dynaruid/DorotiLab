@@ -193,7 +193,7 @@ public class MouseTracker : ChangeNotifier
         }
         return (lastEvent is PointerAddedEvent)
             || (@event is Gestures.PointerRemovedEvent)
-            || (!Equals(lastEvent.position, @event.position));
+            || (lastEvent.position != @event.position);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -245,10 +245,7 @@ public class MouseTracker : ChangeNotifier
 
     public virtual void updateWithEvent(PointerEvent @event, HitTestResult? hitTestResult)
     {
-        if (
-            (!Equals(@event.kind, PointerDeviceKind.mouse))
-            && (!Equals(@event.kind, PointerDeviceKind.stylus))
-        )
+        if ((@event.kind != PointerDeviceKind.mouse) && (@event.kind != PointerDeviceKind.stylus))
         {
             return;
         }

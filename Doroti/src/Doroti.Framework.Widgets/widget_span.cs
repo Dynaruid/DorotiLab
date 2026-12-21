@@ -176,7 +176,7 @@ public class WidgetSpan : PlaceholderSpan
             return RenderComparison.layout;
         }
         var typedOther = ((WidgetSpan?)other)!;
-        if ((!Equals(child, typedOther.child)) || (!Equals(alignment, typedOther.alignment)))
+        if ((!Equals(child, typedOther.child)) || (alignment != typedOther.alignment))
         {
             return RenderComparison.layout;
         }
@@ -191,7 +191,7 @@ public class WidgetSpan : PlaceholderSpan
             {
                 result = candidate;
             }
-            if (Equals(result, RenderComparison.layout))
+            if (result == RenderComparison.layout)
             {
                 return result;
             }
@@ -222,8 +222,8 @@ public class WidgetSpan : PlaceholderSpan
         }
         return (__other is WidgetSpan)
             && Equals(__other.child, child)
-            && Equals(__other.alignment, alignment)
-            && Equals(__other.baseline, baseline);
+            && __other.alignment == alignment
+            && __other.baseline == baseline;
     }
 
     public override int GetHashCode() =>
@@ -358,7 +358,7 @@ public class _RenderScaledInlineWidget__widget_span
         set
         {
             var __value = value;
-            if (Equals(_alignment, (__value)))
+            if (_alignment == __value)
             {
                 return;
             }
@@ -372,7 +372,7 @@ public class _RenderScaledInlineWidget__widget_span
         set
         {
             var __value = value;
-            if (Equals(__value, _baseline))
+            if (__value == _baseline)
             {
                 return;
             }

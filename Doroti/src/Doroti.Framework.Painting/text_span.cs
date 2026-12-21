@@ -155,9 +155,9 @@ public class TextSpan : InlineSpan, HitTestTarget
         long targetOffset = position.offset;
         long endOffset = offset.value + textLocal.Length;
         if (
-            ((offset.value == targetOffset) && Equals(affinityLocal, TextAffinity.downstream))
+            ((offset.value == targetOffset) && affinityLocal == TextAffinity.downstream)
             || ((offset.value < targetOffset) && (targetOffset < endOffset))
-            || ((endOffset == targetOffset) && Equals(affinityLocal, TextAffinity.upstream))
+            || ((endOffset == targetOffset) && affinityLocal == TextAffinity.upstream)
         )
         {
             return this;
@@ -305,7 +305,7 @@ public class TextSpan : InlineSpan, HitTestTarget
             {
                 result = candidate;
             }
-            if (Equals(result, RenderComparison.layout))
+            if (result == RenderComparison.layout)
             {
                 return result;
             }
@@ -324,7 +324,7 @@ public class TextSpan : InlineSpan, HitTestTarget
                 {
                     result = candidateLocal;
                 }
-                if (Equals(result, RenderComparison.layout))
+                if (result == RenderComparison.layout)
                 {
                     return result;
                 }

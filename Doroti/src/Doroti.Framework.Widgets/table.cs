@@ -98,7 +98,7 @@ public class Table : RenderObjectWidget
             ? this.children.map((row) => row.decoration).ToList()
             : null;
         System.Diagnostics.Debug.Assert(
-            (!Equals(defaultVerticalAlignment, TableCellVerticalAlignment.baseline))
+            (defaultVerticalAlignment != TableCellVerticalAlignment.baseline)
                 || (textBaseline is not null)
         );
         System.Diagnostics.Debug.Assert(
@@ -484,7 +484,7 @@ internal class _TableCell__table : ParentDataWidget<TableCellParentData>
     public override void applyParentData(RenderObject renderObject)
     {
         var parentDataLocal = ((TableCellParentData?)renderObject.parentData!)!;
-        if (!Equals(parentDataLocal.verticalAlignment, verticalAlignment))
+        if (parentDataLocal.verticalAlignment != verticalAlignment)
         {
             parentDataLocal.verticalAlignment = verticalAlignment;
             renderObject.parent?.markNeedsLayout();

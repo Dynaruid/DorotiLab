@@ -184,7 +184,7 @@ public abstract class BoxBorder : ShapeBorder
         BorderRadius borderRadius
     )
     {
-        DartRuntimePrimitives.Assert(() => !Equals(side.style, BorderStyle.none));
+        DartRuntimePrimitives.Assert(() => side.style != BorderStyle.none);
         var paint = (
             (Func<Paint>)(
                 () =>
@@ -280,14 +280,14 @@ public abstract class BoxBorder : ShapeBorder
 
     internal static void _paintUniformBorderWithCircle(Canvas canvas, Rect rect, BorderSide side)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(side.style, BorderStyle.none));
+        DartRuntimePrimitives.Assert(() => side.style != BorderStyle.none);
         double radius = (rect.shortestSide + side.strokeOffset) / 2L;
         canvas.drawCircle(rect.center, radius, side.toPaint());
     }
 
     internal static void _paintUniformBorderWithRectangle(Canvas canvas, Rect rect, BorderSide side)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(side.style, BorderStyle.none));
+        DartRuntimePrimitives.Assert(() => side.style != BorderStyle.none);
         canvas.drawRect(rect.inflate(side.strokeOffset / 2L), side.toPaint());
     }
 }
@@ -419,9 +419,7 @@ public class Border : BoxBorder
         get
         {
             BorderStyle topStyle = top.style;
-            return Equals(left.style, topStyle)
-                && Equals(bottom.style, topStyle)
-                && Equals(right.style, topStyle);
+            return left.style == topStyle && bottom.style == topStyle && right.style == topStyle;
         }
     }
     internal virtual bool _strokeAlignIsUniform
@@ -442,10 +440,10 @@ public class Border : BoxBorder
     }
 
     internal virtual bool _hasHairlineBorder =>
-        (Equals(top.style, BorderStyle.solid) && (top.width == 0.0))
-        || (Equals(right.style, BorderStyle.solid) && (right.width == 0.0))
-        || (Equals(bottom.style, BorderStyle.solid) && (bottom.width == 0.0))
-        || (Equals(left.style, BorderStyle.solid) && (left.width == 0.0));
+        (top.style == BorderStyle.solid && (top.width == 0.0))
+        || (right.style == BorderStyle.solid && (right.width == 0.0))
+        || (bottom.style == BorderStyle.solid && (bottom.width == 0.0))
+        || (left.style == BorderStyle.solid && (left.width == 0.0));
 
     public override Border? add(ShapeBorder other, bool reversed = false)
     {
@@ -564,7 +562,7 @@ public class Border : BoxBorder
                 }
             }
         }
-        if (_styleIsUniform && Equals(top.style, BorderStyle.none))
+        if (_styleIsUniform && top.style == BorderStyle.none)
         {
             return;
         }
@@ -574,7 +572,7 @@ public class Border : BoxBorder
             (checked(visibleColors.Count) == 1L)
             && !hasHairlineBorder
             && (
-                Equals(shape, BoxShape.circle)
+                shape == BoxShape.circle
                 || ((borderRadius is not null) && (!Equals(borderRadius, BorderRadius.zero)))
             )
         )
@@ -585,10 +583,10 @@ public class Border : BoxBorder
                 shape: shape,
                 borderRadius: borderRadius,
                 textDirection: textDirection,
-                top: Equals(top.style, BorderStyle.none) ? BorderSide.none : top,
-                right: Equals(right.style, BorderStyle.none) ? BorderSide.none : right,
-                bottom: Equals(bottom.style, BorderStyle.none) ? BorderSide.none : bottom,
-                left: Equals(left.style, BorderStyle.none) ? BorderSide.none : left,
+                top: top.style == BorderStyle.none ? BorderSide.none : top,
+                right: right.style == BorderStyle.none ? BorderSide.none : right,
+                bottom: bottom.style == BorderStyle.none ? BorderSide.none : bottom,
+                left: left.style == BorderStyle.none ? BorderSide.none : left,
                 color: visibleColors.First()
             );
             return;
@@ -617,7 +615,7 @@ public class Border : BoxBorder
         });
         DartRuntimePrimitives.Assert(() =>
         {
-            if (!Equals(shape, BoxShape.rectangle))
+            if (shape != BoxShape.rectangle)
             {
                 throw new FlutterError(
                     new List<DiagnosticsNode>
@@ -780,9 +778,7 @@ public class BorderDirectional : BoxBorder
         get
         {
             BorderStyle topStyle = top.style;
-            return Equals(start.style, topStyle)
-                && Equals(bottom.style, topStyle)
-                && Equals(end.style, topStyle);
+            return start.style == topStyle && bottom.style == topStyle && end.style == topStyle;
         }
     }
     internal virtual bool _strokeAlignIsUniform
@@ -803,10 +799,10 @@ public class BorderDirectional : BoxBorder
     }
 
     internal virtual bool _hasHairlineBorder =>
-        (Equals(top.style, BorderStyle.solid) && (top.width == 0.0))
-        || (Equals(end.style, BorderStyle.solid) && (end.width == 0.0))
-        || (Equals(bottom.style, BorderStyle.solid) && (bottom.width == 0.0))
-        || (Equals(start.style, BorderStyle.solid) && (start.width == 0.0));
+        (top.style == BorderStyle.solid && (top.width == 0.0))
+        || (end.style == BorderStyle.solid && (end.width == 0.0))
+        || (bottom.style == BorderStyle.solid && (bottom.width == 0.0))
+        || (start.style == BorderStyle.solid && (start.width == 0.0));
 
     public override BoxBorder? add(ShapeBorder other, bool reversed = false)
     {
@@ -967,7 +963,7 @@ public class BorderDirectional : BoxBorder
                 }
             }
         }
-        if (_styleIsUniform && Equals(top.style, BorderStyle.none))
+        if (_styleIsUniform && top.style == BorderStyle.none)
         {
             return;
         }
@@ -989,7 +985,7 @@ public class BorderDirectional : BoxBorder
             (checked(visibleColors.Count) == 1L)
             && !hasHairlineBorder
             && (
-                Equals(shape, BoxShape.circle)
+                shape == BoxShape.circle
                 || ((borderRadius is not null) && (!Equals(borderRadius, BorderRadius.zero)))
             )
         )
@@ -1003,10 +999,10 @@ public class BorderDirectional : BoxBorder
                     textDirection
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ),
-                top: Equals(top.style, BorderStyle.none) ? BorderSide.none : top,
-                right: Equals(rightLocal.style, BorderStyle.none) ? BorderSide.none : rightLocal,
-                bottom: Equals(bottom.style, BorderStyle.none) ? BorderSide.none : bottom,
-                left: Equals(leftLocal.style, BorderStyle.none) ? BorderSide.none : leftLocal,
+                top: top.style == BorderStyle.none ? BorderSide.none : top,
+                right: rightLocal.style == BorderStyle.none ? BorderSide.none : rightLocal,
+                bottom: bottom.style == BorderStyle.none ? BorderSide.none : bottom,
+                left: leftLocal.style == BorderStyle.none ? BorderSide.none : leftLocal,
                 color: visibleColors.First()
             );
             return;
@@ -1018,7 +1014,7 @@ public class BorderDirectional : BoxBorder
             );
         }
         DartRuntimePrimitives.Assert(() => borderRadius is null);
-        DartRuntimePrimitives.Assert(() => Equals(shape, BoxShape.rectangle));
+        DartRuntimePrimitives.Assert(() => shape == BoxShape.rectangle);
         DartRuntimePrimitives.Assert(() =>
             _strokeAlignIsUniform && (top.strokeAlign == BorderSide.strokeAlignInside)
         );

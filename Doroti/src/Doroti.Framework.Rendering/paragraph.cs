@@ -194,7 +194,7 @@ public class RenderParagraph
                 ? TextScaler.CreateLinear(textScaleFactor)
                 : textScaler,
             maxLines: maxLines,
-            ellipsis: Equals(overflow, TextOverflow.ellipsis) ? ParagraphLibrary._kEllipsis : null,
+            ellipsis: overflow == TextOverflow.ellipsis ? ParagraphLibrary._kEllipsis : null,
             locale: locale,
             strutStyle: strutStyle,
             textWidthBasis: textWidthBasis,
@@ -433,7 +433,7 @@ public class RenderParagraph
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textAlign, (__value)))
+            if (_textPainter.textAlign == __value)
             {
                 return;
             }
@@ -451,7 +451,7 @@ public class RenderParagraph
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textDirection, (__value)))
+            if (_textPainter.textDirection == __value)
             {
                 return;
             }
@@ -479,14 +479,13 @@ public class RenderParagraph
         set
         {
             var __value = value;
-            if (Equals(_overflow, (__value)))
+            if (_overflow == __value)
             {
                 return;
             }
             _overflow = (__value);
-            _textPainter.ellipsis = Equals((__value), TextOverflow.ellipsis)
-                ? ParagraphLibrary._kEllipsis
-                : null;
+            _textPainter.ellipsis =
+                __value == TextOverflow.ellipsis ? ParagraphLibrary._kEllipsis : null;
             markNeedsLayout();
         }
     }
@@ -563,7 +562,7 @@ public class RenderParagraph
         set
         {
             var __value = value;
-            if (Equals(_textPainter.locale, __value))
+            if (_textPainter.locale == __value)
             {
                 return;
             }
@@ -593,7 +592,7 @@ public class RenderParagraph
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textWidthBasis, (__value)))
+            if (_textPainter.textWidthBasis == __value)
             {
                 return;
             }
@@ -759,9 +758,7 @@ public class RenderParagraph
 
     internal virtual double _adjustMaxWidth(double maxWidth)
     {
-        return (softWrap || Equals(overflow, TextOverflow.ellipsis))
-            ? maxWidth
-            : double.PositiveInfinity;
+        return (softWrap || overflow == TextOverflow.ellipsis) ? maxWidth : double.PositiveInfinity;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -2042,7 +2039,7 @@ internal class _SelectableFragment__paragraph
             (selectionStart == selectionEnd)
                 ? startOffsetInParagraphCoordinates
                 : paragraph._getOffsetForPosition(_textSelectionEnd!);
-        var flipHandles = isReversed != Equals(TextDirection.rtl, paragraph.textDirection);
+        var flipHandles = isReversed != (TextDirection.rtl == paragraph.textDirection);
         var selection = new TextSelection(baseOffset: selectionStart, extentOffset: selectionEnd);
         var selectionRectsLocal = new List<Rect>();
         foreach (TextBox textBox in paragraph.getBoxesForSelection(selection))
@@ -2095,7 +2092,7 @@ internal class _SelectableFragment__paragraph
                     {
                         result = _updateSelectionEdge(
                             edgeUpdate.globalPosition,
-                            isEnd: Equals(edgeUpdate.type, SelectionEventType.endEdgeUpdate)
+                            isEnd: edgeUpdate.type == SelectionEventType.endEdgeUpdate
                         );
                         break;
                     }
@@ -2103,7 +2100,7 @@ internal class _SelectableFragment__paragraph
                     {
                         result = _updateSelectionEdgeByTextBoundary(
                             edgeUpdate.globalPosition,
-                            isEnd: Equals(edgeUpdate.type, SelectionEventType.endEdgeUpdate),
+                            isEnd: edgeUpdate.type == SelectionEventType.endEdgeUpdate,
                             getTextBoundary: _getWordBoundaryAtPosition
                         );
                         break;
@@ -2112,7 +2109,7 @@ internal class _SelectableFragment__paragraph
                     {
                         result = _updateSelectionEdgeByMultiSelectableTextBoundary(
                             edgeUpdate.globalPosition,
-                            isEnd: Equals(edgeUpdate.type, SelectionEventType.endEdgeUpdate),
+                            isEnd: edgeUpdate.type == SelectionEventType.endEdgeUpdate,
                             getTextBoundary: _getParagraphBoundaryAtPosition,
                             getClampedTextBoundary: _getClampedParagraphBoundaryAtPosition
                         );
@@ -2493,7 +2490,7 @@ internal class _SelectableFragment__paragraph
         {
             SelectionResult result = SelectionUtils.getResultBasedOnRect(_rect, localPosition);
             _setSelectionPosition(
-                Equals(result, SelectionResult.next)
+                result == SelectionResult.next
                     ? new TextPosition(offset: range.end)
                     : new TextPosition(offset: range.start, affinity: TextAffinity.upstream),
                 isEnd: isEnd
@@ -2608,7 +2605,7 @@ internal class _SelectableFragment__paragraph
         {
             SelectionResult result = SelectionUtils.getResultBasedOnRect(_rect, localPosition);
             _setSelectionPosition(
-                Equals(result, SelectionResult.next)
+                result == SelectionResult.next
                     ? new TextPosition(offset: range.end)
                     : new TextPosition(offset: range.start, affinity: TextAffinity.upstream),
                 isEnd: isEnd
@@ -3856,7 +3853,7 @@ internal class _SelectableFragment__paragraph
         {
             SelectionResult result = SelectionUtils.getResultBasedOnRect(_rect, localPosition);
             _setSelectionPosition(
-                Equals(result, SelectionResult.next)
+                result == SelectionResult.next
                     ? new TextPosition(offset: range.end)
                     : new TextPosition(offset: range.start, affinity: TextAffinity.upstream),
                 isEnd: isEnd
@@ -4130,9 +4127,7 @@ internal class _SelectableFragment__paragraph
     {
         if (
             (position.offset > range.end)
-            || (
-                (position.offset == range.end) && Equals(position.affinity, TextAffinity.downstream)
-            )
+            || ((position.offset == range.end) && position.affinity == TextAffinity.downstream)
         )
         {
             return new TextPosition(offset: range.end, affinity: TextAffinity.upstream);
@@ -4340,7 +4335,7 @@ internal class _SelectableFragment__paragraph
             paragraphBoundary.getLeadingTextBoundaryAt(
                 (
                     (position.offset == text.Length)
-                    || Equals(position.affinity, TextAffinity.upstream)
+                    || position.affinity == TextAffinity.upstream
                 )
                     ? (position.offset - 1L)
                     : position.offset
@@ -4363,7 +4358,7 @@ internal class _SelectableFragment__paragraph
             paragraphBoundary.getLeadingTextBoundaryAt(
                 (
                     (position.offset == fullText.Length)
-                    || Equals(position.affinity, TextAffinity.upstream)
+                    || position.affinity == TextAffinity.upstream
                 )
                     ? (position.offset - 1L)
                     : position.offset
@@ -4425,7 +4420,7 @@ internal class _SelectableFragment__paragraph
                 MapEntry<TextPosition, SelectionResult> moveResult = _handleVerticalMovement(
                     targetedEdge,
                     horizontalBaselineInParagraphCoordinates: baselineInParagraphCoordinates,
-                    below: Equals(movement, SelectionExtendDirection.nextLine)
+                    below: movement == SelectionExtendDirection.nextLine
                 );
                 newPosition = moveResult.key;
                 result = moveResult.value;
@@ -4435,7 +4430,7 @@ internal class _SelectableFragment__paragraph
             case SelectionExtendDirection.backward:
             {
                 _textSelectionEnd ??= (
-                    Equals(movement, SelectionExtendDirection.forward)
+                    movement == SelectionExtendDirection.forward
                         ? new TextPosition(offset: range.start)
                         : new TextPosition(offset: range.end, affinity: TextAffinity.upstream)
                 );
@@ -4686,8 +4681,8 @@ internal class _SelectableFragment__paragraph
                 result = SelectionResult.end;
             }
         }
-        DartRuntimePrimitives.Assert(() => (!Equals(result, SelectionResult.next)) || below);
-        DartRuntimePrimitives.Assert(() => (!Equals(result, SelectionResult.previous)) || !below);
+        DartRuntimePrimitives.Assert(() => (result != SelectionResult.next) || below);
+        DartRuntimePrimitives.Assert(() => (result != SelectionResult.previous) || !below);
         return new MapEntry<TextPosition, SelectionResult>(newPosition, result);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -4729,13 +4724,13 @@ internal class _SelectableFragment__paragraph
             }
             else
             {
-                if (Equals(position.affinity, otherPosition.affinity))
+                if (position.affinity == otherPosition.affinity)
                 {
                     return 0L;
                 }
                 else
                 {
-                    return Equals(position.affinity, TextAffinity.upstream) ? 1L : -1L;
+                    return position.affinity == TextAffinity.upstream ? 1L : -1L;
                 }
             }
         }

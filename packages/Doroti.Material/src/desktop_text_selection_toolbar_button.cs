@@ -53,7 +53,7 @@ public class DesktopTextSelectionToolbarButton : StatelessWidget
             text,
             overflow: TextOverflow.ellipsis,
             style: Desktop_text_selection_toolbar_buttonLibrary._kToolbarButtonFontStyle.copyWith(
-                color: Equals(Theme.of(context).colorScheme.brightness, Brightness.dark)
+                color: Theme.of(context).colorScheme.brightness == Brightness.dark
                     ? Colors.white
                     : Colors.black87
             )
@@ -64,7 +64,7 @@ public class DesktopTextSelectionToolbarButton : StatelessWidget
     public override Widget build(BuildContext context)
     {
         ThemeData theme = Theme.of(context);
-        var isDark = Equals(theme.colorScheme.brightness, Brightness.dark);
+        var isDark = theme.colorScheme.brightness == Brightness.dark;
         Color foregroundColorLocal = isDark ? Colors.white : Colors.black87;
         return new SizedBox(
             width: double.PositiveInfinity,

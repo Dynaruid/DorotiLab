@@ -241,7 +241,7 @@ internal class _ExpansibleState__expansible
         {
             _heightFactor.reverseCurve = _reverseCurve;
         }
-        if (!Equals(_duration, oldDuration))
+        if (_duration != oldDuration)
         {
             _animationController.duration = _duration;
         }

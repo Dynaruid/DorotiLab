@@ -325,8 +325,8 @@ internal class _Tile__bottom_navigation_bar : StatelessWidget
     public override Widget build(BuildContext context)
     {
         if (
-            Equals(MediaQuery.orientationOf(context), Orientation.landscape)
-            && Equals(layout, BottomNavigationBarLandscapeLayout.linear)
+            MediaQuery.orientationOf(context) == Orientation.landscape
+            && layout == BottomNavigationBarLandscapeLayout.linear
         )
         {
             return new Align(
@@ -1127,8 +1127,8 @@ internal class _Bar__bottom_navigation_bar : StatelessWidget
     {
         Widget alignedChild = child;
         if (
-            Equals(MediaQuery.orientationOf(context), Orientation.landscape)
-            && Equals(layout, BottomNavigationBarLandscapeLayout.centered)
+            MediaQuery.orientationOf(context) == Orientation.landscape
+            && layout == BottomNavigationBarLandscapeLayout.centered
         )
         {
             alignedChild = DartRuntimePrimitives.ConvertValue<Widget>(
@@ -1227,7 +1227,7 @@ internal class _RadialPainter__bottom_navigation_bar : CustomPainter
     public override bool shouldRepaint(CustomPainter oldDelegate)
     {
         var __oldPainter = (_RadialPainter__bottom_navigation_bar)oldDelegate;
-        if (!Equals(textDirection, __oldPainter.textDirection))
+        if (textDirection != __oldPainter.textDirection)
         {
             return true;
         }

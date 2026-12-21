@@ -260,7 +260,7 @@ public class FormState : State<Form>
     {
         var hasError = false;
         var errorMessage = "";
-        var validateOnFocusChange = Equals(widget.autovalidateMode, AutovalidateMode.onUnfocus);
+        var validateOnFocusChange = widget.autovalidateMode == AutovalidateMode.onUnfocus;
         foreach (IFormFieldState @field in _fields)
         {
             bool hasFocusLocal = @field.focusNode.hasFocus;
@@ -285,7 +285,7 @@ public class FormState : State<Form>
         if ((errorMessage.Length != 0) && MediaQuery.supportsAnnounceOf(context))
         {
             TextDirection directionality = Directionality.of(context);
-            if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+            if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS)
             {
                 DartAsyncRuntime.unawaited(
                     new Future(async () =>
@@ -683,9 +683,10 @@ public class FormFieldState<T>
         );
         if (
             (
-                Equals(Form.maybeOf(context)?.widget.autovalidateMode, AutovalidateMode.onUnfocus)
-                && (!Equals(widget.autovalidateMode, AutovalidateMode.always))
-            ) || Equals(widget.autovalidateMode, AutovalidateMode.onUnfocus)
+                Form.maybeOf(context)?.widget.autovalidateMode == AutovalidateMode.onUnfocus
+                && (widget.autovalidateMode != AutovalidateMode.always)
+            )
+            || widget.autovalidateMode == AutovalidateMode.onUnfocus
         )
         {
             return new Focus(

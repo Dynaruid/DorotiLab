@@ -167,15 +167,10 @@ public class NavigationRail : StatefulWidget
         System.Diagnostics.Debug.Assert(
             !extended
                 || (labelType is null)
-                || Equals(
-                    (
-                        labelType
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    ),
-                    NavigationRailLabelType.none
-                )
+                || (
+                    labelType
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
+                ) == NavigationRailLabelType.none
         );
     }
 
@@ -360,7 +355,7 @@ internal class _NavigationRailState__navigation_rail
             (widget.indicatorShape ?? navigationRailTheme.indicatorShape)
             ?? defaults.indicatorShape;
         IconThemeData effectiveUnselectedIconTheme = unselectedIconThemeLocal;
-        var isRTLDirection = Equals(Directionality.of(context), TextDirection.rtl);
+        var isRTLDirection = Directionality.of(context) == TextDirection.rtl;
         Widget mainGroup = new Column(
             mainAxisSize: (widget.mainAxisAlignment is not null)
                 ? MainAxisSize.max
@@ -1205,7 +1200,7 @@ internal class _IndicatorInkWell__navigation_rail : InkResponse
         {
             double boxWidth = referenceBox.size.width;
             double indicatorHorizontalCenter = applyXOffset ? indicatorOffset.dx : (boxWidth / 2L);
-            if (Equals(textDirection, TextDirection.rtl))
+            if (textDirection == TextDirection.rtl)
             {
                 indicatorHorizontalCenter = boxWidth - indicatorHorizontalCenter;
             }

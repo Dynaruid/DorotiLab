@@ -523,7 +523,7 @@ internal class _NavigationDestinationInfo__navigation_bar : InheritedWidget
         return (index != __oldWidget.index)
             || (totalNumberOfDestinations != __oldWidget.totalNumberOfDestinations)
             || (!Equals(selectedAnimation, __oldWidget.selectedAnimation))
-            || (!Equals(labelBehavior, __oldWidget.labelBehavior))
+            || (labelBehavior != __oldWidget.labelBehavior)
             || (!Equals(onTap, __oldWidget.onTap));
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -907,7 +907,7 @@ public class _SelectableAnimatedBuilderState__navigation_bar
     public override void didUpdateWidget(_SelectableAnimatedBuilder__navigation_bar oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(oldWidget.duration, widget.duration))
+        if (oldWidget.duration != widget.duration)
         {
             _controller.duration = widget.duration;
         }
@@ -1104,7 +1104,7 @@ internal class _CurvedAnimationBuilderState__navigation_bar
 
     internal virtual void _updateStatus(AnimationStatus status)
     {
-        if (!Equals(_animationDirection, status))
+        if (_animationDirection != status)
         {
             setState(() =>
             {
@@ -1139,10 +1139,8 @@ internal class _CurvedAnimationBuilderState__navigation_bar
 
     public override Widget build(BuildContext context)
     {
-        var shouldUseForwardCurve = !Equals(
-            _preservedDirection ?? _animationDirection,
-            AnimationStatus.reverse
-        );
+        var shouldUseForwardCurve =
+            (_preservedDirection ?? _animationDirection) != AnimationStatus.reverse;
         Animation<double> curvedAnimation = new CurveTween(
             curve: shouldUseForwardCurve ? widget.curve : widget.reverseCurve
         ).animate(widget.animation);

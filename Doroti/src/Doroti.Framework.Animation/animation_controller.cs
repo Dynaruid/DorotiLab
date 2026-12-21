@@ -362,13 +362,13 @@ public class AnimationController
             DartRuntimePrimitives.Assert(() =>
                 !(
                     (this.duration is null)
-                    && Equals(_direction, _AnimationDirection__animation_controller.forward)
+                    && _direction == _AnimationDirection__animation_controller.forward
                 )
             );
             DartRuntimePrimitives.Assert(() =>
                 !(
                     (this.duration is null)
-                    && Equals(_direction, _AnimationDirection__animation_controller.reverse)
+                    && _direction == _AnimationDirection__animation_controller.reverse
                     && (reverseDuration is null)
                 )
             );
@@ -378,7 +378,7 @@ public class AnimationController
                 : 1.0;
             Duration directionDuration =
                 (
-                    Equals(_direction, _AnimationDirection__animation_controller.reverse)
+                    _direction == _AnimationDirection__animation_controller.reverse
                     && (reverseDuration is not null)
                 )
                     ? (
@@ -404,13 +404,10 @@ public class AnimationController
         }
         stop();
         if (
-            Equals(
-                (
-                    simulationDuration
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                Duration.zero
-            )
+            (
+                simulationDuration
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == Duration.zero
         )
         {
             if (value != target)
@@ -418,9 +415,10 @@ public class AnimationController
                 _value = DorotiUiLibrary.clampDouble(target, lowerBound, upperBound);
                 notifyListeners();
             }
-            _status = Equals(_direction, _AnimationDirection__animation_controller.forward)
-                ? AnimationStatus.completed
-                : AnimationStatus.dismissed;
+            _status =
+                _direction == _AnimationDirection__animation_controller.forward
+                    ? AnimationStatus.completed
+                    : AnimationStatus.dismissed;
             _checkStatusChanged();
             return TickerFuture.CreateComplete();
         }
@@ -513,9 +511,10 @@ public class AnimationController
     internal virtual void _directionSetter(_AnimationDirection__animation_controller direction)
     {
         _direction = direction;
-        _status = Equals(_direction, _AnimationDirection__animation_controller.forward)
-            ? AnimationStatus.forward
-            : AnimationStatus.reverse;
+        _status =
+            _direction == _AnimationDirection__animation_controller.forward
+                ? AnimationStatus.forward
+                : AnimationStatus.reverse;
         _checkStatusChanged();
     }
 
@@ -551,9 +550,7 @@ public class AnimationController
                 }
             )
         )();
-        DartRuntimePrimitives.Assert(() =>
-            !Equals(simulation.type, Physics.SpringType.underDamped)
-        );
+        DartRuntimePrimitives.Assert(() => simulation.type != Physics.SpringType.underDamped);
         stop();
         return _startSimulation(simulation);
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -584,9 +581,10 @@ public class AnimationController
         _lastElapsedDuration = Duration.zero;
         _value = DorotiUiLibrary.clampDouble(simulation.x(0.0), lowerBound, upperBound);
         TickerFuture result = _ticker!.start();
-        _status = Equals(_direction, _AnimationDirection__animation_controller.forward)
-            ? AnimationStatus.forward
-            : AnimationStatus.reverse;
+        _status =
+            _direction == _AnimationDirection__animation_controller.forward
+                ? AnimationStatus.forward
+                : AnimationStatus.reverse;
         _checkStatusChanged();
         return result;
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -635,7 +633,7 @@ public class AnimationController
     internal virtual void _checkStatusChanged()
     {
         AnimationStatus newStatus = status;
-        if (!Equals(_lastReportedStatus, newStatus))
+        if (_lastReportedStatus != newStatus)
         {
             _lastReportedStatus = newStatus;
             notifyStatusListeners(newStatus);
@@ -655,9 +653,10 @@ public class AnimationController
         );
         if (_simulation!.isDone(elapsedInSeconds))
         {
-            _status = Equals(_direction, _AnimationDirection__animation_controller.forward)
-                ? AnimationStatus.completed
-                : AnimationStatus.dismissed;
+            _status =
+                _direction == _AnimationDirection__animation_controller.forward
+                    ? AnimationStatus.completed
+                    : AnimationStatus.dismissed;
             stop(canceled: false);
         }
         notifyListeners();

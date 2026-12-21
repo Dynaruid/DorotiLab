@@ -40,9 +40,7 @@ public abstract class PointerEventConverter
         Func<long, double?> devicePixelRatioForView
     )
     {
-        return data.where(
-                (datum) => !Equals(datum.signalKind, DorotiUiLibrary.PointerSignalKind.unknown)
-            )
+        return data.where((datum) => datum.signalKind != DorotiUiLibrary.PointerSignalKind.unknown)
             .map<PointerData, PointerEvent?>(
                 (datum) =>
                 {

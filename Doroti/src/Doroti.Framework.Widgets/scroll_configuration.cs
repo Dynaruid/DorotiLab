@@ -367,13 +367,13 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
             || (__oldDelegate.scrollbars != scrollbars)
             || (__oldDelegate.overscroll != overscroll)
             || !CollectionsLibrary.setEquals(__oldDelegate.dragDevices, dragDevices)
-            || (!Equals(__oldDelegate.multitouchDragStrategy, multitouchDragStrategy))
+            || (__oldDelegate.multitouchDragStrategy != multitouchDragStrategy)
             || !CollectionsLibrary.setEquals(
                 __oldDelegate.pointerAxisModifiers,
                 pointerAxisModifiers
             )
             || (!Equals(__oldDelegate.physics, physics))
-            || (!Equals(__oldDelegate.platform, platform))
+            || (__oldDelegate.platform != platform)
             || @delegate.shouldNotify(__oldDelegate.@delegate);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

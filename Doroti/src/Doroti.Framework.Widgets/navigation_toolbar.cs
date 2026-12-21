@@ -184,7 +184,7 @@ internal class _ToolbarLayout__navigation_toolbar : MultiChildLayoutDelegate
         var __oldDelegate = (_ToolbarLayout__navigation_toolbar)oldDelegate;
         return (__oldDelegate.centerMiddle != centerMiddle)
             || (__oldDelegate.middleSpacing != middleSpacing)
-            || (!Equals(__oldDelegate.textDirection, textDirection));
+            || (__oldDelegate.textDirection != textDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

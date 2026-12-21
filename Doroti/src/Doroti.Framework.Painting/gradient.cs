@@ -384,7 +384,7 @@ public class LinearGradient : Gradient
         return (__other is LinearGradient)
             && Equals(__other.begin, begin)
             && Equals(__other.end, end)
-            && Equals(__other.tileMode, tileMode)
+            && __other.tileMode == tileMode
             && Equals(__other.transform, transform)
             && CollectionsLibrary.listEquals(__other.colors, colors)
             && CollectionsLibrary.listEquals(__other.stops, stops);
@@ -589,7 +589,7 @@ public class RadialGradient : Gradient
         return (__other is RadialGradient)
             && Equals(__other.center, center)
             && (__other.radius == radius)
-            && Equals(__other.tileMode, tileMode)
+            && __other.tileMode == tileMode
             && Equals(__other.transform, transform)
             && CollectionsLibrary.listEquals(__other.colors, colors)
             && CollectionsLibrary.listEquals(__other.stops, stops)
@@ -796,7 +796,7 @@ public class SweepGradient : Gradient
             && Equals(__other.center, center)
             && (__other.startAngle == startAngle)
             && (__other.endAngle == endAngle)
-            && Equals(__other.tileMode, tileMode)
+            && __other.tileMode == tileMode
             && Equals(__other.transform, transform)
             && CollectionsLibrary.listEquals(__other.colors, colors)
             && CollectionsLibrary.listEquals(__other.stops, stops);

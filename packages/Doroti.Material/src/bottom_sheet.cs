@@ -132,7 +132,7 @@ internal class _BottomSheetState__bottom_sheet : State<BottomSheet>
     }
     internal virtual bool _dismissUnderway =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(widget.animationController!.status, AnimationStatus.reverse)
+            widget.animationController!.status == AnimationStatus.reverse
         );
 
     internal virtual void _handleDragStart(Gestures.DragStartDetails details)

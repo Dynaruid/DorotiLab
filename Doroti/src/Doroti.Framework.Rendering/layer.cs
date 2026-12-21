@@ -592,7 +592,7 @@ public class PerformanceOverlayLayer : Layer
         set
         {
             var __value = value;
-            if (!Equals(__value, _overlayRect))
+            if (__value != _overlayRect)
             {
                 _overlayRect = __value;
                 markNeedsAddToScene();
@@ -1010,7 +1010,7 @@ public class OffsetLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (!Equals(__value, _offset))
+            if (__value != _offset)
             {
                 markNeedsAddToScene();
             }
@@ -1115,7 +1115,7 @@ public class ClipRectLayer : ContainerLayer
     {
         _clipRect = clipRect;
         _clipBehavior = clipBehavior;
-        System.Diagnostics.Debug.Assert(!Equals(clipBehavior, Clip.none));
+        System.Diagnostics.Debug.Assert(clipBehavior != Clip.none);
     }
 
     public virtual Rect? clipRect
@@ -1124,7 +1124,7 @@ public class ClipRectLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipRect))
+            if (__value != _clipRect)
             {
                 _clipRect = __value;
                 markNeedsAddToScene();
@@ -1140,8 +1140,8 @@ public class ClipRectLayer : ContainerLayer
         set
         {
             var __value = value;
-            DartRuntimePrimitives.Assert(() => !Equals((__value), Clip.none));
-            if (!Equals((__value), _clipBehavior))
+            DartRuntimePrimitives.Assert(() => __value != Clip.none);
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsAddToScene();
@@ -1216,7 +1216,7 @@ public class ClipRRectLayer : ContainerLayer
     {
         _clipRRect = clipRRect;
         _clipBehavior = clipBehavior;
-        System.Diagnostics.Debug.Assert(!Equals(clipBehavior, Clip.none));
+        System.Diagnostics.Debug.Assert(clipBehavior != Clip.none);
     }
 
     public virtual RRect? clipRRect
@@ -1241,8 +1241,8 @@ public class ClipRRectLayer : ContainerLayer
         set
         {
             var __value = value;
-            DartRuntimePrimitives.Assert(() => !Equals((__value), Clip.none));
-            if (!Equals((__value), _clipBehavior))
+            DartRuntimePrimitives.Assert(() => __value != Clip.none);
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsAddToScene();
@@ -1312,7 +1312,7 @@ public class ClipRSuperellipseLayer : ContainerLayer
     {
         _clipRSuperellipse = clipRSuperellipse;
         _clipBehavior = clipBehavior;
-        System.Diagnostics.Debug.Assert(!Equals(clipBehavior, Clip.none));
+        System.Diagnostics.Debug.Assert(clipBehavior != Clip.none);
     }
 
     public virtual RSuperellipse? clipRSuperellipse
@@ -1337,8 +1337,8 @@ public class ClipRSuperellipseLayer : ContainerLayer
         set
         {
             var __value = value;
-            DartRuntimePrimitives.Assert(() => !Equals((__value), Clip.none));
-            if (!Equals((__value), _clipBehavior))
+            DartRuntimePrimitives.Assert(() => __value != Clip.none);
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsAddToScene();
@@ -1407,7 +1407,7 @@ public class ClipPathLayer : ContainerLayer
     {
         _clipPath = clipPath;
         _clipBehavior = clipBehavior;
-        System.Diagnostics.Debug.Assert(!Equals(clipBehavior, Clip.none));
+        System.Diagnostics.Debug.Assert(clipBehavior != Clip.none);
     }
 
     public virtual Path? clipPath
@@ -1432,8 +1432,8 @@ public class ClipPathLayer : ContainerLayer
         set
         {
             var __value = value;
-            DartRuntimePrimitives.Assert(() => !Equals((__value), Clip.none));
-            if (!Equals((__value), _clipBehavior))
+            DartRuntimePrimitives.Assert(() => __value != Clip.none);
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsAddToScene();
@@ -1565,7 +1565,7 @@ public class ImageFilterLayer : OffsetLayer
         get => _bounds;
         set
         {
-            if (!Equals(value, _bounds))
+            if (value != _bounds)
             {
                 _bounds = value;
                 _filterInputDirty = true;
@@ -1665,7 +1665,7 @@ public class TransformLayer : OffsetLayer
     {
         DartRuntimePrimitives.Assert(() => transform is not null);
         _lastEffectiveTransform = transform;
-        if (!Equals(offset, Offset.zero))
+        if (offset != Offset.zero)
         {
             _lastEffectiveTransform = (
                 (Func<Matrix4>)(
@@ -1861,7 +1861,7 @@ public class ShaderMaskLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (!Equals(__value, _maskRect))
+            if (__value != _maskRect)
             {
                 _maskRect = __value;
                 markNeedsAddToScene();
@@ -1874,7 +1874,7 @@ public class ShaderMaskLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (!Equals(__value, _blendMode))
+            if (__value != _blendMode)
             {
                 _blendMode = __value;
                 markNeedsAddToScene();
@@ -1954,7 +1954,7 @@ public class BackdropFilterLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (!Equals((__value), _blendMode))
+            if (__value != _blendMode)
             {
                 _blendMode = (__value);
                 markNeedsAddToScene();
@@ -2102,7 +2102,7 @@ public class LeaderLayer : ContainerLayer
         set
         {
             var __value = value;
-            if (Equals(__value, _offset))
+            if (__value == _offset)
             {
                 return;
             }
@@ -2138,7 +2138,7 @@ public class LeaderLayer : ContainerLayer
 
     public override void addToScene(SceneBuilder builder)
     {
-        if (!Equals(offset, Offset.zero))
+        if (offset != Offset.zero)
         {
             engineLayer = builder.pushTransform(
                 Matrix4.translationValues(offset.dx, offset.dy, 0.0).storage,
@@ -2150,7 +2150,7 @@ public class LeaderLayer : ContainerLayer
             engineLayer = null;
         }
         addChildrenToScene(builder);
-        if (!Equals(offset, Offset.zero))
+        if (offset != Offset.zero)
         {
             builder.pop();
         }
@@ -2158,7 +2158,7 @@ public class LeaderLayer : ContainerLayer
 
     public override void applyTransform(Layer? child, Matrix4 transform)
     {
-        if (!Equals(offset, Offset.zero))
+        if (offset != Offset.zero)
         {
             transform.translateByDouble(offset.dx, offset.dy, 0, 1);
         }

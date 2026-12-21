@@ -415,8 +415,8 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         {
             _SliderAdjustmentType__slider.up => true,
             _SliderAdjustmentType__slider.down => false,
-            _SliderAdjustmentType__slider.left => Equals(directionality, TextDirection.rtl),
-            _SliderAdjustmentType__slider.right => Equals(directionality, TextDirection.ltr),
+            _SliderAdjustmentType__slider.left => (directionality == TextDirection.rtl),
+            _SliderAdjustmentType__slider.right => (directionality == TextDirection.ltr),
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."
@@ -802,20 +802,22 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         );
         return showValueIndicator switch
         {
-            var __constant40364 when Equals(__constant40364, ShowValueIndicator.never) =>
+            var __constant40364 when (__constant40364 == ShowValueIndicator.never) =>
                 DartRuntimePrimitives.ConvertValue<Widget>(SizedBox.CreateShrink()),
-            var __constant40423 when Equals(__constant40423, ShowValueIndicator.onlyForDiscrete) =>
-                (widget.divisions is not null) ? valueIndicator : SizedBox.CreateShrink(),
-            var __constant40544
-                when Equals(__constant40544, ShowValueIndicator.onlyForContinuous) => (
+            var __constant40423 when (__constant40423 == ShowValueIndicator.onlyForDiscrete) => (
+                widget.divisions is not null
+            )
+                ? valueIndicator
+                : SizedBox.CreateShrink(),
+            var __constant40544 when (__constant40544 == ShowValueIndicator.onlyForContinuous) => (
                 widget.divisions is null
             )
                 ? valueIndicator
                 : SizedBox.CreateShrink(),
             var __logical40667
-                when Equals(__logical40667, ShowValueIndicator.alwaysVisible)
-                    || Equals(__logical40667, ShowValueIndicator.always) => valueIndicator,
-            var __constant40744 when Equals(__constant40744, ShowValueIndicator.onDrag) =>
+                when __logical40667 == ShowValueIndicator.alwaysVisible
+                    || __logical40667 == ShowValueIndicator.always => valueIndicator,
+            var __constant40744 when (__constant40744 == ShowValueIndicator.onDrag) =>
                 valueIndicator,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
@@ -1269,7 +1271,7 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
         set
         {
             var __value = value;
-            if (Equals(_platform, (__value)))
+            if (_platform == __value)
             {
                 return;
             }
@@ -1407,7 +1409,7 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
         set
         {
             var __value = value;
-            if (Equals((__value), _textDirection))
+            if (__value == _textDirection)
             {
                 return;
             }
@@ -1464,7 +1466,7 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
         set
         {
             var __value = value;
-            if (Equals((__value), _allowedInteraction))
+            if (__value == _allowedInteraction)
             {
                 return;
             }
@@ -1510,20 +1512,19 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
 
     public virtual bool shouldAlwaysShowValueIndicator =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(_sliderTheme.showValueIndicator, ShowValueIndicator.alwaysVisible)
+            _sliderTheme.showValueIndicator == ShowValueIndicator.alwaysVisible
         );
     public virtual bool shouldShowValueIndicatorWhenDragged =>
         _sliderTheme.showValueIndicator! switch
         {
-            var __constant54689 when Equals(__constant54689, ShowValueIndicator.onlyForDiscrete) =>
+            var __constant54689 when (__constant54689 == ShowValueIndicator.onlyForDiscrete) =>
                 isDiscrete,
-            var __constant54743
-                when Equals(__constant54743, ShowValueIndicator.onlyForContinuous) => !isDiscrete,
-            var __constant54800 when Equals(__constant54800, ShowValueIndicator.always) => true,
-            var __constant54829 when Equals(__constant54829, ShowValueIndicator.onDrag) => true,
-            var __constant54868 when Equals(__constant54868, ShowValueIndicator.never) => false,
-            var __constant54896 when Equals(__constant54896, ShowValueIndicator.alwaysVisible) =>
-                false,
+            var __constant54743 when (__constant54743 == ShowValueIndicator.onlyForContinuous) =>
+                !isDiscrete,
+            var __constant54800 when (__constant54800 == ShowValueIndicator.always) => true,
+            var __constant54829 when (__constant54829 == ShowValueIndicator.onDrag) => true,
+            var __constant54868 when (__constant54868 == ShowValueIndicator.never) => false,
+            var __constant54896 when (__constant54896 == ShowValueIndicator.alwaysVisible) => false,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."

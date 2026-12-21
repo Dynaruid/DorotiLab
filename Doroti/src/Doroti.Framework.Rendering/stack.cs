@@ -365,7 +365,7 @@ public class RenderStack
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -379,7 +379,7 @@ public class RenderStack
         set
         {
             var __value = value;
-            if (!Equals(_fit, (__value)))
+            if (_fit != __value)
             {
                 _fit = (__value);
                 markNeedsLayout();
@@ -392,7 +392,7 @@ public class RenderStack
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -666,7 +666,7 @@ public class RenderStack
 
     public override void paint(PaintingContext context, Offset offset)
     {
-        if ((!Equals(clipBehavior, Clip.none)) && _hasVisualOverflow)
+        if ((clipBehavior != Clip.none) && _hasVisualOverflow)
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,
@@ -1081,7 +1081,7 @@ public class RenderStack
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                 }
@@ -1255,7 +1255,7 @@ public class RenderIndexedStack : RenderStack
             hitTest: (result, transformed) =>
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(transformed, position - childParentData.offset)
+                    transformed == (position - childParentData.offset)
                 );
                 return displayedChild.hitTest(result, position: transformed);
             }

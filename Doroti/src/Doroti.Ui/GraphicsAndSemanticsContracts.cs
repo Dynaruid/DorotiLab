@@ -172,112 +172,187 @@ public sealed class Paint
 
 public sealed class Path
 {
-    private readonly List<PathCommand> _commands = [];
-    private IReadOnlyList<PathCommand>? _paintingCommands;
-    internal bool IsPaintingSnapshot => _paintingCommands is not null;
+    // One verb per command, its numbers in one array: building a path allocates no
+    // object per command, and a painting snapshot shares the arrays (see SnapshotForPainting).
+    private PathVerb[] _verbs = [];
+    private double[] _values = [];
+    private int _verbCount;
+    private int _valueCount;
     private PathFillType _fillType;
-    private List<PathCommand> MutableCommands => _paintingCommands is null ? _commands
-        : throw new InvalidOperationException("A recorded path snapshot is immutable.");
+    private readonly bool _paintingSnapshot;
+    // Snapshots read the arrays only below their own counts. Appending writes past
+    // them, so it may share the arrays; reset must leave them to the snapshots.
+    private bool _storageShared;
+    private Path? _snapshot;
+    private IReadOnlyList<PathCommand>? _commands;
+
+    public Path() { }
+
+    private Path(Path source)
+    {
+        _verbs = source._verbs;
+        _values = source._values;
+        _verbCount = source._verbCount;
+        _valueCount = source._valueCount;
+        _fillType = source._fillType;
+        _paintingSnapshot = true;
+        source._storageShared = true;
+    }
+
+    internal bool IsPaintingSnapshot => _paintingSnapshot;
+    internal int CommandCount => _verbCount;
+    internal ReadOnlySpan<PathVerb> Verbs => _verbs.AsSpan(0, _verbCount);
+    internal ReadOnlySpan<double> Values => _values.AsSpan(0, _valueCount);
 
     // A recording owns the geometry at draw time, like SkPicture/DlPath. Later
     // mutations of the caller's Path must not rewrite an already recorded frame.
+    // The snapshot shares this path's arrays, and drawing an unchanged path again
+    // returns the same snapshot.
     internal Path SnapshotForPainting()
     {
-        if (_paintingCommands is not null) return this;
-        var snapshot = new Path { fillType = fillType };
-        foreach (var command in _commands)
-        {
-            snapshot._commands.Add(
-                new(command.Operation, Array.AsReadOnly(command.Arguments.ToArray()))
-            );
-        }
-
-        snapshot._paintingCommands = snapshot._commands.AsReadOnly();
-        return snapshot;
+        if (_paintingSnapshot) return this;
+        return _snapshot ??= new Path(this);
     }
 
-    public IReadOnlyList<PathCommand> Commands => _paintingCommands ?? _commands;
+    public IReadOnlyList<PathCommand> Commands => _commands ??= MaterializeCommands();
 
-    public void moveTo(double x, double y) => MutableCommands.Add(new("moveTo", [x, y]));
+    private IReadOnlyList<PathCommand> MaterializeCommands()
+    {
+        var commands = new PathCommand[_verbCount];
+        var at = 0;
+        for (var i = 0; i < commands.Length; i++)
+        {
+            var verb = _verbs[i];
+            var count = PathVerbs.ArgumentCount(verb);
+            var arguments = Array.AsReadOnly(_values[at..(at + count)]);
+            commands[i] = new(PathVerbs.Operation(verb), arguments);
+            at += count;
+        }
+        return Array.AsReadOnly(commands);
+    }
 
-    public void lineTo(double x, double y) => MutableCommands.Add(new("lineTo", [x, y]));
+    private void EnsureMutable()
+    {
+        if (_paintingSnapshot)
+        {
+            throw new InvalidOperationException("A recorded path snapshot is immutable.");
+        }
+    }
 
-    public void close() => MutableCommands.Add(new("close", []));
+    private void Changed()
+    {
+        _snapshot = null;
+        _commands = null;
+    }
+
+    private void Append(PathVerb verb, ReadOnlySpan<double> values)
+    {
+        EnsureMutable();
+        Changed();
+        if (_verbCount == _verbs.Length) Array.Resize(ref _verbs, Math.Max(8, _verbs.Length * 2));
+        if (_valueCount + values.Length > _values.Length)
+        {
+            var capacity = Math.Max(16, _values.Length * 2);
+            Array.Resize(ref _values, Math.Max(_valueCount + values.Length, capacity));
+        }
+        _verbs[_verbCount++] = verb;
+        values.CopyTo(_values.AsSpan(_valueCount));
+        _valueCount += values.Length;
+    }
+
+    public void moveTo(double x, double y) => Append(PathVerb.MoveTo, [x, y]);
+
+    public void lineTo(double x, double y) => Append(PathVerb.LineTo, [x, y]);
+
+    public void close() => Append(PathVerb.Close, []);
 
     public PathFillType fillType
     {
         get => _fillType;
-        set { _ = MutableCommands; _fillType = value; }
+        set
+        {
+            EnsureMutable();
+            if (_fillType == value) return;
+            Changed();
+            _fillType = value;
+        }
     }
 
-    public void reset() => MutableCommands.Clear();
+    public void reset()
+    {
+        EnsureMutable();
+        Changed();
+        if (_storageShared)
+        {
+            _verbs = [];
+            _values = [];
+            _storageShared = false;
+        }
+        _verbCount = 0;
+        _valueCount = 0;
+    }
 
-    public void relativeMoveTo(double dx, double dy) =>
-        MutableCommands.Add(new("relativeMoveTo", [dx, dy]));
+    public void relativeMoveTo(double dx, double dy) => Append(PathVerb.RelativeMoveTo, [dx, dy]);
 
-    public void relativeLineTo(double dx, double dy) =>
-        MutableCommands.Add(new("relativeLineTo", [dx, dy]));
+    public void relativeLineTo(double dx, double dy) => Append(PathVerb.RelativeLineTo, [dx, dy]);
 
     public void quadraticBezierTo(double x1, double y1, double x2, double y2) =>
-        MutableCommands.Add(new("quadraticBezierTo", [x1, y1, x2, y2]));
+        Append(PathVerb.QuadraticBezierTo, [x1, y1, x2, y2]);
 
     public void conicTo(double x1, double y1, double x2, double y2, double weight) =>
-        MutableCommands.Add(new("conicTo", [x1, y1, x2, y2, weight]));
+        Append(PathVerb.ConicTo, [x1, y1, x2, y2, weight]);
 
     public void cubicTo(double x1, double y1, double x2, double y2, double x3, double y3) =>
-        MutableCommands.Add(new("cubicTo", [x1, y1, x2, y2, x3, y3]));
+        Append(PathVerb.CubicTo, [x1, y1, x2, y2, x3, y3]);
 
     public void addRect(Rect rect) =>
-        MutableCommands.Add(new("addRect", [rect.left, rect.top, rect.right, rect.bottom]));
+        Append(PathVerb.AddRect, [rect.left, rect.top, rect.right, rect.bottom]);
 
     public void addOval(Rect oval) =>
-        MutableCommands.Add(new("addOval", [oval.left, oval.top, oval.right, oval.bottom]));
+        Append(PathVerb.AddOval, [oval.left, oval.top, oval.right, oval.bottom]);
 
     public void addArc(Rect oval, double startAngle, double sweepAngle) =>
-        MutableCommands.Add(
-            new("addArc", [oval.left, oval.top, oval.right, oval.bottom, startAngle, sweepAngle])
+        Append(
+            PathVerb.AddArc,
+            [oval.left, oval.top, oval.right, oval.bottom, startAngle, sweepAngle]
         );
 
     public void addRRect(RRect rrect) =>
-        MutableCommands.Add(
-            new(
-                "addRRect",
-                [
-                    rrect.left,
-                    rrect.top,
-                    rrect.right,
-                    rrect.bottom,
-                    rrect.tlRadiusX,
-                    rrect.tlRadiusY,
-                    rrect.trRadiusX,
-                    rrect.trRadiusY,
-                    rrect.brRadiusX,
-                    rrect.brRadiusY,
-                    rrect.blRadiusX,
-                    rrect.blRadiusY,
-                ]
-            )
+        Append(
+            PathVerb.AddRRect,
+            [
+                rrect.left,
+                rrect.top,
+                rrect.right,
+                rrect.bottom,
+                rrect.tlRadiusX,
+                rrect.tlRadiusY,
+                rrect.trRadiusX,
+                rrect.trRadiusY,
+                rrect.brRadiusX,
+                rrect.brRadiusY,
+                rrect.blRadiusX,
+                rrect.blRadiusY,
+            ]
         );
 
     public void addRSuperellipse(RSuperellipse rse) =>
-        MutableCommands.Add(
-            new(
-                "addRSuperellipse",
-                [
-                    rse.outerRect.left,
-                    rse.outerRect.top,
-                    rse.outerRect.right,
-                    rse.outerRect.bottom,
-                    rse.tlRadiusX,
-                    rse.tlRadiusY,
-                    rse.trRadiusX,
-                    rse.trRadiusY,
-                    rse.brRadiusX,
-                    rse.brRadiusY,
-                    rse.blRadiusX,
-                    rse.blRadiusY,
-                ]
-            )
+        Append(
+            PathVerb.AddRSuperellipse,
+            [
+                rse.outerRect.left,
+                rse.outerRect.top,
+                rse.outerRect.right,
+                rse.outerRect.bottom,
+                rse.tlRadiusX,
+                rse.tlRadiusY,
+                rse.trRadiusX,
+                rse.trRadiusY,
+                rse.brRadiusX,
+                rse.brRadiusY,
+                rse.blRadiusX,
+                rse.blRadiusY,
+            ]
         );
 
     public void addPolygon(IReadOnlyList<Offset> points, bool close)
@@ -293,81 +368,90 @@ public sealed class Path
         }
     }
 
-    public void addPath(Path path, Offset offset, Matrix4? matrix4 = null) =>
-        MutableCommands.AddRange(path.Commands);
+    public void addPath(Path path, Offset offset, Matrix4? matrix4 = null)
+    {
+        EnsureMutable();
+        AppendShifted(path, offset.dx, offset.dy);
+    }
 
     public Path shift(Offset offset)
     {
-        var shifted = new Path { fillType = fillType };
-        foreach (var command in _commands)
-        {
-            var values = command.Arguments.ToArray();
-            switch (command.Operation)
-            {
-                case "moveTo":
-                case "lineTo":
-                case "quadraticBezierTo":
-                case "conicTo":
-                case "cubicTo":
-                    for (var index = 0; index + 1 < values.Length; index += 2)
-                    {
-                        values[index] += offset.dx;
-                        values[index + 1] += offset.dy;
-                    }
-                    break;
-                case "addRect":
-                case "addOval":
-                case "arcTo":
-                case "addRRect":
-                case "addRSuperellipse":
-                    if (values.Length >= 4)
-                    {
-                        values[0] += offset.dx;
-                        values[1] += offset.dy;
-                        values[2] += offset.dx;
-                        values[3] += offset.dy;
-                    }
-                    break;
-            }
-            shifted._commands.Add(new PathCommand(command.Operation, values));
-        }
+        var shifted = new Path { _fillType = _fillType };
+        shifted.AppendShifted(this, offset.dx, offset.dy);
         return shifted;
+    }
+
+    // Appends the commands of a path (this one included) moved by (dx, dy): absolute
+    // points and the bounds of added shapes move, relative steps, radii and angles do not.
+    private void AppendShifted(Path source, double dx, double dy)
+    {
+        var verbCount = source._verbCount;
+        var valueCount = source._valueCount;
+        if (verbCount == 0) return;
+        Changed();
+        if (_verbCount + verbCount > _verbs.Length)
+        {
+            Array.Resize(ref _verbs, Math.Max(_verbCount + verbCount, _verbs.Length * 2));
+        }
+        if (_valueCount + valueCount > _values.Length)
+        {
+            Array.Resize(ref _values, Math.Max(_valueCount + valueCount, _values.Length * 2));
+        }
+        // Copy before shifting: source may be this path, and its arrays may just have grown.
+        Array.Copy(source._verbs, 0, _verbs, _verbCount, verbCount);
+        Array.Copy(source._values, 0, _values, _valueCount, valueCount);
+        if (dx != 0 || dy != 0)
+        {
+            var at = _valueCount;
+            for (var i = _verbCount; i < _verbCount + verbCount; i++)
+            {
+                var verb = _verbs[i];
+                var points = PathVerbs.ShiftedPoints(verb);
+                for (var p = 0; p < points; p++)
+                {
+                    _values[at + (2 * p)] += dx;
+                    _values[at + (2 * p) + 1] += dy;
+                }
+                at += PathVerbs.ArgumentCount(verb);
+            }
+        }
+        _verbCount += verbCount;
+        _valueCount += valueCount;
     }
 
     public Rect getBounds()
     {
-        var points = _commands
-            .Where(command =>
-                command.Operation is "moveTo" or "lineTo" && command.Arguments.Count >= 2
-            )
-            .Select(command => new Offset(command.Arguments[0], command.Arguments[1]))
-            .Concat(
-                _commands
-                    .Where(command =>
-                        command.Operation
-                            is "addRect"
-                                or "addOval"
-                                or "addRRect"
-                                or "addRSuperellipse"
-                        && command.Arguments.Count >= 4
-                    )
-                    .SelectMany(command =>
-                        new[]
-                        {
-                            new Offset(command.Arguments[0], command.Arguments[1]),
-                            new Offset(command.Arguments[2], command.Arguments[3]),
-                        }
-                    )
-            )
-            .ToArray();
-        return points.Length == 0
-            ? Rect.zero
-            : Rect.fromLTRB(
-                points.Min(point => point.dx),
-                points.Min(point => point.dy),
-                points.Max(point => point.dx),
-                points.Max(point => point.dy)
-            );
+        var left = double.PositiveInfinity;
+        var top = double.PositiveInfinity;
+        var right = double.NegativeInfinity;
+        var bottom = double.NegativeInfinity;
+        var any = false;
+        var at = 0;
+        for (var i = 0; i < _verbCount; i++)
+        {
+            var verb = _verbs[i];
+            var points = verb switch
+            {
+                PathVerb.MoveTo or PathVerb.LineTo => 1,
+                PathVerb.AddRect
+                or PathVerb.AddOval
+                or PathVerb.AddRRect
+                or PathVerb.AddRSuperellipse => 2,
+                _ => 0,
+            };
+            for (var p = 0; p < points; p++)
+            {
+                var x = _values[at + (2 * p)];
+                var y = _values[at + (2 * p) + 1];
+                left = Math.Min(left, x);
+                top = Math.Min(top, y);
+                right = Math.Max(right, x);
+                bottom = Math.Max(bottom, y);
+                any = true;
+            }
+            at += PathVerbs.ArgumentCount(verb);
+        }
+        return any ? Rect.fromLTRB(left, top, right, bottom) : Rect.zero;
     }
 
     public void arcToPoint(
@@ -377,97 +461,101 @@ public sealed class Path
         bool largeArc = false,
         bool clockwise = true
     ) =>
-        MutableCommands.Add(
-            new(
-                "arcToPoint",
-                [
-                    arcEnd.dx,
-                    arcEnd.dy,
-                    radius?.x ?? 0,
-                    radius?.y ?? 0,
-                    rotation,
-                    largeArc ? 1 : 0,
-                    clockwise ? 1 : 0,
-                ]
-            )
+        Append(
+            PathVerb.ArcToPoint,
+            [
+                arcEnd.dx,
+                arcEnd.dy,
+                radius?.x ?? 0,
+                radius?.y ?? 0,
+                rotation,
+                largeArc ? 1 : 0,
+                clockwise ? 1 : 0,
+            ]
         );
 
     public void arcTo(Rect oval, double startAngle, double sweepAngle, bool forceMoveTo) =>
-        MutableCommands.Add(
-            new(
-                "arcTo",
-                [
-                    oval.left,
-                    oval.top,
-                    oval.right,
-                    oval.bottom,
-                    startAngle,
-                    sweepAngle,
-                    forceMoveTo ? 1 : 0,
-                ]
-            )
+        Append(
+            PathVerb.ArcTo,
+            [
+                oval.left,
+                oval.top,
+                oval.right,
+                oval.bottom,
+                startAngle,
+                sweepAngle,
+                forceMoveTo ? 1 : 0,
+            ]
         );
 
     public Path transform(IReadOnlyList<double> matrix4)
     {
-        var result = new Path { fillType = fillType };
-        result._commands.AddRange(_commands);
+        var result = new Path { _fillType = _fillType };
+        result.AppendShifted(this, 0, 0);
         return result;
     }
 
     public bool contains(Offset point)
     {
-        var shapeMatches = _commands
-            .Where(command => command.Arguments.Count >= 4)
-            .Select(command =>
-                command.Operation switch
-                {
-                    "addRect" => new Rect(
-                        command.Arguments[0],
-                        command.Arguments[1],
-                        command.Arguments[2],
-                        command.Arguments[3]
-                    ).contains(point),
-                    "addOval" => OvalContains(command.Arguments, point),
-                    "addRRect" => RoundedRectContains(command.Arguments, point),
-                    "addRSuperellipse" => new Rect(
-                        command.Arguments[0],
-                        command.Arguments[1],
-                        command.Arguments[2],
-                        command.Arguments[3]
-                    ).contains(point),
-                    _ => false,
-                }
-            )
-            .ToArray();
-        var vertices = _commands
-            .Where(command =>
-                command.Operation is "moveTo" or "lineTo" && command.Arguments.Count >= 2
-            )
-            .Select(command => new Offset(command.Arguments[0], command.Arguments[1]))
-            .ToArray();
+        var matchCount = 0;
         var polygonMatch = false;
-        if (vertices.Length >= 3)
+        var vertexCount = 0;
+        double firstX = 0, firstY = 0, previousX = 0, previousY = 0;
+        var at = 0;
+        for (var i = 0; i < _verbCount; i++)
         {
-            for (var i = 0; i < vertices.Length; i++)
+            var verb = _verbs[i];
+            var values = _values.AsSpan(at, PathVerbs.ArgumentCount(verb));
+            at += values.Length;
+            switch (verb)
             {
-                var j = i == 0 ? vertices.Length - 1 : i - 1;
-                var a = vertices[i];
-                var b = vertices[j];
-                if (
-                    (a.dy > point.dy) != (b.dy > point.dy)
-                    && point.dx < ((b.dx - a.dx) * (point.dy - a.dy) / (b.dy - a.dy)) + a.dx
-                )
-                {
-                    polygonMatch = !polygonMatch;
-                }
+                case PathVerb.AddRect or PathVerb.AddRSuperellipse:
+                    var bounds = new Rect(values[0], values[1], values[2], values[3]);
+                    if (bounds.contains(point)) matchCount++;
+                    break;
+                case PathVerb.AddOval:
+                    if (OvalContains(values, point)) matchCount++;
+                    break;
+                case PathVerb.AddRRect:
+                    if (RoundedRectContains(values, point)) matchCount++;
+                    break;
+                case PathVerb.MoveTo or PathVerb.LineTo:
+                    // Even-odd crossing over the polygon of all move/line points, closed
+                    // from the last point back to the first.
+                    var x = values[0];
+                    var y = values[1];
+                    if (vertexCount == 0)
+                    {
+                        firstX = x;
+                        firstY = y;
+                    }
+                    else if (Crosses(x, y, previousX, previousY, point))
+                    {
+                        polygonMatch = !polygonMatch;
+                    }
+                    previousX = x;
+                    previousY = y;
+                    vertexCount++;
+                    break;
             }
         }
-        var matchCount = shapeMatches.Count(match => match) + (polygonMatch ? 1 : 0);
+        if (vertexCount >= 3)
+        {
+            if (Crosses(firstX, firstY, previousX, previousY, point)) polygonMatch = !polygonMatch;
+        }
+        else
+        {
+            polygonMatch = false;
+        }
+        matchCount += polygonMatch ? 1 : 0;
         return fillType == PathFillType.evenOdd ? (matchCount & 1) != 0 : matchCount != 0;
     }
 
-    private static bool OvalContains(IReadOnlyList<double> values, Offset point)
+    private static bool Crosses(double ax, double ay, double bx, double by, Offset point) =>
+        (ay > point.dy) != (by > point.dy)
+        && point.dx < ((bx - ax) * (point.dy - ay) / (by - ay)) + ax;
+
+    private static bool OvalContains(ReadOnlySpan<double> values, Offset point)
     {
         var centerX = (values[0] + values[2]) / 2;
         var centerY = (values[1] + values[3]) / 2;
@@ -483,21 +571,82 @@ public sealed class Path
         return (x * x) + (y * y) <= 1;
     }
 
-    private static bool RoundedRectContains(IReadOnlyList<double> values, Offset point)
-    {
-        if (values.Count < 12)
-        {
-            return false;
-        }
-
-        return new RRect(
+    private static bool RoundedRectContains(ReadOnlySpan<double> values, Offset point) =>
+        new RRect(
             new Rect(values[0], values[1], values[2], values[3]),
             new Radius(values[4], values[5]),
             new Radius(values[6], values[7]),
             new Radius(values[8], values[9]),
             new Radius(values[10], values[11])
         ).contains(point);
-    }
+}
+
+internal enum PathVerb : byte
+{
+    MoveTo,
+    LineTo,
+    Close,
+    RelativeMoveTo,
+    RelativeLineTo,
+    QuadraticBezierTo,
+    ConicTo,
+    CubicTo,
+    AddRect,
+    AddOval,
+    AddArc,
+    AddRRect,
+    AddRSuperellipse,
+    ArcToPoint,
+    ArcTo,
+}
+
+internal static class PathVerbs
+{
+    internal static int ArgumentCount(PathVerb verb) => verb switch
+    {
+        PathVerb.Close => 0,
+        PathVerb.MoveTo
+        or PathVerb.LineTo
+        or PathVerb.RelativeMoveTo
+        or PathVerb.RelativeLineTo => 2,
+        PathVerb.QuadraticBezierTo or PathVerb.AddRect or PathVerb.AddOval => 4,
+        PathVerb.ConicTo => 5,
+        PathVerb.CubicTo or PathVerb.AddArc => 6,
+        PathVerb.ArcToPoint or PathVerb.ArcTo => 7,
+        PathVerb.AddRRect or PathVerb.AddRSuperellipse => 12,
+        _ => throw new ArgumentOutOfRangeException(nameof(verb)),
+    };
+
+    // How many leading (x, y) pairs are absolute positions that move with the path.
+    internal static int ShiftedPoints(PathVerb verb) => verb switch
+    {
+        PathVerb.MoveTo or PathVerb.LineTo or PathVerb.ArcToPoint => 1,
+        PathVerb.QuadraticBezierTo or PathVerb.ConicTo => 2,
+        PathVerb.CubicTo => 3,
+        PathVerb.AddRect or PathVerb.AddOval or PathVerb.AddArc or PathVerb.AddRRect
+            or PathVerb.AddRSuperellipse or PathVerb.ArcTo => 2,
+        _ => 0,
+    };
+
+    internal static string Operation(PathVerb verb) => verb switch
+    {
+        PathVerb.MoveTo => "moveTo",
+        PathVerb.LineTo => "lineTo",
+        PathVerb.Close => "close",
+        PathVerb.RelativeMoveTo => "relativeMoveTo",
+        PathVerb.RelativeLineTo => "relativeLineTo",
+        PathVerb.QuadraticBezierTo => "quadraticBezierTo",
+        PathVerb.ConicTo => "conicTo",
+        PathVerb.CubicTo => "cubicTo",
+        PathVerb.AddRect => "addRect",
+        PathVerb.AddOval => "addOval",
+        PathVerb.AddArc => "addArc",
+        PathVerb.AddRRect => "addRRect",
+        PathVerb.AddRSuperellipse => "addRSuperellipse",
+        PathVerb.ArcToPoint => "arcToPoint",
+        PathVerb.ArcTo => "arcTo",
+        _ => throw new ArgumentOutOfRangeException(nameof(verb)),
+    };
 }
 
 public sealed class SystemColorPalette
@@ -546,6 +695,13 @@ public interface ISceneHostCapability
     GraphicsFeatureSupport Features => new("unknown", Reason: "The current renderer does not expose feature support.");
     void BindOwner(DorotiSceneOwner owner) { }
     void Submit(ulong viewId, DorotiSceneSubmission submission, DorotiUiInvocation invocation);
+    /// <summary>Starts building a GPU effect's program without waiting for it, so the
+    /// first frame that draws the effect does not wait for the GPU's compiler. The task
+    /// completes once the effect can draw without that wait, and never faults: a compile
+    /// error is still reported where the effect draws. A frame that draws the effect
+    /// sooner skips it as if it had failed. To show something else meanwhile, draw that
+    /// until the task completes. Hosts that build programs at once complete at once.</summary>
+    Task PrepareGpuEffectAsync(GpuEffectProgram program) => Task.CompletedTask;
 }
 
 /// <summary>
@@ -589,11 +745,34 @@ public sealed class Scene : IDisposable
     {
         this.viewId = viewId;
         Commands = Array.AsReadOnly(ownedCommands);
-        Owner = _owner?.views.SingleOrDefault(view => view.viewId == viewId)?.SceneOwner;
+        Owner = SceneOwnerOf(_owner, viewId);
     }
 
-    internal static Scene FromOwnedCommands(ulong viewId, SceneCommand[] ownedCommands) =>
-        new(viewId, ownedCommands ?? throw new ArgumentNullException(nameof(ownedCommands)));
+    // A built SceneBuilder's store: nothing writes to it again.
+    private Scene(SceneCommandStore builtCommands, ulong viewId)
+    {
+        this.viewId = viewId;
+        Commands = builtCommands;
+        Owner = SceneOwnerOf(_owner, viewId);
+    }
+
+    internal static Scene FromBuiltStore(ulong viewId, SceneCommandStore commands) =>
+        new(commands ?? throw new ArgumentNullException(nameof(commands)), viewId);
+
+    private static DorotiSceneOwner? SceneOwnerOf(PlatformDispatcher? dispatcher, ulong viewId)
+    {
+        if (dispatcher is null) return null;
+        DorotiView? match = null;
+        var views = dispatcher.views;
+        for (var i = 0; i < views.Count; i++)
+        {
+            var view = views[i];
+            if (view.viewId != viewId) continue;
+            if (match is not null) throw new InvalidOperationException("Sequence contains more than one matching element");
+            match = view;
+        }
+        return match?.SceneOwner;
+    }
 
     public ulong viewId { get; }
     internal DorotiSceneOwner? Owner { get; }
@@ -804,19 +983,21 @@ internal abstract record ShaderSnapshot
     internal static ShaderSnapshot Capture(Shader shader) =>
         shader switch
         {
-            Gradient gradient => new GradientShaderSnapshot(
-                gradient.begin,
-                gradient.end,
-                gradient.center,
-                gradient.radius,
-                gradient.focal,
-                gradient.focalRadius,
-                gradient.startAngle,
-                gradient.endAngle,
-                gradient.tileMode,
-                Array.AsReadOnly(gradient.colors.ToArray()),
-                Array.AsReadOnly(gradient.colorStops.ToArray()),
-                gradient.matrix4 is null ? null : Array.AsReadOnly(gradient.matrix4.ToArray())
+            Gradient gradient => GradientShaderSnapshot.Closed(
+                new GradientShaderSnapshot(
+                    gradient.begin,
+                    gradient.end,
+                    gradient.center,
+                    gradient.radius,
+                    gradient.focal,
+                    gradient.focalRadius,
+                    gradient.startAngle,
+                    gradient.endAngle,
+                    gradient.tileMode,
+                    Array.AsReadOnly(gradient.colors.ToArray()),
+                    Array.AsReadOnly(gradient.colorStops.ToArray()),
+                    gradient.matrix4 is null ? null : Array.AsReadOnly(gradient.matrix4.ToArray())
+                )
             ),
             ImageShader image => new ImageShaderSnapshot(
                 image.image,
@@ -843,7 +1024,24 @@ internal sealed record GradientShaderSnapshot(
     IReadOnlyList<Color> Colors,
     IReadOnlyList<double> Stops,
     IReadOnlyList<double>? Matrix4
-) : ShaderSnapshot;
+) : ShaderSnapshot
+{
+    // Certifies that the lists are this snapshot's own copies, so freezing a scene
+    // need not copy them (nor the picture around them) again every frame. Bound to
+    // the exact lists, like PathCommand.ClosedArgumentStorage: a with-expression
+    // that swaps one keeps the old reference here, and the match fails.
+    private (IReadOnlyList<Color>, IReadOnlyList<double>, IReadOnlyList<double>?)? _closedLists;
+
+    internal bool HasClosedLists =>
+        _closedLists is var (colors, stops, matrix4)
+        && ReferenceEquals(colors, Colors)
+        && ReferenceEquals(stops, Stops)
+        && ReferenceEquals(matrix4, Matrix4);
+
+    /// <summary>Marks a snapshot whose lists were just copied for it.</summary>
+    internal static GradientShaderSnapshot Closed(GradientShaderSnapshot copied) =>
+        copied with { _closedLists = (copied.Colors, copied.Stops, copied.Matrix4) };
+}
 
 internal sealed record ImageShaderSnapshot(
     Image Image,
@@ -967,7 +1165,19 @@ public class EngineLayer : IDisposable
     }
 
     internal string? Operation { get; set; }
-    internal IReadOnlyList<SceneCommand>? RetainedCommands { get; set; }
+
+    // The layer's commands from its last pop. Until the layer outlives the frame
+    // that built it they are a run of that frame's SceneCommandStore (Store is
+    // set), so building a layer copies nothing; after that they are its own
+    // array (OwnCommands), copied out once. See SceneCommandStore.
+    internal SceneCommand[]? OwnCommands;
+    internal SceneCommandStore? Store;
+    internal int StoreStart;
+    internal int StoreCount;
+    internal EngineLayer? StorePrevious;
+    internal EngineLayer? StoreNext;
+    internal bool HasRetainedCommands => OwnCommands is not null || Store is not null;
+
     internal ulong OwnerViewId { get; set; }
     public ulong ownerViewId => OwnerViewId;
     internal long Generation { get; set; }
@@ -993,7 +1203,9 @@ public class EngineLayer : IDisposable
             return;
         }
 
-        RetainedCommands = null;
+        // A run in a store stays listed there until the store is released; the
+        // release skips disposed layers. Only the builder's thread edits that list.
+        OwnCommands = null;
         Interlocked.Increment(ref _disposedCount);
         Interlocked.Decrement(ref _active);
     }
@@ -1024,14 +1236,167 @@ public sealed class ShaderMaskEngineLayer : EngineLayer;
 
 public sealed class BackdropFilterEngineLayer : EngineLayer;
 
+/// <summary>
+/// The commands of one SceneBuilder, and once built, of its Scene. A layer the
+/// builder pops keeps its run of them (EngineLayer.Store) instead of a copy,
+/// so a layer built again every frame copies nothing. A run holds the whole
+/// store alive, though: every picture of that frame, including ones later
+/// frames replace. So a layer that outlives its frame gets its own copy once,
+/// before a later frame refers to it: when it is reused (addRetained), or,
+/// if it is neither reused nor built again (an offstage subtree, a child of a
+/// reused layer), when a later builder that rebuilt or reused another layer of
+/// this store is built (Release). Built, its commands never change, so any
+/// thread may read them; its list of layers is edited only on the builders' thread.
+/// </summary>
+internal sealed class SceneCommandStore : IList<SceneCommand>, IReadOnlyList<SceneCommand>
+{
+    // Size of the last store built on this thread, to size the next one.
+    [ThreadStatic]
+    private static int _lastCount;
+    private SceneCommand[] _items;
+    private int _count;
+    private EngineLayer? _firstLayer;
+
+    internal SceneCommandStore() =>
+        _items = new SceneCommand[Math.Min(_lastCount + (_lastCount >> 3), 1 << 16) + 16];
+
+    private SceneCommandStore(SceneCommandStore source)
+    {
+        _items = new SceneCommand[Math.Max(source._count * 2, 16)];
+        Array.Copy(source._items, _items, source._count);
+        _count = source._count;
+    }
+
+    public int Count => _count;
+
+    public SceneCommand this[int index] =>
+        (uint)index < (uint)_count ? _items[index] : throw new ArgumentOutOfRangeException(nameof(index));
+
+    internal void Add(SceneCommand command)
+    {
+        if (_count == _items.Length) Array.Resize(ref _items, _items.Length * 2);
+        _items[_count++] = command;
+    }
+
+    internal void MarkBuilt() => _lastCount = _count;
+
+    // For a builder written to again after build: its scene keeps this store.
+    internal SceneCommandStore CopyForWriting() => new(this);
+
+    /// <summary>Makes commands [start, start + count) the layer's.</summary>
+    internal void Attach(EngineLayer layer, int start, int count)
+    {
+        layer.Store?.Unlink(layer);
+        layer.OwnCommands = null;
+        layer.Store = this;
+        layer.StoreStart = start;
+        layer.StoreCount = count;
+        layer.StoreNext = _firstLayer;
+        if (_firstLayer is not null) _firstLayer.StorePrevious = layer;
+        _firstLayer = layer;
+    }
+
+    /// <summary>The layer's commands, copied out of its store if they are still a run of one.</summary>
+    internal static SceneCommand[] OwnCommandsOf(EngineLayer layer)
+    {
+        if (layer.Store is { } store)
+        {
+            layer.OwnCommands = store._items.AsSpan(layer.StoreStart, layer.StoreCount).ToArray();
+            store.Unlink(layer);
+        }
+        return layer.OwnCommands ?? throw new InvalidOperationException("The engine layer has no commands.");
+    }
+
+    /// <summary>Copies out the runs that live layers still keep in this store.</summary>
+    internal void Release()
+    {
+        while (_firstLayer is { } layer)
+        {
+            if (layer.debugDisposed) Unlink(layer);
+            else OwnCommandsOf(layer);
+        }
+    }
+
+    private void Unlink(EngineLayer layer)
+    {
+        if (layer.StorePrevious is { } previous) previous.StoreNext = layer.StoreNext;
+        else _firstLayer = layer.StoreNext;
+        if (layer.StoreNext is { } next) next.StorePrevious = layer.StorePrevious;
+        layer.StorePrevious = null;
+        layer.StoreNext = null;
+        layer.Store = null;
+    }
+
+    public bool IsReadOnly => true;
+
+    public int IndexOf(SceneCommand item) => Array.IndexOf(_items, item, 0, _count);
+
+    public bool Contains(SceneCommand item) => IndexOf(item) >= 0;
+
+    public void CopyTo(SceneCommand[] array, int arrayIndex) => Array.Copy(_items, 0, array, arrayIndex, _count);
+
+    public IEnumerator<SceneCommand> GetEnumerator()
+    {
+        for (var i = 0; i < _count; i++) yield return _items[i];
+    }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+    SceneCommand IList<SceneCommand>.this[int index]
+    {
+        get => this[index];
+        set => throw new NotSupportedException();
+    }
+
+    void ICollection<SceneCommand>.Add(SceneCommand item) => throw new NotSupportedException();
+
+    void ICollection<SceneCommand>.Clear() => throw new NotSupportedException();
+
+    bool ICollection<SceneCommand>.Remove(SceneCommand item) => throw new NotSupportedException();
+
+    void IList<SceneCommand>.Insert(int index, SceneCommand item) => throw new NotSupportedException();
+
+    void IList<SceneCommand>.RemoveAt(int index) => throw new NotSupportedException();
+}
+
 public sealed class SceneBuilder
 {
     private static long _nextRetainedGeneration;
+    // A command record is immutable and pop has no payload, so all pops share one.
+    private static readonly SceneCommand PopCommand = new("pop", null);
     private readonly ulong _viewId;
-    private readonly List<SceneCommand> _commands = [];
+    private SceneCommandStore _commands = new();
+    private bool _built;
+    // Earlier stores that had runs of layers this builder rebuilt or reused.
+    // Their other layers are copied out when this builder is built.
+    private SceneCommandStore? _earlier;
+    private List<SceneCommandStore>? _moreEarlier;
     private readonly Stack<(EngineLayer Layer, int Start)> _scopes = [];
 
     public SceneBuilder(ulong viewId = 0) => _viewId = viewId;
+
+    private void Add(SceneCommand command)
+    {
+        if (_built)
+        {
+            _commands = _commands.CopyForWriting();
+            _built = false;
+        }
+        _commands.Add(command);
+    }
+
+    private void NoteEarlierStore(EngineLayer layer)
+    {
+        if (layer.Store is not { } store || ReferenceEquals(store, _commands) || ReferenceEquals(store, _earlier))
+            return;
+        if (_earlier is null)
+        {
+            _earlier = store;
+            return;
+        }
+        _moreEarlier ??= [];
+        if (!_moreEarlier.Contains(store)) _moreEarlier.Add(store);
+    }
 
     public void addPicture(Offset offset, IReadOnlyList<PathCommand> picture)
     {
@@ -1066,7 +1431,7 @@ public sealed class SceneBuilder
         ArgumentNullException.ThrowIfNull(picture);
         ObjectDisposedException.ThrowIf(picture.debugDisposed, picture);
         var commands = picture.Commands;
-        _commands.Add(
+        Add(
             new SceneCommand(
                 "picture",
                 new
@@ -1250,12 +1615,10 @@ public sealed class SceneBuilder
             throw new InvalidOperationException("SceneBuilder pop is unbalanced.");
         }
 
-        _commands.Add(new("pop", null));
+        Add(PopCommand);
         var (layer, start) = _scopes.Pop();
-        var retainedCount = _commands.Count - start;
-        var retainedCommands = new SceneCommand[retainedCount];
-        _commands.CopyTo(start, retainedCommands, 0, retainedCount);
-        layer.RetainedCommands = retainedCommands;
+        // No copy: the layer keeps its run of this builder's commands.
+        _commands.Attach(layer, start, _commands.Count - start);
         layer.Generation = Interlocked.Increment(ref _nextRetainedGeneration);
         EngineLayer.RecordSnapshot();
     }
@@ -1264,18 +1627,22 @@ public sealed class SceneBuilder
     {
         ArgumentNullException.ThrowIfNull(layer);
         ObjectDisposedException.ThrowIf(layer.debugDisposed, layer);
-        if (layer.RetainedCommands is null || layer.OwnerViewId != _viewId)
+        if (!layer.HasRetainedCommands || layer.OwnerViewId != _viewId)
         {
             throw new InvalidOperationException(
                 "A retained layer must be complete and owned by the same Flutter view."
             );
         }
 
-        _commands.Add(
+        NoteEarlierStore(layer);
+        // Reused, the layer has outlived the frame that built it: from here on
+        // it holds its own commands, and this frame does not refer to that one.
+        var commands = SceneCommandStore.OwnCommandsOf(layer);
+        Add(
             new SceneCommand("retained", layer)
             {
                 HostPayload = new SceneRetainedPayload(
-                    layer.RetainedCommands,
+                    commands,
                     layer.OwnerViewId,
                     layer.Generation
                 ),
@@ -1285,7 +1652,7 @@ public sealed class SceneBuilder
     }
 
     public void addPerformanceOverlay(long enabledOptions, Rect bounds) =>
-        _commands.Add(new("performanceOverlay", new { enabledOptions, bounds }));
+        Add(new("performanceOverlay", new { enabledOptions, bounds }));
 
     public void addPlatformView(
         long viewId,
@@ -1325,7 +1692,7 @@ public sealed class SceneBuilder
             0
         ).Validate();
         var payload = new ScenePlatformViewPayload(handle, bounds);
-        _commands.Add(new("platformView", payload) { HostPayload = payload });
+        Add(new("platformView", payload) { HostPayload = payload });
     }
 
     public void addInputShield(Rect bounds, bool debug = false)
@@ -1338,7 +1705,7 @@ public sealed class SceneBuilder
             0
         ).Validate();
         var payload = new SceneInputShieldPayload(bounds, debug);
-        _commands.Add(new("inputShield", payload) { HostPayload = payload });
+        Add(new("inputShield", payload) { HostPayload = payload });
     }
 
     public void addTexture(
@@ -1359,12 +1726,13 @@ public sealed class SceneBuilder
         if (!Enum.IsDefined(filterQuality))
             throw new ArgumentOutOfRangeException(nameof(filterQuality));
         var payload = new SceneTexturePayload(textureId, bounds, freeze, filterQuality);
-        _commands.Add(new SceneCommand("texture", payload) { HostPayload = payload });
+        Add(new SceneCommand("texture", payload) { HostPayload = payload });
     }
 
     private T Push<T>(T? oldLayer, string operation, object? payload, object? hostPayload = null)
         where T : EngineLayer, new()
     {
+        if (oldLayer is not null) NoteEarlierStore(oldLayer);
         var layer =
             oldLayer is { debugDisposed: false } && oldLayer.Operation == operation
                 ? oldLayer
@@ -1372,7 +1740,7 @@ public sealed class SceneBuilder
         layer.Operation = operation;
         layer.OwnerViewId = _viewId;
         var start = _commands.Count;
-        _commands.Add(new SceneCommand(operation, payload) { HostPayload = hostPayload });
+        Add(new SceneCommand(operation, payload) { HostPayload = hostPayload });
         _scopes.Push((layer, start));
         return layer;
     }
@@ -1386,7 +1754,18 @@ public sealed class SceneBuilder
             );
         }
 
-        return Scene.FromOwnedCommands(_viewId, _commands.ToArray());
+        _built = true;
+        _commands.MarkBuilt();
+        // Layers of earlier frames that this one neither rebuilt nor reused get
+        // their own commands now, so they stop holding those frames alive.
+        _earlier?.Release();
+        _earlier = null;
+        if (_moreEarlier is not null)
+        {
+            foreach (var store in _moreEarlier) store.Release();
+            _moreEarlier = null;
+        }
+        return Scene.FromBuiltStore(_viewId, _commands);
     }
 }
 
@@ -1400,18 +1779,34 @@ public class Canvas
     public Canvas(List<PathCommand> commands) =>
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
 
+    // The canvas's own commands own their numbers from the start, so ending the
+    // recording has nothing to copy (see Picture.FromOwnedCommands).
+    private void Record(
+        string operation,
+        ReadOnlySpan<double> arguments,
+        object? hostPayload = null
+    )
+    {
+        var closed = arguments.IsEmpty
+            ? System.Collections.ObjectModel.ReadOnlyCollection<double>.Empty
+            : Array.AsReadOnly(arguments.ToArray());
+        _commands.Add(
+            new PathCommand(operation, closed)
+            {
+                HostPayload = hostPayload,
+                ClosedArgumentStorage = closed,
+            }
+        );
+    }
+
     public void drawPath(Path path, Paint paint)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(paint);
-        _commands.Add(
-            new PathCommand("drawPath", [path.Commands.Count, paint.color.value, paint.strokeWidth])
-            {
-                HostPayload = new CanvasPathPayload(
-                    path.SnapshotForPainting(),
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
+        Record(
+            "drawPath",
+            [path.CommandCount, paint.color.value, paint.strokeWidth],
+            new CanvasPathPayload(path.SnapshotForPainting(), PaintSnapshot.Capture(paint))
         );
     }
 
@@ -1426,7 +1821,7 @@ public class Canvas
     public void save()
     {
         _saveCount++;
-        _commands.Add(new("save", []));
+        Record("save", []);
     }
 
     public void restore()
@@ -1435,137 +1830,106 @@ public class Canvas
         {
             _saveCount--;
         }
-        _commands.Add(new("restore", []));
+        Record("restore", []);
     }
 
     public void saveLayer(Rect? bounds, Paint paint)
     {
         _saveCount++;
-        _commands.Add(
-            new PathCommand("saveLayer", [])
-            {
-                HostPayload = new CanvasSaveLayerPayload(bounds, PaintSnapshot.Capture(paint)),
-            }
-        );
+        Record("saveLayer", [], new CanvasSaveLayerPayload(bounds, PaintSnapshot.Capture(paint)));
     }
 
     public long getSaveCount() => _saveCount;
 
-    public void translate(double dx, double dy) => _commands.Add(new("translate", [dx, dy]));
+    public void translate(double dx, double dy) => Record("translate", [dx, dy]);
 
-    public void scale(double sx, double? sy = null) => _commands.Add(new("scale", [sx, sy ?? sx]));
+    public void scale(double sx, double? sy = null) => Record("scale", [sx, sy ?? sx]);
 
-    public void rotate(double radians) => _commands.Add(new("rotate", [radians]));
+    public void rotate(double radians) => Record("rotate", [radians]);
 
-    public void skew(double sx, double sy) => _commands.Add(new("skew", [sx, sy]));
+    public void skew(double sx, double sy) => Record("skew", [sx, sy]);
 
     public void transform(IReadOnlyList<double> matrix4) =>
-        _commands.Add(new("transform", Array.AsReadOnly(matrix4.ToArray())));
+        Record("transform", matrix4 as double[] ?? matrix4.ToArray());
 
     public void clipRect(Rect rect, Clip clipBehavior = Clip.antiAlias) =>
-        _commands.Add(
-            new(
-                "clipRect",
-                [rect.left, rect.top, rect.right, rect.bottom, clipBehavior == Clip.hardEdge ? 0 : 1]
-            )
+        Record(
+            "clipRect",
+            [rect.left, rect.top, rect.right, rect.bottom, clipBehavior == Clip.hardEdge ? 0 : 1]
         );
 
     public void clipRect(Rect rect, ClipOp clipOp, bool doAntiAlias = true) =>
-        _commands.Add(
-            new(
-                "clipRect",
-                [rect.left, rect.top, rect.right, rect.bottom, (double)clipOp, doAntiAlias ? 1 : 0]
-            )
+        Record(
+            "clipRect",
+            [rect.left, rect.top, rect.right, rect.bottom, (double)clipOp, doAntiAlias ? 1 : 0]
         );
 
     public void clipRect(Rect rect, bool doAntiAlias) =>
-        _commands.Add(
-            new("clipRect", [rect.left, rect.top, rect.right, rect.bottom, doAntiAlias ? 1 : 0])
-        );
+        Record("clipRect", [rect.left, rect.top, rect.right, rect.bottom, doAntiAlias ? 1 : 0]);
 
     public void clipRRect(RRect rrect, bool doAntiAlias = true) =>
-        _commands.Add(
-            new PathCommand("clipRRect", [rrect.left, rrect.top, rrect.right, rrect.bottom])
-            {
-                HostPayload = new CanvasClipRRectPayload(rrect, doAntiAlias),
-            }
+        Record(
+            "clipRRect",
+            [rrect.left, rrect.top, rrect.right, rrect.bottom],
+            new CanvasClipRRectPayload(rrect, doAntiAlias)
         );
 
     public void clipRSuperellipse(RSuperellipse rse, bool doAntiAlias = true) =>
-        _commands.Add(
-            new PathCommand(
-                "clipRSuperellipse",
-                [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom]
-            )
-            {
-                HostPayload = new CanvasClipRSuperellipsePayload(rse, doAntiAlias),
-            }
+        Record(
+            "clipRSuperellipse",
+            [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom],
+            new CanvasClipRSuperellipsePayload(rse, doAntiAlias)
         );
 
     public void clipPath(Path path, bool doAntiAlias = true) =>
-        _commands.Add(
-            new PathCommand("clipPath", [path.Commands.Count])
-            {
-                HostPayload = new CanvasClipPathPayload(path.SnapshotForPainting(), doAntiAlias),
-            }
+        Record(
+            "clipPath",
+            [path.CommandCount],
+            new CanvasClipPathPayload(path.SnapshotForPainting(), doAntiAlias)
         );
 
     public void drawRect(Rect rect, Paint paint) =>
-        _commands.Add(
-            new PathCommand(
-                "drawRect",
-                [rect.left, rect.top, rect.right, rect.bottom, paint.color.value]
-            )
-            {
-                HostPayload = new CanvasRectPayload(rect, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawRect",
+            [rect.left, rect.top, rect.right, rect.bottom, paint.color.value],
+            new CanvasRectPayload(rect, PaintSnapshot.Capture(paint))
         );
 
     public void drawRRect(RRect rrect, Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawRRect", [rrect.left, rrect.top, rrect.right, rrect.bottom])
-            {
-                HostPayload = new CanvasRRectPayload(rrect, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawRRect",
+            [rrect.left, rrect.top, rrect.right, rrect.bottom],
+            new CanvasRRectPayload(rrect, PaintSnapshot.Capture(paint))
         );
 
     public void drawRSuperellipse(RSuperellipse rse, Paint paint) =>
-        _commands.Add(
-            new PathCommand(
-                "drawRSuperellipse",
-                [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom]
-            )
-            {
-                HostPayload = new CanvasRSuperellipsePayload(rse, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawRSuperellipse",
+            [rse.outerRect.left, rse.outerRect.top, rse.outerRect.right, rse.outerRect.bottom],
+            new CanvasRSuperellipsePayload(rse, PaintSnapshot.Capture(paint))
         );
 
     public void drawDRRect(RRect outer, RRect inner, Paint paint) =>
-        _commands.Add(
-            new PathCommand(
-                "drawDRRect",
-                [
-                    outer.left,
-                    outer.top,
-                    outer.right,
-                    outer.bottom,
-                    inner.left,
-                    inner.top,
-                    inner.right,
-                    inner.bottom,
-                ]
-            )
-            {
-                HostPayload = new CanvasDRRectPayload(outer, inner, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawDRRect",
+            [
+                outer.left,
+                outer.top,
+                outer.right,
+                outer.bottom,
+                inner.left,
+                inner.top,
+                inner.right,
+                inner.bottom,
+            ],
+            new CanvasDRRectPayload(outer, inner, PaintSnapshot.Capture(paint))
         );
 
     public void drawCircle(Offset center, double radius, Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawCircle", [center.dx, center.dy, radius])
-            {
-                HostPayload = new CanvasCirclePayload(center, radius, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawCircle",
+            [center.dx, center.dy, radius],
+            new CanvasCirclePayload(center, radius, PaintSnapshot.Capture(paint))
         );
 
     public void drawArc(
@@ -1575,81 +1939,65 @@ public class Canvas
         bool useCenter,
         Paint paint
     ) =>
-        _commands.Add(
-            new PathCommand(
-                "drawArc",
-                [
-                    rect.left,
-                    rect.top,
-                    rect.right,
-                    rect.bottom,
-                    startAngle,
-                    sweepAngle,
-                    useCenter ? 1 : 0,
-                ]
+        Record(
+            "drawArc",
+            [
+                rect.left,
+                rect.top,
+                rect.right,
+                rect.bottom,
+                startAngle,
+                sweepAngle,
+                useCenter ? 1 : 0,
+            ],
+            new CanvasArcPayload(
+                rect,
+                startAngle,
+                sweepAngle,
+                useCenter,
+                PaintSnapshot.Capture(paint)
             )
-            {
-                HostPayload = new CanvasArcPayload(
-                    rect,
-                    startAngle,
-                    sweepAngle,
-                    useCenter,
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
         );
 
     public void drawLine(Offset point1, Offset point2, Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawLine", [point1.dx, point1.dy, point2.dx, point2.dy])
-            {
-                HostPayload = new CanvasLinePayload(point1, point2, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawLine",
+            [point1.dx, point1.dy, point2.dx, point2.dy],
+            new CanvasLinePayload(point1, point2, PaintSnapshot.Capture(paint))
         );
 
     public void drawPaint(Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawPaint", [paint.color.value])
-            {
-                HostPayload = PaintSnapshot.Capture(paint),
-            }
-        );
+        Record("drawPaint", [paint.color.value], PaintSnapshot.Capture(paint));
 
     public void drawShadow(Path path, Color color, double elevation, bool transparentOccluder) =>
-        _commands.Add(
-            new PathCommand(
-                "drawShadow",
-                [path.Commands.Count, color.value, elevation, transparentOccluder ? 1 : 0]
+        Record(
+            "drawShadow",
+            [path.CommandCount, color.value, elevation, transparentOccluder ? 1 : 0],
+            new CanvasShadowPayload(
+                path.SnapshotForPainting(),
+                color,
+                elevation,
+                transparentOccluder
             )
-            {
-                HostPayload = new CanvasShadowPayload(
-                    path.SnapshotForPainting(),
-                    color,
-                    elevation,
-                    transparentOccluder
-                ),
-            }
         );
 
     public void drawColor(Color color, BlendMode blendMode) =>
-        _commands.Add(
-            new PathCommand("drawColor", [color.value, (double)blendMode])
-            {
-                HostPayload = new CanvasColorPayload(color, blendMode),
-            }
+        Record(
+            "drawColor",
+            [color.value, (double)blendMode],
+            new CanvasColorPayload(color, blendMode)
         );
 
     public void drawImage(Image image, Offset offset, Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawImage", [image.width, image.height, offset.dx, offset.dy])
-            {
-                HostPayload = new CanvasImagePayload(
-                    image,
-                    Rect.fromLTWH(0, 0, image.width, image.height),
-                    Rect.fromLTWH(offset.dx, offset.dy, image.width, image.height),
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
+        Record(
+            "drawImage",
+            [image.width, image.height, offset.dx, offset.dy],
+            new CanvasImagePayload(
+                image,
+                Rect.fromLTWH(0, 0, image.width, image.height),
+                Rect.fromLTWH(offset.dx, offset.dy, image.width, image.height),
+                PaintSnapshot.Capture(paint)
+            )
         );
 
     public void drawPicture(Picture picture) => _commands.AddRange(picture.Commands);
@@ -1659,18 +2007,10 @@ public class Canvas
         ArgumentNullException.ThrowIfNull(points);
         ArgumentNullException.ThrowIfNull(paint);
         var capturedPoints = Array.AsReadOnly(points.ToArray());
-        _commands.Add(
-            new PathCommand(
-                "drawPoints",
-                [(double)pointMode, capturedPoints.Count, paint.color.value]
-            )
-            {
-                HostPayload = new CanvasPointsPayload(
-                    pointMode,
-                    capturedPoints,
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
+        Record(
+            "drawPoints",
+            [(double)pointMode, capturedPoints.Count, paint.color.value],
+            new CanvasPointsPayload(pointMode, capturedPoints, PaintSnapshot.Capture(paint))
         );
     }
 
@@ -1692,23 +2032,15 @@ public class Canvas
                 .Select(index => new Offset(points[index * 2], points[(index * 2) + 1]))
                 .ToArray()
         );
-        _commands.Add(
-            new PathCommand(
-                "drawRawPoints",
-                [(double)pointMode, capturedPoints.Count, paint.color.value]
-            )
-            {
-                HostPayload = new CanvasPointsPayload(
-                    pointMode,
-                    capturedPoints,
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
+        Record(
+            "drawRawPoints",
+            [(double)pointMode, capturedPoints.Count, paint.color.value],
+            new CanvasPointsPayload(pointMode, capturedPoints, PaintSnapshot.Capture(paint))
         );
     }
 
     public void drawVertices(Vertices vertices, BlendMode blendMode, Paint paint) =>
-        _commands.Add(new("drawVertices", [(double)blendMode, paint.color.value]));
+        Record("drawVertices", [(double)blendMode, paint.color.value]);
 
     public void drawAtlas(
         Image atlas,
@@ -1719,11 +2051,9 @@ public class Canvas
         Rect? cullRect,
         Paint paint
     ) =>
-        _commands.Add(
-            new(
-                "drawAtlas",
-                [atlas.width, atlas.height, transforms.Count, rects.Count, colors?.Count ?? 0]
-            )
+        Record(
+            "drawAtlas",
+            [atlas.width, atlas.height, transforms.Count, rects.Count, colors?.Count ?? 0]
         );
 
     public void drawRawAtlas(
@@ -1735,79 +2065,59 @@ public class Canvas
         Rect? cullRect,
         Paint paint
     ) =>
-        _commands.Add(
-            new(
-                "drawRawAtlas",
-                [atlas.width, atlas.height, rstTransforms.Count, rects.Count, colors?.Count ?? 0]
-            )
+        Record(
+            "drawRawAtlas",
+            [atlas.width, atlas.height, rstTransforms.Count, rects.Count, colors?.Count ?? 0]
         );
 
     public void drawOval(Rect rect, Paint paint) =>
-        _commands.Add(
-            new PathCommand("drawOval", [rect.left, rect.top, rect.right, rect.bottom])
-            {
-                HostPayload = new CanvasOvalPayload(rect, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawOval",
+            [rect.left, rect.top, rect.right, rect.bottom],
+            new CanvasOvalPayload(rect, PaintSnapshot.Capture(paint))
         );
 
     public void drawImageRect(Image image, Rect src, Rect dst, Paint paint) =>
-        _commands.Add(
-            new PathCommand(
-                "drawImageRect",
-                [
-                    image.width,
-                    image.height,
-                    src.left,
-                    src.top,
-                    src.right,
-                    src.bottom,
-                    dst.left,
-                    dst.top,
-                    dst.right,
-                    dst.bottom,
-                ]
-            )
-            {
-                HostPayload = new CanvasImagePayload(image, src, dst, PaintSnapshot.Capture(paint)),
-            }
+        Record(
+            "drawImageRect",
+            [
+                image.width,
+                image.height,
+                src.left,
+                src.top,
+                src.right,
+                src.bottom,
+                dst.left,
+                dst.top,
+                dst.right,
+                dst.bottom,
+            ],
+            new CanvasImagePayload(image, src, dst, PaintSnapshot.Capture(paint))
         );
 
     public void drawImageNine(Image image, Rect center, Rect dst, Paint paint) =>
-        _commands.Add(
-            new PathCommand(
-                "drawImageNine",
-                [
-                    image.width,
-                    image.height,
-                    center.left,
-                    center.top,
-                    center.right,
-                    center.bottom,
-                    dst.left,
-                    dst.top,
-                    dst.right,
-                    dst.bottom,
-                ]
-            )
-            {
-                HostPayload = new CanvasImageNinePayload(
-                    image,
-                    center,
-                    dst,
-                    PaintSnapshot.Capture(paint)
-                ),
-            }
+        Record(
+            "drawImageNine",
+            [
+                image.width,
+                image.height,
+                center.left,
+                center.top,
+                center.right,
+                center.bottom,
+                dst.left,
+                dst.top,
+                dst.right,
+                dst.bottom,
+            ],
+            new CanvasImageNinePayload(image, center, dst, PaintSnapshot.Capture(paint))
         );
 
     public void drawParagraph(Paragraph paragraph, Offset offset) =>
-        _commands.Add(
-            new PathCommand(
-                "drawParagraph",
-                [offset.dx, offset.dy, paragraph.width, paragraph.height]
-            )
-            {
-                HostPayload = new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset),
-            }
+        Record(
+            "drawParagraph",
+            [offset.dx, offset.dy, paragraph.width, paragraph.height],
+            new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset)
         );
 }
 
@@ -1999,11 +2309,20 @@ public sealed class Paragraph : IDisposable
     private ParagraphHostLayoutSnapshot? _appliedHostLayout;
     internal object? HostPaintPayload { get; private set; }
     internal bool IsPaintingSnapshot => _paintingSnapshot;
+    // The last snapshot, until layout, host layout or dispose changes this paragraph:
+    // text repainted unchanged (under an animation, say) records the same snapshot.
+    private Paragraph? _snapshot;
     internal Paragraph SnapshotForPainting()
     {
         // Canvas already closed this layout when it recorded the picture.
         // Re-freezing a retained picture must not copy runs/styles every frame.
         if (_paintingSnapshot) return this;
+        if (_snapshot is { } current) return current;
+        return _snapshot = CreatePaintingSnapshot();
+    }
+
+    private Paragraph CreatePaintingSnapshot()
+    {
         // Layout replaces metrics/advance arrays. Keep the current line list
         // as well, so relayout/dispose of the public handle cannot change a
         // recorded Picture. No new font shaping or host call is necessary.
@@ -2114,6 +2433,7 @@ public sealed class Paragraph : IDisposable
             return;
         }
 
+        _snapshot = null;
         _hostMinIntrinsicWidth = null;
         _hostMaxIntrinsicWidth = null;
         _hostLongestLine = null;
@@ -2427,6 +2747,7 @@ public sealed class Paragraph : IDisposable
         Interlocked.Exchange(ref _hostLayout, null)?.Dispose();
         _appliedHostLayout = null;
         HostPaintPayload = null;
+        _snapshot = null;
     }
 
     public void dispose() => Dispose();
@@ -2438,9 +2759,11 @@ public sealed class Paragraph : IDisposable
             throw new InvalidDataException("The host returned a non-finite or negative paragraph width.");
         if (ReferenceEquals(_appliedHostLayout, snapshot))
         {
+            if (width != placedWidth) _snapshot = null;
             width = placedWidth;
             return;
         }
+        _snapshot = null;
         if (
             !IsNonnegativeFinite(snapshot.Height)
             || !IsNonnegativeFinite(snapshot.AlphabeticBaseline)

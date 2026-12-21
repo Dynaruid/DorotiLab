@@ -592,13 +592,13 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                     right: 0.0
                 );
                 effectivePadding = DartRuntimePrimitives.ConvertValue<EdgeInsetsGeometry>(
-                    Equals(direction, Axis.vertical)
+                    direction == Axis.vertical
                         ? mediaQueryVerticalPadding
                         : mediaQueryHorizontalPadding
                 );
                 sliver = new MediaQuery(
                     data: mediaQuery.copyWith(
-                        padding: Equals(direction, Axis.vertical)
+                        padding: direction == Axis.vertical
                             ? mediaQueryHorizontalPadding
                             : mediaQueryVerticalPadding
                     ),

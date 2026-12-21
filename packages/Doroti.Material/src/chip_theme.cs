@@ -136,7 +136,7 @@ public class ChipThemeData : Diagnosticable
         var textLabelAlpha = 222L;
         EdgeInsetsGeometry paddingLocal = EdgeInsets.CreateAll(4.0);
         primaryColor =
-            primaryColor ?? (Equals(brightness, Brightness.light) ? Colors.black : Colors.white);
+            primaryColor ?? (brightness == Brightness.light ? Colors.black : Colors.white);
         Color backgroundColorLocal = primaryColor.withAlpha(backgroundAlpha);
         Color deleteIconColorLocal = primaryColor.withAlpha(deleteIconAlpha);
         Color disabledColorLocal = primaryColor.withAlpha(disabledAlpha);
@@ -363,7 +363,7 @@ public class ChipThemeData : Diagnosticable
             && Equals(__other.shape, shape)
             && Equals(__other.labelStyle, labelStyle)
             && Equals(__other.secondaryLabelStyle, secondaryLabelStyle)
-            && Equals(__other.brightness, brightness)
+            && __other.brightness == brightness
             && (__other.elevation == elevation)
             && (__other.pressElevation == pressElevation)
             && Equals(__other.iconTheme, iconTheme)

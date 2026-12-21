@@ -351,11 +351,18 @@ public sealed class Matrix4
         : this([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]) { }
 
     public Matrix4(IEnumerable<double> values)
+        : this(values.ToArray()) { }
+
+    // Takes the array as its storage, without a copy. Inside this class an array
+    // argument, a fresh one in every use, binds here; a collection expression
+    // becomes that array directly.
+    private Matrix4(double[] storage)
     {
-        _storage = values.ToArray();
+        _storage = storage;
         if (_storage.Length != 16)
         {
-            throw new ArgumentException("Matrix4 requires sixteen values.", nameof(values));
+            // Named for the public constructor, the only way a caller gets here with a wrong length.
+            throw new ArgumentException("Matrix4 requires sixteen values.", "values");
         }
     }
 
@@ -444,7 +451,7 @@ public sealed class Matrix4
         _storage[14] = z;
     }
 
-    public Matrix4 clone() => new(_storage);
+    public Matrix4 clone() => new((double[])_storage.Clone());
 
     public bool isZero() => _storage.All(value => value == 0);
 
@@ -609,12 +616,19 @@ public sealed class Matrix4
     public void leftTranslateByDouble(double x, double y, double z, double w)
     {
         _ = w;
-        var translation = new Matrix4();
-        translation._storage[12] = x;
-        translation._storage[13] = y;
-        translation._storage[14] = z;
-        var result = translation.multiplied(this);
-        CopyStorage(result._storage, _storage);
+        // translationValues(x, y, z).multiplied(this), in place: each column gets the
+        // same sums in the same order (no term dropped, so NaN and signed zeros agree).
+        for (var column = 0; column < 16; column += 4)
+        {
+            var m0 = _storage[column];
+            var m1 = _storage[column + 1];
+            var m2 = _storage[column + 2];
+            var m3 = _storage[column + 3];
+            _storage[column] = 0.0 + (1.0 * m0) + (0.0 * m1) + (0.0 * m2) + (x * m3);
+            _storage[column + 1] = 0.0 + (0.0 * m0) + (1.0 * m1) + (0.0 * m2) + (y * m3);
+            _storage[column + 2] = 0.0 + (0.0 * m0) + (0.0 * m1) + (1.0 * m2) + (z * m3);
+            _storage[column + 3] = 0.0 + (0.0 * m0) + (0.0 * m1) + (0.0 * m2) + (1.0 * m3);
+        }
     }
 
     public System.Numerics.Vector4 getRow(long row)

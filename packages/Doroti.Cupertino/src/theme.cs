@@ -346,7 +346,7 @@ public class CupertinoThemeData : NoDefaultCupertinoThemeData, Diagnosticable
             return false;
         }
         return (__other is CupertinoThemeData)
-            && Equals(__other.brightness, brightness)
+            && __other.brightness == brightness
             && Equals(__other.primaryColor, primaryColor)
             && Equals(__other.primaryContrastingColor, primaryContrastingColor)
             && Equals(__other.textTheme, textTheme)
@@ -495,7 +495,7 @@ public class NoDefaultCupertinoThemeData
             return false;
         }
         return (__other is NoDefaultCupertinoThemeData)
-            && Equals(__other.brightness, brightness)
+            && __other.brightness == brightness
             && Equals(__other.primaryColor, primaryColor)
             && Equals(__other.primaryContrastingColor, primaryContrastingColor)
             && Equals(__other.textTheme, textTheme)

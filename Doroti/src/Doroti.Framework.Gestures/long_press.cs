@@ -210,7 +210,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
     {
         switch (@event.buttons)
         {
-            case var __constant25085 when Equals(__constant25085, EventsLibrary.kPrimaryButton):
+            case var __constant25085 when (__constant25085 == EventsLibrary.kPrimaryButton):
             {
                 if (
                     (onLongPressDown is null)
@@ -226,7 +226,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant25421 when Equals(__constant25421, EventsLibrary.kSecondaryButton):
+            case var __constant25421 when (__constant25421 == EventsLibrary.kSecondaryButton):
             {
                 if (
                     (onSecondaryLongPressDown is null)
@@ -242,7 +242,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant25822 when Equals(__constant25822, EventsLibrary.kTertiaryButton):
+            case var __constant25822 when (__constant25822 == EventsLibrary.kTertiaryButton):
             {
                 if (
                     (onTertiaryLongPressDown is null)
@@ -373,7 +373,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
         );
         switch (_initialButtons)
         {
-            case var __constant28164 when Equals(__constant28164, EventsLibrary.kPrimaryButton):
+            case var __constant28164 when (__constant28164 == EventsLibrary.kPrimaryButton):
             {
                 if (onLongPressDown is not null)
                 {
@@ -388,7 +388,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant28324 when Equals(__constant28324, EventsLibrary.kSecondaryButton):
+            case var __constant28324 when (__constant28324 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryLongPressDown is not null)
                 {
@@ -403,7 +403,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant28550 when Equals(__constant28550, EventsLibrary.kTertiaryButton):
+            case var __constant28550 when (__constant28550 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryLongPressDown is not null)
                 {
@@ -428,11 +428,11 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
 
     internal virtual void _checkLongPressCancel()
     {
-        if (Equals(state, GestureRecognizerState.possible))
+        if (state == GestureRecognizerState.possible)
         {
             switch (_initialButtons)
             {
-                case var __constant28941 when Equals(__constant28941, EventsLibrary.kPrimaryButton):
+                case var __constant28941 when (__constant28941 == EventsLibrary.kPrimaryButton):
                 {
                     if (onLongPressCancel is not null)
                     {
@@ -448,7 +448,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                     break;
                 }
                 case var __constant29100
-                    when Equals(__constant29100, EventsLibrary.kSecondaryButton):
+                    when (__constant29100 == EventsLibrary.kSecondaryButton):
                 {
                     if (onSecondaryLongPressCancel is not null)
                     {
@@ -464,7 +464,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                     break;
                 }
                 case var __constant29288
-                    when Equals(__constant29288, EventsLibrary.kTertiaryButton):
+                    when (__constant29288 == EventsLibrary.kTertiaryButton):
                 {
                     if (onTertiaryLongPressCancel is not null)
                     {
@@ -492,7 +492,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
     {
         switch (_initialButtons)
         {
-            case var __constant29631 when Equals(__constant29631, EventsLibrary.kPrimaryButton):
+            case var __constant29631 when (__constant29631 == EventsLibrary.kPrimaryButton):
             {
                 if (onLongPressStart is not null)
                 {
@@ -522,7 +522,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant30068 when Equals(__constant30068, EventsLibrary.kSecondaryButton):
+            case var __constant30068 when (__constant30068 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryLongPressStart is not null)
                 {
@@ -552,7 +552,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant30598 when Equals(__constant30598, EventsLibrary.kTertiaryButton):
+            case var __constant30598 when (__constant30598 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryLongPressStart is not null)
                 {
@@ -600,7 +600,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
         );
         switch (_initialButtons)
         {
-            case var __constant31571 when Equals(__constant31571, EventsLibrary.kPrimaryButton):
+            case var __constant31571 when (__constant31571 == EventsLibrary.kPrimaryButton):
             {
                 if (onLongPressMoveUpdate is not null)
                 {
@@ -615,7 +615,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant31749 when Equals(__constant31749, EventsLibrary.kSecondaryButton):
+            case var __constant31749 when (__constant31749 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryLongPressMoveUpdate is not null)
                 {
@@ -630,7 +630,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant31993 when Equals(__constant31993, EventsLibrary.kTertiaryButton):
+            case var __constant31993 when (__constant31993 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryLongPressMoveUpdate is not null)
                 {
@@ -668,7 +668,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
         _velocityTracker = null;
         switch (_initialButtons)
         {
-            case var __constant32796 when Equals(__constant32796, EventsLibrary.kPrimaryButton):
+            case var __constant32796 when (__constant32796 == EventsLibrary.kPrimaryButton):
             {
                 if (onLongPressEnd is not null)
                 {
@@ -694,7 +694,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant33065 when Equals(__constant33065, EventsLibrary.kSecondaryButton):
+            case var __constant33065 when (__constant33065 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryLongPressEnd is not null)
                 {
@@ -720,7 +720,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
                 }
                 break;
             }
-            case var __constant33390 when Equals(__constant33390, EventsLibrary.kTertiaryButton):
+            case var __constant33390 when (__constant33390 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryLongPressEnd is not null)
                 {
@@ -764,7 +764,7 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
 
     public override void resolve(GestureDisposition disposition)
     {
-        if (Equals(disposition, GestureDisposition.rejected))
+        if (disposition == GestureDisposition.rejected)
         {
             if (_longPressAccepted)
             {

@@ -334,7 +334,7 @@ internal class _InteractiveViewerState__interactive_viewer
 
     internal virtual Matrix4 _matrixTranslate(Matrix4 matrix, Offset translation)
     {
-        if (Equals(translation, Offset.zero))
+        if (translation == Offset.zero)
         {
             return matrix.clone();
         }
@@ -393,7 +393,7 @@ internal class _InteractiveViewerState__interactive_viewer
             boundariesAabbQuad,
             nextViewport
         );
-        if (Equals(offendingDistance, Offset.zero))
+        if (offendingDistance == Offset.zero)
         {
             return nextMatrix;
         }
@@ -423,7 +423,7 @@ internal class _InteractiveViewerState__interactive_viewer
             boundariesAabbQuad,
             correctedViewport
         );
-        if (Equals(offendingCorrectedDistance, Offset.zero))
+        if (offendingCorrectedDistance == Offset.zero)
         {
             return correctedMatrix;
         }
@@ -573,7 +573,7 @@ internal class _InteractiveViewerState__interactive_viewer
         double scaleLocal = _transformer.value.getMaxScaleOnAxis();
         _scaleAnimationFocalPoint = details.localFocalPoint;
         Offset focalPointScene = _transformer.toScene(details.localFocalPoint);
-        if (Equals(_gestureType, _GestureType__interactive_viewer.pan))
+        if (_gestureType == _GestureType__interactive_viewer.pan)
         {
             _gestureType = _getGestureType(details);
         }
@@ -618,17 +618,14 @@ internal class _InteractiveViewerState__interactive_viewer
                 );
                 Offset focalPointSceneCheck = _transformer.toScene(details.localFocalPoint);
                 if (
-                    !Equals(
-                        Interactive_viewerLibrary._round(
-                            (
-                                _referenceFocalPoint
-                                ?? throw new global::System.NullReferenceException(
-                                    "A required value was null."
-                                )
+                    Interactive_viewerLibrary._round(
+                        (
+                            _referenceFocalPoint
+                            ?? throw new global::System.NullReferenceException(
+                                "A required value was null."
                             )
-                        ),
-                        Interactive_viewerLibrary._round(focalPointSceneCheck)
-                    )
+                        )
+                    ) != Interactive_viewerLibrary._round(focalPointSceneCheck)
                 )
                 {
                     _referenceFocalPoint = focalPointSceneCheck;
@@ -791,7 +788,7 @@ internal class _InteractiveViewerState__interactive_viewer
         {
             PointerScrollEvent @event__as35966 = (PointerScrollEvent)@event;
             if (
-                Equals(@event__as35966.kind, PointerDeviceKind.trackpad)
+                @event__as35966.kind == PointerDeviceKind.trackpad
                 && !widget.trackpadScrollCausesScale
             )
             {
@@ -1370,7 +1367,7 @@ public static partial class Interactive_viewerLibrary
 {
     internal static Axis? _getPanAxis(Offset point1, Offset point2)
     {
-        if (Equals(point1, point2))
+        if (point1 == point2)
         {
             return null;
         }

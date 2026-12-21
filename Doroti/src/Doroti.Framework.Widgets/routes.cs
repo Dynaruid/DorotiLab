@@ -720,9 +720,8 @@ internal class _ModalScopeStatus__routes : InheritedModel<_ModalRouteAspect__rou
                         != __oldWidget.route.isActive,
                     _ModalRouteAspect__routes.isFirst => route.isFirst != __oldWidget.route.isFirst,
                     _ModalRouteAspect__routes.opaque => opaque != __oldWidget.opaque,
-                    _ModalRouteAspect__routes.popDisposition => !Equals(
-                        route.popDisposition,
-                        __oldWidget.route.popDisposition
+                    _ModalRouteAspect__routes.popDisposition => (
+                        route.popDisposition != __oldWidget.route.popDisposition
                     ),
                     _ => throw new InvalidOperationException(
                         "Switch expression did not handle the supplied value."
@@ -833,7 +832,7 @@ public class _ModalScopeState__routes<T> : State<_ModalScope__routes<T>>
     {
         get
         {
-            return Equals(widget.route.animation?.status, AnimationStatus.reverse)
+            return widget.route.animation?.status == AnimationStatus.reverse
                 || (widget.route.navigator?.userGestureInProgress ?? false);
         }
     }
@@ -1224,7 +1223,7 @@ public abstract class ModalRoute<T> : TransitionRoute<T>, LocalHistoryRoute<T>, 
             {
                 return false;
             }
-            if (hasScopedWillPopCallback || Equals(popDisposition, RoutePopDisposition.doNotPop))
+            if (hasScopedWillPopCallback || popDisposition == RoutePopDisposition.doNotPop)
             {
                 return false;
             }
@@ -1358,7 +1357,7 @@ public abstract class ModalRoute<T> : TransitionRoute<T>, LocalHistoryRoute<T>, 
             return;
         }
         var notification = new NavigationNotification(
-            canHandlePop: Equals(popDisposition, RoutePopDisposition.doNotPop)
+            canHandlePop: popDisposition == RoutePopDisposition.doNotPop
                 || Enumerable.Any(_willPopCallbacks)
         );
         switch (Scheduler.SchedulerBinding.instance.schedulerPhase)
@@ -1443,10 +1442,8 @@ public abstract class ModalRoute<T> : TransitionRoute<T>, LocalHistoryRoute<T>, 
     {
         base.changedInternalState();
         if (
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             setState(() => { });
@@ -1594,10 +1591,8 @@ public abstract class ModalRoute<T> : TransitionRoute<T>, LocalHistoryRoute<T>, 
         {
             DartRuntimePrimitives.Assert(() => _entriesImpliesAppBarDismissal == 0L);
             if (
-                Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.persistentCallbacks
-                )
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                == Scheduler.SchedulerPhase.persistentCallbacks
             )
             {
                 Scheduler.SchedulerBinding.instance.addPostFrameCallback(

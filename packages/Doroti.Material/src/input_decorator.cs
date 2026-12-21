@@ -202,7 +202,7 @@ internal class _InputBorderPainter__input_decorator : CustomPainter
             || (!Equals(gapAnimation, __oldPainter.gapAnimation))
             || (!Equals(border, __oldPainter.border))
             || (!Equals(gap, __oldPainter.gap))
-            || (!Equals(textDirection, __oldPainter.textDirection));
+            || (textDirection != __oldPainter.textDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -1264,7 +1264,7 @@ public class _RenderDecoration__input_decorator
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1278,7 +1278,7 @@ public class _RenderDecoration__input_decorator
         set
         {
             var __value = value;
-            if (Equals(_textBaseline, (__value)))
+            if (_textBaseline == __value)
             {
                 return;
             }
@@ -2353,7 +2353,7 @@ public class _RenderDecoration__input_decorator
                 position: position,
                 hitTest: (result, transformed) =>
                 {
-                    DartRuntimePrimitives.Assert(() => Equals(transformed, position - offsetLocal));
+                    DartRuntimePrimitives.Assert(() => transformed == (position - offsetLocal));
                     return child.hitTest(result, position: transformed);
                     throw new InvalidOperationException(
                         "Callback completed without returning a value."
@@ -2514,7 +2514,7 @@ public class _RenderDecoration__input_decorator
         _DecorationSlot__input_decorator oldSlot
     )
     {
-        DartRuntimePrimitives.Assert(() => !Equals(slot, oldSlot));
+        DartRuntimePrimitives.Assert(() => slot != oldSlot);
         RenderBox? oldChild = _slotToChild.GetValueOrDefault(oldSlot);
         if (Equals(oldChild, child))
         {
@@ -2826,7 +2826,7 @@ internal class _InputDecoratorState__input_decorator
         base.didChangeDependencies();
         _effectiveDecoration = null;
         bool labelIsInitiallyFloating =
-            (!Equals(decoration.floatingLabelBehavior, FloatingLabelBehavior.never))
+            (decoration.floatingLabelBehavior != FloatingLabelBehavior.never)
             && labelShouldWithdraw;
         _floatingLabelController.value = labelIsInitiallyFloating ? 1.0 : 0.0;
     }
@@ -2894,12 +2894,12 @@ internal class _InputDecoratorState__input_decorator
     public virtual bool isEmpty => widget.isEmpty;
     internal virtual bool _floatingLabelEnabled
     {
-        get { return !Equals(decoration.floatingLabelBehavior, FloatingLabelBehavior.never); }
+        get { return decoration.floatingLabelBehavior != FloatingLabelBehavior.never; }
     }
     public virtual bool labelShouldWithdraw =>
         DartRuntimePrimitives.ConvertValue<bool>(
             widget._labelShouldWithdraw
-                || Equals(decoration.floatingLabelBehavior, FloatingLabelBehavior.always)
+                || decoration.floatingLabelBehavior == FloatingLabelBehavior.always
         );
 
     public override void didUpdateWidget(InputDecorator old)
@@ -2909,10 +2909,8 @@ internal class _InputDecoratorState__input_decorator
         {
             _effectiveDecoration = null;
         }
-        var floatBehaviorChanged = !Equals(
-            widget.decoration.floatingLabelBehavior,
-            old.decoration.floatingLabelBehavior
-        );
+        var floatBehaviorChanged =
+            widget.decoration.floatingLabelBehavior != old.decoration.floatingLabelBehavior;
         if ((widget._labelShouldWithdraw != old._labelShouldWithdraw) || floatBehaviorChanged)
         {
             if (_floatingLabelEnabled && labelShouldWithdraw)
@@ -4236,9 +4234,9 @@ public class InputDecoration
             && (__other.hintText == hintText)
             && Equals(__other.hint, hint)
             && Equals(__other.hintStyle, hintStyle)
-            && Equals(__other.hintTextDirection, hintTextDirection)
+            && __other.hintTextDirection == hintTextDirection
             && (__other.hintMaxLines == hintMaxLines)
-            && Equals(__other.hintFadeDuration, hintFadeDuration)
+            && __other.hintFadeDuration == hintFadeDuration
             && (__other.maintainHintHeight == maintainHintHeight)
             && (__other.maintainHintSize == maintainHintSize)
             && (__other.maintainLabelSize == maintainLabelSize)
@@ -4246,7 +4244,7 @@ public class InputDecoration
             && (__other.errorText == errorText)
             && Equals(__other.errorStyle, errorStyle)
             && (__other.errorMaxLines == errorMaxLines)
-            && Equals(__other.floatingLabelBehavior, floatingLabelBehavior)
+            && __other.floatingLabelBehavior == floatingLabelBehavior
             && Equals(__other.floatingLabelAlignment, floatingLabelAlignment)
             && (__other.isDense == isDense)
             && Equals(__other.contentPadding, contentPadding)
@@ -5409,7 +5407,7 @@ public class InputDecorationThemeData : Diagnosticable
             && Equals(__other.helperStyle, helperStyle)
             && (__other.helperMaxLines == helperMaxLines)
             && Equals(__other.hintStyle, hintStyle)
-            && Equals(__other.hintFadeDuration, hintFadeDuration)
+            && __other.hintFadeDuration == hintFadeDuration
             && Equals(__other.errorStyle, errorStyle)
             && (__other.errorMaxLines == errorMaxLines)
             && (__other.isDense == isDense)
@@ -5423,7 +5421,7 @@ public class InputDecorationThemeData : Diagnosticable
             && Equals(__other.suffixIconColor, suffixIconColor)
             && Equals(__other.suffixIconConstraints, suffixIconConstraints)
             && Equals(__other.counterStyle, counterStyle)
-            && Equals(__other.floatingLabelBehavior, floatingLabelBehavior)
+            && __other.floatingLabelBehavior == floatingLabelBehavior
             && Equals(__other.floatingLabelAlignment, floatingLabelAlignment)
             && (__other.filled == filled)
             && Equals(__other.fillColor, fillColor)

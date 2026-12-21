@@ -66,9 +66,7 @@ public class BoxDecoration : Decoration
 
     public override bool debugAssertIsValid()
     {
-        DartRuntimePrimitives.Assert(() =>
-            (!Equals(shape, BoxShape.circle)) || (borderRadius is null)
-        );
+        DartRuntimePrimitives.Assert(() => (shape != BoxShape.circle) || (borderRadius is null));
         return base.debugAssertIsValid();
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -216,8 +214,8 @@ public class BoxDecoration : Decoration
             && Equals(__other.borderRadius, borderRadius)
             && CollectionsLibrary.listEquals(__other.boxShadow, boxShadow)
             && Equals(__other.gradient, gradient)
-            && Equals(__other.backgroundBlendMode, backgroundBlendMode)
-            && Equals(__other.shape, shape);
+            && __other.backgroundBlendMode == backgroundBlendMode
+            && __other.shape == shape;
     }
 
     public override int GetHashCode() =>
@@ -324,9 +322,7 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
         );
         if (
             (_cachedBackgroundPaint is null)
-            || (
-                (_decoration.gradient is not null) && (!Equals(_rectForCachedBackgroundPaint, rect))
-            )
+            || ((_decoration.gradient is not null) && (_rectForCachedBackgroundPaint != rect))
         )
         {
             var paint = new Paint();
@@ -405,10 +401,7 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
             Rect bounds = rect.shift(boxShadowLocal.offset).inflate(boxShadowLocal.spreadRadius);
             DartRuntimePrimitives.Assert(() =>
             {
-                if (
-                    DebugLibrary.debugDisableShadows
-                    && Equals(boxShadowLocal.blurStyle, BlurStyle.outer)
-                )
+                if (DebugLibrary.debugDisableShadows && boxShadowLocal.blurStyle == BlurStyle.outer)
                 {
                     canvas.save();
                     canvas.clipRect(bounds);
@@ -418,10 +411,7 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
             _paintBox(canvas, bounds, paint, textDirection);
             DartRuntimePrimitives.Assert(() =>
             {
-                if (
-                    DebugLibrary.debugDisableShadows
-                    && Equals(boxShadowLocal.blurStyle, BlurStyle.outer)
-                )
+                if (DebugLibrary.debugDisableShadows && boxShadowLocal.blurStyle == BlurStyle.outer)
                 {
                     canvas.restore();
                 }
@@ -450,7 +440,7 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
 
     internal virtual double _calculateAdjustedSide(BorderSide side)
     {
-        if ((side.color.alpha == 255L) && Equals(side.style, BorderStyle.solid))
+        if ((side.color.alpha == 255L) && side.style == BorderStyle.solid)
         {
             return side.strokeInset;
         }
@@ -489,12 +479,14 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 );
                 var borderAlternate = ((BorderDirectional?)(object?)_decoration.border!)!;
-                BorderSide leftSide = Equals((textDirection__value18244), TextDirection.rtl)
-                    ? borderAlternate.end
-                    : borderAlternate.start;
-                BorderSide rightSide = Equals((textDirection__value18244), TextDirection.rtl)
-                    ? borderAlternate.start
-                    : borderAlternate.end;
+                BorderSide leftSide =
+                    textDirection__value18244 == TextDirection.rtl
+                        ? borderAlternate.end
+                        : borderAlternate.start;
+                BorderSide rightSide =
+                    textDirection__value18244 == TextDirection.rtl
+                        ? borderAlternate.start
+                        : borderAlternate.end;
                 EdgeInsets insetsLocal = new EdgeInsets(
                     _calculateAdjustedSide(leftSide),
                     _calculateAdjustedSide(borderAlternate.top),

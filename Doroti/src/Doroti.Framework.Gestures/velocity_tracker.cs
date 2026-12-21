@@ -61,7 +61,7 @@ public class Velocity
             return false;
         }
 
-        return (__other is Velocity) && Equals(__other.pixelsPerSecond, pixelsPerSecond);
+        return (__other is Velocity) && __other.pixelsPerSecond == pixelsPerSecond;
     }
 
     public override int GetHashCode() => pixelsPerSecond.GetHashCode();
@@ -253,7 +253,7 @@ public class VelocityTracker
     public virtual Velocity getVelocity()
     {
         VelocityEstimate? estimate = getVelocityEstimate();
-        if ((estimate is null) || Equals(estimate.pixelsPerSecond, Offset.zero))
+        if ((estimate is null) || estimate.pixelsPerSecond == Offset.zero)
         {
             return Velocity.zero;
         }

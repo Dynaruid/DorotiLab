@@ -31,6 +31,8 @@ let completedSubmissions = 0;
 interface EffectAllocation { input: GPUTexture; output: GPUTexture; mips?: GPUTexture; outputHandle: number; width: number; height: number; buffers: GPUBuffer[]; }
 const effectAllocations = new Map<number, EffectAllocation>();
 const effectPipelines = new Map<string, GPURenderPipeline>();
+// Pipelines that prepareGpuEffect asked the device to build in the background.
+const preparingPipelines = new Set<string>();
 const effectSamplers = new Map<number, GPUSampler>();
 function effectSampler(owner: GPUDevice, linear: boolean, mipmapped: boolean): GPUSampler {
   const key = Number(linear) + 2 * Number(mipmapped);
@@ -111,8 +113,43 @@ export function allocateGpuEffect(width: number, height: number, mipLevels = 1):
   } catch (error) { destroy(); throw error; }
 }
 
+function effectPipeline(owner: GPUDevice, vertex: string, fragment: string, entry: string): GPURenderPipelineDescriptor {
+  const { GPUShaderStage } = effectConstants();
+  const engine = owner.createBindGroupLayout({ entries: [
+    { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "float" } },
+    { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: "filtering" } },
+    { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } },
+  ] });
+  const user = owner.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } }] });
+  return { layout: owner.createPipelineLayout({ bindGroupLayouts: [engine, user] }),
+    vertex: { module: owner.createShaderModule({ code: vertex }), entryPoint: "main" },
+    fragment: { module: owner.createShaderModule({ code: fragment }), entryPoint: entry, targets: [{ format: "rgba8unorm" }] },
+    primitive: { topology: "triangle-list" } };
+}
+function cachePipeline(key: string, pipeline: GPURenderPipeline): void {
+  if (effectPipelines.size >= 64) effectPipelines.delete(effectPipelines.keys().next().value!);
+  effectPipelines.set(key, pipeline);
+}
+
+/** Starts building an effect pipeline in the background. Returns true when a draw can
+ * use it at once; otherwise ready(key) follows once the device has built it or failed. */
+export function prepareGpuEffect(key: string, vertex: string, fragment: string, entry: string, ready: (key: string) => void): boolean {
+  if (failure || disposed || !device || effectPipelines.has(key)) return true;
+  if (preparingPipelines.has(key)) return false;
+  const owner = device;
+  preparingPipelines.add(key);
+  // A shader the device rejects is built again by the draw, which reports the error.
+  owner.pushErrorScope("validation");
+  const built = owner.createRenderPipelineAsync(effectPipeline(owner, vertex, fragment, entry));
+  void owner.popErrorScope().catch(() => {});
+  void built.then(pipeline => { if (device === owner && !disposed && preparingPipelines.has(key)) cachePipeline(key, pipeline); }, () => {})
+    .finally(() => { if (preparingPipelines.delete(key)) ready(key); });
+  return false;
+}
+export function gpuEffectPending(key: string): boolean { return preparingPipelines.has(key); }
+
 export function executeGpuEffect(handle: number, key: string, vertex: string, fragment: string, entry: string, parameters: Uint8Array, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0, linear = false): void {
-  const { GPUShaderStage, GPUBufferUsage } = effectConstants();
+  const { GPUBufferUsage } = effectConstants();
   if (failure) throw failure;
   const effect = effectAllocations.get(handle);
   if (disposed || !device || !effect) throw new Error("Stale WebGPU effect device/lease.");
@@ -121,20 +158,7 @@ export function executeGpuEffect(handle: number, key: string, vertex: string, fr
   owner.pushErrorScope("validation");
   try {
     let pipeline = effectPipelines.get(key);
-    if (!pipeline) {
-      const engine = owner.createBindGroupLayout({ entries: [
-        { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: { sampleType: "float" } },
-        { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: { type: "filtering" } },
-        { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } },
-      ] });
-      const user = owner.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "uniform" } }] });
-      pipeline = owner.createRenderPipeline({ layout: owner.createPipelineLayout({ bindGroupLayouts: [engine, user] }),
-        vertex: { module: owner.createShaderModule({ code: vertex }), entryPoint: "main" },
-        fragment: { module: owner.createShaderModule({ code: fragment }), entryPoint: entry, targets: [{ format: "rgba8unorm" }] },
-        primitive: { topology: "triangle-list" } });
-      if (effectPipelines.size >= 64) effectPipelines.delete(effectPipelines.keys().next().value!);
-      effectPipelines.set(key, pipeline);
-    }
+    if (!pipeline) cachePipeline(key, pipeline = owner.createRenderPipeline(effectPipeline(owner, vertex, fragment, entry)));
     const uniform = (bytes: Uint8Array): GPUBuffer => {
       const buffer = owner.createBuffer({ size: Math.max(16, Math.ceil(bytes.length / 16) * 16), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       effect.buffers.push(buffer);
@@ -253,7 +277,7 @@ export async function drainForShutdown(): Promise<void> {
 }
 export function releaseNative(): void {
   if (effectAllocations.size) throw new Error("Retire effect textures before releasing Dawn.");
-  effectSamplers.clear(); effectPipelines.clear(); mipPipeline = undefined;
+  effectSamplers.clear(); effectPipelines.clear(); preparingPipelines.clear(); mipPipeline = undefined;
   if (handles && native) {
     native._wgpuQueueRelease(handles.queue);
     native._wgpuDeviceRelease(handles.device);

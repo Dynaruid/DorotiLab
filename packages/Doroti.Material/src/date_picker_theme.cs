@@ -526,7 +526,7 @@ public class DatePickerThemeData : Diagnosticable
             && Equals(__other.inputDecorationTheme, inputDecorationTheme)
             && Equals(__other.cancelButtonStyle, cancelButtonStyle)
             && Equals(__other.confirmButtonStyle, confirmButtonStyle)
-            && Equals(__other.locale, locale)
+            && __other.locale == locale
             && Equals(__other.toggleButtonTextStyle, toggleButtonTextStyle)
             && Equals(__other.subHeaderForegroundColor, subHeaderForegroundColor);
     }

@@ -316,14 +316,14 @@ public class TextInputConfiguration
             && (__other.readOnly == readOnly)
             && (__other.obscureText == obscureText)
             && (__other.autocorrect == autocorrect)
-            && Equals(__other.smartDashesType, smartDashesType)
-            && Equals(__other.smartQuotesType, smartQuotesType)
+            && __other.smartDashesType == smartDashesType
+            && __other.smartQuotesType == smartQuotesType
             && (__other.enableSuggestions == enableSuggestions)
             && (__other.enableInteractiveSelection == enableInteractiveSelection)
             && (__other.actionLabel == actionLabel)
-            && Equals(__other.inputAction, inputAction)
-            && Equals(__other.keyboardAppearance, keyboardAppearance)
-            && Equals(__other.textCapitalization, textCapitalization)
+            && __other.inputAction == inputAction
+            && __other.keyboardAppearance == keyboardAppearance
+            && __other.textCapitalization == textCapitalization
             && Equals(__other.autofillConfiguration, autofillConfiguration)
             && (__other.enableIMEPersonalizedLearning == enableIMEPersonalizedLearning)
             && CollectionsLibrary.listEquals(__other.allowedMimeTypes, allowedMimeTypes)
@@ -420,7 +420,7 @@ public class RawFloatingCursorPoint
         this.offset = offset;
         this.startLocation = startLocation;
         this.state = state;
-        Debug.Assert((!Equals(state, FloatingCursorDragState.Update)) || (offset is not null));
+        Debug.Assert((state != FloatingCursorDragState.Update) || (offset is not null));
     }
 }
 
@@ -685,8 +685,8 @@ public class SelectionRect
         }
         return (__other is SelectionRect)
             && (__other.position == position)
-            && Equals(__other.bounds, bounds)
-            && Equals(__other.direction, direction);
+            && __other.bounds == bounds
+            && __other.direction == direction;
     }
 
     public override int GetHashCode() => FoundationRuntimePorts.ObjectHash(position, bounds);
@@ -751,9 +751,9 @@ public class TextInputStyle : Diagnosticable
         return (__other is TextInputStyle)
             && (__other.fontFamily == fontFamily)
             && (__other.fontSize == fontSize)
-            && Equals(__other.fontWeight, fontWeight)
-            && Equals(__other.textDirection, textDirection)
-            && Equals(__other.textAlign, textAlign)
+            && __other.fontWeight == fontWeight
+            && __other.textDirection == textDirection
+            && __other.textAlign == textAlign
             && (__other.letterSpacing == letterSpacing)
             && (__other.wordSpacing == wordSpacing)
             && (__other.lineHeight == lineHeight)
@@ -877,7 +877,7 @@ public class TextInputConnection
 
     public virtual void setComposingRect(Rect rect)
     {
-        if (Equals(rect, _cachedRect))
+        if (rect == _cachedRect)
         {
             return;
         }
@@ -888,7 +888,7 @@ public class TextInputConnection
 
     public virtual void setCaretRect(Rect rect)
     {
-        if (Equals(rect, _cachedCaretRect))
+        if (rect == _cachedCaretRect)
         {
             return;
         }
@@ -1029,9 +1029,10 @@ public static partial class Text_inputLibrary
             };
         DartRuntimePrimitives.Assert(() => encoded.GetValueOrDefault("X") is not null);
         DartRuntimePrimitives.Assert(() => encoded.GetValueOrDefault("Y") is not null);
-        Offset offset = Equals(state, FloatingCursorDragState.Update)
-            ? new Offset(ReadCoordinate("X"), ReadCoordinate("Y"))
-            : Offset.zero;
+        Offset offset =
+            state == FloatingCursorDragState.Update
+                ? new Offset(ReadCoordinate("X"), ReadCoordinate("Y"))
+                : Offset.zero;
         return new RawFloatingCursorPoint(offset: offset, state: state);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -1317,7 +1318,7 @@ public class TextInput
                                 _scribbleClients.GetValueOrDefault(elementIdentifier)?.bounds
                                 ?? Rect.zero;
                             return !(
-                                Equals(boundsLocal, Rect.zero)
+                                boundsLocal == Rect.zero
                                 || boundsLocal.hasNaN
                                 || boundsLocal.isInfinite
                             );
@@ -2328,7 +2329,7 @@ public class SystemContextMenuController : SystemContextMenuClient, Diagnosticab
         if (
             (_lastShown is not null)
             && _lastShown!.isVisible
-            && Equals(_lastShown!._lastTargetRect, targetRect)
+            && _lastShown!._lastTargetRect == targetRect
         )
         {
             return Future.value();
@@ -2364,7 +2365,7 @@ public class SystemContextMenuController : SystemContextMenuClient, Diagnosticab
         if (
             (_lastShown is not null)
             && _lastShown!.isVisible
-            && Equals(_lastShown!._lastTargetRect, targetRect)
+            && _lastShown!._lastTargetRect == targetRect
             && CollectionsLibrary.listEquals(_lastShown!._lastItems, items)
         )
         {

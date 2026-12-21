@@ -138,7 +138,7 @@ public class RenderTreeSliver : RenderSliverVariedExtentList
 
     public override void performLayout()
     {
-        DartRuntimePrimitives.Assert(() => Equals(constraints.axisDirection, AxisDirection.down));
+        DartRuntimePrimitives.Assert(() => constraints.axisDirection == AxisDirection.down);
         _updateAnimationCache();
         base.performLayout();
     }

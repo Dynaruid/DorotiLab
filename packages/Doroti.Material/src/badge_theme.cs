@@ -119,7 +119,7 @@ public class BadgeThemeData : Diagnosticable
             && Equals(__other.textStyle, textStyle)
             && Equals(__other.padding, padding)
             && Equals(__other.alignment, alignment)
-            && Equals(__other.offset, offset);
+            && __other.offset == offset;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

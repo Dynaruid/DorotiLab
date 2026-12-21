@@ -172,7 +172,7 @@ public class NavigationRailThemeData : Diagnosticable
             && Equals(__other.unselectedIconTheme, unselectedIconTheme)
             && Equals(__other.selectedIconTheme, selectedIconTheme)
             && (__other.groupAlignment == groupAlignment)
-            && Equals(__other.labelType, labelType)
+            && __other.labelType == labelType
             && (__other.useIndicator == useIndicator)
             && Equals(__other.indicatorColor, indicatorColor)
             && Equals(__other.indicatorShape, indicatorShape)

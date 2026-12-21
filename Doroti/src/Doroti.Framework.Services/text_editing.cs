@@ -124,7 +124,7 @@ public class TextSelection : TextRange
         }
         return (__other.baseOffset == baseOffset)
             && (__other.extentOffset == extentOffset)
-            && (!isCollapsed || Equals(__other.affinity, affinity))
+            && (!isCollapsed || __other.affinity == affinity)
             && (__other.isDirectional == isDirectional);
     }
 

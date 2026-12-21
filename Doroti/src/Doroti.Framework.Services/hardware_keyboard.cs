@@ -496,12 +496,12 @@ public class KeyEventManager
         _transitMode ??= KeyDataTransitMode.keyDataThenRawKeyData;
         switch (_transitMode!)
         {
-            case var __case46602 when Equals(__case46602, KeyDataTransitMode.rawKeyData):
+            case var __case46602 when (__case46602 == KeyDataTransitMode.rawKeyData):
             {
                 DartRuntimePrimitives.Assert(() => false);
                 return false;
             }
-            case var __case46755 when Equals(__case46755, KeyDataTransitMode.keyDataThenRawKeyData):
+            case var __case46755 when (__case46755 == KeyDataTransitMode.keyDataThenRawKeyData):
             {
                 if ((data.physical == 0L) && (data.logical == 0L))
                 {
@@ -607,7 +607,7 @@ public class KeyEventManager
             {
                 handled = _hardwareKeyboard.handleKeyEvent(@event) || handled;
             }
-            if (Equals(_transitMode, KeyDataTransitMode.rawKeyData))
+            if (_transitMode == KeyDataTransitMode.rawKeyData)
             {
                 DartRuntimePrimitives.Assert(() =>
                     CollectionsLibrary.setEquals(
@@ -632,23 +632,23 @@ public class KeyEventManager
         }
         switch (((RawKeyEventDataAndroid)data).eventSource)
         {
-            case var __case51679 when Equals(__case51679, 257L):
+            case var __case51679 when (__case51679 == 257L):
             {
                 return DorotiUiLibrary.KeyEventDeviceType.keyboard;
             }
-            case var __case51835 when Equals(__case51835, 513L):
+            case var __case51835 when (__case51835 == 513L):
             {
                 return DorotiUiLibrary.KeyEventDeviceType.directionalPad;
             }
-            case var __case52000 when Equals(__case52000, 1025L):
+            case var __case52000 when (__case52000 == 1025L):
             {
                 return DorotiUiLibrary.KeyEventDeviceType.gamepad;
             }
-            case var __case52159 when Equals(__case52159, 16777232L):
+            case var __case52159 when (__case52159 == 16777232L):
             {
                 return DorotiUiLibrary.KeyEventDeviceType.joystick;
             }
-            case var __case52315 when Equals(__case52315, 33554433L):
+            case var __case52315 when (__case52315 == 33554433L):
             {
                 return DorotiUiLibrary.KeyEventDeviceType.hdmi;
             }
@@ -787,7 +787,7 @@ public class KeyEventManager
         Duration timeStamp = keyData.timeStamp;
         switch (keyData.type)
         {
-            case var __case56760 when Equals(__case56760, DorotiUiLibrary.KeyEventType.down):
+            case var __case56760 when (__case56760 == DorotiUiLibrary.KeyEventType.down):
             {
                 return new KeyDownEvent(
                     physicalKey: physicalKey,
@@ -798,7 +798,7 @@ public class KeyEventManager
                     deviceType: keyData.deviceType
                 );
             }
-            case var __case57061 when Equals(__case57061, DorotiUiLibrary.KeyEventType.up):
+            case var __case57061 when (__case57061 == DorotiUiLibrary.KeyEventType.up):
             {
                 DartRuntimePrimitives.Assert(() => keyData.character is null);
                 return new KeyUpEvent(
@@ -809,7 +809,7 @@ public class KeyEventManager
                     deviceType: keyData.deviceType
                 );
             }
-            case var __case57361 when Equals(__case57361, DorotiUiLibrary.KeyEventType.repeat):
+            case var __case57361 when (__case57361 == DorotiUiLibrary.KeyEventType.repeat):
             {
                 return new KeyRepeatEvent(
                     physicalKey: physicalKey,

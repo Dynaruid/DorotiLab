@@ -283,7 +283,7 @@ internal class _ActionChipDefaultsM3__action_chip : ChipThemeData
     }
 
     public override double? elevation =>
-        Equals(_chipVariant, _ChipVariant__action_chip.flat) ? 0.0 : (isEnabled ? 1.0 : 0.0);
+        _chipVariant == _ChipVariant__action_chip.flat ? 0.0 : (isEnabled ? 1.0 : 0.0);
     public override double? pressElevation => 1.0;
     public override TextStyle? labelStyle =>
         _textTheme.labelLarge?.copyWith(color: isEnabled ? _colors.onSurface : _colors.onSurface);
@@ -294,11 +294,11 @@ internal class _ActionChipDefaultsM3__action_chip : ChipThemeData
                 {
                     if (states.Contains(WidgetState.disabled))
                     {
-                        return Equals(_chipVariant, _ChipVariant__action_chip.flat)
+                        return _chipVariant == _ChipVariant__action_chip.flat
                             ? null
                             : _colors.onSurface.withOpacity(0.12);
                     }
-                    return Equals(_chipVariant, _ChipVariant__action_chip.flat)
+                    return _chipVariant == _ChipVariant__action_chip.flat
                         ? null
                         : _colors.surfaceContainerLow;
                     throw new InvalidOperationException(
@@ -309,16 +309,14 @@ internal class _ActionChipDefaultsM3__action_chip : ChipThemeData
         );
     public override Color? shadowColor =>
         DartRuntimePrimitives.ConvertValue<Color>(
-            Equals(_chipVariant, _ChipVariant__action_chip.flat)
-                ? Colors.transparent
-                : _colors.shadow
+            _chipVariant == _ChipVariant__action_chip.flat ? Colors.transparent : _colors.shadow
         );
     public override Color? surfaceTintColor =>
         DartRuntimePrimitives.ConvertValue<Color>(Colors.transparent);
     public override Color? checkmarkColor => DartRuntimePrimitives.ConvertValue<Color>(null);
     public override Color? deleteIconColor => DartRuntimePrimitives.ConvertValue<Color>(null);
     public override BorderSide? side =>
-        Equals(_chipVariant, _ChipVariant__action_chip.flat)
+        _chipVariant == _ChipVariant__action_chip.flat
             ? (
                 isEnabled
                     ? new BorderSide(color: _colors.outlineVariant)

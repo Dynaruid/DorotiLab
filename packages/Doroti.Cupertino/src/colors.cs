@@ -552,26 +552,25 @@ public class CupertinoDynamicColor : Color, Diagnosticable
         Color resolved = (brightness, level, highContrast) switch
         {
             (Brightness.light, var __constant47383, false)
-                when Equals(__constant47383, CupertinoUserInterfaceLevelData.@base) => color,
+                when (__constant47383 == CupertinoUserInterfaceLevelData.@base) => color,
             (Brightness.light, var __constant47463, true)
-                when Equals(__constant47463, CupertinoUserInterfaceLevelData.@base) =>
+                when (__constant47463 == CupertinoUserInterfaceLevelData.@base) =>
                 highContrastColor,
             (Brightness.light, var __constant47554, false)
-                when Equals(__constant47554, CupertinoUserInterfaceLevelData.elevated) =>
-                elevatedColor,
+                when (__constant47554 == CupertinoUserInterfaceLevelData.elevated) => elevatedColor,
             (Brightness.light, var __constant47646, true)
-                when Equals(__constant47646, CupertinoUserInterfaceLevelData.elevated) =>
+                when (__constant47646 == CupertinoUserInterfaceLevelData.elevated) =>
                 highContrastElevatedColor,
             (Brightness.dark, var __constant47756, false)
-                when Equals(__constant47756, CupertinoUserInterfaceLevelData.@base) => darkColor,
+                when (__constant47756 == CupertinoUserInterfaceLevelData.@base) => darkColor,
             (Brightness.dark, var __constant47839, true)
-                when Equals(__constant47839, CupertinoUserInterfaceLevelData.@base) =>
+                when (__constant47839 == CupertinoUserInterfaceLevelData.@base) =>
                 darkHighContrastColor,
             (Brightness.dark, var __constant47933, false)
-                when Equals(__constant47933, CupertinoUserInterfaceLevelData.elevated) =>
+                when (__constant47933 == CupertinoUserInterfaceLevelData.elevated) =>
                 darkElevatedColor,
             (Brightness.dark, var __constant48028, true)
-                when Equals(__constant48028, CupertinoUserInterfaceLevelData.elevated) =>
+                when (__constant48028 == CupertinoUserInterfaceLevelData.elevated) =>
                 darkHighContrastElevatedColor,
             _ => color,
         };

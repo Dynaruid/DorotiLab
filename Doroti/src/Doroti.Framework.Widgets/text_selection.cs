@@ -250,10 +250,8 @@ public class TextSelectionOverlay
     {
         DartRuntimePrimitives.Assert(
             () =>
-                !Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.persistentCallbacks
-                ),
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                != Scheduler.SchedulerPhase.persistentCallbacks,
             () => (object?)"showToolbar must not be called during the build or layout phase."
         );
         _updateSelectionOverlay();
@@ -354,10 +352,8 @@ public class TextSelectionOverlay
             TextDirection textDirectionLocal = DartRuntimePrimitives.ConvertValue<TextDirection>(
                 renderObject.textDirection
             );
-            var preferRenderObjectDirectionForSelectionHandles = Equals(
-                PlatformLibrary.defaultTargetPlatform,
-                TargetPlatform.iOS
-            );
+            var preferRenderObjectDirectionForSelectionHandles =
+                PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS;
             TextDirection startHandleDirection = default!;
             TextDirection endHandleDirection = default!;
             if (preferRenderObjectDirectionForSelectionHandles || (checked(endpoints.Count) < 2L))
@@ -566,8 +562,8 @@ public class TextSelectionOverlay
             )
         );
         if (
-            Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
-            || Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS)
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
+            || PlatformLibrary.defaultTargetPlatform == TargetPlatform.macOS
         )
         {
             _dragStartSelection ??= _selection;
@@ -735,8 +731,8 @@ public class TextSelectionOverlay
             )
         );
         if (
-            Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
-            || Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS)
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
+            || PlatformLibrary.defaultTargetPlatform == TargetPlatform.macOS
         )
         {
             _dragStartSelection ??= _selection;
@@ -1068,7 +1064,7 @@ public class SelectionOverlay
         set
         {
             var __value = value;
-            if (Equals(_startHandleType, (__value)))
+            if (_startHandleType == __value)
             {
                 return;
             }
@@ -1098,8 +1094,8 @@ public class SelectionOverlay
         DartRuntimePrimitives.ConvertValue<bool>(
             !_isDraggingEndHandle
                 || (
-                    (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
-                    && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS))
+                    (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
+                    && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.macOS)
                     && !Foundation.ConstantsLibrary.kIsWeb
                 )
         );
@@ -1117,7 +1113,7 @@ public class SelectionOverlay
         {
             return;
         }
-        _isDraggingStartHandle = Equals(details.kind, PointerDeviceKind.touch);
+        _isDraggingStartHandle = details.kind == PointerDeviceKind.touch;
         onStartHandleDragStart?.Invoke(details);
     }
 
@@ -1134,7 +1130,7 @@ public class SelectionOverlay
         }
         if (!_isDraggingStartHandle)
         {
-            _isDraggingStartHandle = Equals(details.kind, PointerDeviceKind.touch);
+            _isDraggingStartHandle = details.kind == PointerDeviceKind.touch;
             var startDetails = new DragStartDetails(
                 globalPosition: details.globalPosition,
                 localPosition: details.localPosition,
@@ -1167,7 +1163,7 @@ public class SelectionOverlay
         set
         {
             var __value = value;
-            if (Equals(_endHandleType, (__value)))
+            if (_endHandleType == __value)
             {
                 return;
             }
@@ -1195,8 +1191,8 @@ public class SelectionOverlay
         DartRuntimePrimitives.ConvertValue<bool>(
             !_isDraggingStartHandle
                 || (
-                    (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
-                    && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS))
+                    (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
+                    && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.macOS)
                     && !Foundation.ConstantsLibrary.kIsWeb
                 )
         );
@@ -1214,7 +1210,7 @@ public class SelectionOverlay
         {
             return;
         }
-        _isDraggingEndHandle = Equals(details.kind, PointerDeviceKind.touch);
+        _isDraggingEndHandle = details.kind == PointerDeviceKind.touch;
         onEndHandleDragStart?.Invoke(details);
     }
 
@@ -1231,7 +1227,7 @@ public class SelectionOverlay
         }
         if (!_isDraggingEndHandle)
         {
-            _isDraggingEndHandle = Equals(details.kind, PointerDeviceKind.touch);
+            _isDraggingEndHandle = details.kind == PointerDeviceKind.touch;
             var startDetails = new DragStartDetails(
                 globalPosition: details.globalPosition,
                 localPosition: details.localPosition,
@@ -1296,7 +1292,7 @@ public class SelectionOverlay
         set
         {
             var __value = value;
-            if (Equals(_toolbarLocation, __value))
+            if (_toolbarLocation == __value)
             {
                 return;
             }
@@ -1453,10 +1449,8 @@ public class SelectionOverlay
             return;
         }
         if (
-            Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            == Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             if (_buildScheduled)
@@ -1556,7 +1550,7 @@ public class SelectionOverlay
         TextSelectionControls? selectionControlsLocal = selectionControls;
         if (
             (selectionControlsLocal is null)
-            || (Equals(_startHandleType, TextSelectionHandleType.collapsed) && _isDraggingEndHandle)
+            || (_startHandleType == TextSelectionHandleType.collapsed && _isDraggingEndHandle)
         )
         {
             handle = DartRuntimePrimitives.ConvertValue<Widget>(SizedBox.CreateShrink());
@@ -1591,9 +1585,9 @@ public class SelectionOverlay
         TextSelectionControls? selectionControlsLocal = selectionControls;
         if (
             (selectionControlsLocal is null)
-            || (Equals(_endHandleType, TextSelectionHandleType.collapsed) && _isDraggingStartHandle)
+            || (_endHandleType == TextSelectionHandleType.collapsed && _isDraggingStartHandle)
             || (
-                Equals(_endHandleType, TextSelectionHandleType.collapsed)
+                _endHandleType == TextSelectionHandleType.collapsed
                 && !_isDraggingStartHandle
                 && !_isDraggingEndHandle
             )
@@ -2050,8 +2044,8 @@ internal class _SelectionHandleOverlayState__text_selection
             widget.preferredLineHeight
         );
         bool eagerlyAcceptDragWhenCollapsed =
-            Equals(widget.type, TextSelectionHandleType.collapsed)
-            && Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS);
+            widget.type == TextSelectionHandleType.collapsed
+            && PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS;
         return new CompositedTransformFollower(
             link: widget.handleLayerLink,
             offset: -handleAnchor - new Offset(paddingLocal.left, paddingLocal.top),
@@ -2431,20 +2425,14 @@ public class TextSelectionGestureDetectorBuilder
         PointerDeviceKind? kindLocal = details.kind;
         _shouldShowSelectionToolbar =
             (kindLocal is null)
-            || Equals(
-                (
-                    kindLocal
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                PointerDeviceKind.touch
-            )
-            || Equals(
-                (
-                    kindLocal
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                PointerDeviceKind.stylus
-            );
+            || (
+                kindLocal
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == PointerDeviceKind.touch
+            || (
+                kindLocal
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == PointerDeviceKind.stylus;
         _shouldShowSelectionHandles = _shouldShowSelectionToolbar;
         bool isShiftPressedValid =
             _isShiftPressed && (renderEditable.selection?.baseOffset is not null);
@@ -2629,10 +2617,7 @@ public class TextSelectionGestureDetectorBuilder
                         TextPosition textPosition = renderEditable.getPositionForPoint(
                             details.globalPosition
                         );
-                        var isAffinityTheSame = Equals(
-                            textPosition.affinity,
-                            previousSelection.affinity
-                        );
+                        var isAffinityTheSame = textPosition.affinity == previousSelection.affinity;
                         var wordAtCursorIndexIsMisspelled =
                             editableText.findSuggestionSpanAtCursorIndex(textPosition.offset)
                             is not null;
@@ -2894,8 +2879,8 @@ public class TextSelectionGestureDetectorBuilder
         _shouldShowSelectionToolbar = true;
         _shouldShowSelectionHandles =
             (details.kind is null)
-            || Equals(details.kind, PointerDeviceKind.touch)
-            || Equals(details.kind, PointerDeviceKind.stylus);
+            || details.kind == PointerDeviceKind.touch
+            || details.kind == PointerDeviceKind.stylus;
     }
 
     public virtual void onDoubleTapDown(TapDragDownDetails details)
@@ -2918,7 +2903,7 @@ public class TextSelectionGestureDetectorBuilder
         _dragStartScrollOffset = 0.0;
         if (
             _isEditableTextMounted
-            && Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
+            && PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
             && @delegate.selectionEnabled
             && editableText.textEditingValue.selection.isCollapsed
         )
@@ -3050,20 +3035,14 @@ public class TextSelectionGestureDetectorBuilder
         PointerDeviceKind? kindLocal = details.kind;
         _shouldShowSelectionToolbar =
             (kindLocal is null)
-            || Equals(
-                (
-                    kindLocal
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                PointerDeviceKind.touch
-            )
-            || Equals(
-                (
-                    kindLocal
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                PointerDeviceKind.stylus
-            );
+            || (
+                kindLocal
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == PointerDeviceKind.touch
+            || (
+                kindLocal
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == PointerDeviceKind.stylus;
         _shouldShowSelectionHandles = _shouldShowSelectionToolbar;
         _dragStartSelection = renderEditable.selection;
         _dragStartScrollOffset = _scrollPosition;
@@ -3385,8 +3364,8 @@ public class TextSelectionGestureDetectorBuilder
         if (
             _dragStartSelection!.isCollapsed
             || (
-                (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
-                && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS))
+                (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
+                && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.macOS)
             )
         )
         {
@@ -3793,10 +3772,9 @@ internal class _TextSelectionGestureDetectorState__text_selection
                                                 var __cascade = instance;
                                                 __cascade.dragStartBehavior =
                                                     DragStartBehavior.down;
-                                                __cascade.eagerVictoryOnDrag = !Equals(
-                                                    PlatformLibrary.defaultTargetPlatform,
-                                                    TargetPlatform.iOS
-                                                );
+                                                __cascade.eagerVictoryOnDrag =
+                                                    PlatformLibrary.defaultTargetPlatform
+                                                    != TargetPlatform.iOS;
                                                 __cascade.onTapTrackStart = _handleTapTrackStart;
                                                 __cascade.onTapTrackReset = _handleTapTrackReset;
                                                 __cascade.onTapDown = _handleTapDown;
@@ -3944,7 +3922,7 @@ public class ClipboardStatusNotifier : ValueNotifier<ClipboardStatus>, WidgetsBi
         {
             WidgetsBinding.instance.addObserver(this);
         }
-        if (Equals(value, ClipboardStatus.unknown))
+        if (value == ClipboardStatus.unknown)
         {
             DartRuntimePrimitives.Ignore(update());
         }
@@ -3964,15 +3942,15 @@ public class ClipboardStatusNotifier : ValueNotifier<ClipboardStatus>, WidgetsBi
     {
         switch (state)
         {
-            case var __constant148294 when Equals(__constant148294, AppLifecycleState.resumed):
+            case var __constant148294 when (__constant148294 == AppLifecycleState.resumed):
             {
                 DartRuntimePrimitives.Ignore(update());
                 break;
             }
-            case var __constant148350 when Equals(__constant148350, AppLifecycleState.detached):
-            case var __constant148389 when Equals(__constant148389, AppLifecycleState.inactive):
-            case var __constant148428 when Equals(__constant148428, AppLifecycleState.hidden):
-            case var __constant148465 when Equals(__constant148465, AppLifecycleState.paused):
+            case var __constant148350 when (__constant148350 == AppLifecycleState.detached):
+            case var __constant148389 when (__constant148389 == AppLifecycleState.inactive):
+            case var __constant148428 when (__constant148428 == AppLifecycleState.hidden):
+            case var __constant148465 when (__constant148465 == AppLifecycleState.paused):
             {
                 break;
             }
@@ -4027,7 +4005,7 @@ public class LiveTextInputStatusNotifier
                     )
                 )
             );
-            if (_disposed || Equals(value, LiveTextInputStatus.unknown))
+            if (_disposed || value == LiveTextInputStatus.unknown)
             {
                 return;
             }
@@ -4037,7 +4015,7 @@ public class LiveTextInputStatusNotifier
         LiveTextInputStatus nextStatus = isLiveTextInputEnabled
             ? LiveTextInputStatus.enabled
             : LiveTextInputStatus.disabled;
-        if (_disposed || Equals(nextStatus, value))
+        if (_disposed || nextStatus == value)
         {
             return;
         }
@@ -4050,7 +4028,7 @@ public class LiveTextInputStatusNotifier
         {
             WidgetsBinding.instance.addObserver(this);
         }
-        if (Equals(value, LiveTextInputStatus.unknown))
+        if (value == LiveTextInputStatus.unknown)
         {
             DartRuntimePrimitives.Ignore(update());
         }
@@ -4070,15 +4048,15 @@ public class LiveTextInputStatusNotifier
     {
         switch (state)
         {
-            case var __constant151548 when Equals(__constant151548, AppLifecycleState.resumed):
+            case var __constant151548 when (__constant151548 == AppLifecycleState.resumed):
             {
                 DartRuntimePrimitives.Ignore(update());
                 break;
             }
-            case var __constant151604 when Equals(__constant151604, AppLifecycleState.detached):
-            case var __constant151643 when Equals(__constant151643, AppLifecycleState.inactive):
-            case var __constant151682 when Equals(__constant151682, AppLifecycleState.paused):
-            case var __constant151719 when Equals(__constant151719, AppLifecycleState.hidden):
+            case var __constant151604 when (__constant151604 == AppLifecycleState.detached):
+            case var __constant151643 when (__constant151643 == AppLifecycleState.inactive):
+            case var __constant151682 when (__constant151682 == AppLifecycleState.paused):
+            case var __constant151719 when (__constant151719 == AppLifecycleState.hidden):
                 break;
         }
     }

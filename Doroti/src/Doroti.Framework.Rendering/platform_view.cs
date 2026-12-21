@@ -101,7 +101,7 @@ public class RenderAndroidView : PlatformViewRenderBox
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -134,7 +134,7 @@ public class RenderAndroidView : PlatformViewRenderBox
 
     internal virtual async Future _sizePlatformView()
     {
-        if (Equals(_state, _PlatformViewState__platform_view.resizing) || size.isEmpty)
+        if (_state == _PlatformViewState__platform_view.resizing || size.isEmpty)
         {
             return;
         }
@@ -194,7 +194,7 @@ public class RenderAndroidView : PlatformViewRenderBox
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ).height > size.height
             );
-        if (isTextureLargerThanWidget && (!Equals(clipBehavior, Clip.none)))
+        if (isTextureLargerThanWidget && (clipBehavior != Clip.none))
         {
             _clipRectLayer.layer = context.pushClipRect(
                 true,
@@ -324,19 +324,19 @@ public abstract class RenderDarwinPlatformView<T> : RenderBox
     public override bool hitTest(BoxHitTestResult result, Offset position)
     {
         if (
-            Equals(hitTestBehavior, PlatformViewHitTestBehavior.transparent)
+            hitTestBehavior == PlatformViewHitTestBehavior.transparent
             || !size.contains((position))
         )
         {
             return false;
         }
         result.add(new BoxHitTestEntry(this, (position)));
-        return Equals(hitTestBehavior, PlatformViewHitTestBehavior.opaque);
+        return hitTestBehavior == PlatformViewHitTestBehavior.opaque;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) =>
-        !Equals(hitTestBehavior, PlatformViewHitTestBehavior.transparent);
+        hitTestBehavior != PlatformViewHitTestBehavior.transparent;
 
     internal virtual void _handleGlobalPointerEvent(PointerEvent @event)
     {
@@ -713,7 +713,7 @@ public class PlatformViewRenderBox : RenderBox, _PlatformViewGestureMixin__platf
         set
         {
             var __value = value;
-            if (!Equals(__value, _hitTestBehavior))
+            if (__value != _hitTestBehavior)
             {
                 _hitTestBehavior = __value;
                 if (owner is not null)
@@ -752,20 +752,17 @@ public class PlatformViewRenderBox : RenderBox, _PlatformViewGestureMixin__platf
 
     public override bool hitTest(BoxHitTestResult result, Offset position)
     {
-        if (
-            Equals(_hitTestBehavior, PlatformViewHitTestBehavior.transparent)
-            || !size.contains(position)
-        )
+        if (_hitTestBehavior == PlatformViewHitTestBehavior.transparent || !size.contains(position))
         {
             return false;
         }
         result.add(new BoxHitTestEntry(this, position));
-        return Equals(_hitTestBehavior, PlatformViewHitTestBehavior.opaque);
+        return _hitTestBehavior == PlatformViewHitTestBehavior.opaque;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) =>
-        !Equals(_hitTestBehavior, PlatformViewHitTestBehavior.transparent);
+        _hitTestBehavior != PlatformViewHitTestBehavior.transparent;
 
     public virtual Action<Gestures.PointerEnterEvent>? onEnter => null;
     public virtual Action<Gestures.PointerExitEvent>? onExit => null;

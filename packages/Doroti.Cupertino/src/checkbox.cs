@@ -845,7 +845,7 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
         set
         {
             var __value = value;
-            if (Equals(_brightness, __value))
+            if (_brightness == __value)
             {
                 return;
             }
@@ -926,7 +926,7 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
         bool value
     )
     {
-        if (Equals(brightness, Brightness.dark) && !(isActive && (value)))
+        if (brightness == Brightness.dark && !(isActive && (value)))
         {
             _drawFillGradient(
                 canvas,
@@ -1022,13 +1022,14 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
                     () =>
                     {
                         var __cascade = new Paint();
-                        __cascade.color = Equals(brightness, Brightness.light)
-                            ? CupertinoColors.black.withOpacity(
-                                CheckboxLibrary._kPressedOverlayOpacity
-                            )
-                            : CupertinoColors.white.withOpacity(
-                                CheckboxLibrary._kPressedOverlayOpacity
-                            );
+                        __cascade.color =
+                            brightness == Brightness.light
+                                ? CupertinoColors.black.withOpacity(
+                                    CheckboxLibrary._kPressedOverlayOpacity
+                                )
+                                : CupertinoColors.white.withOpacity(
+                                    CheckboxLibrary._kPressedOverlayOpacity
+                                );
                         return __cascade;
                     }
                 )

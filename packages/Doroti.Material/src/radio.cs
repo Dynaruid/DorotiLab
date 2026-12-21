@@ -582,12 +582,11 @@ internal class _RadioPaintState__radio : State<_RadioPaint__radio>
             (widget.visualDensity ?? radioTheme.visualDensity) ?? defaults.visualDensity!;
         Size sizeLocal = effectiveMaterialTapTargetSize switch
         {
-            var __constant26966 when Equals(__constant26966, MaterialTapTargetSize.padded) =>
-                new Size(
-                    Widgets.ConstantsLibrary.kMinInteractiveDimension,
-                    Widgets.ConstantsLibrary.kMinInteractiveDimension
-                ),
-            var __constant27093 when Equals(__constant27093, MaterialTapTargetSize.shrinkWrap) =>
+            var __constant26966 when (__constant26966 == MaterialTapTargetSize.padded) => new Size(
+                Widgets.ConstantsLibrary.kMinInteractiveDimension,
+                Widgets.ConstantsLibrary.kMinInteractiveDimension
+            ),
+            var __constant27093 when (__constant27093 == MaterialTapTargetSize.shrinkWrap) =>
                 new Size(
                     Widgets.ConstantsLibrary.kMinInteractiveDimension - 8.0,
                     Widgets.ConstantsLibrary.kMinInteractiveDimension - 8.0

@@ -335,7 +335,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_direction, (__value)))
+            if (_direction != __value)
             {
                 _direction = (__value);
                 markNeedsLayout();
@@ -348,7 +348,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_mainAxisAlignment, (__value)))
+            if (_mainAxisAlignment != __value)
             {
                 _mainAxisAlignment = (__value);
                 markNeedsLayout();
@@ -361,7 +361,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_mainAxisSize, (__value)))
+            if (_mainAxisSize != __value)
             {
                 _mainAxisSize = (__value);
                 markNeedsLayout();
@@ -374,7 +374,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_crossAxisAlignment, (__value)))
+            if (_crossAxisAlignment != __value)
             {
                 _crossAxisAlignment = (__value);
                 markNeedsLayout();
@@ -387,7 +387,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_textDirection, __value))
+            if (_textDirection != __value)
             {
                 _textDirection = __value;
                 markNeedsLayout();
@@ -400,7 +400,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals(_verticalDirection, (__value)))
+            if (_verticalDirection != __value)
             {
                 _verticalDirection = (__value);
                 markNeedsLayout();
@@ -414,9 +414,9 @@ public class RenderFlex
         {
             var __value = value;
             DartRuntimePrimitives.Assert(() =>
-                (!Equals(_crossAxisAlignment, CrossAxisAlignment.baseline)) || (__value is not null)
+                (_crossAxisAlignment != CrossAxisAlignment.baseline) || (__value is not null)
             );
-            if (!Equals(_textBaseline, __value))
+            if (_textBaseline != __value)
             {
                 _textBaseline = __value;
                 markNeedsLayout();
@@ -447,8 +447,8 @@ public class RenderFlex
                 }
             }
             if (
-                Equals(mainAxisAlignment, MainAxisAlignment.start)
-                || Equals(mainAxisAlignment, MainAxisAlignment.end)
+                mainAxisAlignment == MainAxisAlignment.start
+                || mainAxisAlignment == MainAxisAlignment.end
             )
             {
                 switch (direction)
@@ -465,8 +465,8 @@ public class RenderFlex
                 }
             }
             if (
-                Equals(crossAxisAlignment, CrossAxisAlignment.start)
-                || Equals(crossAxisAlignment, CrossAxisAlignment.end)
+                crossAxisAlignment == CrossAxisAlignment.start
+                || crossAxisAlignment == CrossAxisAlignment.end
             )
             {
                 switch (direction)
@@ -493,7 +493,7 @@ public class RenderFlex
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -531,7 +531,7 @@ public class RenderFlex
         Func<RenderBox, double, double> childSize
     )
     {
-        if (Equals(_direction, sizingDirection))
+        if (_direction == sizingDirection)
         {
             var totalFlex = 0.0;
             double inflexibleSpace = spacing * (childCount - 1L);
@@ -952,8 +952,8 @@ public class RenderFlex
                 else
                 {
                     if (
-                        Equals(crossAxisAlignment, CrossAxisAlignment.baseline)
-                        && Equals(direction, Axis.horizontal)
+                        crossAxisAlignment == CrossAxisAlignment.baseline
+                        && direction == Axis.horizontal
                     )
                     {
                         Size childSize = childLocal.getDryLayout(childConstraints);
@@ -1090,9 +1090,8 @@ public class RenderFlex
         FlutterError? result = default!;
         DartRuntimePrimitives.Assert(() =>
         {
-            double maxMainSize = Equals(_direction, Axis.horizontal)
-                ? constraints.maxWidth
-                : constraints.maxHeight;
+            double maxMainSize =
+                _direction == Axis.horizontal ? constraints.maxWidth : constraints.maxHeight;
             bool canFlex = maxMainSize < double.PositiveInfinity;
             RenderBox? child = firstChild;
             while (child is not null)
@@ -1100,18 +1099,15 @@ public class RenderFlex
                 long flex = _getFlex(child);
                 if (flex > 0L)
                 {
-                    var identity = Equals(_direction, Axis.horizontal) ? "row" : "column";
-                    var axis = Equals(_direction, Axis.horizontal) ? "horizontal" : "vertical";
-                    var dimension = Equals(_direction, Axis.horizontal) ? "width" : "height";
+                    var identity = _direction == Axis.horizontal ? "row" : "column";
+                    var axis = _direction == Axis.horizontal ? "horizontal" : "vertical";
+                    var dimension = _direction == Axis.horizontal ? "width" : "height";
                     DiagnosticsNode error = default!;
                     DiagnosticsNode message = default!;
                     var addendum = new List<DiagnosticsNode>();
                     if (
                         !canFlex
-                        && (
-                            Equals(mainAxisSize, MainAxisSize.max)
-                            || Equals(_getFit(child), FlexFit.tight)
-                        )
+                        && (mainAxisSize == MainAxisSize.max || _getFit(child) == FlexFit.tight)
                     )
                     {
                         error = new ErrorSummary(
@@ -1305,8 +1301,7 @@ public class RenderFlex
             DartRuntimePrimitives.Assert(() => double.IsFinite(spacePerFlexLocal));
             double maxChildExtent = spacePerFlexLocal * flexLocal;
             DartRuntimePrimitives.Assert(() =>
-                Equals(_getFit(childLocal), FlexFit.loose)
-                || (maxChildExtent < double.PositiveInfinity)
+                _getFit(childLocal) == FlexFit.loose || (maxChildExtent < double.PositiveInfinity)
             );
             BoxConstraints childConstraints = _constraintsForFlexChild(
                 childLocal,
@@ -1409,10 +1404,7 @@ public class RenderFlex
         double? baselineOffsetLocal = sizes.baselineOffset;
         DartRuntimePrimitives.Assert(() =>
             (baselineOffsetLocal is null)
-            || (
-                Equals(crossAxisAlignment, CrossAxisAlignment.baseline)
-                && Equals(direction, Axis.horizontal)
-            )
+            || (crossAxisAlignment == CrossAxisAlignment.baseline && direction == Axis.horizontal)
         );
         var childMainPosition = leadingSpace;
         for (var child = topLeftChild; child is not null; child = nextChild(child))
@@ -1454,8 +1446,8 @@ public class RenderFlex
             else
             {
                 if (
-                    Equals(crossAxisAlignment, CrossAxisAlignment.baseline)
-                    && Equals(direction, Axis.horizontal)
+                    crossAxisAlignment == CrossAxisAlignment.baseline
+                    && direction == Axis.horizontal
                 )
                 {
                     childCrossPosition = CrossAxisAlignment.start._getChildCrossAxisOffset(
@@ -1982,7 +1974,7 @@ public class RenderFlex
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                 }

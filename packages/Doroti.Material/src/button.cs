@@ -235,7 +235,7 @@ internal class _RawMaterialButtonState__button
         Size minSizeLocal = default!;
         switch (widget.materialTapTargetSize)
         {
-            case var __constant15001 when Equals(__constant15001, MaterialTapTargetSize.padded):
+            case var __constant15001 when (__constant15001 == MaterialTapTargetSize.padded):
             {
                 minSizeLocal = new Size(
                     ConstantsLibrary.kMinInteractiveDimension + densityAdjustment.dx,
@@ -245,7 +245,7 @@ internal class _RawMaterialButtonState__button
                 DartRuntimePrimitives.Assert(() => minSizeLocal.height >= 0.0);
                 break;
             }
-            case var __constant15272 when Equals(__constant15272, MaterialTapTargetSize.shrinkWrap):
+            case var __constant15272 when (__constant15272 == MaterialTapTargetSize.shrinkWrap):
             {
                 minSizeLocal = Size.zero;
                 break;
@@ -479,7 +479,7 @@ public class _RenderInputPadding__button : RenderShiftedBox
             position: centerLocal,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, centerLocal));
+                DartRuntimePrimitives.Assert(() => position == centerLocal);
                 return child!.hitTest(result, position: centerLocal);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."

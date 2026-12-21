@@ -233,10 +233,8 @@ public class SensitiveContentHost
             ?? _fallbackContentSensitivitySetting;
         _contentSensitivitySetting.addWidgetWithContentSensitivity(desiredSensitivity);
         if (
-            Equals(
-                contentSensitivityBasedOnWidgetCountsBeforeRegister,
-                _contentSensitivitySetting.contentSensitivityBasedOnWidgetCounts
-            )
+            contentSensitivityBasedOnWidgetCountsBeforeRegister
+            == _contentSensitivitySetting.contentSensitivityBasedOnWidgetCounts
         )
         {
             return;
@@ -286,10 +284,8 @@ public class SensitiveContentHost
         if (!_contentSensitivitySetting.hasWidgets)
         {
             if (
-                Equals(
-                    contentSensitivityBasedOnWidgetCountsBeforeUnregister,
-                    _fallbackContentSensitivitySetting
-                )
+                contentSensitivityBasedOnWidgetCountsBeforeUnregister
+                == _fallbackContentSensitivitySetting
             )
             {
                 return;
@@ -325,12 +321,7 @@ public class SensitiveContentHost
             _contentSensitivitySetting.contentSensitivityBasedOnWidgetCounts
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        if (
-            !Equals(
-                contentSensitivityToRestore,
-                contentSensitivityBasedOnWidgetCountsBeforeUnregister
-            )
-        )
+        if (contentSensitivityToRestore != contentSensitivityBasedOnWidgetCountsBeforeUnregister)
         {
             try
             {
@@ -422,7 +413,7 @@ internal class _SensitiveContentState__sensitive_content : State<SensitiveConten
     public override void didUpdateWidget(SensitiveContent oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (Equals(widget.sensitivity, oldWidget.sensitivity))
+        if (widget.sensitivity == oldWidget.sensitivity)
         {
             return;
         }
@@ -442,7 +433,7 @@ internal class _SensitiveContentState__sensitive_content : State<SensitiveConten
             ),
             builder: (context, snapshot) =>
             {
-                if (Equals(snapshot.connectionState, ConnectionState.done))
+                if (snapshot.connectionState == ConnectionState.done)
                 {
                     return widget.child;
                 }

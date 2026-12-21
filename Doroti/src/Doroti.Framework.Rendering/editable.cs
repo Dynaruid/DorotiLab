@@ -61,8 +61,8 @@ public class TextSelectionPoint
             return false;
         }
         return (__other is TextSelectionPoint)
-            && Equals(__other.point, point)
-            && Equals(__other.direction, direction);
+            && __other.point == point
+            && __other.direction == direction;
     }
 
     public override string ToString()
@@ -209,7 +209,7 @@ public class VerticalCaretMovementRun : IEnumerator<TextPosition>
                 }
             }
         }
-        return !Equals(initialOffset, _currentOffset);
+        return initialOffset != _currentOffset;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -618,7 +618,7 @@ public class RenderEditable
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textWidthBasis, (__value)))
+            if (_textPainter.textWidthBasis == __value)
             {
                 return;
             }
@@ -850,7 +850,7 @@ public class RenderEditable
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textAlign, (__value)))
+            if (_textPainter.textAlign == __value)
             {
                 return;
             }
@@ -868,7 +868,7 @@ public class RenderEditable
         set
         {
             var __value = value;
-            if (Equals(_textPainter.textDirection, (__value)))
+            if (_textPainter.textDirection == __value)
             {
                 return;
             }
@@ -883,7 +883,7 @@ public class RenderEditable
         set
         {
             var __value = value;
-            if (Equals(_textPainter.locale, __value))
+            if (_textPainter.locale == __value)
             {
                 return;
             }
@@ -1269,7 +1269,7 @@ public class RenderEditable
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -1310,7 +1310,7 @@ public class RenderEditable
         _semanticsInfo = _textPainter.text!.getSemanticsInformation();
         if (
             _semanticsInfo!.any((info) => info.recognizer is not null)
-            && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS))
+            && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.macOS)
         )
         {
             DartRuntimePrimitives.Assert(() => readOnly && !obscureText);
@@ -1913,7 +1913,7 @@ public class RenderEditable
     }
 
     internal virtual bool _hasVisualOverflow =>
-        (_maxScrollExtent > 0L) || (!Equals(_paintOffset, Offset.zero));
+        (_maxScrollExtent > 0L) || (_paintOffset != Offset.zero);
 
     public virtual List<TextSelectionPoint> getEndpointsForSelection(TextSelection selection)
     {
@@ -2011,8 +2011,8 @@ public class RenderEditable
         double fullHeight = _textPainter.getFullHeightForCaret(caretPosition, caretPrototype);
         switch (PlatformLibrary.defaultTargetPlatform)
         {
-            case var __constant67807 when Equals(__constant67807, TargetPlatform.iOS):
-            case var __constant67838 when Equals(__constant67838, TargetPlatform.macOS):
+            case var __constant67807 when (__constant67807 == TargetPlatform.iOS):
+            case var __constant67838 when (__constant67838 == TargetPlatform.macOS):
             {
                 double heightDiff = fullHeight - caretRect.height;
                 caretRect = Rect.fromLTWH(
@@ -2023,10 +2023,10 @@ public class RenderEditable
                 );
                 break;
             }
-            case var __constant68160 when Equals(__constant68160, TargetPlatform.android):
-            case var __constant68195 when Equals(__constant68195, TargetPlatform.fuchsia):
-            case var __constant68230 when Equals(__constant68230, TargetPlatform.linux):
-            case var __constant68263 when Equals(__constant68263, TargetPlatform.windows):
+            case var __constant68160 when (__constant68160 == TargetPlatform.android):
+            case var __constant68195 when (__constant68195 == TargetPlatform.fuchsia):
+            case var __constant68230 when (__constant68230 == TargetPlatform.linux):
+            case var __constant68263 when (__constant68263 == TargetPlatform.windows):
             {
                 double caretHeight = cursorHeight;
                 double heightDiffLocal = fullHeight - caretHeight;
@@ -2482,7 +2482,7 @@ public class RenderEditable
             TextRange? previousWord = _getPreviousWord(word.start);
             switch (PlatformLibrary.defaultTargetPlatform)
             {
-                case var __constant83254 when Equals(__constant83254, TargetPlatform.iOS):
+                case var __constant83254 when (__constant83254 == TargetPlatform.iOS):
                 {
                     if (previousWord is null)
                     {
@@ -2501,7 +2501,7 @@ public class RenderEditable
                         extentOffset: position.offset
                     );
                 }
-                case var __constant83710 when Equals(__constant83710, TargetPlatform.android):
+                case var __constant83710 when (__constant83710 == TargetPlatform.android):
                 {
                     if (readOnly)
                     {
@@ -2519,10 +2519,10 @@ public class RenderEditable
                     }
                     break;
                 }
-                case var __constant84036 when Equals(__constant84036, TargetPlatform.fuchsia):
-                case var __constant84073 when Equals(__constant84073, TargetPlatform.macOS):
-                case var __constant84108 when Equals(__constant84108, TargetPlatform.linux):
-                case var __constant84143 when Equals(__constant84143, TargetPlatform.windows):
+                case var __constant84036 when (__constant84036 == TargetPlatform.fuchsia):
+                case var __constant84073 when (__constant84073 == TargetPlatform.macOS):
+                case var __constant84108 when (__constant84108 == TargetPlatform.linux):
+                case var __constant84143 when (__constant84143 == TargetPlatform.windows):
                 {
                     break;
                 }
@@ -2559,16 +2559,16 @@ public class RenderEditable
     {
         switch (PlatformLibrary.defaultTargetPlatform)
         {
-            case var __constant86723 when Equals(__constant86723, TargetPlatform.iOS):
-            case var __constant86754 when Equals(__constant86754, TargetPlatform.macOS):
+            case var __constant86723 when (__constant86723 == TargetPlatform.iOS):
+            case var __constant86754 when (__constant86754 == TargetPlatform.macOS):
             {
                 _caretPrototype = Rect.fromLTWH(0.0, 0.0, cursorWidth, cursorHeight + 2L);
                 break;
             }
-            case var __constant86869 when Equals(__constant86869, TargetPlatform.android):
-            case var __constant86904 when Equals(__constant86904, TargetPlatform.fuchsia):
-            case var __constant86939 when Equals(__constant86939, TargetPlatform.linux):
-            case var __constant86972 when Equals(__constant86972, TargetPlatform.windows):
+            case var __constant86869 when (__constant86869 == TargetPlatform.android):
+            case var __constant86904 when (__constant86904 == TargetPlatform.fuchsia):
+            case var __constant86939 when (__constant86939 == TargetPlatform.linux):
+            case var __constant86972 when (__constant86972 == TargetPlatform.windows):
             {
                 _caretPrototype = Rect.fromLTWH(
                     0.0,
@@ -2836,7 +2836,7 @@ public class RenderEditable
         double? resetLerpValue = null
     )
     {
-        if (Equals(state, FloatingCursorDragState.End))
+        if (state == FloatingCursorDragState.End)
         {
             _relativeOrigin = Offset.zero;
             _previousOffset = null;
@@ -2846,7 +2846,7 @@ public class RenderEditable
             _resetOriginOnRight = false;
             _resetOriginOnBottom = false;
         }
-        _floatingCursorOn = !Equals(state, FloatingCursorDragState.End);
+        _floatingCursorOn = state != FloatingCursorDragState.End;
         _resetFloatingCursorAnimationValue = resetLerpValue;
         if (_floatingCursorOn)
         {
@@ -2997,7 +2997,7 @@ public class RenderEditable
     public override void paint(PaintingContext context, Offset offset)
     {
         _computeTextMetricsIfNeeded();
-        if (_hasVisualOverflow && (!Equals(clipBehavior, Clip.none)))
+        if (_hasVisualOverflow && (clipBehavior != Clip.none))
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,
@@ -3590,7 +3590,7 @@ internal class _TextHighlightPainter__editable : RenderEditablePainter
         set
         {
             var __value = value;
-            if (Equals(_selectionHeightStyle, __value))
+            if (_selectionHeightStyle == __value)
             {
                 return;
             }
@@ -3604,7 +3604,7 @@ internal class _TextHighlightPainter__editable : RenderEditablePainter
         set
         {
             var __value = value;
-            if (Equals(_selectionWidthStyle, __value))
+            if (_selectionWidthStyle == __value)
             {
                 return;
             }
@@ -3665,16 +3665,12 @@ internal class _TextHighlightPainter__editable : RenderEditablePainter
                 )
             )
             || (
-                !Equals(
-                    ((_TextHighlightPainter__editable)oldDelegate).selectionHeightStyle,
-                    selectionHeightStyle
-                )
+                ((_TextHighlightPainter__editable)oldDelegate).selectionHeightStyle
+                != selectionHeightStyle
             )
             || (
-                !Equals(
-                    ((_TextHighlightPainter__editable)oldDelegate).selectionWidthStyle,
-                    selectionWidthStyle
-                )
+                ((_TextHighlightPainter__editable)oldDelegate).selectionWidthStyle
+                != selectionWidthStyle
             );
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -3741,7 +3737,7 @@ internal class _CaretPainter__editable : RenderEditablePainter
         set
         {
             var __value = value;
-            if (Equals(_cursorRadius, __value))
+            if (_cursorRadius == __value)
             {
                 return;
             }
@@ -3755,7 +3751,7 @@ internal class _CaretPainter__editable : RenderEditablePainter
         set
         {
             var __value = value;
-            if (Equals(_cursorOffset, (__value)))
+            if (_cursorOffset == __value)
             {
                 return;
             }
@@ -3786,7 +3782,7 @@ internal class _CaretPainter__editable : RenderEditablePainter
         set
         {
             var __value = value;
-            if (Equals(_floatingCursorRect, __value))
+            if (_floatingCursorRect == __value)
             {
                 return;
             }
@@ -3905,20 +3901,15 @@ internal class _CaretPainter__editable : RenderEditablePainter
             || (((_CaretPainter__editable)oldDelegate).shouldPaint != shouldPaint)
             || (((_CaretPainter__editable)oldDelegate).showRegularCaret != showRegularCaret)
             || (!Equals(((_CaretPainter__editable)oldDelegate).caretColor, caretColor))
-            || (!Equals(((_CaretPainter__editable)oldDelegate).cursorRadius, cursorRadius))
-            || (!Equals(((_CaretPainter__editable)oldDelegate).cursorOffset, cursorOffset))
+            || (((_CaretPainter__editable)oldDelegate).cursorRadius != cursorRadius)
+            || (((_CaretPainter__editable)oldDelegate).cursorOffset != cursorOffset)
             || (
                 !Equals(
                     ((_CaretPainter__editable)oldDelegate).backgroundCursorColor,
                     backgroundCursorColor
                 )
             )
-            || (
-                !Equals(
-                    ((_CaretPainter__editable)oldDelegate).floatingCursorRect,
-                    floatingCursorRect
-                )
-            );
+            || (((_CaretPainter__editable)oldDelegate).floatingCursorRect != floatingCursorRect);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

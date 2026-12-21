@@ -509,7 +509,7 @@ public class _RenderCupertinoPickerSemantics__picker : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(textDirection, __value))
+            if (textDirection == __value)
             {
                 return;
             }

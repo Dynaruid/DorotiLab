@@ -186,14 +186,14 @@ internal class _TimePickerModel__time_picker : InheritedModel<_TimePickerAspect_
             return true;
         }
         if (
-            (!Equals(entryMode, __oldWidget.entryMode))
+            (entryMode != __oldWidget.entryMode)
             && dependencies.Contains(_TimePickerAspect__time_picker.entryMode)
         )
         {
             return true;
         }
         if (
-            (!Equals(hourMinuteMode, __oldWidget.hourMinuteMode))
+            (hourMinuteMode != __oldWidget.hourMinuteMode)
             && dependencies.Contains(_TimePickerAspect__time_picker.hourMinuteMode)
         )
         {
@@ -221,7 +221,7 @@ internal class _TimePickerModel__time_picker : InheritedModel<_TimePickerAspect_
             return true;
         }
         if (
-            (!Equals(hourDialType, __oldWidget.hourDialType))
+            (hourDialType != __oldWidget.hourDialType)
             && dependencies.Contains(_TimePickerAspect__time_picker.hourDialType)
         )
         {
@@ -242,7 +242,7 @@ internal class _TimePickerModel__time_picker : InheritedModel<_TimePickerAspect_
             return true;
         }
         if (
-            (!Equals(orientation, __oldWidget.orientation))
+            (orientation != __oldWidget.orientation)
             && dependencies.Contains(_TimePickerAspect__time_picker.orientation)
         )
         {
@@ -269,15 +269,15 @@ internal class _TimePickerModel__time_picker : InheritedModel<_TimePickerAspect_
     {
         var __oldWidget = (_TimePickerModel__time_picker)oldWidget;
         return use24HourFormat != __oldWidget.use24HourFormat
-            || (!Equals(entryMode, __oldWidget.entryMode))
-            || (!Equals(hourMinuteMode, __oldWidget.hourMinuteMode))
+            || (entryMode != __oldWidget.entryMode)
+            || (hourMinuteMode != __oldWidget.hourMinuteMode)
             || (!Equals(onHourMinuteModeChanged, __oldWidget.onHourMinuteModeChanged))
             || (!Equals(onHourDoubleTapped, __oldWidget.onHourDoubleTapped))
             || (!Equals(onMinuteDoubleTapped, __oldWidget.onMinuteDoubleTapped))
-            || (!Equals(hourDialType, __oldWidget.hourDialType))
+            || (hourDialType != __oldWidget.hourDialType)
             || (!Equals(selectedTime, __oldWidget.selectedTime))
             || (!Equals(onSelectedTimeChanged, __oldWidget.onSelectedTimeChanged))
-            || (!Equals(orientation, __oldWidget.orientation))
+            || (orientation != __oldWidget.orientation)
             || (!Equals(theme, __oldWidget.theme))
             || (!Equals(defaultTheme, __oldWidget.defaultTheme));
     }
@@ -305,15 +305,17 @@ internal class _DialTimePickerHeader__time_picker : StatelessWidget
         _TimePickerDefaults__time_picker defaultTheme =
             _TimePickerModel__time_picker.defaultThemeOf(context);
         Orientation orientation = _TimePickerModel__time_picker.orientationOf(context);
-        double dayPeriodHeight = Equals(orientation, Orientation.portrait)
-            ? defaultTheme.dayPeriodPortraitSize.height
-            : defaultTheme.dayPeriodLandscapeSize.height;
-        double minInteractiveVerticalPadding = Equals(orientation, Orientation.portrait)
-            ? Math.Max(
-                0,
-                (2L * Widgets.ConstantsLibrary.kMinInteractiveDimension) - dayPeriodHeight
-            )
-            : Math.Max(0, Widgets.ConstantsLibrary.kMinInteractiveDimension - dayPeriodHeight);
+        double dayPeriodHeight =
+            orientation == Orientation.portrait
+                ? defaultTheme.dayPeriodPortraitSize.height
+                : defaultTheme.dayPeriodLandscapeSize.height;
+        double minInteractiveVerticalPadding =
+            orientation == Orientation.portrait
+                ? Math.Max(
+                    0,
+                    (2L * Widgets.ConstantsLibrary.kMinInteractiveDimension) - dayPeriodHeight
+                )
+                : Math.Max(0, Widgets.ConstantsLibrary.kMinInteractiveDimension - dayPeriodHeight);
         _HourDialType__time_picker hourDialType = _TimePickerModel__time_picker.hourDialTypeOf(
             context
         );
@@ -340,10 +342,8 @@ internal class _DialTimePickerHeader__time_picker : StatelessWidget
                         ),
                         DartRuntimePrimitives.ConvertValue<Widget>(
                             new Row(
-                                textDirection: Equals(
-                                    timeOfDayFormatLocal,
-                                    TimeOfDayFormat.a_space_h_colon_mm
-                                )
+                                textDirection: timeOfDayFormatLocal
+                                == TimeOfDayFormat.a_space_h_colon_mm
                                     ? TextDirection.rtl
                                     : TextDirection.ltr,
                                 spacing: 12,
@@ -380,10 +380,8 @@ internal class _DialTimePickerHeader__time_picker : StatelessWidget
                                                 )
                                             );
                                             if (
-                                                Equals(
-                                                    hourDialType,
-                                                    _HourDialType__time_picker.twelveHour
-                                                )
+                                                hourDialType
+                                                == _HourDialType__time_picker.twelveHour
                                             )
                                             {
                                                 __collection10472.Add(
@@ -418,10 +416,8 @@ internal class _DialTimePickerHeader__time_picker : StatelessWidget
                             ),
                             DartRuntimePrimitives.ConvertValue<Widget>(
                                 new Column(
-                                    verticalDirection: Equals(
-                                        timeOfDayFormatLocal,
-                                        TimeOfDayFormat.a_space_h_colon_mm
-                                    )
+                                    verticalDirection: timeOfDayFormatLocal
+                                    == TimeOfDayFormat.a_space_h_colon_mm
                                         ? VerticalDirection.up
                                         : VerticalDirection.down,
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -461,10 +457,8 @@ internal class _DialTimePickerHeader__time_picker : StatelessWidget
                                                     )
                                                 );
                                                 if (
-                                                    Equals(
-                                                        hourDialType,
-                                                        _HourDialType__time_picker.twelveHour
-                                                    )
+                                                    hourDialType
+                                                    == _HourDialType__time_picker.twelveHour
                                                 )
                                                 {
                                                     __collection11810.Add(
@@ -655,10 +649,8 @@ internal class _DialHourControl__time_picker : StatelessWidget
                 _TimePickerModel__time_picker.setSelectedTime(context, previousHour);
             },
             child: new _DialTimeSelectorControl__time_picker(
-                isSelected: Equals(
-                    _TimePickerModel__time_picker.hourMinuteModeOf(context),
-                    _HourMinuteMode__time_picker.hour
-                ),
+                isSelected: _TimePickerModel__time_picker.hourMinuteModeOf(context)
+                    == _HourMinuteMode__time_picker.hour,
                 text: formattedHour,
                 onTap: () =>
                 {
@@ -742,7 +734,7 @@ internal class _TimeSelectorSeparator__time_picker : StatelessWidget
         };
         return new ExcludeSemantics(
             child: new SizedBox(
-                width: Equals(timeOfDayFormat, TimeOfDayFormat.frenchCanadian) ? 36 : 24,
+                width: timeOfDayFormat == TimeOfDayFormat.frenchCanadian ? 36 : 24,
                 height: heightLocal,
                 child: new Center(
                     child: new Text(
@@ -796,10 +788,8 @@ internal class _DialMinuteControl__time_picker : StatelessWidget
                 _TimePickerModel__time_picker.setSelectedTime(context, previousMinute);
             },
             child: new _DialTimeSelectorControl__time_picker(
-                isSelected: Equals(
-                    _TimePickerModel__time_picker.hourMinuteModeOf(context),
-                    _HourMinuteMode__time_picker.minute
-                ),
+                isSelected: _TimePickerModel__time_picker.hourMinuteModeOf(context)
+                    == _HourMinuteMode__time_picker.minute,
                 text: formattedMinute,
                 onTap: () =>
                 {
@@ -848,7 +838,7 @@ internal class _DayPeriodControl__time_picker : StatelessWidget
     internal virtual void _setAm(BuildContext context)
     {
         TimeOfDay selectedTime = _TimePickerModel__time_picker.selectedTimeOf(context);
-        if (Equals(selectedTime.period, DayPeriod.am))
+        if (selectedTime.period == DayPeriod.am)
         {
             return;
         }
@@ -858,7 +848,7 @@ internal class _DayPeriodControl__time_picker : StatelessWidget
     internal virtual void _setPm(BuildContext context)
     {
         TimeOfDay selectedTime = _TimePickerModel__time_picker.selectedTimeOf(context);
-        if (Equals(selectedTime.period, DayPeriod.pm))
+        if (selectedTime.period == DayPeriod.pm)
         {
             return;
         }
@@ -872,7 +862,7 @@ internal class _DayPeriodControl__time_picker : StatelessWidget
         _TimePickerDefaults__time_picker defaultTheme =
             _TimePickerModel__time_picker.defaultThemeOf(context);
         TimeOfDay selectedTime = _TimePickerModel__time_picker.selectedTimeOf(context);
-        var amSelected = Equals(selectedTime.period, DayPeriod.am);
+        var amSelected = selectedTime.period == DayPeriod.am;
         bool pmSelected = !amSelected;
         BorderSide resolvedSide =
             timePickerTheme.dayPeriodBorderSide ?? defaultTheme.dayPeriodBorderSide;
@@ -1127,12 +1117,8 @@ internal class _AmPmButton__time_picker : StatelessWidget
             ?.copyWith(color: resolvedTextColor);
         TextScaler buttonTextScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2.0);
         return new Widgets.Semantics(
-            selected: Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
-                ? selected
-                : null,
-            @checked: Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
-                ? null
-                : selected,
+            selected: PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS ? selected : null,
+            @checked: PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS ? null : selected,
             inMutuallyExclusiveGroup: true,
             button: true,
             child: new Padding(
@@ -1235,7 +1221,7 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_orientation, __value))
+            if (_orientation == __value)
             {
                 return;
             }
@@ -1373,7 +1359,7 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             position: newPosition,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, newPosition));
+                DartRuntimePrimitives.Assert(() => position == newPosition);
                 return child!.hitTest(result, position: newPosition);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -1766,7 +1752,7 @@ public class _DialState__time_picker
     {
         base.didUpdateWidget(oldWidget);
         if (
-            (!Equals(widget.hourMinuteMode, oldWidget.hourMinuteMode))
+            (widget.hourMinuteMode != oldWidget.hourMinuteMode)
             || (!Equals(widget.selectedTime, oldWidget.selectedTime))
         )
         {
@@ -2121,7 +2107,7 @@ public class _DialState__time_picker
         _center = null;
         _dialSize = null;
         _animateTo(_getThetaForTime(widget.selectedTime), _getRadiusForTime(widget.selectedTime));
-        if (Equals(widget.hourMinuteMode, _HourMinuteMode__time_picker.hour))
+        if (widget.hourMinuteMode == _HourMinuteMode__time_picker.hour)
         {
             widget.onHourSelected?.Invoke();
         }
@@ -2135,7 +2121,7 @@ public class _DialState__time_picker
         _dialSize = box.size;
         _updateThetaForPan(roundMinutes: true);
         _notifyOnChangedIfNeeded(roundMinutes: true);
-        if (Equals(widget.hourMinuteMode, _HourMinuteMode__time_picker.hour))
+        if (widget.hourMinuteMode == _HourMinuteMode__time_picker.hour)
         {
             widget.onHourSelected?.Invoke();
         }
@@ -2734,7 +2720,7 @@ internal class _TimePickerInputState__time_picker
             {
                 if (
                     (
-                        Equals(_selectedTime.value.period, DayPeriod.pm)
+                        _selectedTime.value.period == DayPeriod.pm
                         && (
                             (
                                 newHour
@@ -2745,7 +2731,7 @@ internal class _TimePickerInputState__time_picker
                         )
                     )
                     || (
-                        Equals(_selectedTime.value.period, DayPeriod.am)
+                        _selectedTime.value.period == DayPeriod.am
                         && (
                             (
                                 newHour
@@ -2896,10 +2882,7 @@ internal class _TimePickerInputState__time_picker
             .timeOfDayFormat(
                 alwaysUse24HourFormat: _TimePickerModel__time_picker.use24HourFormatOf(context)
             );
-        var use24HourDials = !Equals(
-            TimeLibrary.hourFormat(of: timeOfDayFormatLocal),
-            HourFormat.h
-        );
+        var use24HourDials = TimeLibrary.hourFormat(of: timeOfDayFormatLocal) != HourFormat.h;
         ThemeData theme = Theme.of(context);
         TimePickerThemeData timePickerTheme = _TimePickerModel__time_picker.themeOf(context);
         _TimePickerDefaults__time_picker defaultTheme =
@@ -2949,10 +2932,8 @@ internal class _TimePickerInputState__time_picker
                                                     var __collection66075 = new List<Widget>();
                                                     if (
                                                         !use24HourDials
-                                                        && Equals(
-                                                            timeOfDayFormatLocal,
-                                                            TimeOfDayFormat.a_space_h_colon_mm
-                                                        )
+                                                        && timeOfDayFormatLocal
+                                                            == TimeOfDayFormat.a_space_h_colon_mm
                                                     )
                                                     {
                                                         __collection66075.AddRange(
@@ -3127,10 +3108,8 @@ internal class _TimePickerInputState__time_picker
                                                     if (
                                                         !use24HourDials
                                                         && (
-                                                            !Equals(
-                                                                timeOfDayFormatLocal,
-                                                                TimeOfDayFormat.a_space_h_colon_mm
-                                                            )
+                                                            timeOfDayFormatLocal
+                                                            != TimeOfDayFormat.a_space_h_colon_mm
                                                         )
                                                     )
                                                     {
@@ -4254,7 +4233,7 @@ internal class _TimePickerDialogState__time_picker
 
     internal virtual void _handleEntryModeChanged(TimePickerEntryMode value)
     {
-        if (!Equals(value, _entryMode.value))
+        if (value != _entryMode.value)
         {
             setState(() =>
             {
@@ -4316,8 +4295,8 @@ internal class _TimePickerDialogState__time_picker
     internal virtual void _handleOk()
     {
         if (
-            Equals(_entryMode.value, TimePickerEntryMode.input)
-            || Equals(_entryMode.value, TimePickerEntryMode.inputOnly)
+            _entryMode.value == TimePickerEntryMode.input
+            || _entryMode.value == TimePickerEntryMode.inputOnly
         )
         {
             FormState form = _formKey.currentState!;
@@ -4481,8 +4460,8 @@ internal class _TimePickerDialogState__time_picker
                         {
                             var __collection92775 = new List<Widget>();
                             if (
-                                Equals(_entryMode.value, TimePickerEntryMode.dial)
-                                || Equals(_entryMode.value, TimePickerEntryMode.input)
+                                _entryMode.value == TimePickerEntryMode.dial
+                                || _entryMode.value == TimePickerEntryMode.input
                             )
                             {
                                 __collection92775.Add(
@@ -4493,7 +4472,7 @@ internal class _TimePickerDialogState__time_picker
                                                 foregroundColor: entryModeIconColorLocal
                                             ),
                                             onPressed: _toggleEntryMode,
-                                            icon: Equals(_entryMode.value, TimePickerEntryMode.dial)
+                                            icon: _entryMode.value == TimePickerEntryMode.dial
                                                 ? (
                                                     widget.switchToInputEntryModeIcon
                                                     ?? new Icon(Icons.keyboard_outlined)
@@ -4502,10 +4481,7 @@ internal class _TimePickerDialogState__time_picker
                                                     widget.switchToTimerEntryModeIcon
                                                     ?? new Icon(Icons.access_time)
                                                 ),
-                                            tooltip: Equals(
-                                                _entryMode.value,
-                                                TimePickerEntryMode.dial
-                                            )
+                                            tooltip: _entryMode.value == TimePickerEntryMode.dial
                                                 ? MaterialLocalizations
                                                     .of(context)
                                                     .inputTimeModeButtonLabel
@@ -4565,9 +4541,9 @@ internal class _TimePickerDialogState__time_picker
         );
         Offset tapTargetSizeOffset = theme.materialTapTargetSize switch
         {
-            var __constant95285 when Equals(__constant95285, MaterialTapTargetSize.padded) =>
+            var __constant95285 when (__constant95285 == MaterialTapTargetSize.padded) =>
                 Offset.zero,
-            var __constant95381 when Equals(__constant95381, MaterialTapTargetSize.shrinkWrap) =>
+            var __constant95381 when (__constant95381 == MaterialTapTargetSize.shrinkWrap) =>
                 new Offset(0, -12),
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
@@ -4583,8 +4559,8 @@ internal class _TimePickerDialogState__time_picker
             insetPadding: EdgeInsets.CreateSymmetric(
                 horizontal: 16,
                 vertical: (
-                    Equals(_entryMode.value, TimePickerEntryMode.input)
-                    || Equals(_entryMode.value, TimePickerEntryMode.inputOnly)
+                    _entryMode.value == TimePickerEntryMode.input
+                    || _entryMode.value == TimePickerEntryMode.inputOnly
                 )
                     ? 0
                     : 24
@@ -4649,16 +4625,12 @@ internal class _TimePickerDialogState__time_picker
                                                         );
                                                         if (
                                                             (
-                                                                !Equals(
-                                                                    _entryMode.value,
-                                                                    TimePickerEntryMode.input
-                                                                )
+                                                                _entryMode.value
+                                                                != TimePickerEntryMode.input
                                                             )
                                                             && (
-                                                                !Equals(
-                                                                    _entryMode.value,
-                                                                    TimePickerEntryMode.inputOnly
-                                                                )
+                                                                _entryMode.value
+                                                                != TimePickerEntryMode.inputOnly
                                                             )
                                                         )
                                                         {
@@ -5129,7 +5101,7 @@ internal class _TimePickerState__time_picker
     {
         base.didUpdateWidget(oldWidget);
         didUpdateRestorationId();
-        if (!Equals(oldWidget.orientation, widget.orientation))
+        if (oldWidget.orientation != widget.orientation)
         {
             _orientation.value = widget.orientation;
         }
@@ -5788,8 +5760,7 @@ public static partial class Time_pickerLibrary
     internal static bool _debugDialTimePickerEntryMode(BuildContext context)
     {
         TimePickerEntryMode entryMode = _TimePickerModel__time_picker.entryModeOf(context);
-        return Equals(entryMode, TimePickerEntryMode.dial)
-            || Equals(entryMode, TimePickerEntryMode.dialOnly);
+        return entryMode == TimePickerEntryMode.dial || entryMode == TimePickerEntryMode.dialOnly;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

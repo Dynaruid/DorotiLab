@@ -160,13 +160,39 @@ public sealed class DorotiFrozenScene : IDisposable
         internal List<IDisposable> Resources { get; } = [];
         private static IReadOnlyList<T> Copy<T>(IEnumerable<T> values) => Array.AsReadOnly(values.ToArray());
 
-        internal IReadOnlyList<SceneCommand> Commands(IReadOnlyList<SceneCommand> commands) =>
-            Copy(commands.Select(command => new SceneCommand(command.Operation, null)
+        // A retained layer's commands never change after its scene is built, and a
+        // layer is reused for as long as its subtree is unchanged. Unless the copy
+        // took a lease on an image, it is the same every frame: keep it while the
+        // layer's commands are alive instead of copying the subtree each frame.
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
+            IReadOnlyList<SceneCommand>, IReadOnlyList<SceneCommand>> FrozenRetained = new();
+
+        private IReadOnlyList<SceneCommand> RetainedCommands(IReadOnlyList<SceneCommand> commands)
+        {
+            if (FrozenRetained.TryGetValue(commands, out var frozen)) return frozen;
+            var leases = Resources.Count;
+            var copied = Commands(commands);
+            if (Resources.Count == leases) FrozenRetained.AddOrUpdate(commands, copied);
+            return copied;
+        }
+
+        internal IReadOnlyList<SceneCommand> Commands(IReadOnlyList<SceneCommand> commands)
+        {
+            var copied = new SceneCommand[commands.Count];
+            for (var i = 0; i < copied.Length; i++)
             {
+                var command = commands[i];
                 // Diagnostic/anonymous payloads can contain EngineLayer or arbitrary
                 // app state. The consumer receives only the closed host contract.
-                HostPayload = Payload(command.HostPayload),
-            }));
+                // A command without one whose host payload is already closed (pop)
+                // is that contract as it stands.
+                var payload = Payload(command.HostPayload);
+                copied[i] = command.Payload is null && ReferenceEquals(payload, command.HostPayload)
+                    ? command
+                    : new SceneCommand(command.Operation, null) { HostPayload = payload };
+            }
+            return Array.AsReadOnly(copied);
+        }
 
         private IReadOnlyList<PathCommand> PictureCommands(IReadOnlyList<PathCommand> commands)
         {
@@ -207,7 +233,8 @@ public sealed class DorotiFrozenScene : IDisposable
             return captured;
         }
 
-        private static bool IsClosedPaint(PaintSnapshot paint) => paint.Shader is null
+        private static bool IsClosedPaint(PaintSnapshot paint) =>
+            paint.Shader is null or GradientShaderSnapshot { HasClosedLists: true }
             && paint.ColorFilter?.Matrix is null;
 
         private PaintSnapshot Paint(PaintSnapshot paint) => IsClosedPaint(paint) ? paint : paint with
@@ -228,8 +255,9 @@ public sealed class DorotiFrozenScene : IDisposable
         private ShaderSnapshot? Shader(ShaderSnapshot? shader) => shader switch
         {
             null => null,
-            GradientShaderSnapshot gradient => gradient with
-            { Colors = Copy(gradient.Colors), Stops = Copy(gradient.Stops), Matrix4 = gradient.Matrix4 is null ? null : Copy(gradient.Matrix4) },
+            GradientShaderSnapshot { HasClosedLists: true } gradient => gradient,
+            GradientShaderSnapshot gradient => GradientShaderSnapshot.Closed(gradient with
+            { Colors = Copy(gradient.Colors), Stops = Copy(gradient.Stops), Matrix4 = gradient.Matrix4 is null ? null : Copy(gradient.Matrix4) }),
             ImageShaderSnapshot image => image with { Image = Image(image.Image), Matrix4 = Copy(image.Matrix4) },
             FragmentShaderSnapshot fragment => new FragmentShaderSnapshot(fragment.State with
             {
@@ -258,8 +286,9 @@ public sealed class DorotiFrozenScene : IDisposable
             CanvasLinePayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasOvalPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasArcPayload draw when IsClosedPaint(draw.Paint) => draw,
-            ScenePicturePayload picture => picture with { Commands = PictureCommands(picture.Commands) },
-            SceneRetainedPayload retained when retained.ViewId == viewId => retained with { Commands = Commands(retained.Commands) },
+            ScenePicturePayload picture => PictureCommands(picture.Commands) is var commands
+                && ReferenceEquals(commands, picture.Commands) ? picture : picture with { Commands = commands },
+            SceneRetainedPayload retained when retained.ViewId == viewId => retained with { Commands = RetainedCommands(retained.Commands) },
             SceneClipPathPayload clip => clip with { Path = clip.Path.SnapshotForPainting() },
             SceneTransformPayload transform => transform with { Matrix4 = Copy(transform.Matrix4) },
             SceneColorFilterPayload filter => filter with { Filter = ColorFilter(filter.Filter)! },

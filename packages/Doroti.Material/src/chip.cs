@@ -824,9 +824,10 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
             widget.materialTapTargetSize ?? theme.materialTapTargetSize;
         Size semanticSizeLocal = effectiveMaterialTapTargetSize switch
         {
-            var __constant45576 when Equals(__constant45576, MaterialTapTargetSize.padded) =>
-                new Size(ConstantsLibrary.kMinInteractiveDimension),
-            var __constant45659 when Equals(__constant45659, MaterialTapTargetSize.shrinkWrap) =>
+            var __constant45576 when (__constant45576 == MaterialTapTargetSize.padded) => new Size(
+                ConstantsLibrary.kMinInteractiveDimension
+            ),
+            var __constant45659 when (__constant45659 == MaterialTapTargetSize.shrinkWrap) =>
                 new Size(ConstantsLibrary.kMinInteractiveDimension - 8.0),
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
@@ -1039,7 +1040,7 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
         ).baseSizeAdjustment;
         switch (widget.materialTapTargetSize ?? themeLocal.materialTapTargetSize)
         {
-            case var __constant54393 when Equals(__constant54393, MaterialTapTargetSize.padded):
+            case var __constant54393 when (__constant54393 == MaterialTapTargetSize.padded):
             {
                 constraintsLocal = new BoxConstraints(
                     minWidth: ConstantsLibrary.kMinInteractiveDimension + densityAdjustment.dx,
@@ -1047,7 +1048,7 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
                 );
                 break;
             }
-            case var __constant54622 when Equals(__constant54622, MaterialTapTargetSize.shrinkWrap):
+            case var __constant54622 when (__constant54622 == MaterialTapTargetSize.shrinkWrap):
             {
                 constraintsLocal = new BoxConstraints();
                 break;
@@ -1242,7 +1243,7 @@ public class _RenderChipRedirectingHitDetection__chip : RenderConstrainedBox
             position: position,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, offset));
+                DartRuntimePrimitives.Assert(() => position == offset);
                 return child!.hitTest(result, position: offset);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -1426,7 +1427,7 @@ public class _ChipRenderTheme__chip
             && Equals(__other.avatar, avatar)
             && Equals(__other.label, label)
             && Equals(__other.deleteIcon, deleteIcon)
-            && Equals(__other.brightness, brightness)
+            && __other.brightness == brightness
             && Equals(__other.padding, padding)
             && Equals(__other.labelPadding, labelPadding)
             && (__other.showAvatar == showAvatar)
@@ -1539,7 +1540,7 @@ public class _RenderChip__chip
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1738,7 +1739,7 @@ public class _RenderChip__chip
             position: position,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, centerLocal));
+                DartRuntimePrimitives.Assert(() => position == centerLocal);
                 return hitTestChild.hitTest(result, position: centerLocal);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -2003,9 +2004,10 @@ public class _RenderChip__chip
             )
         );
         var fadeTween = new ColorTween(begin: Colors.transparent, end: paintColor);
-        paintColor = Equals(checkmarkAnimation.status, AnimationStatus.reverse)
-            ? fadeTween.evaluate(checkmarkAnimation)
-            : paintColor;
+        paintColor =
+            checkmarkAnimation.status == AnimationStatus.reverse
+                ? fadeTween.evaluate(checkmarkAnimation)
+                : paintColor;
         var paint = (
             (Func<Paint>)(
                 () =>
@@ -2019,9 +2021,8 @@ public class _RenderChip__chip
                 }
             )
         )();
-        double t = Equals(checkmarkAnimation.status, AnimationStatus.reverse)
-            ? 1.0
-            : checkmarkAnimation.value;
+        double t =
+            checkmarkAnimation.status == AnimationStatus.reverse ? 1.0 : checkmarkAnimation.value;
         if (t == 0.0)
         {
             return;
@@ -2380,7 +2381,7 @@ public class _RenderChip__chip
 
     public virtual void _moveChild(RenderBox child, _ChipSlot__chip slot, _ChipSlot__chip oldSlot)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(slot, oldSlot));
+        DartRuntimePrimitives.Assert(() => slot != oldSlot);
         RenderBox? oldChild = _slotToChild.GetValueOrDefault(oldSlot);
         if (Equals(oldChild, child))
         {

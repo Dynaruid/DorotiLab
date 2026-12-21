@@ -1162,7 +1162,7 @@ public class FocusManager : ChangeNotifier, DiagnosticableTree
         set
         {
             var __value = value;
-            if (Equals(_highlightManager.strategy, __value))
+            if (_highlightManager.strategy == __value)
             {
                 return;
             }
@@ -1201,7 +1201,7 @@ public class FocusManager : ChangeNotifier, DiagnosticableTree
 
     internal virtual void _appLifecycleChange(AppLifecycleState state)
     {
-        if (Equals(state, AppLifecycleState.resumed))
+        if (state == AppLifecycleState.resumed)
         {
             if (!Equals(_primaryFocus, rootScope))
             {
@@ -1312,10 +1312,8 @@ public class FocusManager : ChangeNotifier, DiagnosticableTree
             if (_managerDisposed) return;
             DartRuntimePrimitives.Assert(
                 () =>
-                    !Equals(
-                        Scheduler.SchedulerBinding.instance.schedulerPhase,
-                        Scheduler.SchedulerPhase.persistentCallbacks
-                    ),
+                    Scheduler.SchedulerBinding.instance.schedulerPhase
+                    != Scheduler.SchedulerPhase.persistentCallbacks,
                 () =>
                     (object?)
                         "applyFocusChangesIfNeeded() should not be called during the build phase."
@@ -1474,7 +1472,7 @@ internal class _HighlightModeManager__focus_manager
         set
         {
             var __value = value;
-            if (Equals(_strategy, __value))
+            if (_strategy == __value)
             {
                 return;
             }
@@ -1739,7 +1737,7 @@ internal class _HighlightModeManager__focus_manager
                     break;
                 }
             }
-            DartRuntimePrimitives.Assert(() => !Equals(resultLocal, KeyEventResult.ignored));
+            DartRuntimePrimitives.Assert(() => resultLocal != KeyEventResult.ignored);
             break;
         }
         if (!handledLocal && Enumerable.Any(_lateKeyEventHandlers))
@@ -1799,7 +1797,7 @@ internal class _HighlightModeManager__focus_manager
     {
         if (
             Foundation.ConstantsLibrary.kIsWeb
-            && Equals(semanticsActionEvent.type, SemanticsAction.focus)
+            && semanticsActionEvent.type == SemanticsAction.focus
             && (_lastInteractionRequiresTraditionalHighlights != true)
         )
         {
@@ -1849,7 +1847,7 @@ internal class _HighlightModeManager__focus_manager
         }
         FocusHighlightMode oldMode = highlightMode;
         _highlightMode = newMode;
-        if (!Equals(highlightMode, oldMode))
+        if (highlightMode != oldMode)
         {
             notifyListeners();
         }

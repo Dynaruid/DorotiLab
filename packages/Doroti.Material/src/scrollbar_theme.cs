@@ -157,7 +157,7 @@ public class ScrollbarThemeData : Diagnosticable
             && Equals(__other.thickness, thickness)
             && Equals(__other.trackVisibility, trackVisibility)
             && (__other.interactive == interactive)
-            && Equals(__other.radius, radius)
+            && __other.radius == radius
             && Equals(__other.thumbColor, thumbColor)
             && Equals(__other.trackColor, trackColor)
             && Equals(__other.trackBorderColor, trackBorderColor)

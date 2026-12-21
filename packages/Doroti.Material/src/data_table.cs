@@ -404,7 +404,7 @@ public class DataTable : StatelessWidget
                         {
                             var __collection34143 = new List<Widget>();
                             if (
-                                Equals(headingRowAlignment, MainAxisAlignment.center)
+                                headingRowAlignment == MainAxisAlignment.center
                                 && (onSort is not null)
                             )
                             {

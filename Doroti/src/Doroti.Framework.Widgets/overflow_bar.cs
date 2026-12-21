@@ -158,7 +158,7 @@ internal class _RenderOverflowBar__overflow_bar
         set
         {
             var __value = value;
-            if (Equals(_alignment, __value))
+            if (_alignment == __value)
             {
                 return;
             }
@@ -186,7 +186,7 @@ internal class _RenderOverflowBar__overflow_bar
         set
         {
             var __value = value;
-            if (Equals(_overflowAlignment, (__value)))
+            if (_overflowAlignment == __value)
             {
                 return;
             }
@@ -200,7 +200,7 @@ internal class _RenderOverflowBar__overflow_bar
         set
         {
             var __value = value;
-            if (Equals(_overflowDirection, (__value)))
+            if (_overflowDirection == __value)
             {
                 return;
             }
@@ -214,7 +214,7 @@ internal class _RenderOverflowBar__overflow_bar
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -449,14 +449,14 @@ internal class _RenderOverflowBar__overflow_bar
             maxChildWidth = Math.Max(maxChildWidth, child.size.width);
             child = childAfter(child);
         }
-        var rtlLocal = Equals(textDirection, TextDirection.rtl);
+        var rtlLocal = textDirection == TextDirection.rtl;
         double actualWidth = childrenWidth + (spacing * (childCount - 1L));
         if (actualWidth > constraints.maxWidth)
         {
-            child = Equals(overflowDirection, VerticalDirection.down) ? firstChild : lastChild;
+            child = overflowDirection == VerticalDirection.down ? firstChild : lastChild;
             RenderBox? nextChild()
             {
-                return Equals(overflowDirection, VerticalDirection.down)
+                return overflowDirection == VerticalDirection.down
                     ? childAfter(child!)
                     : childBefore(child!);
                 throw new InvalidOperationException(
@@ -988,7 +988,7 @@ internal class _RenderOverflowBar__overflow_bar
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

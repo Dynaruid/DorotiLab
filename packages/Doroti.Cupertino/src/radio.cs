@@ -536,7 +536,7 @@ internal class _RadioPainter__radio : ToggleablePainter
         set
         {
             var __value = value;
-            if (Equals(_brightness, __value))
+            if (_brightness == __value)
             {
                 return;
             }
@@ -566,11 +566,14 @@ internal class _RadioPainter__radio : ToggleablePainter
                 () =>
                 {
                     var __cascade = new Paint();
-                    __cascade.color = Equals(brightness, Brightness.light)
-                        ? CupertinoColors.black.withOpacity(CheckboxLibrary._kPressedOverlayOpacity)
-                        : CupertinoColors.white.withOpacity(
-                            CheckboxLibrary._kPressedOverlayOpacity
-                        );
+                    __cascade.color =
+                        brightness == Brightness.light
+                            ? CupertinoColors.black.withOpacity(
+                                CheckboxLibrary._kPressedOverlayOpacity
+                            )
+                            : CupertinoColors.white.withOpacity(
+                                CheckboxLibrary._kPressedOverlayOpacity
+                            );
                     return __cascade;
                 }
             )
@@ -685,7 +688,7 @@ internal class _RadioPainter__radio : ToggleablePainter
                         }
                     )
                 )();
-                if (Equals(brightness, Brightness.dark) && !isActive)
+                if (brightness == Brightness.dark && !isActive)
                 {
                     _drawFillGradient(
                         canvas,
@@ -731,7 +734,7 @@ internal class _RadioPainter__radio : ToggleablePainter
             {
                 var paintLocal = new Paint();
                 paintLocal.color = isActive ? inactiveColor : RadioLibrary._kDisabledOuterColor;
-                if (Equals(brightness, Brightness.dark))
+                if (brightness == Brightness.dark)
                 {
                     _drawFillGradient(
                         canvas,

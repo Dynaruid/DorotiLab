@@ -1,10 +1,17 @@
-import { effectGl, effectGpu, registerEffectAllocation, accountEffectBytes } from "./doroti.web.texture-worker.js";
+import { effectGl, effectGpu, registerEffectAllocation, accountEffectBytes, effectProgramReady } from "./doroti.web.texture-worker.js";
 
 interface Pipeline { program: WebGLProgram; vao: WebGLVertexArrayObject; blocks: { index: number; slot: number; size: number; copies: { source: number; destination: number }[] }[]; }
 interface Effect { gl: WebGL2RenderingContext; input: WebGLTexture; output: WebGLTexture; framebuffer: WebGLFramebuffer; width: number; height: number; mipLevels: number; buffers: WebGLBuffer[]; }
 const effects = new Map<number, Effect>();
 const gpuEffects = new Map<number, number>();
 const pipelines = new WeakMap<WebGL2RenderingContext, Map<string, Pipeline>>();
+// Programs that prepareEffect linked ahead of their first draw, which finishes them.
+interface Linking { program: WebGLProgram; vertex: WebGLShader; fragment: WebGLShader; done: boolean; }
+const linking = new WeakMap<WebGL2RenderingContext, Map<string, Linking>>();
+// Prepared programs that no draw has tried yet, for diagnostics.
+const undrawn = new Set<string>();
+/** How many prepared effect programs no draw has tried yet. */
+export function effectsAwaitingDraw(): number { return undrawn.size; }
 // One sampler object per filter combination; it overrides the parameters Ganesh keeps on the texture.
 const samplers = new WeakMap<WebGL2RenderingContext, Map<number, WebGLSampler>>();
 function inputSampler(gl: WebGL2RenderingContext, linear: boolean, mipmapped: boolean): WebGLSampler {
@@ -23,8 +30,14 @@ function inputSampler(gl: WebGL2RenderingContext, linear: boolean, mipmapped: bo
   return sampler;
 }
 export function releaseEffectPrograms(gl: WebGL2RenderingContext): void {
+  undrawn.clear();
   const owned = samplers.get(gl);
   if (owned) { for (const sampler of owned.values()) gl.deleteSampler(sampler); samplers.delete(gl); }
+  const started = linking.get(gl);
+  if (started) {
+    for (const job of started.values()) { gl.deleteShader(job.vertex); gl.deleteShader(job.fragment); gl.deleteProgram(job.program); }
+    started.clear(); linking.delete(gl);
+  }
   const cache = pipelines.get(gl); if (!cache) return;
   for (const pipeline of cache.values()) { gl.deleteProgram(pipeline.program); gl.deleteVertexArray(pipeline.vao); }
   cache.clear(); pipelines.delete(gl);
@@ -126,25 +139,76 @@ export function allocateEffect(width: number, height: number, mipLevels = 1): { 
   });
 }
 
-function shader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type); if (!shader) throw new Error("Effect shader allocation failed.");
-  gl.shaderSource(shader, source); gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(shader); gl.deleteShader(shader); throw new Error(`WGSL variant compilation: ${log}`);
+// Compiling and linking only issue commands. Asking for a status waits for the
+// compiler, so nothing here asks.
+function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): Linking {
+  const vs = gl.createShader(gl.VERTEX_SHADER); const fs = gl.createShader(gl.FRAGMENT_SHADER); const program = gl.createProgram();
+  if (!vs || !fs || !program) {
+    gl.deleteShader(vs); gl.deleteShader(fs); gl.deleteProgram(program); throw new Error("Effect shader allocation failed.");
   }
-  return shader;
+  gl.shaderSource(vs, vertex); gl.compileShader(vs); gl.shaderSource(fs, fragment); gl.compileShader(fs);
+  gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
+  return { program, vertex: vs, fragment: fs, done: false };
+}
+
+/**
+ * Starts linking an effect program ahead of its first draw. Returns true when a draw
+ * can use it at once; otherwise effectProgramReady(key) follows once it is linked.
+ * Where the browser links in the background (KHR_parallel_shader_compile), nothing
+ * waits for it. Elsewhere a later task waits, so the current frame is shown first.
+ */
+export function prepareEffect(key: string, vertex: string, fragment: string, entry: string): boolean {
+  const gpu = effectGpu();
+  if (gpu) {
+    const ready = gpu.prepareGpuEffect(key, vertex, fragment, entry, effectProgramReady);
+    if (!ready) undrawn.add(key);
+    return ready;
+  }
+  const gl = effectGl().currentContext.GLctx;
+  if (gl.isContextLost() || pipelines.get(gl)?.has(key)) return true;
+  let started = linking.get(gl); if (!started) { started = new Map(); linking.set(gl, started); }
+  const existing = started.get(key); if (existing) return existing.done;
+  undrawn.add(key);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const job = link(gl, vertex, fragment); started.set(key, job);
+  // Nothing promises that the completion query sends queued commands, and an app
+  // waiting for this link may draw nothing more. Send it now. (Chrome starts it
+  // as soon without the flush.)
+  gl.flush();
+  const poll = (): void => {
+    if (started.get(key) !== job) return; // drawn, or released with its context
+    if (!gl.isContextLost()) {
+      if (parallel && !gl.getProgramParameter(job.program, parallel.COMPLETION_STATUS_KHR)) { setTimeout(poll, 16); return; }
+      if (!parallel) gl.getProgramParameter(job.program, gl.LINK_STATUS);
+    }
+    job.done = true; effectProgramReady(key);
+  };
+  setTimeout(poll, parallel ? 16 : 0);
+  return false;
+}
+
+/** Whether a draw of this program would have to wait for prepareEffect's link. */
+export function effectPending(key: string): boolean {
+  const gpu = effectGpu();
+  if (gpu) return gpu.gpuEffectPending(key);
+  const job = linking.get(effectGl().currentContext.GLctx)?.get(key);
+  return !!job && !job.done;
 }
 
 function pipeline(gl: WebGL2RenderingContext, key: string, vertex: string, fragment: string, metadata: string): Pipeline {
   let cache = pipelines.get(gl); if (!cache) { cache = new Map(); pipelines.set(gl, cache); }
   const cached = cache.get(key); if (cached) return cached;
-  const vs = shader(gl, gl.VERTEX_SHADER, vertex);
-  let fs: WebGLShader | null = null; let program: WebGLProgram | null = null; let vao: WebGLVertexArrayObject | null = null;
+  const started = linking.get(gl);
+  const job = started?.get(key) ?? link(gl, vertex, fragment); started?.delete(key);
+  const { vertex: vs, fragment: fs } = job;
+  let program: WebGLProgram | null = job.program; let vao: WebGLVertexArrayObject | null = null;
   try {
-    fs = shader(gl, gl.FRAGMENT_SHADER, fragment); program = gl.createProgram(); vao = gl.createVertexArray();
-    if (!program || !vao) throw new Error("Effect pipeline allocation failed.");
-    gl.attachShader(program, vs); gl.attachShader(program, fs); gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`WGSL variant link: ${gl.getProgramInfoLog(program)}`);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      for (const shader of [vs, fs])
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(`WGSL variant compilation: ${gl.getShaderInfoLog(shader)}`);
+      throw new Error(`WGSL variant link: ${gl.getProgramInfoLog(program)}`);
+    }
+    vao = gl.createVertexArray(); if (!vao) throw new Error("Effect pipeline allocation failed.");
     gl.useProgram(program);
     const bindings = JSON.parse(metadata) as { samplers: { name: string }[]; uniforms: { name: string; binding: { group: number; binding: number }; size: number; fields: { name: string; offset: number; scalar: string }[] }[] };
     for (const sampler of bindings.samplers) gl.uniform1i(gl.getUniformLocation(program, sampler.name), 0);
@@ -221,6 +285,7 @@ function uniformShape(gl: WebGL2RenderingContext, type: number): { columns: numb
 
 export function executeEffect(token: number, key: string, vertex: string, fragment: string, entry: string, metadata: string, encodedParameters: string, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0, linear = false): void {
   const parameters = Uint8Array.from(atob(encodedParameters), c => c.charCodeAt(0));
+  undrawn.delete(key);
   const gpu = effectGpu();
   if (gpu) {
     const handle = gpuEffects.get(token); if (!handle) throw new Error("Stale WebGPU effect lease.");

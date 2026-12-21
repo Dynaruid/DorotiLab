@@ -203,7 +203,7 @@ public class AsyncSnapshot<T>
             return true;
         }
         return (__other is AsyncSnapshot<T>)
-            && Equals(__other.connectionState, connectionState)
+            && __other.connectionState == connectionState
             && EqualityComparer<T>.Default.Equals(__other.data, data)
             && Equals(__other.error, error)
             && Equals(__other.stackTrace, stackTrace);
@@ -379,7 +379,7 @@ internal class _FutureBuilderState__async<T> : State<FutureBuilder<T>>
                 }
             )
         );
-        if (!Equals(_snapshot.connectionState, ConnectionState.done))
+        if (_snapshot.connectionState != ConnectionState.done)
         {
             _snapshot = _snapshot.inState(ConnectionState.waiting);
         }

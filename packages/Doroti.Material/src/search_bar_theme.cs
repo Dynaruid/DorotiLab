@@ -166,7 +166,7 @@ public class SearchBarThemeData : Diagnosticable
             && Equals(__other.textStyle, textStyle)
             && Equals(__other.hintStyle, hintStyle)
             && Equals(__other.constraints, constraints)
-            && Equals(__other.textCapitalization, textCapitalization);
+            && __other.textCapitalization == textCapitalization;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

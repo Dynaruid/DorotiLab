@@ -652,7 +652,7 @@ internal class _IndicatorPainter__tabs : CustomPainter
                     ),
             }
         );
-        if (Equals(indicatorSize, TabBarIndicatorSize.label))
+        if (indicatorSize == TabBarIndicatorSize.label)
         {
             double tabWidth = (
                 tabKeys[(int)tabIndex].currentContext!.size
@@ -909,7 +909,7 @@ internal class _IndicatorPainter__tabs : CustomPainter
             || (!Equals(indicator, __old.indicator))
             || (checked(tabKeys.Count) != checked((long)__old.tabKeys.Count))
             || (!CollectionsLibrary.listEquals(_currentTabOffsets, __old._currentTabOffsets))
-            || (!Equals(_currentTextDirection, __old._currentTextDirection));
+            || (_currentTextDirection != __old._currentTextDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -1581,12 +1581,12 @@ internal class _TabBarState__tabs : State<TabBar>
             if (
                 (!Equals(widget.indicatorColor, oldWidget.indicatorColor))
                 || (widget.indicatorWeight != oldWidget.indicatorWeight)
-                || (!Equals(widget.indicatorSize, oldWidget.indicatorSize))
+                || (widget.indicatorSize != oldWidget.indicatorSize)
                 || (!Equals(widget.indicatorPadding, oldWidget.indicatorPadding))
                 || (!Equals(widget.indicator, oldWidget.indicator))
                 || (!Equals(widget.dividerColor, oldWidget.dividerColor))
                 || (widget.dividerHeight != oldWidget.dividerHeight)
-                || (!Equals(widget.indicatorAnimation, oldWidget.indicatorAnimation))
+                || (widget.indicatorAnimation != oldWidget.indicatorAnimation)
             )
             {
                 _initIndicatorPainter();
@@ -1901,7 +1901,7 @@ internal class _TabBarState__tabs : State<TabBar>
     {
         DartRuntimePrimitives.Assert(() =>
         {
-            if (widget.isScrollable && Equals(tabAlignment, TabAlignment.fill))
+            if (widget.isScrollable && tabAlignment == TabAlignment.fill)
             {
                 throw DartRuntimePrimitives.AsException(
                     FlutterError.Create(
@@ -1911,10 +1911,7 @@ internal class _TabBarState__tabs : State<TabBar>
             }
             if (
                 !widget.isScrollable
-                && (
-                    Equals(tabAlignment, TabAlignment.start)
-                    || Equals(tabAlignment, TabAlignment.startOffset)
-                )
+                && (tabAlignment == TabAlignment.start || tabAlignment == TabAlignment.startOffset)
             )
             {
                 throw DartRuntimePrimitives.AsException(
@@ -2190,7 +2187,7 @@ internal class _TabBarState__tabs : State<TabBar>
             wrappedTabs[(int)indexLocal] = DartRuntimePrimitives.ConvertValue<Widget>(
                 new MergeSemantics(child: wrappedTabs[(int)indexLocal])
             );
-            if (!widget.isScrollable && Equals(effectiveTabAlignment, TabAlignment.fill))
+            if (!widget.isScrollable && effectiveTabAlignment == TabAlignment.fill)
             {
                 wrappedTabs[(int)indexLocal] = DartRuntimePrimitives.ConvertValue<Widget>(
                     new Expanded(child: wrappedTabs[(int)indexLocal])
@@ -2214,7 +2211,7 @@ internal class _TabBarState__tabs : State<TabBar>
                     defaults: _defaults,
                     child: new _TabLabelBar__tabs(
                         onPerformLayout: _saveTabOffsets,
-                        mainAxisSize: Equals(effectiveTabAlignment, TabAlignment.fill)
+                        mainAxisSize: effectiveTabAlignment == TabAlignment.fill
                             ? MainAxisSize.max
                             : MainAxisSize.min,
                         children: wrappedTabs
@@ -2224,14 +2221,12 @@ internal class _TabBarState__tabs : State<TabBar>
         );
         if (widget.isScrollable)
         {
-            EdgeInsetsGeometry? effectivePadding = Equals(
-                effectiveTabAlignment,
-                TabAlignment.startOffset
-            )
-                ? EdgeInsetsDirectional
-                    .CreateOnly(start: TabsLibrary._kStartOffset)
-                    .add(widget.padding ?? EdgeInsets.zero)
-                : widget.padding;
+            EdgeInsetsGeometry? effectivePadding =
+                effectiveTabAlignment == TabAlignment.startOffset
+                    ? EdgeInsetsDirectional
+                        .CreateOnly(start: TabsLibrary._kStartOffset)
+                        .add(widget.padding ?? EdgeInsets.zero)
+                    : widget.padding;
             tabBarLocal = DartRuntimePrimitives.ConvertValue<Widget>(
                 new ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
@@ -2547,7 +2542,7 @@ internal class _TabBarViewState__tabs : State<TabBarView>
 
     internal virtual async Future _warpToAdjacentTab(Duration duration)
     {
-        if (Equals(duration, Duration.zero))
+        if (duration == Duration.zero)
         {
             _jumpToPage(
                 (
@@ -2620,7 +2615,7 @@ internal class _TabBarViewState__tabs : State<TabBarView>
             _childrenWithKey[(int)previousIndexLocal] = temp;
         });
         _jumpToPage(initialPage);
-        if (Equals(duration, Duration.zero))
+        if (duration == Duration.zero)
         {
             _jumpToPage(
                 (

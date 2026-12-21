@@ -195,10 +195,8 @@ public static partial class Spell_checkLibrary
                 spellCheckResultsSpans
             );
         }
-        var shouldConsiderComposingRegion = Equals(
-            PlatformLibrary.defaultTargetPlatform,
-            TargetPlatform.android
-        );
+        var shouldConsiderComposingRegion =
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.android;
         if (shouldConsiderComposingRegion)
         {
             return new TextSpan(

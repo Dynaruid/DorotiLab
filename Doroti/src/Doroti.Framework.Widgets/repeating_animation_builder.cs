@@ -65,14 +65,14 @@ internal class _RepeatingAnimationBuilderState__repeating_animation_builder<T>
         _curvedAnimation = new CurvedAnimation(parent: _controller, curve: widget.curve);
         if (!widget.paused)
         {
-            _controller.repeat(reverse: Equals(widget.repeatMode, RepeatMode.reverse));
+            _controller.repeat(reverse: widget.repeatMode == RepeatMode.reverse);
         }
     }
 
     public override void didUpdateWidget(RepeatingAnimationBuilder<T> oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(widget.duration, oldWidget.duration))
+        if (widget.duration != oldWidget.duration)
         {
             _controller.duration = widget.duration;
         }
@@ -90,12 +90,12 @@ internal class _RepeatingAnimationBuilderState__repeating_animation_builder<T>
         }
         bool shouldRestart =
             oldWidget.paused
-            || (!Equals(widget.repeatMode, oldWidget.repeatMode))
-            || (!Equals(widget.duration, oldWidget.duration))
+            || (widget.repeatMode != oldWidget.repeatMode)
+            || (widget.duration != oldWidget.duration)
             || !_controller.isAnimating;
         if (shouldRestart)
         {
-            _controller.repeat(reverse: Equals(widget.repeatMode, RepeatMode.reverse));
+            _controller.repeat(reverse: widget.repeatMode == RepeatMode.reverse);
         }
     }
 

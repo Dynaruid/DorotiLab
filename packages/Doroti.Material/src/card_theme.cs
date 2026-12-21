@@ -291,7 +291,7 @@ public class CardThemeData : Diagnosticable
             return false;
         }
         return (__other is CardThemeData)
-            && Equals(__other.clipBehavior, clipBehavior)
+            && __other.clipBehavior == clipBehavior
             && Equals(__other.color, color)
             && Equals(__other.shadowColor, shadowColor)
             && Equals(__other.surfaceTintColor, surfaceTintColor)

@@ -841,21 +841,21 @@ public class TextStyle : Diagnosticable
             (inherit != other.inherit)
             || (fontFamily != other.fontFamily)
             || (fontSize != other.fontSize)
-            || (!Equals(fontWeight, other.fontWeight))
-            || (!Equals(fontStyle, other.fontStyle))
+            || (fontWeight != other.fontWeight)
+            || (fontStyle != other.fontStyle)
             || (letterSpacing != other.letterSpacing)
             || (wordSpacing != other.wordSpacing)
-            || (!Equals(textBaseline, other.textBaseline))
+            || (textBaseline != other.textBaseline)
             || (height != other.height)
-            || (!Equals(leadingDistribution, other.leadingDistribution))
-            || (!Equals(locale, other.locale))
+            || (leadingDistribution != other.leadingDistribution)
+            || (locale != other.locale)
             || (!Equals(foreground, other.foreground))
             || (!Equals(background, other.background))
             || !CollectionsLibrary.listEquals(shadows, other.shadows)
             || !CollectionsLibrary.listEquals(fontFeatures, other.fontFeatures)
             || !CollectionsLibrary.listEquals(fontVariations, other.fontVariations)
             || !CollectionsLibrary.listEquals(fontFamilyFallback, other.fontFamilyFallback)
-            || (!Equals(overflow, other.overflow))
+            || (overflow != other.overflow)
         )
         {
             return RenderComparison.layout;
@@ -865,7 +865,7 @@ public class TextStyle : Diagnosticable
             || (!Equals(backgroundColor, other.backgroundColor))
             || (!Equals(decoration, other.decoration))
             || (!Equals(decorationColor, other.decorationColor))
-            || (!Equals(decorationStyle, other.decorationStyle))
+            || (decorationStyle != other.decorationStyle)
             || (decorationThickness != other.decorationThickness)
         )
         {
@@ -896,14 +896,14 @@ public class TextStyle : Diagnosticable
             && Equals(__other.color, color)
             && Equals(__other.backgroundColor, backgroundColor)
             && (__other.fontSize == fontSize)
-            && Equals(__other.fontWeight, fontWeight)
-            && Equals(__other.fontStyle, fontStyle)
+            && __other.fontWeight == fontWeight
+            && __other.fontStyle == fontStyle
             && (__other.letterSpacing == letterSpacing)
             && (__other.wordSpacing == wordSpacing)
-            && Equals(__other.textBaseline, textBaseline)
+            && __other.textBaseline == textBaseline
             && (__other.height == height)
-            && Equals(__other.leadingDistribution, leadingDistribution)
-            && Equals(__other.locale, locale)
+            && __other.leadingDistribution == leadingDistribution
+            && __other.locale == locale
             && Equals(__other.foreground, foreground)
             && Equals(__other.background, background)
             && CollectionsLibrary.listEquals(__other.shadows, shadows)
@@ -911,12 +911,12 @@ public class TextStyle : Diagnosticable
             && CollectionsLibrary.listEquals(__other.fontVariations, fontVariations)
             && Equals(__other.decoration, decoration)
             && Equals(__other.decorationColor, decorationColor)
-            && Equals(__other.decorationStyle, decorationStyle)
+            && __other.decorationStyle == decorationStyle
             && (__other.decorationThickness == decorationThickness)
             && (__other.fontFamily == fontFamily)
             && CollectionsLibrary.listEquals(__other.fontFamilyFallback, fontFamilyFallback)
             && (__other._package == _package)
-            && Equals(__other.overflow, overflow);
+            && __other.overflow == overflow;
     }
 
     public override int GetHashCode()

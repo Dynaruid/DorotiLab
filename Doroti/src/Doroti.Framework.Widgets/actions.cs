@@ -1051,10 +1051,8 @@ internal class _FocusableActionDetectorState__actions : State<FocusableActionDet
             );
         }
         DartRuntimePrimitives.Assert(() =>
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         );
         FocusableActionDetector oldTarget = oldWidget ?? widget;
         bool didShowHoverHighlight = shouldShowHoverHighlight(oldTarget);

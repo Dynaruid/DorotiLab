@@ -129,7 +129,7 @@ public class RenderFlow
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -729,7 +729,7 @@ public class RenderFlow
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                 }

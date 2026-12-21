@@ -153,7 +153,7 @@ public class RadioThemeData : Diagnosticable
             && Equals(__other.fillColor, fillColor)
             && Equals(__other.overlayColor, overlayColor)
             && (__other.splashRadius == splashRadius)
-            && Equals(__other.materialTapTargetSize, materialTapTargetSize)
+            && __other.materialTapTargetSize == materialTapTargetSize
             && Equals(__other.visualDensity, visualDensity)
             && Equals(__other.backgroundColor, backgroundColor)
             && Equals(__other.side, side)

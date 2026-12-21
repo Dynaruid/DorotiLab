@@ -117,14 +117,11 @@ public class RawKeyEventDataIos : RawKeyEventData
         }
         return side switch
         {
-            var __case6195 when Equals(__case6195, KeyboardSide.any) => true,
-            var __case6227 when Equals(__case6227, KeyboardSide.all) => (
-                (modifiers & leftMask) != 0L
-            ) && ((modifiers & rightMask) != 0L),
-            var __case6310 when Equals(__case6310, KeyboardSide.left) => (modifiers & leftMask)
-                != 0L,
-            var __case6364 when Equals(__case6364, KeyboardSide.right) => (modifiers & rightMask)
-                != 0L,
+            var __case6195 when (__case6195 == KeyboardSide.any) => true,
+            var __case6227 when (__case6227 == KeyboardSide.all) => ((modifiers & leftMask) != 0L)
+                && ((modifiers & rightMask) != 0L),
+            var __case6310 when (__case6310 == KeyboardSide.left) => (modifiers & leftMask) != 0L,
+            var __case6364 when (__case6364 == KeyboardSide.right) => (modifiers & rightMask) != 0L,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -138,7 +135,7 @@ public class RawKeyEventDataIos : RawKeyEventData
         bool result = default!;
         switch (key)
         {
-            case var __case6640 when Equals(__case6640, ModifierKey.controlModifier):
+            case var __case6640 when (__case6640 == ModifierKey.controlModifier):
             {
                 result = _isLeftRightModifierPressed(
                     side,
@@ -148,7 +145,7 @@ public class RawKeyEventDataIos : RawKeyEventData
                 );
                 break;
             }
-            case var __case6865 when Equals(__case6865, ModifierKey.shiftModifier):
+            case var __case6865 when (__case6865 == ModifierKey.shiftModifier):
             {
                 result = _isLeftRightModifierPressed(
                     side,
@@ -158,7 +155,7 @@ public class RawKeyEventDataIos : RawKeyEventData
                 );
                 break;
             }
-            case var __case7082 when Equals(__case7082, ModifierKey.altModifier):
+            case var __case7082 when (__case7082 == ModifierKey.altModifier):
             {
                 result = _isLeftRightModifierPressed(
                     side,
@@ -168,7 +165,7 @@ public class RawKeyEventDataIos : RawKeyEventData
                 );
                 break;
             }
-            case var __case7300 when Equals(__case7300, ModifierKey.metaModifier):
+            case var __case7300 when (__case7300 == ModifierKey.metaModifier):
             {
                 result = _isLeftRightModifierPressed(
                     side,
@@ -178,15 +175,15 @@ public class RawKeyEventDataIos : RawKeyEventData
                 );
                 break;
             }
-            case var __case7522 when Equals(__case7522, ModifierKey.capsLockModifier):
+            case var __case7522 when (__case7522 == ModifierKey.capsLockModifier):
             {
                 result = (independentModifier & modifierCapsLock) != 0L;
                 break;
             }
-            case var __case7881 when Equals(__case7881, ModifierKey.functionModifier):
-            case var __case7922 when Equals(__case7922, ModifierKey.numLockModifier):
-            case var __case7962 when Equals(__case7962, ModifierKey.symbolModifier):
-            case var __case8001 when Equals(__case8001, ModifierKey.scrollLockModifier):
+            case var __case7881 when (__case7881 == ModifierKey.functionModifier):
+            case var __case7922 when (__case7922 == ModifierKey.numLockModifier):
+            case var __case7962 when (__case7962 == ModifierKey.symbolModifier):
+            case var __case8001 when (__case8001 == ModifierKey.scrollLockModifier):
             {
                 result = false;
                 break;
@@ -231,27 +228,27 @@ public class RawKeyEventDataIos : RawKeyEventData
         }
         switch (key)
         {
-            case var __case9158 when Equals(__case9158, ModifierKey.controlModifier):
+            case var __case9158 when (__case9158 == ModifierKey.controlModifier):
             {
                 return findSide(modifierControl, modifierLeftControl, modifierRightControl);
             }
-            case var __case9283 when Equals(__case9283, ModifierKey.shiftModifier):
+            case var __case9283 when (__case9283 == ModifierKey.shiftModifier):
             {
                 return findSide(modifierShift, modifierLeftShift, modifierRightShift);
             }
-            case var __case9400 when Equals(__case9400, ModifierKey.altModifier):
+            case var __case9400 when (__case9400 == ModifierKey.altModifier):
             {
                 return findSide(modifierOption, modifierLeftOption, modifierRightOption);
             }
-            case var __case9518 when Equals(__case9518, ModifierKey.metaModifier):
+            case var __case9518 when (__case9518 == ModifierKey.metaModifier):
             {
                 return findSide(modifierCommand, modifierLeftCommand, modifierRightCommand);
             }
-            case var __case9640 when Equals(__case9640, ModifierKey.capsLockModifier):
-            case var __case9681 when Equals(__case9681, ModifierKey.numLockModifier):
-            case var __case9721 when Equals(__case9721, ModifierKey.scrollLockModifier):
-            case var __case9764 when Equals(__case9764, ModifierKey.functionModifier):
-            case var __case9805 when Equals(__case9805, ModifierKey.symbolModifier):
+            case var __case9640 when (__case9640 == ModifierKey.capsLockModifier):
+            case var __case9681 when (__case9681 == ModifierKey.numLockModifier):
+            case var __case9721 when (__case9721 == ModifierKey.scrollLockModifier):
+            case var __case9764 when (__case9764 == ModifierKey.functionModifier):
+            case var __case9805 when (__case9805 == ModifierKey.symbolModifier):
             {
                 return KeyboardSide.all;
             }

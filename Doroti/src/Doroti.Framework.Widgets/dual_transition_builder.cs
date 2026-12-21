@@ -67,7 +67,7 @@ internal class _DualTransitionBuilderState__dual_transition_builder : State<Dual
             lastEffective: _effectiveAnimationStatus,
             current: animationStatus
         );
-        if (!Equals(oldEffective, _effectiveAnimationStatus))
+        if (oldEffective != _effectiveAnimationStatus)
         {
             _updateAnimations();
         }

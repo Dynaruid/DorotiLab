@@ -645,10 +645,7 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                         style: effectiveStyle,
                         leadingIcon: entry.leadingIcon,
                         trailingIcon: entry.trailingIcon,
-                        closeOnActivate: Equals(
-                            widget.closeBehavior,
-                            DropdownMenuCloseBehavior.all
-                        ),
+                        closeOnActivate: widget.closeBehavior == DropdownMenuCloseBehavior.all,
                         onPressed: (entry.enabled && widget.enabled)
                             ? (
                                 () =>
@@ -677,9 +674,7 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                                     currentHighlight = widget.enableSearch ? i : null;
                                     widget.onSelected?.Invoke(entry.value);
                                     _enableFilter = false;
-                                    if (
-                                        Equals(widget.closeBehavior, DropdownMenuCloseBehavior.self)
-                                    )
+                                    if (widget.closeBehavior == DropdownMenuCloseBehavior.self)
                                     {
                                         _controller.close();
                                     }
@@ -1070,7 +1065,7 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                 MaterialLocalizations localizations = MaterialLocalizations.of(context);
                 Widget textField = new Widgets.Semantics(
                     button: isButton,
-                    hint: Equals(Theme.of(context).platform, TargetPlatform.iOS)
+                    hint: Theme.of(context).platform == TargetPlatform.iOS
                         ? (
                             _controller.isOpen
                                 ? localizations.collapsedHint
@@ -1628,7 +1623,7 @@ public class _RenderDropdownMenuBody__dropdown_menu
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child.hitTest(result, position: transformed);
                     throw new InvalidOperationException(
@@ -2049,7 +2044,7 @@ public class _RenderDropdownMenuBody__dropdown_menu
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

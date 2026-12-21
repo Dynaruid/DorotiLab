@@ -259,16 +259,15 @@ public class PlatformViewsService
         );
         string gestureBlockingPolicyValue = gestureBlockingPolicy switch
         {
-            var __case10434 when Equals(__case10434, UiKitViewGestureBlockingPolicy.eager) =>
-                "eager",
+            var __case10434 when (__case10434 == UiKitViewGestureBlockingPolicy.eager) => "eager",
             var __case10489
-                when Equals(__case10489, UiKitViewGestureBlockingPolicy.waitUntilTouchesEnded) =>
+                when (__case10489 == UiKitViewGestureBlockingPolicy.waitUntilTouchesEnded) =>
                 "waitUntilTouchesEnded",
             var __case10576
-                when Equals(__case10576, UiKitViewGestureBlockingPolicy.fallbackToPluginDefault) =>
+                when (__case10576 == UiKitViewGestureBlockingPolicy.fallbackToPluginDefault) =>
                 "fallbackToPluginDefault",
             var __case10667
-                when Equals(__case10667, UiKitViewGestureBlockingPolicy.doNotBlockGesture) =>
+                when (__case10667 == UiKitViewGestureBlockingPolicy.doNotBlockGesture) =>
                 "doNotBlockGesture",
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
@@ -640,17 +639,17 @@ internal class _AndroidMotionEventConverter
     {
         return @event.kind switch
         {
-            var __case28143 when Equals(__case28143, PointerDeviceKind.touch) =>
+            var __case28143 when (__case28143 == PointerDeviceKind.touch) =>
                 AndroidViewController.kInputDeviceSourceTouchScreen,
-            var __case28229 when Equals(__case28229, PointerDeviceKind.trackpad) =>
+            var __case28229 when (__case28229 == PointerDeviceKind.trackpad) =>
                 AndroidViewController.kInputDeviceSourceTouchPad,
-            var __case28315 when Equals(__case28315, PointerDeviceKind.mouse) =>
+            var __case28315 when (__case28315 == PointerDeviceKind.mouse) =>
                 AndroidViewController.kInputDeviceSourceMouse,
-            var __case28395 when Equals(__case28395, PointerDeviceKind.stylus) =>
+            var __case28395 when (__case28395 == PointerDeviceKind.stylus) =>
                 AndroidViewController.kInputDeviceSourceStylus,
-            var __case28477 when Equals(__case28477, PointerDeviceKind.invertedStylus) =>
+            var __case28477 when (__case28477 == PointerDeviceKind.invertedStylus) =>
                 AndroidViewController.kInputDeviceSourceStylus,
-            var __case28567 when Equals(__case28567, PointerDeviceKind.unknown) =>
+            var __case28567 when (__case28567 == PointerDeviceKind.unknown) =>
                 AndroidViewController.kInputDeviceSourceUnknown,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
@@ -665,17 +664,17 @@ internal class _AndroidMotionEventConverter
             id: pointerId,
             toolType: @event.kind switch
             {
-                var __case28839 when Equals(__case28839, PointerDeviceKind.touch) =>
+                var __case28839 when (__case28839 == PointerDeviceKind.touch) =>
                     AndroidPointerProperties.kToolTypeFinger,
-                var __case28916 when Equals(__case28916, PointerDeviceKind.trackpad) =>
+                var __case28916 when (__case28916 == PointerDeviceKind.trackpad) =>
                     AndroidPointerProperties.kToolTypeFinger,
-                var __case28996 when Equals(__case28996, PointerDeviceKind.mouse) =>
+                var __case28996 when (__case28996 == PointerDeviceKind.mouse) =>
                     AndroidPointerProperties.kToolTypeMouse,
-                var __case29072 when Equals(__case29072, PointerDeviceKind.stylus) =>
+                var __case29072 when (__case29072 == PointerDeviceKind.stylus) =>
                     AndroidPointerProperties.kToolTypeStylus,
-                var __case29150 when Equals(__case29150, PointerDeviceKind.invertedStylus) =>
+                var __case29150 when (__case29150 == PointerDeviceKind.invertedStylus) =>
                     AndroidPointerProperties.kToolTypeEraser,
-                var __case29236 when Equals(__case29236, PointerDeviceKind.unknown) =>
+                var __case29236 when (__case29236 == PointerDeviceKind.unknown) =>
                     AndroidPointerProperties.kToolTypeUnknown,
                 _ => throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."
@@ -748,10 +747,8 @@ public abstract class AndroidViewController : PlatformViewController
     {
         return direction switch
         {
-            var __case33618 when Equals(__case33618, TextDirection.ltr) =>
-                kAndroidLayoutDirectionLtr,
-            var __case33673 when Equals(__case33673, TextDirection.rtl) =>
-                kAndroidLayoutDirectionRtl,
+            var __case33618 when (__case33618 == TextDirection.ltr) => kAndroidLayoutDirectionLtr,
+            var __case33673 when (__case33673 == TextDirection.rtl) => kAndroidLayoutDirectionRtl,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -769,12 +766,12 @@ public abstract class AndroidViewController : PlatformViewController
     internal abstract bool _createRequiresSize { get; }
     internal abstract Future _sendCreateMessage(Size? size, Offset? position = null);
     internal abstract Future<Size> _sendResizeMessage(Size size);
-    public override bool awaitingCreation => Equals(_state, _AndroidViewState.waitingForSize);
+    public override bool awaitingCreation => _state == _AndroidViewState.waitingForSize;
 
     public override async Future create(Size? size = null, Offset? position = null)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _AndroidViewState.disposed));
-        DartRuntimePrimitives.Assert(() => Equals(_state, _AndroidViewState.waitingForSize));
+        DartRuntimePrimitives.Assert(() => _state != _AndroidViewState.disposed);
+        DartRuntimePrimitives.Assert(() => _state == _AndroidViewState.waitingForSize);
         if (_createRequiresSize && (size is null))
         {
             return;
@@ -804,8 +801,8 @@ public abstract class AndroidViewController : PlatformViewController
 
     public virtual async Future<Size> setSize(Size size)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _AndroidViewState.disposed));
-        if (Equals(_state, _AndroidViewState.waitingForSize))
+        DartRuntimePrimitives.Assert(() => _state != _AndroidViewState.disposed);
+        if (_state == _AndroidViewState.waitingForSize)
         {
             await create(size: size);
             return size;
@@ -835,17 +832,17 @@ public abstract class AndroidViewController : PlatformViewController
             _motionEventConverter.pointTransformer = transformer;
         }
     }
-    public virtual bool isCreated => Equals(_state, _AndroidViewState.created);
+    public virtual bool isCreated => _state == _AndroidViewState.created;
 
     public virtual void addOnPlatformViewCreatedListener(Action<long> listener)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _AndroidViewState.disposed));
+        DartRuntimePrimitives.Assert(() => _state != _AndroidViewState.disposed);
         _platformViewCreatedCallbacks.Add(listener);
     }
 
     public virtual void removeOnPlatformViewCreatedListener(Action<long> listener)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _AndroidViewState.disposed));
+        DartRuntimePrimitives.Assert(() => _state != _AndroidViewState.disposed);
         _platformViewCreatedCallbacks.Remove(listener);
     }
 
@@ -853,13 +850,13 @@ public abstract class AndroidViewController : PlatformViewController
 
     public virtual async Future setLayoutDirection(TextDirection layoutDirection)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _AndroidViewState.disposed));
-        if (Equals(layoutDirection, _layoutDirection))
+        DartRuntimePrimitives.Assert(() => _state != _AndroidViewState.disposed);
+        if (layoutDirection == _layoutDirection)
         {
             return;
         }
         _layoutDirection = layoutDirection;
-        if (Equals(_state, _AndroidViewState.waitingForSize))
+        if (_state == _AndroidViewState.waitingForSize)
         {
             return;
         }
@@ -904,7 +901,7 @@ public abstract class AndroidViewController : PlatformViewController
 
     public override Future clearFocus()
     {
-        if (!Equals(_state, _AndroidViewState.created))
+        if (_state != _AndroidViewState.created)
         {
             return Future.value();
         }
@@ -918,7 +915,7 @@ public abstract class AndroidViewController : PlatformViewController
         _state = _AndroidViewState.disposed;
         _platformViewCreatedCallbacks.Clear();
         _service.RemoveFocus(viewId);
-        if (Equals(state, _AndroidViewState.creating) || Equals(state, _AndroidViewState.created))
+        if (state == _AndroidViewState.creating || state == _AndroidViewState.created)
         {
             await _sendDisposeMessage();
         }
@@ -1261,7 +1258,7 @@ internal class _TextureAndroidViewControllerInternals : _AndroidViewControllerIn
 
     public virtual async Future<Size> setSize(Size size, long viewId, _AndroidViewState viewState)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(viewState, _AndroidViewState.waitingForSize));
+        DartRuntimePrimitives.Assert(() => viewState != _AndroidViewState.waitingForSize);
         DartRuntimePrimitives.Assert(() => !size.isEmpty);
         DartMap<object?, object?>? meta = await _service.Channel.invokeMapMethod<object?, object?>(
             "resize",
@@ -1284,11 +1281,11 @@ internal class _TextureAndroidViewControllerInternals : _AndroidViewControllerIn
 
     public virtual async Future setOffset(Offset offset, long viewId, _AndroidViewState viewState)
     {
-        if (Equals(offset, _offset))
+        if (offset == _offset)
         {
             return;
         }
-        if (!Equals(viewState, _AndroidViewState.created))
+        if (viewState != _AndroidViewState.created)
         {
             return;
         }
@@ -1404,7 +1401,7 @@ public abstract class DarwinPlatformViewController
     public virtual async Future setLayoutDirection(TextDirection layoutDirection)
     {
         DartRuntimePrimitives.Assert(() => !_debugDisposed);
-        if (Equals(layoutDirection, _layoutDirection))
+        if (layoutDirection == _layoutDirection)
         {
             return;
         }

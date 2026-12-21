@@ -43,7 +43,7 @@ public class PredictiveBackEvent
     }
 
     public virtual bool isButtonEvent =>
-        (touchOffset is null) || ((progress == 0.0) && Equals(touchOffset, Offset.zero));
+        (touchOffset is null) || ((progress == 0.0) && touchOffset == Offset.zero);
 
     public override bool Equals(object? other)
     {
@@ -62,9 +62,9 @@ public class PredictiveBackEvent
             return false;
         }
         return (__other is PredictiveBackEvent)
-            && Equals(touchOffset, __other.touchOffset)
+            && touchOffset == __other.touchOffset
             && (progress == __other.progress)
-            && Equals(swipeEdge, __other.swipeEdge);
+            && swipeEdge == __other.swipeEdge;
     }
 
     public override int GetHashCode() =>

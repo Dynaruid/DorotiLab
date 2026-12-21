@@ -209,7 +209,7 @@ internal class _CupertinoContextMenuState__context_menu
     internal virtual void _listenerCallback()
     {
         if (
-            (!Equals(_openController.status, AnimationStatus.reverse))
+            (_openController.status != AnimationStatus.reverse)
             && (_openController.value >= _midpoint)
         )
         {
@@ -1000,8 +1000,8 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
     {
         return contextMenuLocation switch
         {
-            _ContextMenuLocation__context_menu.center
-                when Equals((orientation), Orientation.landscape) => AlignmentDirectional.topStart,
+            _ContextMenuLocation__context_menu.center when (orientation == Orientation.landscape) =>
+                AlignmentDirectional.topStart,
             _ContextMenuLocation__context_menu.center => AlignmentDirectional.topCenter,
             _ContextMenuLocation__context_menu.right => AlignmentDirectional.topEnd,
             _ContextMenuLocation__context_menu.left => AlignmentDirectional.topStart,
@@ -1023,24 +1023,25 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
         {
             case _ContextMenuLocation__context_menu.center:
             {
-                Offset target = Equals(orientation, Orientation.portrait)
-                    ? childRect.bottomCenter
-                    : childRect.topCenter;
+                Offset target =
+                    orientation == Orientation.portrait
+                        ? childRect.bottomCenter
+                        : childRect.topCenter;
                 Offset centered = target - new Offset(sheetRect.width / 2L, 0.0);
                 return centered & sheetRect.size;
             }
             case _ContextMenuLocation__context_menu.right:
             {
-                Offset targetLocal = Equals(orientation, Orientation.portrait)
-                    ? childRect.bottomRight
-                    : childRect.topRight;
+                Offset targetLocal =
+                    orientation == Orientation.portrait
+                        ? childRect.bottomRight
+                        : childRect.topRight;
                 return (targetLocal - new Offset(sheetRect.width, 0.0)) & sheetRect.size;
             }
             case _ContextMenuLocation__context_menu.left:
             {
-                Offset targetAlternate = Equals(orientation, Orientation.portrait)
-                    ? childRect.bottomLeft
-                    : childRect.topLeft;
+                Offset targetAlternate =
+                    orientation == Orientation.portrait ? childRect.bottomLeft : childRect.topLeft;
                 return targetAlternate & sheetRect.size;
             }
             default:
@@ -1177,7 +1178,7 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
                 _lastOrientation = (orientation);
                 if (!animation.isCompleted)
                 {
-                    var reverseLocal = Equals(animation.status, AnimationStatus.reverse);
+                    var reverseLocal = animation.status == AnimationStatus.reverse;
                     Rect rectLocal = reverseLocal
                         ? (
                             _rectAnimatableReverse.evaluate(animation)
@@ -1353,13 +1354,13 @@ internal class _ContextMenuRouteStaticState__context_menu
         {
             bool flingIsAway = details.velocity.pixelsPerSecond.dy > 0L;
             double finalPosition = flingIsAway ? (_moveAnimation.value.dy + 100.0) : 0.0;
-            if (flingIsAway && (!Equals(_sheetController.status, AnimationStatus.forward)))
+            if (flingIsAway && (_sheetController.status != AnimationStatus.forward))
             {
                 _sheetController.forward();
             }
             else
             {
-                if (!flingIsAway && (!Equals(_sheetController.status, AnimationStatus.reverse)))
+                if (!flingIsAway && (_sheetController.status != AnimationStatus.reverse))
                 {
                     _sheetController.reverse();
                 }
@@ -1433,7 +1434,7 @@ internal class _ContextMenuRouteStaticState__context_menu
             ).animate(_moveCurvedAnimation);
             if (
                 (_lastScale <= _kSheetScaleThreshold)
-                && (!Equals(_sheetController.status, AnimationStatus.forward))
+                && (_sheetController.status != AnimationStatus.forward)
                 && (_sheetScaleAnimation.value != 0.0)
             )
             {
@@ -1443,7 +1444,7 @@ internal class _ContextMenuRouteStaticState__context_menu
             {
                 if (
                     (_lastScale > _kSheetScaleThreshold)
-                    && (!Equals(_sheetController.status, AnimationStatus.reverse))
+                    && (_sheetController.status != AnimationStatus.reverse)
                     && (_sheetScaleAnimation.value != 1.0)
                 )
                 {
@@ -1968,10 +1969,7 @@ internal class _ContextMenuAlignedChildrenDelegate__context_menu : MultiChildLay
             }
             case Orientation.landscape:
             {
-                menuBeforeChild = Equals(
-                    contextMenuLocation,
-                    _ContextMenuLocation__context_menu.right
-                );
+                menuBeforeChild = contextMenuLocation == _ContextMenuLocation__context_menu.right;
                 double totalWidthLocal =
                     childSize.width
                     + menuSize.width
@@ -2014,10 +2012,10 @@ internal class _ContextMenuAlignedChildrenDelegate__context_menu : MultiChildLay
     public override bool shouldRelayout(MultiChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (_ContextMenuAlignedChildrenDelegate__context_menu)oldDelegate;
-        return (!Equals(__oldDelegate.targetRect, targetRect))
-            || (!Equals(__oldDelegate.screenBounds, screenBounds))
-            || (!Equals(__oldDelegate.orientation, orientation))
-            || (!Equals(__oldDelegate.contextMenuLocation, contextMenuLocation));
+        return (__oldDelegate.targetRect != targetRect)
+            || (__oldDelegate.screenBounds != screenBounds)
+            || (__oldDelegate.orientation != orientation)
+            || (__oldDelegate.contextMenuLocation != contextMenuLocation);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

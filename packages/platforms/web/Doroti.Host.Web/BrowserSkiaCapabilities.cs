@@ -121,6 +121,14 @@ internal sealed class BrowserSkiaCapabilities : IBrowserGraphicsCapabilities
 
     public void BindOwner(DorotiSceneOwner owner) => _renderer.BindOwner(owner);
 
+    // The render owner starts the link after its next paint.
+    public Task PrepareGpuEffectAsync(GpuEffectProgram program)
+    {
+        var prepared = DorotiWebWorkerSurface.PrepareGpuEffect(program);
+        if (!prepared.IsCompleted) _bridge.RequestInvalidate();
+        return prepared;
+    }
+
     public void Submit(
         ulong viewId,
         DorotiSceneSubmission submission,

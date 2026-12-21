@@ -63,16 +63,15 @@ public class SelectableRegion : StatefulWidget
         Action? onShare
     )
     {
-        var canCopy = Equals(selectionGeometry.status, SelectionStatus.uncollapsed);
+        var canCopy = selectionGeometry.status == SelectionStatus.uncollapsed;
         bool canSelectAll = selectionGeometry.hasContent;
         bool platformCanShare =
             !Foundation.ConstantsLibrary.kIsWeb
             && (
                 PlatformLibrary.defaultTargetPlatform switch
                 {
-                    TargetPlatform.android => Equals(
-                        selectionGeometry.status,
-                        SelectionStatus.uncollapsed
+                    TargetPlatform.android => (
+                        selectionGeometry.status == SelectionStatus.uncollapsed
                     ),
                     TargetPlatform.macOS or TargetPlatform.fuchsia or TargetPlatform.linux => false,
                     TargetPlatform.windows => false,
@@ -83,10 +82,8 @@ public class SelectableRegion : StatefulWidget
                 }
             );
         bool canShare = (onShare is not null) && platformCanShare;
-        var showShareBeforeSelectAll = Equals(
-            PlatformLibrary.defaultTargetPlatform,
-            TargetPlatform.android
-        );
+        var showShareBeforeSelectAll =
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.android;
         return new List<ContextMenuButtonItem>();
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -218,8 +215,8 @@ public class SelectableRegionState
         DartRuntimePrimitives.ConvertValue<bool>(
             Foundation.ConstantsLibrary.kIsWeb
                 && BrowserContextMenu.enabled
-                && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
-                && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+                && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.android)
+                && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
         );
     public virtual SelectionOverlay? selectionOverlay => _selectionOverlay;
     internal virtual FocusNode _focusNode =>
@@ -280,10 +277,10 @@ public class SelectableRegionState
             _lastOrientation = orientation;
             return;
         }
-        if (!Equals(orientation, _lastOrientation))
+        if (orientation != _lastOrientation)
         {
             _lastOrientation = orientation;
-            hideToolbar(Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android));
+            hideToolbar(PlatformLibrary.defaultTargetPlatform == TargetPlatform.android);
         }
     }
 
@@ -328,12 +325,7 @@ public class SelectableRegionState
             {
                 PlatformSelectableRegionContextMenuIo.detach(_selectionDelegate);
             }
-            if (
-                Equals(
-                    Scheduler.SchedulerBinding.instance.lifecycleState,
-                    AppLifecycleState.resumed
-                )
-            )
+            if (Scheduler.SchedulerBinding.instance.lifecycleState == AppLifecycleState.resumed)
             {
                 clearSelection();
                 _selectionStatusNotifier.value = SelectableRegionSelectionStatus.changing;
@@ -399,7 +391,7 @@ public class SelectableRegionState
 
     internal virtual void _finalizeSelectableRegionStatus()
     {
-        if (!Equals(_selectionStatusNotifier.value, SelectableRegionSelectionStatus.changing))
+        if (_selectionStatusNotifier.value != SelectableRegionSelectionStatus.changing)
         {
             return;
         }
@@ -416,7 +408,7 @@ public class SelectableRegionState
             {
                 if (
                     (_lastPointerDeviceKind is not null)
-                    && (!Equals(_lastPointerDeviceKind, PointerDeviceKind.mouse))
+                    && (_lastPointerDeviceKind != PointerDeviceKind.mouse)
                 )
                 {
                     maxConsecutiveTap = 2L;
@@ -534,7 +526,7 @@ public class SelectableRegionState
                             .where(
                                 (device) =>
                                 {
-                                    return !Equals(device, PointerDeviceKind.mouse);
+                                    return device != PointerDeviceKind.mouse;
                                     throw new InvalidOperationException(
                                         "Callback completed without returning a value."
                                     );
@@ -550,10 +542,8 @@ public class SelectableRegionState
                                 () =>
                                 {
                                     var __cascade = instance;
-                                    __cascade.eagerVictoryOnDrag = !Equals(
-                                        PlatformLibrary.defaultTargetPlatform,
-                                        TargetPlatform.iOS
-                                    );
+                                    __cascade.eagerVictoryOnDrag =
+                                        PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS;
                                     __cascade.onTapDown = _startNewMouseSelectionGesture;
                                     __cascade.onTapUp = _handleMouseTapUp;
                                     __cascade.onDragStart = _handleMouseDragStart;
@@ -970,7 +960,7 @@ public class SelectableRegionState
     internal virtual void _handleMouseTapUp(TapDragUpDetails details)
     {
         if (
-            Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
             && _positionIsOnActiveSelection(globalPosition: details.globalPosition)
         )
         {
@@ -1068,7 +1058,7 @@ public class SelectableRegionState
         _focusNode.requestFocus();
         _selectWordAt(offset: details.globalPosition);
         _selectionStatusNotifier.value = SelectableRegionSelectionStatus.changing;
-        if (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+        if (PlatformLibrary.defaultTargetPlatform != TargetPlatform.android)
         {
             _showHandles();
         }
@@ -1087,7 +1077,7 @@ public class SelectableRegionState
         _finalizeSelection();
         _updateSelectedContentIfNeeded();
         _finalizeSelectableRegionStatus();
-        if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+        if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.android)
         {
             _showHandles();
         }
@@ -1156,7 +1146,7 @@ public class SelectableRegionState
             case TargetPlatform.macOS:
             {
                 if (
-                    Equals(previousSecondaryTapDownPosition, _lastSecondaryTapDownPosition)
+                    previousSecondaryTapDownPosition == _lastSecondaryTapDownPosition
                     && toolbarIsVisibleLocal
                 )
                 {
@@ -1214,20 +1204,17 @@ public class SelectableRegionState
             return;
         }
         if (
-            Equals(
-                _selectable?.dispatchSelectionEvent(
-                    SelectionEdgeUpdateEvent.CreateForEnd(
-                        globalPosition: (
-                            _selectionEndPosition
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        granularity: textGranularity
-                    )
-                ),
-                SelectionResult.pending
-            )
+            _selectable?.dispatchSelectionEvent(
+                SelectionEdgeUpdateEvent.CreateForEnd(
+                    globalPosition: (
+                        _selectionEndPosition
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ),
+                    granularity: textGranularity
+                )
+            ) == SelectionResult.pending
         )
         {
             _scheduledSelectionEndEdgeUpdate = true;
@@ -1278,20 +1265,17 @@ public class SelectableRegionState
             return;
         }
         if (
-            Equals(
-                _selectable?.dispatchSelectionEvent(
-                    new SelectionEdgeUpdateEvent(
-                        globalPosition: (
-                            _selectionStartPosition
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        granularity: textGranularity
-                    )
-                ),
-                SelectionResult.pending
-            )
+            _selectable?.dispatchSelectionEvent(
+                new SelectionEdgeUpdateEvent(
+                    globalPosition: (
+                        _selectionStartPosition
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ),
+                    granularity: textGranularity
+                )
+            ) == SelectionResult.pending
         )
         {
             _scheduledSelectionStartEdgeUpdate = true;
@@ -1542,7 +1526,7 @@ public class SelectableRegionState
             );
             return;
         }
-        if (!Equals(_selectionEndPosition, offset))
+        if (_selectionEndPosition != offset)
         {
             _selectionEndPosition = offset;
             _triggerSelectionEndEdgeUpdate(textGranularity: textGranularity);
@@ -1562,7 +1546,7 @@ public class SelectableRegionState
             );
             return;
         }
-        if (!Equals(_selectionStartPosition, offset))
+        if (_selectionStartPosition != offset)
         {
             _selectionStartPosition = offset;
             _triggerSelectionStartEdgeUpdate(textGranularity: textGranularity);
@@ -1936,7 +1920,7 @@ public class SelectableRegionState
     {
         clearSelection();
         _selectable?.dispatchSelectionEvent(new SelectAllSelectionEvent());
-        if (Equals(cause, SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             _showHandles();
             _showToolbar();
@@ -2344,7 +2328,7 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
     {
         updateLastSelectionEdgeLocation(
             globalSelectionEdgeLocation: @event.globalPosition,
-            forEnd: Equals(@event.type, SelectionEventType.endEdgeUpdate)
+            forEnd: @event.type == SelectionEventType.endEdgeUpdate
         );
         return base.handleSelectionEdgeUpdate(@event);
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -2525,10 +2509,8 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                 _updateSelectables();
             }
             if (
-                Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.postFrameCallbacks
-                )
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                == Scheduler.SchedulerPhase.postFrameCallbacks
             )
             {
                 DartAsyncRuntime.scheduleMicrotask(runScheduledTask);
@@ -2898,7 +2880,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         bool forward = towardIndex > currentIndex;
         while (
             (currentIndex != towardIndex)
-            && (!Equals(selectables[(int)currentIndex].value.status, SelectionStatus.uncollapsed))
+            && (selectables[(int)currentIndex].value.status != SelectionStatus.uncollapsed)
         )
         {
             currentIndex += forward ? 1L : -1L;
@@ -3196,44 +3178,35 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                 );
                 if (
                     (index == (checked(selectables.Count) - 1L))
-                    && Equals(
-                        (
-                            lastSelectionResult
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        SelectionResult.next
-                    )
+                    && (
+                        lastSelectionResult
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ) == SelectionResult.next
                 )
                 {
                     return SelectionResult.next;
                 }
                 if (
-                    Equals(
-                        (
-                            lastSelectionResult
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        SelectionResult.next
-                    )
+                    (
+                        lastSelectionResult
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ) == SelectionResult.next
                 )
                 {
                     continue;
                 }
                 if (
                     (index == 0L)
-                    && Equals(
-                        (
-                            lastSelectionResult
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        SelectionResult.previous
-                    )
+                    && (
+                        lastSelectionResult
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ) == SelectionResult.previous
                 )
                 {
                     return SelectionResult.previous;
@@ -3247,7 +3220,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             }
             else
             {
-                if (Equals(lastSelectionResult, SelectionResult.next))
+                if (lastSelectionResult == SelectionResult.next)
                 {
                     currentSelectionStartIndex = currentSelectionEndIndex = index - 1L;
                     return SelectionResult.end;
@@ -3319,25 +3292,24 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         );
         if (@event.forward)
         {
-            DartRuntimePrimitives.Assert(() => !Equals(result, SelectionResult.previous));
+            DartRuntimePrimitives.Assert(() => result != SelectionResult.previous);
             while (
-                (targetIndex < (checked(selectables.Count) - 1L))
-                && Equals(result, SelectionResult.next)
+                (targetIndex < (checked(selectables.Count) - 1L)) && result == SelectionResult.next
             )
             {
                 targetIndex += 1L;
                 result = dispatchSelectionEventToChild(selectables[(int)targetIndex], @event);
-                DartRuntimePrimitives.Assert(() => !Equals(result, SelectionResult.previous));
+                DartRuntimePrimitives.Assert(() => result != SelectionResult.previous);
             }
         }
         else
         {
-            DartRuntimePrimitives.Assert(() => !Equals(result, SelectionResult.next));
-            while ((targetIndex > 0L) && Equals(result, SelectionResult.previous))
+            DartRuntimePrimitives.Assert(() => result != SelectionResult.next);
+            while ((targetIndex > 0L) && result == SelectionResult.previous)
             {
                 targetIndex -= 1L;
                 result = dispatchSelectionEventToChild(selectables[(int)targetIndex], @event);
-                DartRuntimePrimitives.Assert(() => !Equals(result, SelectionResult.next));
+                DartRuntimePrimitives.Assert(() => result != SelectionResult.next);
             }
         }
         if (@event.isEnd)
@@ -3382,9 +3354,9 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             case SelectionExtendDirection.previousLine:
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(result, SelectionResult.end) || Equals(result, SelectionResult.previous)
+                    result == SelectionResult.end || result == SelectionResult.previous
                 );
-                if (Equals(result, SelectionResult.previous))
+                if (result == SelectionResult.previous)
                 {
                     if (targetIndex > 0L)
                     {
@@ -3393,7 +3365,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                             selectables[(int)targetIndex],
                             @event.copyWith(direction: SelectionExtendDirection.backward)
                         );
-                        DartRuntimePrimitives.Assert(() => Equals(result, SelectionResult.end));
+                        DartRuntimePrimitives.Assert(() => result == SelectionResult.end);
                     }
                 }
                 break;
@@ -3401,9 +3373,9 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             case SelectionExtendDirection.nextLine:
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(result, SelectionResult.end) || Equals(result, SelectionResult.next)
+                    result == SelectionResult.end || result == SelectionResult.next
                 );
-                if (Equals(result, SelectionResult.next))
+                if (result == SelectionResult.next)
                 {
                     if (targetIndex < (checked(selectables.Count) - 1L))
                     {
@@ -3412,7 +3384,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                             selectables[(int)targetIndex],
                             @event.copyWith(direction: SelectionExtendDirection.forward)
                         );
-                        DartRuntimePrimitives.Assert(() => Equals(result, SelectionResult.end));
+                        DartRuntimePrimitives.Assert(() => result == SelectionResult.end);
                     }
                 }
                 break;
@@ -3420,7 +3392,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             case SelectionExtendDirection.forward:
             case SelectionExtendDirection.backward:
             {
-                DartRuntimePrimitives.Assert(() => Equals(result, SelectionResult.end));
+                DartRuntimePrimitives.Assert(() => result == SelectionResult.end);
                 break;
             }
         }
@@ -3438,7 +3410,7 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
 
     public virtual SelectionResult handleSelectionEdgeUpdate(SelectionEdgeUpdateEvent @event)
     {
-        if (Equals(@event.type, SelectionEventType.endEdgeUpdate))
+        if (@event.type == SelectionEventType.endEdgeUpdate)
         {
             return (currentSelectionEndIndex == -1L)
                 ? _initSelection(@event, isEnd: true)
@@ -3781,9 +3753,10 @@ internal class _SelectableRegionSelectionStatusNotifier__selectable_region
             DartRuntimePrimitives.Assert(
                 () =>
                     (
-                        Equals(newStatus, SelectableRegionSelectionStatus.finalized)
-                        && Equals(this.value, SelectableRegionSelectionStatus.changing)
-                    ) || Equals(newStatus, SelectableRegionSelectionStatus.changing),
+                        newStatus == SelectableRegionSelectionStatus.finalized
+                        && this.value == SelectableRegionSelectionStatus.changing
+                    )
+                    || newStatus == SelectableRegionSelectionStatus.changing,
                 () => (object?)"Attempting to finalize the selection when it is already finalized."
             );
             _selectableRegionSelectionStatus = newStatus;

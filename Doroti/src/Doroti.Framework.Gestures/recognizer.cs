@@ -405,7 +405,7 @@ public abstract class PrimaryPointerGestureRecognizer : OneSequenceGestureRecogn
     public override void addAllowedPointer(PointerDownEvent @event)
     {
         base.addAllowedPointer(@event);
-        if (Equals(state, GestureRecognizerState.ready))
+        if (state == GestureRecognizerState.ready)
         {
             _state = GestureRecognizerState.possible;
             _primaryPointer = @event.pointer;
@@ -439,8 +439,8 @@ public abstract class PrimaryPointerGestureRecognizer : OneSequenceGestureRecogn
 
     public override void handleEvent(PointerEvent @event)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(state, GestureRecognizerState.ready));
-        if (Equals(state, GestureRecognizerState.possible) && (@event.pointer == primaryPointer))
+        DartRuntimePrimitives.Assert(() => state != GestureRecognizerState.ready);
+        if (state == GestureRecognizerState.possible && (@event.pointer == primaryPointer))
         {
             bool isPreAcceptSlopPastTolerance =
                 !_gestureAccepted
@@ -513,7 +513,7 @@ public abstract class PrimaryPointerGestureRecognizer : OneSequenceGestureRecogn
 
     public override void rejectGesture(long pointer)
     {
-        if ((pointer == primaryPointer) && Equals(state, GestureRecognizerState.possible))
+        if ((pointer == primaryPointer) && state == GestureRecognizerState.possible)
         {
             _stopTimer();
             _state = GestureRecognizerState.defunct;
@@ -522,7 +522,7 @@ public abstract class PrimaryPointerGestureRecognizer : OneSequenceGestureRecogn
 
     public override void didStopTrackingLastPointer(long pointer)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(state, GestureRecognizerState.ready));
+        DartRuntimePrimitives.Assert(() => state != GestureRecognizerState.ready);
         _stopTimer();
         _state = GestureRecognizerState.ready;
         _initialPosition = null;

@@ -220,7 +220,7 @@ public class Switch : StatelessWidget
         ThemeData theme = Theme.of(context);
         SwitchThemeData switchTheme = SwitchTheme.of(context);
         SwitchThemeData defaults = new _SwitchDefaultsM3__switch(context);
-        if (Equals(_switchType, _SwitchType__switch.adaptive))
+        if (_switchType == _SwitchType__switch.adaptive)
         {
             Adaptation<SwitchThemeData> switchAdaptation =
                 theme.getAdaptation<SwitchThemeData>() ?? new _SwitchThemeAdaptation__switch();
@@ -233,12 +233,11 @@ public class Switch : StatelessWidget
         EdgeInsetsGeometry effectivePadding = (padding ?? switchTheme.padding) ?? defaults.padding!;
         return effectiveMaterialTapTargetSize switch
         {
-            var __constant22389 when Equals(__constant22389, MaterialTapTargetSize.padded) =>
-                new Size(
-                    switchConfig.switchWidth + effectivePadding.horizontal,
-                    switchConfig.switchHeight + effectivePadding.vertical
-                ),
-            var __constant22569 when Equals(__constant22569, MaterialTapTargetSize.shrinkWrap) =>
+            var __constant22389 when (__constant22389 == MaterialTapTargetSize.padded) => new Size(
+                switchConfig.switchWidth + effectivePadding.horizontal,
+                switchConfig.switchHeight + effectivePadding.vertical
+            ),
+            var __constant22569 when (__constant22569 == MaterialTapTargetSize.shrinkWrap) =>
                 new Size(
                     switchConfig.switchWidth + effectivePadding.horizontal,
                     switchConfig.switchHeightCollapsed + effectivePadding.vertical
@@ -1908,7 +1907,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -2036,7 +2035,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        if (Equals(reaction.status, AnimationStatus.reverse) && !_stopPressAnimation)
+        if (reaction.status == AnimationStatus.reverse && !_stopPressAnimation)
         {
             _stopPressAnimation = true;
         }
@@ -2211,7 +2210,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
             }
             else
             {
-                if (position.isDismissed || Equals(position.status, AnimationStatus.forward))
+                if (position.isDismissed || position.status == AnimationStatus.forward)
                 {
                     thumbSize = DorotiUiLibrary.Size.lerp(
                         inactiveThumbSize,
@@ -2237,7 +2236,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
             }
             else
             {
-                if (position.isDismissed || Equals(position.status, AnimationStatus.forward))
+                if (position.isDismissed || position.status == AnimationStatus.forward)
                 {
                     thumbSize = thumbSizeAnimation(true).value;
                 }
@@ -2304,7 +2303,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
         }
         else
         {
-            if (Equals(positionController.status, AnimationStatus.forward))
+            if (positionController.status == AnimationStatus.forward)
             {
                 lerpedThumbColor = DorotiUiLibrary.Color.lerp(
                     inactivePressedColor,
@@ -2314,7 +2313,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
             }
             else
             {
-                if (Equals(positionController.status, AnimationStatus.reverse))
+                if (positionController.status == AnimationStatus.reverse)
                 {
                     lerpedThumbColor = DorotiUiLibrary.Color.lerp(
                         inactiveColor,

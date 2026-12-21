@@ -252,13 +252,8 @@ public class ScaffoldMessengerState
         if (snackBarAnimationStyle is not null)
         {
             if (
-                (!Equals(_snackBarController?.duration, snackBarAnimationStyle.duration))
-                || (
-                    !Equals(
-                        _snackBarController?.reverseDuration,
-                        snackBarAnimationStyle.reverseDuration
-                    )
-                )
+                (_snackBarController?.duration != snackBarAnimationStyle.duration)
+                || (_snackBarController?.reverseDuration != snackBarAnimationStyle.reverseDuration)
             )
             {
                 _snackBarController?.dispose();
@@ -1339,7 +1334,7 @@ internal class _ScaffoldLayout__scaffold : MultiChildLayoutDelegate
         var __oldDelegate = (_ScaffoldLayout__scaffold)oldDelegate;
         return (!Equals(__oldDelegate.minInsets, minInsets))
             || (!Equals(__oldDelegate.minViewPadding, minViewPadding))
-            || (!Equals(__oldDelegate.textDirection, textDirection))
+            || (__oldDelegate.textDirection != textDirection)
             || (
                 !Equals(
                     __oldDelegate.previousFloatingActionButtonLocation,
@@ -2828,9 +2823,9 @@ public class ScaffoldState
                     child: widget.endDrawer!
                 ),
                 _ScaffoldSlot__scaffold.endDrawer,
-                removeLeftPadding: Equals(textDirection, TextDirection.ltr),
+                removeLeftPadding: textDirection == TextDirection.ltr,
                 removeTopPadding: false,
-                removeRightPadding: Equals(textDirection, TextDirection.rtl),
+                removeRightPadding: textDirection == TextDirection.rtl,
                 removeBottomPadding: false
             );
         }
@@ -2856,9 +2851,9 @@ public class ScaffoldState
                     child: widget.drawer!
                 ),
                 _ScaffoldSlot__scaffold.drawer,
-                removeLeftPadding: Equals(textDirection, TextDirection.rtl),
+                removeLeftPadding: textDirection == TextDirection.rtl,
                 removeTopPadding: false,
-                removeRightPadding: Equals(textDirection, TextDirection.ltr),
+                removeRightPadding: textDirection == TextDirection.ltr,
                 removeBottomPadding: false
             );
         }
@@ -3010,7 +3005,7 @@ public class ScaffoldState
             SnackBarBehavior snackBarBehavior =
                 (_messengerSnackBar?._widget.behavior ?? snackBarTheme.behavior)
                 ?? SnackBarBehavior.@fixed;
-            isSnackBarFloatingLocal = Equals(snackBarBehavior, SnackBarBehavior.floating);
+            isSnackBarFloatingLocal = snackBarBehavior == SnackBarBehavior.floating;
             snackBarWidthLocal = _messengerSnackBar?._widget.width ?? snackBarTheme.width;
             _addIfNonNull(
                 childrenLocal,

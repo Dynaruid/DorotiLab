@@ -57,6 +57,12 @@ try {
     await page.waitForSelector("[data-doroti-first-frame-at]", { state: "attached", timeout: 120000 });
     assert.equal(await page.evaluate(() => document.documentElement.dataset.dorotiRenderer), "worker-direct-webgl");
     await expect.poll(async () => (await textures(page)).retired, { timeout: 30000 }).toBeGreaterThanOrEqual(2);
+    // The app prepares the Gem effect and draws an outline until it is linked.
+    // Wait until a draw has tried it and that frame's textures have retired.
+    await expect.poll(async () => {
+      const stats = await textures(page);
+      return [stats.effectsAwaitingDraw, stats.live];
+    }, { timeout: 120000 }).toEqual([0, 0]);
     const shot = clip => page.screenshot({ clip });
     if (asset) {
       await expect.poll(() => warnings.length).toBe(1);
@@ -85,8 +91,9 @@ try {
       await expect.poll(async () => (await shot(movedStone)).equals(before)).toBe(false);
     }
     if (scenario === "normal") {
-      // The supersampled spread alone exceeds the former 64 MiB ceiling at 4K.
-      await page.setViewportSize({ width: 3840, height: 2160 });
+      // The supersampled spread and the stone exceed the former 64 MiB ceiling at
+      // this size (73 MB). At 3840 x 2160 the peak is 64.1 MB.
+      await page.setViewportSize({ width: 4096, height: 2304 });
       await expect.poll(async () => (await textures(page)).peakGpuBytes, { timeout: 30000 })
         .toBeGreaterThan(64 * 1024 * 1024);
     }

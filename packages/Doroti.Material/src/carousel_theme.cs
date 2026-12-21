@@ -107,7 +107,7 @@ public class CarouselViewThemeData : Diagnosticable
             && Equals(__other.shape, shape)
             && Equals(__other.overlayColor, overlayColor)
             && Equals(__other.padding, padding)
-            && Equals(__other.itemClipBehavior, itemClipBehavior);
+            && __other.itemClipBehavior == itemClipBehavior;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

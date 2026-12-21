@@ -1055,7 +1055,7 @@ public class _RenderListTile__list_tile
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1069,7 +1069,7 @@ public class _RenderListTile__list_tile
         set
         {
             var __value = value;
-            if (Equals(_titleBaselineType, (__value)))
+            if (_titleBaselineType == __value)
             {
                 return;
             }
@@ -1083,7 +1083,7 @@ public class _RenderListTile__list_tile
         set
         {
             var __value = value;
-            if (Equals(_subtitleBaselineType, __value))
+            if (_subtitleBaselineType == __value)
             {
                 return;
             }
@@ -1157,7 +1157,7 @@ public class _RenderListTile__list_tile
         set
         {
             var __value = value;
-            if (Equals(_titleAlignment, (__value)))
+            if (_titleAlignment == __value)
             {
                 return;
             }
@@ -1566,7 +1566,7 @@ public class _RenderListTile__list_tile
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - parentDataLocal.offset)
+                        transformed == (position - parentDataLocal.offset)
                     );
                     return child.hitTest(result, position: transformed);
                     throw new InvalidOperationException(
@@ -1683,7 +1683,7 @@ public class _RenderListTile__list_tile
         _ListTileSlot__list_tile oldSlot
     )
     {
-        DartRuntimePrimitives.Assert(() => !Equals(slot, oldSlot));
+        DartRuntimePrimitives.Assert(() => slot != oldSlot);
         RenderBox? oldChild = _slotToChild.GetValueOrDefault(oldSlot);
         if (Equals(oldChild, child))
         {

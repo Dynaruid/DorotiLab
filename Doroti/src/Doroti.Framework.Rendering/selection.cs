@@ -133,13 +133,11 @@ public abstract class SelectionUtils
             || ((point.dy <= targetRect.bottom) && (point.dx <= targetRect.left))
         )
         {
-            return Equals(direction, TextDirection.ltr) ? targetRect.topLeft : targetRect.topRight;
+            return direction == TextDirection.ltr ? targetRect.topLeft : targetRect.topRight;
         }
         else
         {
-            return Equals(direction, TextDirection.ltr)
-                ? targetRect.bottomRight
-                : targetRect.bottomLeft;
+            return direction == TextDirection.ltr ? targetRect.bottomRight : targetRect.bottomLeft;
         }
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -329,11 +327,11 @@ public class SelectionGeometry : Diagnosticable
         this.hasContent = hasContent;
         System.Diagnostics.Debug.Assert(
             ((startSelectionPoint is null) && (endSelectionPoint is null))
-                || (!Equals((status), SelectionStatus.none))
+                || (status != SelectionStatus.none)
         );
     }
 
-    public virtual bool hasSelection => !Equals(status, SelectionStatus.none);
+    public virtual bool hasSelection => status != SelectionStatus.none;
 
     public virtual SelectionGeometry copyWith(
         SelectionPoint? startSelectionPoint = null,
@@ -373,7 +371,7 @@ public class SelectionGeometry : Diagnosticable
             && Equals(__other.startSelectionPoint, startSelectionPoint)
             && Equals(__other.endSelectionPoint, endSelectionPoint)
             && CollectionsLibrary.listEquals(__other.selectionRects, selectionRects)
-            && Equals(__other.status, status)
+            && __other.status == status
             && (__other.hasContent == hasContent);
     }
 
@@ -437,9 +435,9 @@ public class SelectionPoint : Diagnosticable
             return false;
         }
         return (__other is SelectionPoint)
-            && Equals(__other.localPosition, localPosition)
+            && __other.localPosition == localPosition
             && (__other.lineHeight == lineHeight)
-            && Equals(__other.handleType, handleType);
+            && __other.handleType == handleType;
     }
 
     public override int GetHashCode()

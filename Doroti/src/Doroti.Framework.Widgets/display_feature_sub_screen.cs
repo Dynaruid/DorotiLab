@@ -73,8 +73,7 @@ public class DisplayFeatureSubScreen : StatelessWidget
         return mediaQuery
             .displayFeatures.where(
                 (d) =>
-                    (d.bounds.shortestSide > 0L)
-                    || Equals(d.state, DisplayFeatureState.postureHalfOpened)
+                    (d.bounds.shortestSide > 0L) || d.state == DisplayFeatureState.postureHalfOpened
             )
             .map((d) => d.bounds);
         throw new InvalidOperationException("Control flow completed without returning a value.");

@@ -510,12 +510,12 @@ public class SliderThemeData : Diagnosticable
             && Equals(__other.rangeThumbShape, rangeThumbShape)
             && Equals(__other.rangeTrackShape, rangeTrackShape)
             && Equals(__other.rangeValueIndicatorShape, rangeValueIndicatorShape)
-            && Equals(__other.showValueIndicator, showValueIndicator)
+            && __other.showValueIndicator == showValueIndicator
             && Equals(__other.valueIndicatorTextStyle, valueIndicatorTextStyle)
             && (__other.minThumbSeparation == minThumbSeparation)
             && Equals(__other.thumbSelector, thumbSelector)
             && Equals(__other.mouseCursor, mouseCursor)
-            && Equals(__other.allowedInteraction, allowedInteraction)
+            && __other.allowedInteraction == allowedInteraction
             && Equals(__other.padding, padding)
             && Equals(__other.thumbSize, thumbSize)
             && (__other.trackGap == trackGap)

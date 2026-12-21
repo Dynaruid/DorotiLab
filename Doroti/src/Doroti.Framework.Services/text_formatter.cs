@@ -258,15 +258,15 @@ public class LengthLimitingTextInputFormatter : TextInputFormatter
         {
             switch (platform ?? PlatformLibrary.defaultTargetPlatform)
             {
-                case var __case22082 when Equals(__case22082, TargetPlatform.android):
-                case var __case22119 when Equals(__case22119, TargetPlatform.windows):
+                case var __case22082 when (__case22082 == TargetPlatform.android):
+                case var __case22119 when (__case22119 == TargetPlatform.windows):
                 {
                     return MaxLengthEnforcement.enforced;
                 }
-                case var __case22204 when Equals(__case22204, TargetPlatform.iOS):
-                case var __case22237 when Equals(__case22237, TargetPlatform.macOS):
-                case var __case22272 when Equals(__case22272, TargetPlatform.linux):
-                case var __case22307 when Equals(__case22307, TargetPlatform.fuchsia):
+                case var __case22204 when (__case22204 == TargetPlatform.iOS):
+                case var __case22237 when (__case22237 == TargetPlatform.macOS):
+                case var __case22272 when (__case22272 == TargetPlatform.linux):
+                case var __case22307 when (__case22307 == TargetPlatform.fuchsia):
                 {
                     return MaxLengthEnforcement.truncateAfterCompositionEnds;
                 }
@@ -332,11 +332,11 @@ public class LengthLimitingTextInputFormatter : TextInputFormatter
         );
         switch (maxLengthEnforcement ?? getDefaultMaxLengthEnforcement())
         {
-            case var __case23944 when Equals(__case23944, MaxLengthEnforcement.none):
+            case var __case23944 when (__case23944 == MaxLengthEnforcement.none):
             {
                 return newValue;
             }
-            case var __case24007 when Equals(__case24007, MaxLengthEnforcement.enforced):
+            case var __case24007 when (__case24007 == MaxLengthEnforcement.enforced):
             {
                 if (
                     (
@@ -363,7 +363,7 @@ public class LengthLimitingTextInputFormatter : TextInputFormatter
                 );
             }
             case var __case24396
-                when Equals(__case24396, MaxLengthEnforcement.truncateAfterCompositionEnds):
+                when (__case24396 == MaxLengthEnforcement.truncateAfterCompositionEnds):
             {
                 if (
                     (

@@ -356,7 +356,7 @@ internal class _DefaultTabControllerState__tab_controller
                 previousIndex: previousIndexLocal
             );
         }
-        if (!Equals(oldWidget.animationDuration, widget.animationDuration))
+        if (oldWidget.animationDuration != widget.animationDuration)
         {
             _controller = _controller._copyWithAndDispose(
                 length: widget.length,

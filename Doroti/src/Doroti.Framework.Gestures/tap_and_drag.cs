@@ -416,7 +416,7 @@ public abstract class BaseTapAndDragGestureRecognizer
         {
             switch (@event.buttons)
             {
-                case var __constant38875 when Equals(__constant38875, EventsLibrary.kPrimaryButton):
+                case var __constant38875 when (__constant38875 == EventsLibrary.kPrimaryButton):
                 {
                     if (
                         (onTapDown is null)
@@ -450,7 +450,7 @@ public abstract class BaseTapAndDragGestureRecognizer
 
     public override void addAllowedPointer(PointerDownEvent @event)
     {
-        if (Equals(_dragState, _DragState__tap_and_drag.ready))
+        if (_dragState == _DragState__tap_and_drag.ready)
         {
             base.addAllowedPointer(@event);
             if ((_consecutiveTapTimer is not null) && !_consecutiveTapTimer!.isActive)
@@ -509,17 +509,13 @@ public abstract class BaseTapAndDragGestureRecognizer
         _wonArenaForPrimaryPointer = true;
         if ((_start is not null) && eagerVictoryOnDrag)
         {
-            DartRuntimePrimitives.Assert(() =>
-                Equals(_dragState, _DragState__tap_and_drag.accepted)
-            );
+            DartRuntimePrimitives.Assert(() => _dragState == _DragState__tap_and_drag.accepted);
             DartRuntimePrimitives.Assert(() => currentUp is null);
             _acceptDrag(_start!);
         }
         if ((_start is not null) && !eagerVictoryOnDrag)
         {
-            DartRuntimePrimitives.Assert(() =>
-                Equals(_dragState, _DragState__tap_and_drag.possible)
-            );
+            DartRuntimePrimitives.Assert(() => _dragState == _DragState__tap_and_drag.possible);
             DartRuntimePrimitives.Assert(() => currentUp is null);
             _dragState = _DragState__tap_and_drag.accepted;
             _acceptDrag(_start!);
@@ -641,14 +637,14 @@ public abstract class BaseTapAndDragGestureRecognizer
                     Tap_and_dragLibrary._getGlobalDistance(@event__as43046, _initialPosition)
                     > computedSlopLocal
                 );
-            if (Equals(_dragState, _DragState__tap_and_drag.accepted))
+            if (_dragState == _DragState__tap_and_drag.accepted)
             {
                 _currentPosition = OffsetPair.CreateFromEventPosition(@event__as43046);
                 _checkDragUpdate(@event__as43046);
             }
             else
             {
-                if (Equals(_dragState, _DragState__tap_and_drag.possible))
+                if (_dragState == _DragState__tap_and_drag.possible)
                 {
                     if (_start is null)
                     {
@@ -667,13 +663,13 @@ public abstract class BaseTapAndDragGestureRecognizer
             if (@event is PointerUpEvent)
             {
                 PointerUpEvent @event__as45053 = (PointerUpEvent)@event;
-                if (Equals(_dragState, _DragState__tap_and_drag.possible))
+                if (_dragState == _DragState__tap_and_drag.possible)
                 {
                     stopTrackingIfPointerNoLongerDown(@event__as45053);
                 }
                 else
                 {
-                    if (Equals(_dragState, _DragState__tap_and_drag.accepted))
+                    if (_dragState == _DragState__tap_and_drag.accepted)
                     {
                         _giveUpPointer(@event__as45053.pointer);
                     }
@@ -716,12 +712,12 @@ public abstract class BaseTapAndDragGestureRecognizer
 
     internal virtual void _acceptDrag(PointerEvent @event)
     {
-        DartRuntimePrimitives.Assert(() => Equals(_dragState, _DragState__tap_and_drag.accepted));
+        DartRuntimePrimitives.Assert(() => _dragState == _DragState__tap_and_drag.accepted);
         if (!_wonArenaForPrimaryPointer)
         {
             return;
         }
-        if (Equals(dragStartBehavior, DragStartBehavior.start))
+        if (dragStartBehavior == DragStartBehavior.start)
         {
             _initialPosition = _initialPosition.op_Add(
                 new OffsetPair(global: @event.delta, local: @event.localDelta)
@@ -730,7 +726,7 @@ public abstract class BaseTapAndDragGestureRecognizer
         }
         _checkDragStart(@event);
         Offset localDeltaLocal = @event.localDelta;
-        if (!Equals(localDeltaLocal, Offset.zero))
+        if (localDeltaLocal != Offset.zero)
         {
             _currentPosition = OffsetPair.CreateFromEventPosition(@event);
             Offset correctedLocalPosition = _initialPosition.local + localDeltaLocal;

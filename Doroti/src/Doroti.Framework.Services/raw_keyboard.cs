@@ -564,7 +564,7 @@ public class RawKeyboard
             {
                 thisKeyModifier = key;
             }
-            if (Equals(modifiersPressed.GetValueOrDefault(key), KeyboardSide.any))
+            if (modifiersPressed.GetValueOrDefault(key) == KeyboardSide.any)
             {
                 anySideKeys.UnionWith(thisModifierKeys);
                 if (thisModifierKeys.any(keysPressedAfterEvent.contains))
@@ -696,8 +696,8 @@ internal class _ModifierSidePair
             return false;
         }
         return (__other is _ModifierSidePair)
-            && Equals(__other.modifier, modifier)
-            && Equals(__other.side, side);
+            && __other.modifier == modifier
+            && __other.side == side;
     }
 
     public override int GetHashCode() => FoundationRuntimePorts.ObjectHash(modifier, side);

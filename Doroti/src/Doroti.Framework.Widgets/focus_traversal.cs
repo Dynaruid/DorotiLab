@@ -891,7 +891,7 @@ public class WidgetOrderTraversalPolicy : FocusTraversalPolicy, DirectionalFocus
                         eligibleNodes = filteredEligibleNodes;
                     }
                 }
-                if (Equals(direction, TraversalDirection.up))
+                if (direction == TraversalDirection.up)
                 {
                     eligibleNodes = Enumerable.Reverse(eligibleNodes.ToList());
                 }
@@ -969,7 +969,7 @@ public class WidgetOrderTraversalPolicy : FocusTraversalPolicy, DirectionalFocus
                         eligibleNodesLocal = filteredEligibleNodesLocal;
                     }
                 }
-                if (Equals(direction, TraversalDirection.left))
+                if (direction == TraversalDirection.left)
                 {
                     eligibleNodesLocal = Enumerable.Reverse(eligibleNodesLocal.ToList());
                 }
@@ -1033,22 +1033,21 @@ public class WidgetOrderTraversalPolicy : FocusTraversalPolicy, DirectionalFocus
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.left)
-            || Equals(direction, TraversalDirection.right)
+            direction == TraversalDirection.left || direction == TraversalDirection.right
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.left => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx <= target.left)
                                 : (node.rect.center.dx >= target.left)
                         ),
                     TraversalDirection.right => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx >= target.right)
@@ -1083,21 +1082,21 @@ public class WidgetOrderTraversalPolicy : FocusTraversalPolicy, DirectionalFocus
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.up) || Equals(direction, TraversalDirection.down)
+            direction == TraversalDirection.up || direction == TraversalDirection.down
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.up => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy <= target.top)
                                 : (node.rect.center.dy >= target.top)
                         ),
                     TraversalDirection.down => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy >= target.bottom)
@@ -1137,7 +1136,7 @@ public class WidgetOrderTraversalPolicy : FocusTraversalPolicy, DirectionalFocus
         if (
             (policyData is not null)
             && Enumerable.Any(policyData.history)
-            && (!Equals(policyData.history.First().direction, direction))
+            && (policyData.history.First().direction != direction)
         )
         {
             if (policyData.history.Last().node.parent is null)
@@ -1795,7 +1794,7 @@ public class ReadingOrderTraversalPolicy
         var result = new List<_ReadingOrderDirectionalGroupData__focus_traversal>();
         foreach (var candidate in candidates)
         {
-            if (Equals(candidate.directionality, currentDirection))
+            if (candidate.directionality == currentDirection)
             {
                 currentGroup.Add(candidate);
                 continue;
@@ -2023,7 +2022,7 @@ public class ReadingOrderTraversalPolicy
                         eligibleNodes = filteredEligibleNodes;
                     }
                 }
-                if (Equals(direction, TraversalDirection.up))
+                if (direction == TraversalDirection.up)
                 {
                     eligibleNodes = Enumerable.Reverse(eligibleNodes.ToList());
                 }
@@ -2101,7 +2100,7 @@ public class ReadingOrderTraversalPolicy
                         eligibleNodesLocal = filteredEligibleNodesLocal;
                     }
                 }
-                if (Equals(direction, TraversalDirection.left))
+                if (direction == TraversalDirection.left)
                 {
                     eligibleNodesLocal = Enumerable.Reverse(eligibleNodesLocal.ToList());
                 }
@@ -2165,22 +2164,21 @@ public class ReadingOrderTraversalPolicy
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.left)
-            || Equals(direction, TraversalDirection.right)
+            direction == TraversalDirection.left || direction == TraversalDirection.right
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.left => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx <= target.left)
                                 : (node.rect.center.dx >= target.left)
                         ),
                     TraversalDirection.right => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx >= target.right)
@@ -2215,21 +2213,21 @@ public class ReadingOrderTraversalPolicy
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.up) || Equals(direction, TraversalDirection.down)
+            direction == TraversalDirection.up || direction == TraversalDirection.down
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.up => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy <= target.top)
                                 : (node.rect.center.dy >= target.top)
                         ),
                     TraversalDirection.down => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy >= target.bottom)
@@ -2269,7 +2267,7 @@ public class ReadingOrderTraversalPolicy
         if (
             (policyData is not null)
             && Enumerable.Any(policyData.history)
-            && (!Equals(policyData.history.First().direction, direction))
+            && (policyData.history.First().direction != direction)
         )
         {
             if (policyData.history.Last().node.parent is null)
@@ -2925,7 +2923,7 @@ public class OrderedTraversalPolicy : FocusTraversalPolicy, DirectionalFocusTrav
                         eligibleNodes = filteredEligibleNodes;
                     }
                 }
-                if (Equals(direction, TraversalDirection.up))
+                if (direction == TraversalDirection.up)
                 {
                     eligibleNodes = Enumerable.Reverse(eligibleNodes.ToList());
                 }
@@ -3003,7 +3001,7 @@ public class OrderedTraversalPolicy : FocusTraversalPolicy, DirectionalFocusTrav
                         eligibleNodesLocal = filteredEligibleNodesLocal;
                     }
                 }
-                if (Equals(direction, TraversalDirection.left))
+                if (direction == TraversalDirection.left)
                 {
                     eligibleNodesLocal = Enumerable.Reverse(eligibleNodesLocal.ToList());
                 }
@@ -3067,22 +3065,21 @@ public class OrderedTraversalPolicy : FocusTraversalPolicy, DirectionalFocusTrav
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.left)
-            || Equals(direction, TraversalDirection.right)
+            direction == TraversalDirection.left || direction == TraversalDirection.right
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.left => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx <= target.left)
                                 : (node.rect.center.dx >= target.left)
                         ),
                     TraversalDirection.right => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dx >= target.right)
@@ -3117,21 +3114,21 @@ public class OrderedTraversalPolicy : FocusTraversalPolicy, DirectionalFocusTrav
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(direction, TraversalDirection.up) || Equals(direction, TraversalDirection.down)
+            direction == TraversalDirection.up || direction == TraversalDirection.down
         );
         List<FocusNode> sorted = nodes
             .where(
                 direction switch
                 {
                     TraversalDirection.up => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy <= target.top)
                                 : (node.rect.center.dy >= target.top)
                         ),
                     TraversalDirection.down => (node) =>
-                        (!Equals(node.rect, target))
+                        (node.rect != target)
                         && (
                             forward
                                 ? (node.rect.center.dy >= target.bottom)
@@ -3171,7 +3168,7 @@ public class OrderedTraversalPolicy : FocusTraversalPolicy, DirectionalFocusTrav
         if (
             (policyData is not null)
             && Enumerable.Any(policyData.history)
-            && (!Equals(policyData.history.First().direction, direction))
+            && (policyData.history.First().direction != direction)
         )
         {
             if (policyData.history.Last().node.parent is null)

@@ -1240,11 +1240,11 @@ public class _RouteEntry__navigator : RouteTransitionRecord
         currentState = initialState;
         System.Diagnostics.Debug.Assert(!pageBased || (route.settings is Page<object?>));
         System.Diagnostics.Debug.Assert(
-            Equals(initialState, _RouteLifecycle__navigator.staging)
-                || Equals(initialState, _RouteLifecycle__navigator.add)
-                || Equals(initialState, _RouteLifecycle__navigator.push)
-                || Equals(initialState, _RouteLifecycle__navigator.pushReplace)
-                || Equals(initialState, _RouteLifecycle__navigator.replace)
+            initialState == _RouteLifecycle__navigator.staging
+                || initialState == _RouteLifecycle__navigator.add
+                || initialState == _RouteLifecycle__navigator.push
+                || initialState == _RouteLifecycle__navigator.pushReplace
+                || initialState == _RouteLifecycle__navigator.replace
         );
     }
 
@@ -1282,7 +1282,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
 
     public virtual void handleAdd(NavigatorState navigator, RouteBase? previousPresent)
     {
-        DartRuntimePrimitives.Assert(() => Equals(currentState, _RouteLifecycle__navigator.add));
+        DartRuntimePrimitives.Assert(() => currentState == _RouteLifecycle__navigator.add);
         DartRuntimePrimitives.Assert(() => navigator._debugLocked);
         currentState = _RouteLifecycle__navigator.adding;
         navigator._observedRouteAdditions.Enqueue(
@@ -1298,9 +1298,9 @@ public class _RouteEntry__navigator : RouteTransitionRecord
     )
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(currentState, _RouteLifecycle__navigator.push)
-            || Equals(currentState, _RouteLifecycle__navigator.pushReplace)
-            || Equals(currentState, _RouteLifecycle__navigator.replace)
+            currentState == _RouteLifecycle__navigator.push
+            || currentState == _RouteLifecycle__navigator.pushReplace
+            || currentState == _RouteLifecycle__navigator.replace
         );
         DartRuntimePrimitives.Assert(() => navigator._debugLocked);
         DartRuntimePrimitives.Assert(
@@ -1314,15 +1314,15 @@ public class _RouteEntry__navigator : RouteTransitionRecord
         route.install();
         DartRuntimePrimitives.Assert(() => Enumerable.Any(route.overlayEntries));
         if (
-            Equals(currentState, _RouteLifecycle__navigator.push)
-            || Equals(currentState, _RouteLifecycle__navigator.pushReplace)
+            currentState == _RouteLifecycle__navigator.push
+            || currentState == _RouteLifecycle__navigator.pushReplace
         )
         {
             Scheduler.TickerFuture routeFuture = route.didPush();
             currentState = _RouteLifecycle__navigator.pushing;
             routeFuture.whenCompleteOrCancel(() =>
             {
-                if (Equals(currentState, _RouteLifecycle__navigator.pushing))
+                if (currentState == _RouteLifecycle__navigator.pushing)
                 {
                     currentState = _RouteLifecycle__navigator.idle;
                     DartRuntimePrimitives.Assert(() => !navigator._debugLocked);
@@ -1348,9 +1348,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
         }
         else
         {
-            DartRuntimePrimitives.Assert(() =>
-                Equals(currentState, _RouteLifecycle__navigator.replace)
-            );
+            DartRuntimePrimitives.Assert(() => currentState == _RouteLifecycle__navigator.replace);
             route.didReplace(previous);
             currentState = _RouteLifecycle__navigator.idle;
         }
@@ -1359,8 +1357,8 @@ public class _RouteEntry__navigator : RouteTransitionRecord
             route.didChangeNext(null);
         }
         if (
-            Equals(previousState, _RouteLifecycle__navigator.replace)
-            || Equals(previousState, _RouteLifecycle__navigator.pushReplace)
+            previousState == _RouteLifecycle__navigator.replace
+            || previousState == _RouteLifecycle__navigator.pushReplace
         )
         {
             navigator._observedRouteAdditions.Enqueue(
@@ -1374,9 +1372,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
         }
         else
         {
-            DartRuntimePrimitives.Assert(() =>
-                Equals(previousState, _RouteLifecycle__navigator.push)
-            );
+            DartRuntimePrimitives.Assert(() => previousState == _RouteLifecycle__navigator.push);
             navigator._observedRouteAdditions.Enqueue(
                 new _NavigatorPushObservation__navigator(route, previousPresent)
             );
@@ -1598,7 +1594,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
                             return;
                         }
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(currentState, _RouteLifecycle__navigator.disposing)
+                            currentState == _RouteLifecycle__navigator.disposing
                         );
                         forcedDispose();
                     });
@@ -1699,7 +1695,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
 
     public override bool isWaitingForEnteringDecision =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(currentState, _RouteLifecycle__navigator.staging)
+            currentState == _RouteLifecycle__navigator.staging
         );
     public override bool isWaitingForExitingDecision => _isWaitingForExitingDecision;
 
@@ -2024,7 +2020,7 @@ public class NavigatorState
             _RouteEntry__navigator.isPresentPredicate
         );
         return (lastEntry is not null)
-            && Equals(lastEntry.route.popDisposition, RoutePopDisposition.doNotPop);
+            && lastEntry.route.popDisposition == RoutePopDisposition.doNotPop;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -2511,7 +2507,7 @@ public class NavigatorState
         {
             _RouteEntry__navigator oldEntry = _history[oldEntriesBottom];
             DartRuntimePrimitives.Assert(() =>
-                !Equals(oldEntry.currentState, _RouteLifecycle__navigator.disposed)
+                oldEntry.currentState != _RouteLifecycle__navigator.disposed
             );
             if (!oldEntry.pageBased)
             {
@@ -2545,7 +2541,7 @@ public class NavigatorState
         {
             _RouteEntry__navigator oldEntryLocal = _history[oldEntriesTop];
             DartRuntimePrimitives.Assert(() =>
-                !Equals(oldEntryLocal.currentState, _RouteLifecycle__navigator.disposed)
+                oldEntryLocal.currentState != _RouteLifecycle__navigator.disposed
             );
             if (!oldEntryLocal.pageBased)
             {
@@ -2583,7 +2579,7 @@ public class NavigatorState
             _RouteEntry__navigator oldEntryAlternate = _history[oldEntriesBottomToScan];
             oldEntriesBottomToScan += 1L;
             DartRuntimePrimitives.Assert(() =>
-                !Equals(oldEntryAlternate.currentState, _RouteLifecycle__navigator.disposed)
+                oldEntryAlternate.currentState != _RouteLifecycle__navigator.disposed
             );
             if (!oldEntryAlternate.pageBased)
             {
@@ -2703,7 +2699,7 @@ public class NavigatorState
         {
             _RouteEntry__navigator oldEntryNested = _history[oldEntriesBottom];
             DartRuntimePrimitives.Assert(() =>
-                !Equals(oldEntryNested.currentState, _RouteLifecycle__navigator.disposed)
+                oldEntryNested.currentState != _RouteLifecycle__navigator.disposed
             );
             if (!oldEntryNested.pageBased)
             {
@@ -2811,7 +2807,7 @@ public class NavigatorState
                         )?.route
                     );
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(entry.currentState, _RouteLifecycle__navigator.adding)
+                        entry.currentState == _RouteLifecycle__navigator.adding
                     );
                     continue;
                 }
@@ -2821,7 +2817,7 @@ public class NavigatorState
                     {
                         entry.didAdd(navigator: this, isNewFirst: next is null);
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(entry.currentState, _RouteLifecycle__navigator.idle)
+                            entry.currentState == _RouteLifecycle__navigator.idle
                         );
                         continue;
                     }
@@ -2842,15 +2838,15 @@ public class NavigatorState
                         isNewFirst: next is null
                     );
                     DartRuntimePrimitives.Assert(() =>
-                        !Equals(entry.currentState, _RouteLifecycle__navigator.push)
+                        entry.currentState != _RouteLifecycle__navigator.push
                     );
                     DartRuntimePrimitives.Assert(() =>
-                        !Equals(entry.currentState, _RouteLifecycle__navigator.pushReplace)
+                        entry.currentState != _RouteLifecycle__navigator.pushReplace
                     );
                     DartRuntimePrimitives.Assert(() =>
-                        !Equals(entry.currentState, _RouteLifecycle__navigator.replace)
+                        entry.currentState != _RouteLifecycle__navigator.replace
                     );
-                    if (Equals(entry.currentState, _RouteLifecycle__navigator.idle))
+                    if (entry.currentState == _RouteLifecycle__navigator.idle)
                     {
                         continue;
                     }
@@ -2888,7 +2884,7 @@ public class NavigatorState
                     )
                     {
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(entry.currentState, _RouteLifecycle__navigator.idle)
+                            entry.currentState == _RouteLifecycle__navigator.idle
                         );
                         continue;
                     }
@@ -2909,12 +2905,12 @@ public class NavigatorState
                             )?.route
                         )
                     );
-                    if (Equals(entry.currentState, _RouteLifecycle__navigator.dispose))
+                    if (entry.currentState == _RouteLifecycle__navigator.dispose)
                     {
                         continue;
                     }
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(entry.currentState, _RouteLifecycle__navigator.popping)
+                        entry.currentState == _RouteLifecycle__navigator.popping
                     );
                     canRemoveOrAdd = true;
                     break;
@@ -2927,7 +2923,7 @@ public class NavigatorState
                 {
                     entry.handleComplete();
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(entry.currentState, _RouteLifecycle__navigator.remove)
+                        entry.currentState == _RouteLifecycle__navigator.remove
                     );
                     continue;
                 }
@@ -3384,9 +3380,7 @@ public class NavigatorState
             throw new InvalidOperationException("Callback completed without returning a value.");
         });
         DartRuntimePrimitives.Assert(() => !entry.route._installed);
-        DartRuntimePrimitives.Assert(() =>
-            Equals(entry.currentState, _RouteLifecycle__navigator.push)
-        );
+        DartRuntimePrimitives.Assert(() => entry.currentState == _RouteLifecycle__navigator.push);
         _history.add(entry);
         _flushHistoryUpdates();
         DartRuntimePrimitives.Assert(() =>
@@ -3495,7 +3489,7 @@ public class NavigatorState
             () => (object?)"Navigator has no active routes to replace."
         );
         DartRuntimePrimitives.Assert(() =>
-            Equals(entry.currentState, _RouteLifecycle__navigator.pushReplace)
+            entry.currentState == _RouteLifecycle__navigator.pushReplace
         );
         _history
             .lastWhere(_RouteEntry__navigator.isPresentPredicate)
@@ -3570,9 +3564,7 @@ public class NavigatorState
         });
         DartRuntimePrimitives.Assert(() => !entry.route._installed);
         DartRuntimePrimitives.Assert(() => !Enumerable.Any(entry.route.overlayEntries));
-        DartRuntimePrimitives.Assert(() =>
-            Equals(entry.currentState, _RouteLifecycle__navigator.push)
-        );
+        DartRuntimePrimitives.Assert(() => entry.currentState == _RouteLifecycle__navigator.push);
         long index = _history.Count() - 1L;
         _history.add(entry);
         while ((index >= 0L) && !predicate(_history[index].route))
@@ -3651,7 +3643,7 @@ public class NavigatorState
             throw new InvalidOperationException("Callback completed without returning a value.");
         });
         DartRuntimePrimitives.Assert(() =>
-            Equals(entry.currentState, _RouteLifecycle__navigator.replace)
+            entry.currentState == _RouteLifecycle__navigator.replace
         );
         DartRuntimePrimitives.Assert(() => !entry.route._installed);
         long index = _history.indexWhere(_RouteEntry__navigator.isRoutePredicate(oldRoute));
@@ -3800,7 +3792,7 @@ public class NavigatorState
         DartRuntimePrimitives.Assert(() =>
             lastEntry.route._debugCheckCanConsumeResult(result, methodName: "maybePop")
         );
-        if (Equals(await lastEntry.route.willPop(), RoutePopDisposition.doNotPop))
+        if ((await lastEntry.route.willPop()) == RoutePopDisposition.doNotPop)
         {
             return true;
         }
@@ -3878,15 +3870,15 @@ public class NavigatorState
         {
             entryLocal.pop(result, imperativeRemoval: true);
             DartRuntimePrimitives.Assert(() =>
-                Equals(entryLocal.currentState, _RouteLifecycle__navigator.pop)
+                entryLocal.currentState == _RouteLifecycle__navigator.pop
             );
         }
-        if (Equals(entryLocal.currentState, _RouteLifecycle__navigator.pop))
+        if (entryLocal.currentState == _RouteLifecycle__navigator.pop)
         {
             _flushHistoryUpdates(rearrangeOverlay: false);
         }
         DartRuntimePrimitives.Assert(() =>
-            Equals(entryLocal.currentState, _RouteLifecycle__navigator.idle)
+            entryLocal.currentState == _RouteLifecycle__navigator.idle
             || entryLocal.route.popCompleted
         );
         DartRuntimePrimitives.Assert(() =>
@@ -4058,7 +4050,7 @@ public class NavigatorState
         else
         {
             DartRuntimePrimitives.Assert(() =>
-                Equals(entryLocal.currentState, _RouteLifecycle__navigator.popping)
+                entryLocal.currentState == _RouteLifecycle__navigator.popping
             );
         }
         entryLocal.finalize();
@@ -4147,12 +4139,7 @@ public class NavigatorState
 
     internal virtual void _cancelActivePointers()
     {
-        if (
-            Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.idle
-            )
-        )
+        if (Scheduler.SchedulerBinding.instance.schedulerPhase == Scheduler.SchedulerPhase.idle)
         {
             RenderAbsorbPointer? absorber =
                 _overlayKey.currentContext?.findAncestorRenderObjectOfType<RenderAbsorbPointer>();

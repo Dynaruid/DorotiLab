@@ -210,7 +210,7 @@ internal class _RenderSnapshotWidget__snapshot_widget : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(__value, _mode))
+            if (__value == _mode)
             {
                 return;
             }
@@ -278,9 +278,9 @@ internal class _RenderSnapshotWidget__snapshot_widget : RenderProxyBox
         {
             base.paint(context, Offset.zero);
             context.stopRecordingIfNeeded();
-            if ((!Equals(mode, SnapshotMode.forced)) && !offsetLayer.supportsRasterization())
+            if ((mode != SnapshotMode.forced) && !offsetLayer.supportsRasterization())
             {
-                if (Equals(mode, SnapshotMode.normal))
+                if (mode == SnapshotMode.normal)
                 {
                     throw DartRuntimePrimitives.AsException(
                         FlutterError.Create(

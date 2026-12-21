@@ -41,8 +41,8 @@ public class BorderSide : Diagnosticable
     public static BorderSide merge(BorderSide a, BorderSide b)
     {
         DartRuntimePrimitives.Assert(() => canMerge(a, b));
-        bool aIsNone = Equals(a.style, BorderStyle.none) && (a.width == 0.0);
-        bool bIsNone = Equals(b.style, BorderStyle.none) && (b.width == 0.0);
+        bool aIsNone = a.style == BorderStyle.none && (a.width == 0.0);
+        bool bIsNone = b.style == BorderStyle.none && (b.width == 0.0);
         if (aIsNone && bIsNone)
         {
             return none;
@@ -56,7 +56,7 @@ public class BorderSide : Diagnosticable
             return a;
         }
         DartRuntimePrimitives.Assert(() => Equals(a.color, b.color));
-        DartRuntimePrimitives.Assert(() => Equals(a.style, b.style));
+        DartRuntimePrimitives.Assert(() => a.style == b.style);
         return new BorderSide(
             color: a.color,
             width: a.width + b.width,
@@ -133,13 +133,13 @@ public class BorderSide : Diagnosticable
     public static bool canMerge(BorderSide a, BorderSide b)
     {
         if (
-            (Equals(a.style, BorderStyle.none) && (a.width == 0.0))
-            || (Equals(b.style, BorderStyle.none) && (b.width == 0.0))
+            (a.style == BorderStyle.none && (a.width == 0.0))
+            || (b.style == BorderStyle.none && (b.width == 0.0))
         )
         {
             return true;
         }
-        return Equals(a.style, b.style) && Equals(a.color, b.color);
+        return a.style == b.style && Equals(a.color, b.color);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -165,7 +165,7 @@ public class BorderSide : Diagnosticable
         {
             return none;
         }
-        if (Equals(a.style, b.style) && (a.strokeAlign == b.strokeAlign))
+        if (a.style == b.style && (a.strokeAlign == b.strokeAlign))
         {
             return new BorderSide(
                 color: DorotiUiLibrary.Color.lerp(a.color, b.color, t)!,
@@ -232,7 +232,7 @@ public class BorderSide : Diagnosticable
         return (__other is BorderSide)
             && Equals(__other.color, color)
             && (__other.width == width)
-            && Equals(__other.style, style)
+            && __other.style == style
             && (__other.strokeAlign == strokeAlign);
     }
 

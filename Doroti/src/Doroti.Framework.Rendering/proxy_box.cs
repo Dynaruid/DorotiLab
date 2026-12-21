@@ -245,7 +245,7 @@ public abstract class RenderProxyBoxWithHitTestBehavior : RenderProxyBox
         if (size.contains(position))
         {
             hitTarget = hitTestChildren(result, position: position) || hitTestSelf(position);
-            if (hitTarget || Equals(behavior, HitTestBehavior.translucent))
+            if (hitTarget || behavior == HitTestBehavior.translucent)
             {
                 result.add(new BoxHitTestEntry(this, position));
             }
@@ -254,7 +254,7 @@ public abstract class RenderProxyBoxWithHitTestBehavior : RenderProxyBox
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    public override bool hitTestSelf(Offset position) => Equals(behavior, HitTestBehavior.opaque);
+    public override bool hitTestSelf(Offset position) => behavior == HitTestBehavior.opaque;
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
     {
@@ -1308,7 +1308,7 @@ public class RenderShaderMask : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_blendMode, __value))
+            if (_blendMode == __value)
             {
                 return;
             }
@@ -1423,7 +1423,7 @@ public class RenderBackdropFilter : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_blendMode, (__value)))
+            if (_blendMode == __value)
             {
                 return;
             }
@@ -1540,7 +1540,7 @@ public class ShapeBorderClipper : CustomClipper<Path>
         }
         var typedOldClipper = ((ShapeBorderClipper?)oldClipper)!;
         return (!Equals(typedOldClipper.shape, shape))
-            || (!Equals(typedOldClipper.textDirection, textDirection));
+            || (typedOldClipper.textDirection != textDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -1633,7 +1633,7 @@ public abstract class _RenderCustomClip__proxy_box<T> : RenderProxyBox
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -1775,7 +1775,7 @@ public class RenderClipRect : _RenderCustomClip__proxy_box<Rect>
     {
         if (child is not null)
         {
-            if (!Equals(clipBehavior, Clip.none))
+            if (clipBehavior != Clip.none)
             {
                 _updateClip();
                 layer = context.pushClipRect(
@@ -1806,7 +1806,7 @@ public class RenderClipRect : _RenderCustomClip__proxy_box<Rect>
             if (child is not null)
             {
                 base.debugPaintSize(context, offset);
-                if (!Equals(clipBehavior, Clip.none))
+                if (clipBehavior != Clip.none)
                 {
                     context.canvas.drawRect((_clip).shift(offset), _debugPaint!);
                     _debugText!.paint(
@@ -1868,7 +1868,7 @@ public class RenderClipRRect : _RenderCustomClip__proxy_box<RRect>
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1898,7 +1898,7 @@ public class RenderClipRRect : _RenderCustomClip__proxy_box<RRect>
     {
         if (child is not null)
         {
-            if (!Equals(clipBehavior, Clip.none))
+            if (clipBehavior != Clip.none)
             {
                 _updateClip();
                 layer = context.pushClipRRect(
@@ -1930,7 +1930,7 @@ public class RenderClipRRect : _RenderCustomClip__proxy_box<RRect>
             if (child is not null)
             {
                 base.debugPaintSize(context, offset);
-                if (!Equals(clipBehavior, Clip.none))
+                if (clipBehavior != Clip.none)
                 {
                     context.canvas.drawRRect(_clip!.shift(offset), _debugPaint!);
                     _debugText!.paint(
@@ -1992,7 +1992,7 @@ public class RenderClipRSuperellipse : _RenderCustomClip__proxy_box<RSuperellips
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -2022,7 +2022,7 @@ public class RenderClipRSuperellipse : _RenderCustomClip__proxy_box<RSuperellips
     {
         if (child is not null)
         {
-            if (!Equals(clipBehavior, Clip.none))
+            if (clipBehavior != Clip.none)
             {
                 _updateClip();
                 layer = context.pushClipRSuperellipse(
@@ -2054,7 +2054,7 @@ public class RenderClipRSuperellipse : _RenderCustomClip__proxy_box<RSuperellips
             if (child is not null)
             {
                 base.debugPaintSize(context, offset);
-                if (!Equals(clipBehavior, Clip.none))
+                if (clipBehavior != Clip.none)
                 {
                     context.canvas.drawRSuperellipse(_clip!.shift(offset), _debugPaint!);
                     _debugText!.paint(
@@ -2091,7 +2091,7 @@ public class RenderClipOval : _RenderCustomClip__proxy_box<Rect>
 
     internal virtual Path _getClipPath(Rect rect)
     {
-        if (!Equals(rect, _cachedRect))
+        if (rect != _cachedRect)
         {
             _cachedRect = rect;
             _cachedPath = (
@@ -2139,7 +2139,7 @@ public class RenderClipOval : _RenderCustomClip__proxy_box<Rect>
     {
         if (child is not null)
         {
-            if (!Equals(clipBehavior, Clip.none))
+            if (clipBehavior != Clip.none)
             {
                 _updateClip();
                 layer = context.pushClipPath(
@@ -2171,7 +2171,7 @@ public class RenderClipOval : _RenderCustomClip__proxy_box<Rect>
             if (child is not null)
             {
                 base.debugPaintSize(context, offset);
-                if (!Equals(clipBehavior, Clip.none))
+                if (clipBehavior != Clip.none)
                 {
                     context.canvas.drawPath(_getClipPath((_clip)).shift(offset), _debugPaint!);
                     _debugText!.paint(
@@ -2234,7 +2234,7 @@ public class RenderClipPath : _RenderCustomClip__proxy_box<Path>
     {
         if (child is not null)
         {
-            if (!Equals(clipBehavior, Clip.none))
+            if (clipBehavior != Clip.none)
             {
                 _updateClip();
                 layer = context.pushClipPath(
@@ -2266,7 +2266,7 @@ public class RenderClipPath : _RenderCustomClip__proxy_box<Path>
             if (child is not null)
             {
                 base.debugPaintSize(context, offset);
-                if (!Equals(clipBehavior, Clip.none))
+                if (clipBehavior != Clip.none)
                 {
                     context.canvas.drawPath(_clip!.shift(offset), _debugPaint!);
                     _debugText!.paint(context.canvas, offset);
@@ -2390,7 +2390,7 @@ public class RenderPhysicalModel : _RenderPhysicalModelBase__proxy_box<RRect>
         set
         {
             var __value = value;
-            if (Equals(shape, (__value)))
+            if (shape == __value)
             {
                 return;
             }
@@ -2495,7 +2495,7 @@ public class RenderPhysicalModel : _RenderPhysicalModelBase__proxy_box<RRect>
             )();
             canvasLocal.drawShadow(offsetRRectAsPath, shadowColor, elevation, color.alpha != 255L);
         }
-        var usesSaveLayer = Equals(clipBehavior, Clip.antiAliasWithSaveLayer);
+        var usesSaveLayer = clipBehavior == Clip.antiAliasWithSaveLayer;
         if (!usesSaveLayer)
         {
             canvasLocal.drawRRect(
@@ -2644,7 +2644,7 @@ public class RenderPhysicalShape : _RenderPhysicalModelBase__proxy_box<Path>
         {
             canvasLocal.drawShadow(offsetPath, shadowColor, elevation, color.alpha != 255L);
         }
-        var usesSaveLayer = Equals(clipBehavior, Clip.antiAliasWithSaveLayer);
+        var usesSaveLayer = clipBehavior == Clip.antiAliasWithSaveLayer;
         if (!usesSaveLayer)
         {
             canvasLocal.drawPath(
@@ -2751,7 +2751,7 @@ public class RenderDecoratedBox : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(__value, _position))
+            if (__value == _position)
             {
                 return;
             }
@@ -2798,7 +2798,7 @@ public class RenderDecoratedBox : RenderProxyBox
     {
         _painter ??= _decoration.createBoxPainter(markNeedsPaint);
         ImageConfiguration filledConfiguration = configuration.copyWith(size: size);
-        if (Equals(position, DecorationPosition.background))
+        if (position == DecorationPosition.background)
         {
             long? debugSaveCount = default!;
             DartRuntimePrimitives.Assert(() =>
@@ -2843,7 +2843,7 @@ public class RenderDecoratedBox : RenderProxyBox
             }
         }
         base.paint(context, offset);
-        if (Equals(position, DecorationPosition.foreground))
+        if (position == DecorationPosition.foreground)
         {
             _painter!.paint(context.canvas, offset, filledConfiguration);
             if (decoration.isComplex)
@@ -2895,7 +2895,7 @@ public class RenderTransform : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_origin, __value))
+            if (_origin == __value)
             {
                 return;
             }
@@ -2925,7 +2925,7 @@ public class RenderTransform : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -2956,7 +2956,7 @@ public class RenderTransform : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_filterQuality, __value))
+            if (_filterQuality == __value)
             {
                 return;
             }
@@ -3285,7 +3285,7 @@ public class RenderFittedBox : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_fit, (__value)))
+            if (_fit == __value)
             {
                 return;
             }
@@ -3323,7 +3323,7 @@ public class RenderFittedBox : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -3411,7 +3411,7 @@ public class RenderFittedBox : RenderProxyBox
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -3518,7 +3518,7 @@ public class RenderFittedBox : RenderProxyBox
             (
                 _hasVisualOverflow
                 ?? throw new global::System.NullReferenceException("A required value was null.")
-            ) && (!Equals(clipBehavior, Clip.none))
+            ) && (clipBehavior != Clip.none)
         )
         {
             layer = context.pushClipRect(
@@ -3615,7 +3615,7 @@ public class RenderFractionalTranslation : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_translation, __value))
+            if (_translation == __value)
             {
                 return;
             }
@@ -3877,7 +3877,7 @@ public class RenderMouseRegion : RenderProxyBoxWithHitTestBehavior, IMouseTracke
         {
             var __value = value;
             HitTestBehavior newValue = __value ?? HitTestBehavior.opaque;
-            if (!Equals(behavior, newValue))
+            if (behavior != newValue)
             {
                 behavior = newValue;
                 markNeedsPaint();
@@ -4778,7 +4778,7 @@ public class RenderSemanticsAnnotations : RenderProxyBox, SemanticsAnnotationsMi
         set
         {
             var __value = value;
-            if (Equals(_localeForSubtree, __value))
+            if (_localeForSubtree == __value)
             {
                 return;
             }
@@ -4841,7 +4841,7 @@ public class RenderSemanticsAnnotations : RenderProxyBox, SemanticsAnnotationsMi
         set
         {
             var __value = value;
-            if (Equals(textDirection, __value))
+            if (textDirection == __value)
             {
                 return;
             }
@@ -5112,7 +5112,7 @@ public class RenderSemanticsAnnotations : RenderProxyBox, SemanticsAnnotationsMi
         {
             config.controlsNodes = _properties.controlsNodes;
         }
-        if (!Equals(config.validationResult, _properties.validationResult))
+        if (config.validationResult != _properties.validationResult)
         {
             config.validationResult = _properties.validationResult;
         }
@@ -5627,7 +5627,7 @@ public class RenderFollowerLayer : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_offset, __value))
+            if (_offset == __value)
             {
                 return;
             }

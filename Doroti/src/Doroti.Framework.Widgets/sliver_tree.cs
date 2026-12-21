@@ -792,7 +792,7 @@ internal class _TreeSliverState__sliver_tree<T>
             }
             if (
                 Equals(widget.toggleAnimationStyle, AnimationStyle.noAnimation)
-                || Equals(widget.toggleAnimationStyle?.duration, Duration.zero)
+                || widget.toggleAnimationStyle?.duration == Duration.zero
             )
             {
                 _unpackActiveNodes();

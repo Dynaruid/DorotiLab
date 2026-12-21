@@ -936,20 +936,14 @@ public class SerialTapGestureRecognizer : GestureRecognizer
         DartRuntimePrimitives.Assert(() => tracker.pointer == @event.pointer);
         _startSerialTapTimer();
         DartRuntimePrimitives.Assert(() =>
-            !Equals(
-                _gestureResolutions.GetValueOrDefault(@event.pointer),
-                GestureDisposition.rejected
-            )
+            _gestureResolutions.GetValueOrDefault(@event.pointer) != GestureDisposition.rejected
         );
         if (!_gestureResolutions.ContainsKey(@event.pointer))
         {
             tracker.entry.resolve(GestureDisposition.accepted);
         }
         DartRuntimePrimitives.Assert(() =>
-            Equals(
-                _gestureResolutions.GetValueOrDefault(@event.pointer),
-                GestureDisposition.accepted
-            )
+            _gestureResolutions.GetValueOrDefault(@event.pointer) == GestureDisposition.accepted
         );
         _stopTrackingPointer(tracker);
         _pendingTap = null;

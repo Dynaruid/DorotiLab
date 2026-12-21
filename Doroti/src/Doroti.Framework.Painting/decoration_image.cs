@@ -88,14 +88,14 @@ public class DecorationImage
         return (__other is DecorationImage)
             && Equals(__other.image, image)
             && Equals(__other.colorFilter, colorFilter)
-            && Equals(__other.fit, fit)
+            && __other.fit == fit
             && Equals(__other.alignment, alignment)
-            && Equals(__other.centerSlice, centerSlice)
-            && Equals(__other.repeat, repeat)
+            && __other.centerSlice == centerSlice
+            && __other.repeat == repeat
             && (__other.matchTextDirection == matchTextDirection)
             && (__other.scale == scale)
             && (__other.opacity == opacity)
-            && Equals(__other.filterQuality, filterQuality)
+            && __other.filterQuality == filterQuality
             && (__other.invertColors == invertColors)
             && (__other.isAntiAlias == isAntiAlias);
     }
@@ -212,7 +212,7 @@ internal class _DecorationImagePainter__decoration_image : DecorationImagePainte
                 }
                 return true;
             });
-            if (Equals(configuration.textDirection, TextDirection.rtl))
+            if (configuration.textDirection == TextDirection.rtl)
             {
                 flipHorizontallyLocal = true;
             }
@@ -378,26 +378,20 @@ public static partial class Decoration_imageLibrary
             (centerSlice is null)
             || (
                 (
-                    !Equals(
-                        (
-                            fit
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        BoxFit.none
-                    )
+                    (
+                        fit
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ) != BoxFit.none
                 )
                 && (
-                    !Equals(
-                        (
-                            fit
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        ),
-                        BoxFit.cover
-                    )
+                    (
+                        fit
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
+                        )
+                    ) != BoxFit.cover
                 )
             )
         );
@@ -429,7 +423,7 @@ public static partial class Decoration_imageLibrary
             );
             DartRuntimePrimitives.Assert(() => Equals(sourceSize, inputSize));
         }
-        if ((!Equals(repeat, ImageRepeat.noRepeat)) && Equals(destinationSize, outputSize))
+        if ((repeat != ImageRepeat.noRepeat) && Equals(destinationSize, outputSize))
         {
             repeat = ImageRepeat.noRepeat;
         }
@@ -577,14 +571,12 @@ public static partial class Decoration_imageLibrary
             }
         }
         bool needSave =
-            (centerSlice is not null)
-            || (!Equals(repeat, ImageRepeat.noRepeat))
-            || flipHorizontally;
+            (centerSlice is not null) || (repeat != ImageRepeat.noRepeat) || flipHorizontally;
         if (needSave)
         {
             canvas.save();
         }
-        if (!Equals(repeat, ImageRepeat.noRepeat))
+        if (repeat != ImageRepeat.noRepeat)
         {
             canvas.clipRect(rect);
         }
@@ -598,7 +590,7 @@ public static partial class Decoration_imageLibrary
         if (centerSlice is null)
         {
             Rect sourceRect = alignment.inscribe(sourceSize, Offset.zero & inputSize);
-            if (Equals(repeat, ImageRepeat.noRepeat))
+            if (repeat == ImageRepeat.noRepeat)
             {
                 canvas.drawImageRect(image, sourceRect, destinationRect, paint);
             }
@@ -613,7 +605,7 @@ public static partial class Decoration_imageLibrary
         else
         {
             canvas.scale(1L / scale);
-            if (Equals(repeat, ImageRepeat.noRepeat))
+            if (repeat == ImageRepeat.noRepeat)
             {
                 canvas.drawImageNine(
                     image,
@@ -682,12 +674,12 @@ public static partial class Decoration_imageLibrary
         var stopY = 0L;
         double strideX = fundamentalRect.width;
         double strideY = fundamentalRect.height;
-        if (Equals(repeat, ImageRepeat.repeat) || Equals(repeat, ImageRepeat.repeatX))
+        if (repeat == ImageRepeat.repeat || repeat == ImageRepeat.repeatX)
         {
             startX = ((outputRect.left - fundamentalRect.left) / strideX).floor();
             stopX = ((outputRect.right - fundamentalRect.right) / strideX).ceil();
         }
-        if (Equals(repeat, ImageRepeat.repeat) || Equals(repeat, ImageRepeat.repeatY))
+        if (repeat == ImageRepeat.repeat || repeat == ImageRepeat.repeatY)
         {
             startY = ((outputRect.top - fundamentalRect.top) / strideY).floor();
             stopY = ((outputRect.bottom - fundamentalRect.bottom) / strideY).ceil();

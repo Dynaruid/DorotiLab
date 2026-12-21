@@ -158,6 +158,7 @@ public static partial class DorotiWebWorkerSurface
                     throw new InvalidOperationException("Graphite submission failed.");
                 }
             }
+            StartEffectPreparations();
             return result;
         }
         finally
@@ -191,6 +192,7 @@ public static partial class DorotiWebWorkerSurface
         await GraphiteDrainForShutdown();
         _graphiteRecorder?.Dispose();
         _graphiteRecorder = null;
+        RestartEffectPreparations();
         await GraphiteDrainForShutdown();
         _graphiteContext?.CheckAsyncWorkCompletion();
         await GraphiteDrainForShutdown();

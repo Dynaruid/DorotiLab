@@ -64,7 +64,7 @@ public class ContextMenuButtonItem
         return (__other is ContextMenuButtonItem)
             && (__other.label == label)
             && Equals(__other.onPressed, onPressed)
-            && Equals(__other.type, type);
+            && __other.type == type;
     }
 
     public override int GetHashCode() =>

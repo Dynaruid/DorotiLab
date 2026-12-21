@@ -125,13 +125,9 @@ public abstract class BorderRadiusGeometry
     {
         string? visual = default!;
         string? logical = default!;
-        if (
-            Equals(_topLeft, _topRight)
-            && Equals(_topRight, _bottomLeft)
-            && Equals(_bottomLeft, _bottomRight)
-        )
+        if (_topLeft == _topRight && _topRight == _bottomLeft && _bottomLeft == _bottomRight)
         {
-            if (!Equals(_topLeft, Radius.zero))
+            if (_topLeft != Radius.zero)
             {
                 if (_topLeft.x == _topLeft.y)
                 {
@@ -148,12 +144,12 @@ public abstract class BorderRadiusGeometry
             var result = new System.Text.StringBuilder();
             result.Append("BorderRadius.only(");
             var comma = false;
-            if (!Equals(_topLeft, Radius.zero))
+            if (_topLeft != Radius.zero)
             {
                 result.Append($"topLeft: {_topLeft}");
                 comma = true;
             }
-            if (!Equals(_topRight, Radius.zero))
+            if (_topRight != Radius.zero)
             {
                 if (comma)
                 {
@@ -162,7 +158,7 @@ public abstract class BorderRadiusGeometry
                 result.Append($"topRight: {_topRight}");
                 comma = true;
             }
-            if (!Equals(_bottomLeft, Radius.zero))
+            if (_bottomLeft != Radius.zero)
             {
                 if (comma)
                 {
@@ -171,7 +167,7 @@ public abstract class BorderRadiusGeometry
                 result.Append($"bottomLeft: {_bottomLeft}");
                 comma = true;
             }
-            if (!Equals(_bottomRight, Radius.zero))
+            if (_bottomRight != Radius.zero)
             {
                 if (comma)
                 {
@@ -182,13 +178,9 @@ public abstract class BorderRadiusGeometry
             result.Append(")");
             visual = result.ToString();
         }
-        if (
-            Equals(_topStart, _topEnd)
-            && Equals(_topEnd, _bottomEnd)
-            && Equals(_bottomEnd, _bottomStart)
-        )
+        if (_topStart == _topEnd && _topEnd == _bottomEnd && _bottomEnd == _bottomStart)
         {
-            if (!Equals(_topStart, Radius.zero))
+            if (_topStart != Radius.zero)
             {
                 if (_topStart.x == _topStart.y)
                 {
@@ -206,12 +198,12 @@ public abstract class BorderRadiusGeometry
             var resultLocal = new System.Text.StringBuilder();
             resultLocal.Append("BorderRadiusDirectional.only(");
             var commaLocal = false;
-            if (!Equals(_topStart, Radius.zero))
+            if (_topStart != Radius.zero)
             {
                 resultLocal.Append($"topStart: {_topStart}");
                 commaLocal = true;
             }
-            if (!Equals(_topEnd, Radius.zero))
+            if (_topEnd != Radius.zero)
             {
                 if (commaLocal)
                 {
@@ -220,7 +212,7 @@ public abstract class BorderRadiusGeometry
                 resultLocal.Append($"topEnd: {_topEnd}");
                 commaLocal = true;
             }
-            if (!Equals(_bottomStart, Radius.zero))
+            if (_bottomStart != Radius.zero)
             {
                 if (commaLocal)
                 {
@@ -229,7 +221,7 @@ public abstract class BorderRadiusGeometry
                 resultLocal.Append($"bottomStart: {_bottomStart}");
                 commaLocal = true;
             }
-            if (!Equals(_bottomEnd, Radius.zero))
+            if (_bottomEnd != Radius.zero)
             {
                 if (commaLocal)
                 {
@@ -265,14 +257,14 @@ public abstract class BorderRadiusGeometry
             return false;
         }
         return (__other is BorderRadiusGeometry)
-            && Equals(__other._topLeft, _topLeft)
-            && Equals(__other._topRight, _topRight)
-            && Equals(__other._bottomLeft, _bottomLeft)
-            && Equals(__other._bottomRight, _bottomRight)
-            && Equals(__other._topStart, _topStart)
-            && Equals(__other._topEnd, _topEnd)
-            && Equals(__other._bottomStart, _bottomStart)
-            && Equals(__other._bottomEnd, _bottomEnd);
+            && __other._topLeft == _topLeft
+            && __other._topRight == _topRight
+            && __other._bottomLeft == _bottomLeft
+            && __other._bottomRight == _bottomRight
+            && __other._topStart == _topStart
+            && __other._topEnd == _topEnd
+            && __other._bottomStart == _bottomStart
+            && __other._bottomEnd == _bottomEnd;
     }
 
     public override int GetHashCode() =>

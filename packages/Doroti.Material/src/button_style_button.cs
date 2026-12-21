@@ -392,14 +392,10 @@ internal class _ButtonStyleState__button_style_button
         )
         {
             if (
-                !Equals(
-                    controller?.duration,
-                    (
-                        resolvedAnimationDuration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
+                controller?.duration
+                != (
+                    resolvedAnimationDuration
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
                 )
             )
             {
@@ -420,7 +416,7 @@ internal class _ButtonStyleState__button_style_button
                             __cascade.addStatusListener(
                                 (status) =>
                                 {
-                                    if (Equals(status, AnimationStatus.completed))
+                                    if (status == AnimationStatus.completed)
                                     {
                                         setState(() => { });
                                     }
@@ -815,7 +811,7 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             position: centerLocal,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, centerLocal));
+                DartRuntimePrimitives.Assert(() => position == centerLocal);
                 return child!.hitTest(result, position: centerLocal);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."

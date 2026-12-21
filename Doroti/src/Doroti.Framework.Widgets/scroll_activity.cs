@@ -483,9 +483,7 @@ public class DragScrollActivity : ScrollActivity
     }
 
     public override bool shouldIgnorePointer =>
-        DartRuntimePrimitives.ConvertValue<bool>(
-            !Equals(_controller?._kind, PointerDeviceKind.trackpad)
-        );
+        DartRuntimePrimitives.ConvertValue<bool>(_controller?._kind != PointerDeviceKind.trackpad);
     public override bool isScrolling => true;
     public override double velocity => 0.0;
 

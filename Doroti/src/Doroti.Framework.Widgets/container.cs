@@ -131,9 +131,7 @@ public class Container : StatelessWidget
         System.Diagnostics.Debug.Assert((padding is null) || padding.isNonNegative);
         System.Diagnostics.Debug.Assert((decoration is null) || decoration.debugAssertIsValid());
         System.Diagnostics.Debug.Assert((constraints is null) || constraints.debugAssertIsValid());
-        System.Diagnostics.Debug.Assert(
-            (decoration is not null) || Equals(clipBehavior, Clip.none)
-        );
+        System.Diagnostics.Debug.Assert((decoration is not null) || clipBehavior == Clip.none);
         System.Diagnostics.Debug.Assert((color is null) || (decoration is null));
     }
 
@@ -187,7 +185,7 @@ public class Container : StatelessWidget
                 new ColoredBox(color: color!, isAntiAlias: isAntiAlias, child: current)
             );
         }
-        if (!Equals(clipBehavior, Clip.none))
+        if (clipBehavior != Clip.none)
         {
             DartRuntimePrimitives.Assert(() => decoration is not null);
             current = DartRuntimePrimitives.ConvertValue<Widget>(
@@ -303,7 +301,7 @@ internal class _DecorationClipper__container : CustomClipper<Path>
     {
         var __oldClipper = (_DecorationClipper__container)oldClipper;
         return (!Equals(__oldClipper.decoration, decoration))
-            || (!Equals(__oldClipper.textDirection, textDirection));
+            || (__oldClipper.textDirection != textDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

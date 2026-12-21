@@ -113,20 +113,20 @@ public class TableBorder
     internal virtual bool _allSidesMatch<T>(Func<BorderSide, T> selector)
     {
         T topValue = selector(top);
-        return Equals(selector(right), topValue)
-            && Equals(selector(bottom), topValue)
-            && Equals(selector(left), topValue)
-            && Equals(selector(horizontalInside), topValue)
-            && Equals(selector(verticalInside), topValue);
+        return EqualityComparer<T>.Default.Equals(selector(right), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(bottom), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(left), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(horizontalInside), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(verticalInside), topValue);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _outerSidesMatch<T>(Func<BorderSide, T> selector)
     {
         T topValue = selector(top);
-        return Equals(selector(right), topValue)
-            && Equals(selector(bottom), topValue)
-            && Equals(selector(left), topValue);
+        return EqualityComparer<T>.Default.Equals(selector(right), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(bottom), topValue)
+            && EqualityComparer<T>.Default.Equals(selector(left), topValue);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -162,10 +162,10 @@ public class TableBorder
                 canvas,
                 rect,
                 borderRadius: borderRadius,
-                top: Equals(top.style, BorderStyle.none) ? BorderSide.none : top,
-                right: Equals(right.style, BorderStyle.none) ? BorderSide.none : right,
-                bottom: Equals(bottom.style, BorderStyle.none) ? BorderSide.none : bottom,
-                left: Equals(left.style, BorderStyle.none) ? BorderSide.none : left,
+                top: top.style == BorderStyle.none ? BorderSide.none : top,
+                right: right.style == BorderStyle.none ? BorderSide.none : right,
+                bottom: bottom.style == BorderStyle.none ? BorderSide.none : bottom,
+                left: left.style == BorderStyle.none ? BorderSide.none : left,
                 color: visibleColors.First()
             );
             return;

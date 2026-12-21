@@ -173,7 +173,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
     public override void addAllowedPointer(PointerDownEvent @event)
     {
         base.addAllowedPointer(@event);
-        if (Equals(_state, _DragState__monodrag.ready))
+        if (_state == _DragState__monodrag.ready)
         {
             _initialButtons = @event.buttons;
         }
@@ -184,7 +184,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
     {
         base.addAllowedPointerPanZoom(@event);
         startTrackingPointer(@event.pointer, @event.transform);
-        if (Equals(_state, _DragState__monodrag.ready))
+        if (_state == _DragState__monodrag.ready)
         {
             _initialButtons = EventsLibrary.kPrimaryButton;
         }
@@ -214,16 +214,16 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
 
     internal virtual void _recordMoveDeltaForMultitouch(long pointer, Offset localDelta)
     {
-        if (!Equals(multitouchDragStrategy, MultitouchDragStrategy.averageBoundaryPointers))
+        if (multitouchDragStrategy != MultitouchDragStrategy.averageBoundaryPointers)
         {
             DartRuntimePrimitives.Assert(() => _frameTimeStamp is null);
             DartRuntimePrimitives.Assert(() => checked((long)_moveDeltaBeforeFrame.Count) == 0);
             return;
         }
         DartRuntimePrimitives.Assert(() =>
-            Equals(_frameTimeStamp, SchedulerBinding.instance.currentSystemFrameTimeStamp)
+            _frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp
         );
-        if ((!Equals(_state, _DragState__monodrag.accepted)) || Equals(localDelta, Offset.zero))
+        if ((_state != _DragState__monodrag.accepted) || localDelta == Offset.zero)
         {
             return;
         }
@@ -248,7 +248,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         Offset offset = (_moveDeltaBeforeFrame.GetValueOrDefault(pointer));
         if (positive)
         {
-            if (Equals(axis, _DragDirection__monodrag.vertical))
+            if (axis == _DragDirection__monodrag.vertical)
             {
                 sum = Math.Max(offset.dy, 0.0);
             }
@@ -259,7 +259,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         }
         else
         {
-            if (Equals(axis, _DragDirection__monodrag.vertical))
+            if (axis == _DragDirection__monodrag.vertical)
             {
                 sum = Math.Min(offset.dy, 0.0);
             }
@@ -332,7 +332,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
 
     internal virtual Offset _resolveLocalDeltaForMultitouch(long pointer, Offset localDelta)
     {
-        if (!Equals(multitouchDragStrategy, MultitouchDragStrategy.averageBoundaryPointers))
+        if (multitouchDragStrategy != MultitouchDragStrategy.averageBoundaryPointers)
         {
             if (_frameTimeStamp is not null)
             {
@@ -345,19 +345,19 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         Duration currentSystemFrameTimeStampLocal = SchedulerBinding
             .instance
             .currentSystemFrameTimeStamp;
-        if (!Equals(_frameTimeStamp, currentSystemFrameTimeStampLocal))
+        if (_frameTimeStamp != currentSystemFrameTimeStampLocal)
         {
             _moveDeltaBeforeFrame.Clear();
             _lastUpdatedDeltaForPan = Offset.zero;
             _frameTimeStamp = currentSystemFrameTimeStampLocal;
         }
         DartRuntimePrimitives.Assert(() =>
-            Equals(_frameTimeStamp, SchedulerBinding.instance.currentSystemFrameTimeStamp)
+            _frameTimeStamp == SchedulerBinding.instance.currentSystemFrameTimeStamp
         );
         _DragDirection__monodrag? axisLocal = _getPrimaryDragAxis();
         if (
-            (!Equals(_state, _DragState__monodrag.accepted))
-            || Equals(localDelta, Offset.zero)
+            (_state != _DragState__monodrag.accepted)
+            || localDelta == Offset.zero
             || ((checked((long)_moveDeltaBeforeFrame.Count) == 0) && (axisLocal is not null))
         )
         {
@@ -365,7 +365,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         }
         double dxLocal = default!;
         double dyLocal = default!;
-        if (Equals(axisLocal, _DragDirection__monodrag.horizontal))
+        if (axisLocal == _DragDirection__monodrag.horizontal)
         {
             dxLocal = _resolveDelta(
                 pointer: pointer,
@@ -377,7 +377,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         }
         else
         {
-            if (Equals(axisLocal, _DragDirection__monodrag.vertical))
+            if (axisLocal == _DragDirection__monodrag.vertical)
             {
                 dxLocal = 0.0;
                 dyLocal = _resolveDelta(
@@ -413,12 +413,11 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         Offset localDelta
     )
     {
-        bool positiveLocal = Equals(axis, _DragDirection__monodrag.horizontal)
-            ? (localDelta.dx > 0L)
-            : (localDelta.dy > 0L);
-        double delta = Equals(axis, _DragDirection__monodrag.horizontal)
-            ? localDelta.dx
-            : localDelta.dy;
+        bool positiveLocal =
+            axis == _DragDirection__monodrag.horizontal
+                ? (localDelta.dx > 0L)
+                : (localDelta.dy > 0L);
+        double delta = axis == _DragDirection__monodrag.horizontal ? localDelta.dx : localDelta.dy;
         long? maxSumDeltaPointer = _getMaxSumDeltaPointer(positive: positiveLocal, axis: axis);
         DartRuntimePrimitives.Assert(() => maxSumDeltaPointer is not null);
         if (maxSumDeltaPointer == pointer)
@@ -471,15 +470,13 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         Offset localDelta
     )
     {
-        double delta = Equals(axis, _DragDirection__monodrag.horizontal)
-            ? localDelta.dx
-            : localDelta.dy;
+        double delta = axis == _DragDirection__monodrag.horizontal ? localDelta.dx : localDelta.dy;
         long pointerCount = checked(_acceptedActivePointers.Count);
         DartRuntimePrimitives.Assert(() => pointerCount >= 1L);
         var sum = delta;
         foreach (Offset offset in _moveDeltaBeforeFrame.Values)
         {
-            if (Equals(axis, _DragDirection__monodrag.horizontal))
+            if (axis == _DragDirection__monodrag.horizontal)
             {
                 sum += offset.dx;
             }
@@ -494,7 +491,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void handleEvent(PointerEvent @event)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _DragState__monodrag.ready));
+        DartRuntimePrimitives.Assert(() => _state != _DragState__monodrag.ready);
         if (
             !@event.synthesized
             && (
@@ -645,7 +642,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void didStopTrackingLastPointer(long pointer)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _DragState__monodrag.ready));
+        DartRuntimePrimitives.Assert(() => _state != _DragState__monodrag.ready);
         switch (_state)
         {
             case _DragState__monodrag.ready:
@@ -708,7 +705,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
 
     internal virtual void _checkDrag(long pointer)
     {
-        if (Equals(_state, _DragState__monodrag.accepted))
+        if (_state == _DragState__monodrag.accepted)
         {
             return;
         }
@@ -735,7 +732,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         _lastPendingEventTimestamp = null;
         _lastTransform = null;
         _checkStart(timestamp, pointer);
-        if ((!Equals(localUpdateDelta, Offset.zero)) && (onUpdate is not null))
+        if ((localUpdateDelta != Offset.zero) && (onUpdate is not null))
         {
             Matrix4? localToGlobal =
                 (transformLocal is not null) ? Matrix4.tryInvert(transformLocal) : null;

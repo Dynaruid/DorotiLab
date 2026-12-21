@@ -435,7 +435,7 @@ internal class _FadeForwardsPageTransition__page_transitions_theme : StatelessWi
             reverseBuilder: (context, animation, child) =>
             {
                 return new IgnorePointer(
-                    ignoring: Equals(animation.status, AnimationStatus.forward),
+                    ignoring: animation.status == AnimationStatus.forward,
                     child: new FadeTransition(
                         opacity: FadeForwardsPageTransitionsBuilder._fadeOutTransition.animate(
                             animation

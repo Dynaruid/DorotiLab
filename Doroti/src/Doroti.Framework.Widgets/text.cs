@@ -116,11 +116,11 @@ public class DefaultTextStyle : InheritedTheme
     {
         var __oldWidget = (DefaultTextStyle)oldWidget;
         return (!Equals(style, __oldWidget.style))
-            || (!Equals(textAlign, __oldWidget.textAlign))
+            || (textAlign != __oldWidget.textAlign)
             || (softWrap != __oldWidget.softWrap)
-            || (!Equals(overflow, __oldWidget.overflow))
+            || (overflow != __oldWidget.overflow)
             || (maxLines != __oldWidget.maxLines)
-            || (!Equals(textWidthBasis, __oldWidget.textWidthBasis))
+            || (textWidthBasis != __oldWidget.textWidthBasis)
             || (!Equals(textHeightBehavior, __oldWidget.textHeightBehavior));
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -811,15 +811,10 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             );
             if (
                 (indexAlternate == (checked(selectables.Count) - 1L))
-                && Equals(
-                    (
-                        lastSelectionResult
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    ),
-                    SelectionResult.next
-                )
+                && (
+                    lastSelectionResult
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
+                ) == SelectionResult.next
             )
             {
                 if (foundStart)
@@ -833,15 +828,10 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
                 return SelectionResult.next;
             }
             if (
-                Equals(
-                    (
-                        lastSelectionResult
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    ),
-                    SelectionResult.next
-                )
+                (
+                    lastSelectionResult
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
+                ) == SelectionResult.next
             )
             {
                 if (Equals(selectables[(int)indexAlternate].value, existingGeometry) && !foundStart)
@@ -895,15 +885,10 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             }
             if (
                 (indexAlternate == 0L)
-                && Equals(
-                    (
-                        lastSelectionResult
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    ),
-                    SelectionResult.previous
-                )
+                && (
+                    lastSelectionResult
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
+                ) == SelectionResult.previous
             )
             {
                 return SelectionResult.previous;
@@ -1317,15 +1302,15 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
 
     public override SelectionResult handleSelectionEdgeUpdate(SelectionEdgeUpdateEvent @event)
     {
-        if (!Equals(@event.granularity, TextGranularity.paragraph))
+        if (@event.granularity != TextGranularity.paragraph)
         {
             return base.handleSelectionEdgeUpdate(@event);
         }
         updateLastSelectionEdgeLocation(
             globalSelectionEdgeLocation: @event.globalPosition,
-            forEnd: Equals(@event.type, SelectionEventType.endEdgeUpdate)
+            forEnd: @event.type == SelectionEventType.endEdgeUpdate
         );
-        if (Equals(@event.type, SelectionEventType.endEdgeUpdate))
+        if (@event.type == SelectionEventType.endEdgeUpdate)
         {
             return (currentSelectionEndIndex == -1L)
                 ? base.handleSelectionEdgeUpdate(@event)

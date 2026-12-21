@@ -14,15 +14,15 @@ public abstract class SystemNavigator
         }
         switch (PlatformLibrary.defaultTargetPlatform)
         {
-            case var __case1074 when Equals(__case1074, TargetPlatform.iOS):
-            case var __case1105 when Equals(__case1105, TargetPlatform.macOS):
-            case var __case1138 when Equals(__case1138, TargetPlatform.fuchsia):
-            case var __case1173 when Equals(__case1173, TargetPlatform.linux):
-            case var __case1206 when Equals(__case1206, TargetPlatform.windows):
+            case var __case1074 when (__case1074 == TargetPlatform.iOS):
+            case var __case1105 when (__case1105 == TargetPlatform.macOS):
+            case var __case1138 when (__case1138 == TargetPlatform.fuchsia):
+            case var __case1173 when (__case1173 == TargetPlatform.linux):
+            case var __case1206 when (__case1206 == TargetPlatform.windows):
             {
                 return;
             }
-            case var __case1257 when Equals(__case1257, TargetPlatform.android):
+            case var __case1257 when (__case1257 == TargetPlatform.android):
             {
                 await SystemChannels.platform.invokeMethod<object?>(
                     "SystemNavigator.setFrameworkHandlesBack",

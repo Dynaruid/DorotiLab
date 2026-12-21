@@ -581,15 +581,11 @@ internal class _HeroFlight__heroes
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             );
             if (
-                !Equals(
-                    (toHeroOrigin__26130__value26392),
-                    (
-                        heroRectTween.end
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    ).topLeft
-                )
+                toHeroOrigin__26130__value26392
+                != (
+                    heroRectTween.end
+                    ?? throw new global::System.NullReferenceException("A required value was null.")
+                ).topLeft
             )
             {
                 Rect heroRectEnd =
@@ -637,12 +633,11 @@ internal class _HeroFlight__heroes
                 case HeroFlightDirection.pop:
                 {
                     return initialManifest.isUserGestureTransition
-                        || Equals(initial.status, AnimationStatus.reverse);
+                        || initial.status == AnimationStatus.reverse;
                 }
                 case HeroFlightDirection.push:
                 {
-                    return (initial.value == 0.0)
-                        && Equals(initial.status, AnimationStatus.forward);
+                    return (initial.value == 0.0) && initial.status == AnimationStatus.forward;
                 }
                 default:
                     throw new InvalidOperationException(
@@ -686,12 +681,12 @@ internal class _HeroFlight__heroes
     {
         DartRuntimePrimitives.Assert(() => Equals(manifest.tag, newManifest.tag));
         if (
-            Equals(manifest.type, HeroFlightDirection.push)
-            && Equals(newManifest.type, HeroFlightDirection.pop)
+            manifest.type == HeroFlightDirection.push
+            && newManifest.type == HeroFlightDirection.pop
         )
         {
             DartRuntimePrimitives.Assert(() =>
-                Equals(newManifest.animation.status, AnimationStatus.reverse)
+                newManifest.animation.status == AnimationStatus.reverse
             );
             DartRuntimePrimitives.Assert(() => Equals(manifest.fromHero, newManifest.toHero));
             DartRuntimePrimitives.Assert(() => Equals(manifest.toHero, newManifest.fromHero));
@@ -707,12 +702,12 @@ internal class _HeroFlight__heroes
         else
         {
             if (
-                Equals(manifest.type, HeroFlightDirection.pop)
-                && Equals(newManifest.type, HeroFlightDirection.push)
+                manifest.type == HeroFlightDirection.pop
+                && newManifest.type == HeroFlightDirection.push
             )
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(newManifest.animation.status, AnimationStatus.forward)
+                    newManifest.animation.status == AnimationStatus.forward
                 );
                 DartRuntimePrimitives.Assert(() => Equals(manifest.toHero, newManifest.fromHero));
                 DartRuntimePrimitives.Assert(() => Equals(manifest.toRoute, newManifest.fromRoute));
@@ -747,7 +742,7 @@ internal class _HeroFlight__heroes
                     end: newManifest.toHeroLocation
                 );
                 shuttle = null;
-                if (Equals(newManifest.type, HeroFlightDirection.pop))
+                if (newManifest.type == HeroFlightDirection.pop)
                 {
                     _proxyAnimation.parent = DartRuntimePrimitives.ConvertValue<Animation<double>>(
                         new ReverseAnimation(newManifest.animation)
@@ -760,10 +755,7 @@ internal class _HeroFlight__heroes
                 manifest.fromHero.endFlight(keepPlaceholder: true);
                 manifest.toHero.endFlight(keepPlaceholder: true);
                 newManifest.fromHero.startFlight(
-                    shouldIncludedChildInPlaceholder: Equals(
-                        newManifest.type,
-                        HeroFlightDirection.push
-                    )
+                    shouldIncludedChildInPlaceholder: newManifest.type == HeroFlightDirection.push
                 );
                 newManifest.toHero.startFlight();
                 overlayEntry!.markNeedsBuild();
@@ -835,7 +827,7 @@ public class HeroController : NavigatorObserver
         bool isInvalidFlight(_HeroFlight__heroes flight)
         {
             return flight.manifest.isUserGestureTransition
-                && Equals(flight.manifest.type, HeroFlightDirection.pop)
+                && flight.manifest.type == HeroFlightDirection.pop
                 && flight._proxyAnimation.isDismissed;
             throw new InvalidOperationException(
                 "Control flow completed without returning a value."
@@ -918,7 +910,7 @@ public class HeroController : NavigatorObserver
             (fromRouteRenderBox?.hasSize ?? false) && fromRouteRenderBox!.size.isFinite;
         if (
             isUserGestureTransition
-            && Equals(flightType, HeroFlightDirection.pop)
+            && flightType == HeroFlightDirection.pop
             && toRoute.maintainState
             && hasValidSize
         )
@@ -1070,7 +1062,7 @@ public class HeroController : NavigatorObserver
             {
                 return new MediaQuery(
                     data: toMediaQueryData.copyWith(
-                        padding: Equals(flightDirection, HeroFlightDirection.push)
+                        padding: flightDirection == HeroFlightDirection.push
                             ? new EdgeInsetsTween(
                                 begin: fromHeroPadding,
                                 end: toHeroPadding

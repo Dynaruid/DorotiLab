@@ -53,7 +53,7 @@ public class TextureBox : RenderBox
         set
         {
             var __value = value;
-            if (!Equals(__value, _filterQuality))
+            if (__value != _filterQuality)
             {
                 _filterQuality = __value;
                 markNeedsPaint();

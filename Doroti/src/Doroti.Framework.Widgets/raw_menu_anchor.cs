@@ -71,9 +71,9 @@ public class RawMenuOverlayInfo
             return false;
         }
         return (__other is RawMenuOverlayInfo)
-            && Equals(__other.anchorRect, anchorRect)
+            && __other.anchorRect == anchorRect
             && Equals(__other.overlaySize, overlaySize)
-            && Equals(__other.position, position)
+            && __other.position == position
             && Equals(__other.tapRegionGroupId, tapRegionGroupId);
     }
 
@@ -327,10 +327,8 @@ internal class _RawMenuAnchorState__raw_menu_anchor
         }
         closeChildren(inDispose: inDispose);
         if (
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             _overlayController.hide();
@@ -355,10 +353,8 @@ internal class _RawMenuAnchorState__raw_menu_anchor
             if (
                 mounted
                 && (
-                    !Equals(
-                        Scheduler.SchedulerBinding.instance.schedulerPhase,
-                        Scheduler.SchedulerPhase.persistentCallbacks
-                    )
+                    Scheduler.SchedulerBinding.instance.schedulerPhase
+                    != Scheduler.SchedulerPhase.persistentCallbacks
                 )
             )
             {
@@ -381,10 +377,8 @@ internal class _RawMenuAnchorState__raw_menu_anchor
     public virtual void handleCloseRequest()
     {
         if (
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             widget.onCloseRequested(() => close(default));
@@ -575,10 +569,8 @@ internal class _RawMenuAnchorState__raw_menu_anchor
     {
         _parent?._childChangedOpenState();
         if (
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             setState(() => { });
@@ -719,10 +711,8 @@ internal class _RawMenuAnchorGroupState__raw_menu_anchor
         if (!inDispose)
         {
             if (
-                !Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.persistentCallbacks
-                )
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                != Scheduler.SchedulerPhase.persistentCallbacks
             )
             {
                 setState(() => { });
@@ -887,10 +877,8 @@ internal class _RawMenuAnchorGroupState__raw_menu_anchor
     {
         _parent?._childChangedOpenState();
         if (
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             setState(() => { });

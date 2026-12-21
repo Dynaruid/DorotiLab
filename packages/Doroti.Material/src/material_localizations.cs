@@ -306,20 +306,18 @@ public class DefaultMaterialLocalizations : MaterialLocalizations
         TimeOfDayFormat format = timeOfDayFormat(alwaysUse24HourFormat: alwaysUse24HourFormat);
         switch (format)
         {
-            case var __constant29744
-                when Equals(__constant29744, TimeOfDayFormat.h_colon_mm_space_a):
+            case var __constant29744 when (__constant29744 == TimeOfDayFormat.h_colon_mm_space_a):
             {
                 return formatDecimal((timeOfDay.hourOfPeriod == 0L) ? 12L : timeOfDay.hourOfPeriod);
             }
-            case var __constant29880 when Equals(__constant29880, TimeOfDayFormat.HH_colon_mm):
+            case var __constant29880 when (__constant29880 == TimeOfDayFormat.HH_colon_mm):
             {
                 return _formatTwoDigitZeroPad(timeOfDay.hour);
             }
-            case var __constant29975
-                when Equals(__constant29975, TimeOfDayFormat.a_space_h_colon_mm):
-            case var __constant30022 when Equals(__constant30022, TimeOfDayFormat.frenchCanadian):
-            case var __constant30065 when Equals(__constant30065, TimeOfDayFormat.H_colon_mm):
-            case var __constant30104 when Equals(__constant30104, TimeOfDayFormat.HH_dot_mm):
+            case var __constant29975 when (__constant29975 == TimeOfDayFormat.a_space_h_colon_mm):
+            case var __constant30022 when (__constant30022 == TimeOfDayFormat.frenchCanadian):
+            case var __constant30065 when (__constant30065 == TimeOfDayFormat.H_colon_mm):
+            case var __constant30104 when (__constant30104 == TimeOfDayFormat.HH_dot_mm):
             {
                 throw DartRuntimePrimitives.AsException(
                     new AssertionError($"{GetType()} does not support {format}.")
@@ -540,10 +538,8 @@ public class DefaultMaterialLocalizations : MaterialLocalizations
     {
         return timeOfDay.period switch
         {
-            var __constant34816 when Equals(__constant34816, DayPeriod.am) =>
-                anteMeridiemAbbreviation,
-            var __constant34864 when Equals(__constant34864, DayPeriod.pm) =>
-                postMeridiemAbbreviation,
+            var __constant34816 when (__constant34816 == DayPeriod.am) => anteMeridiemAbbreviation,
+            var __constant34864 when (__constant34864 == DayPeriod.pm) => postMeridiemAbbreviation,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."

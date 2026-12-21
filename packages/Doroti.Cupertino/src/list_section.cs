@@ -295,7 +295,7 @@ public class CupertinoListSection : StatelessWidget
         if ((children is not null) && Enumerable.Any(children!))
         {
             var childrenWithDividers = new List<Widget>();
-            if (Equals(type, CupertinoListSectionType.@base))
+            if (type == CupertinoListSectionType.@base)
             {
                 childrenWithDividers.Add(longDivider);
             }
@@ -309,7 +309,7 @@ public class CupertinoListSection : StatelessWidget
                     }
                 );
             childrenWithDividers.Add(children!.Last());
-            if (Equals(type, CupertinoListSectionType.@base))
+            if (type == CupertinoListSectionType.@base)
             {
                 childrenWithDividers.Add(longDivider);
             }
@@ -344,7 +344,7 @@ public class CupertinoListSection : StatelessWidget
             decoratedChildrenGroup = DartRuntimePrimitives.ConvertValue<Widget>(
                 new Padding(
                     padding: margin,
-                    child: Equals(clipBehavior, Clip.none)
+                    child: clipBehavior == Clip.none
                         ? decoratedChildrenGroup
                         : new ClipRSuperellipse(
                             borderRadius: childrenGroupBorderRadius,
@@ -364,7 +364,7 @@ public class CupertinoListSection : StatelessWidget
                         () =>
                         {
                             var __collection19880 = new List<Widget>();
-                            if (Equals(type, CupertinoListSectionType.@base))
+                            if (type == CupertinoListSectionType.@base)
                             {
                                 __collection19880.Add(
                                     DartRuntimePrimitives.ConvertValue<Widget>(
@@ -386,10 +386,7 @@ public class CupertinoListSection : StatelessWidget
                                         new Align(
                                             alignment: AlignmentDirectional.centerStart,
                                             child: new Padding(
-                                                padding: Equals(
-                                                    type,
-                                                    CupertinoListSectionType.@base
-                                                )
+                                                padding: type == CupertinoListSectionType.@base
                                                     ? List_sectionLibrary._kDefaultHeaderMargin
                                                     : List_sectionLibrary._kInsetGroupedDefaultHeaderMargin,
                                                 child: headerWidget
@@ -414,10 +411,7 @@ public class CupertinoListSection : StatelessWidget
                                         new Align(
                                             alignment: AlignmentDirectional.centerStart,
                                             child: new Padding(
-                                                padding: Equals(
-                                                    type,
-                                                    CupertinoListSectionType.@base
-                                                )
+                                                padding: type == CupertinoListSectionType.@base
                                                     ? List_sectionLibrary._kDefaultFooterMargin
                                                     : List_sectionLibrary._kInsetGroupedDefaultFooterMargin,
                                                 child: footerWidget

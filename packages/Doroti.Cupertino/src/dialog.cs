@@ -1087,7 +1087,7 @@ internal class _CupertinoActionSheetState__dialog : State<CupertinoActionSheet>
 
     internal virtual double _topPadding(BuildContext context)
     {
-        if (Equals(MediaQuery.orientationOf(context), Orientation.landscape))
+        if (MediaQuery.orientationOf(context) == Orientation.landscape)
         {
             return DialogLibrary._kActionSheetEdgePadding;
         }
@@ -1294,7 +1294,7 @@ internal class _CupertinoActionSheetActionState__dialog
             HSLColor
                 .CreateFromColor(
                     (widget.focusColor ?? CupertinoColors.activeBlue).withOpacity(
-                        Equals(CupertinoTheme.brightnessOf(context), Brightness.light)
+                        CupertinoTheme.brightnessOf(context) == Brightness.light
                             ? ConstantsLibrary.kCupertinoButtonTintedOpacityLight
                             : ConstantsLibrary.kCupertinoButtonTintedOpacityDark
                     )
@@ -2406,7 +2406,7 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
         double slotWidth = horizontalSlotWidthFor(overallWidth: overallWidthLocal);
         double height = getMinIntrinsicHeight(overallWidthLocal);
         size = new Size(overallWidthLocal, height);
-        var ltrLocal = Equals(textDirection, TextDirection.ltr);
+        var ltrLocal = textDirection == TextDirection.ltr;
         RenderBox slot = firstChild!;
         double x = ltrLocal ? 0 : (overallWidthLocal - slotWidth);
         while (true)

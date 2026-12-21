@@ -15,10 +15,10 @@ public enum AnimationStatus
 public static class AnimationStatusMembers
 {
     public static bool isDismissed(this AnimationStatus value) =>
-        Equals(value, AnimationStatus.dismissed);
+        value == AnimationStatus.dismissed;
 
     public static bool isCompleted(this AnimationStatus value) =>
-        Equals(value, AnimationStatus.completed);
+        value == AnimationStatus.completed;
 
     public static bool isAnimating(this AnimationStatus value) =>
         value switch

@@ -98,7 +98,7 @@ public class RenderListWheelViewport
         System.Diagnostics.Debug.Assert(squeeze > 0L);
         System.Diagnostics.Debug.Assert(itemExtent > 0L);
         System.Diagnostics.Debug.Assert(
-            !renderChildrenOutsideViewport || Equals(clipBehavior, Clip.none)
+            !renderChildrenOutsideViewport || clipBehavior == Clip.none
         );
     }
 
@@ -253,7 +253,7 @@ public class RenderListWheelViewport
         {
             var __value = value;
             DartRuntimePrimitives.Assert(() =>
-                !renderChildrenOutsideViewport || Equals(clipBehavior, Clip.none)
+                !renderChildrenOutsideViewport || clipBehavior == Clip.none
             );
             if (__value == _renderChildrenOutsideViewport)
             {
@@ -270,7 +270,7 @@ public class RenderListWheelViewport
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -608,7 +608,7 @@ public class RenderListWheelViewport
     {
         if (childCount > 0L)
         {
-            if (_shouldClipAtCurrentOffset() && (!Equals(clipBehavior, Clip.none)))
+            if (_shouldClipAtCurrentOffset() && (clipBehavior != Clip.none))
             {
                 _clipRectLayer.layer = context.pushClipRect(
                     needsCompositing,
@@ -913,7 +913,7 @@ public class RenderListWheelViewport
         Offset offset2
     )
     {
-        if (!Equals(offset1, offset2))
+        if (offset1 != offset2)
         {
             throw new FlutterError(
                 $"{context} - hit test expected values didn't match: {offset1} != {offset2}"
@@ -1031,7 +1031,7 @@ public class RenderListWheelViewport
         if (descendant is not null)
         {
             RevealedOffset revealedOffset = getOffsetToReveal(descendant, 0.5, rect: rect);
-            if (Equals(duration, Duration.zero))
+            if (duration == Duration.zero)
             {
                 offset.jumpTo(revealedOffset.offset);
             }

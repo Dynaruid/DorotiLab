@@ -140,7 +140,7 @@ public abstract class BaseTapGestureRecognizer : PrimaryPointerGestureRecognizer
 
     public override void addAllowedPointer(PointerDownEvent @event)
     {
-        if (Equals(state, GestureRecognizerState.ready))
+        if (state == GestureRecognizerState.ready)
         {
             if ((_down is not null) && (_up is not null))
             {
@@ -210,7 +210,7 @@ public abstract class BaseTapGestureRecognizer : PrimaryPointerGestureRecognizer
 
     public override void resolve(GestureDisposition disposition)
     {
-        if (_wonArenaForPrimaryPointer && Equals(disposition, GestureDisposition.rejected))
+        if (_wonArenaForPrimaryPointer && disposition == GestureDisposition.rejected)
         {
             DartRuntimePrimitives.Assert(() => _sentTapDown);
             _checkCancel(null, "spontaneous");
@@ -240,7 +240,7 @@ public abstract class BaseTapGestureRecognizer : PrimaryPointerGestureRecognizer
         base.rejectGesture(pointer);
         if (pointer == primaryPointer)
         {
-            DartRuntimePrimitives.Assert(() => !Equals(state, GestureRecognizerState.possible));
+            DartRuntimePrimitives.Assert(() => state != GestureRecognizerState.possible);
             if (_sentTapDown)
             {
                 _checkCancel(null, "forced");
@@ -352,7 +352,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
     {
         switch (@event.buttons)
         {
-            case var __constant26676 when Equals(__constant26676, EventsLibrary.kPrimaryButton):
+            case var __constant26676 when (__constant26676 == EventsLibrary.kPrimaryButton):
             {
                 if (
                     (onTapDown is null)
@@ -366,7 +366,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant26898 when Equals(__constant26898, EventsLibrary.kSecondaryButton):
+            case var __constant26898 when (__constant26898 == EventsLibrary.kSecondaryButton):
             {
                 if (
                     (onSecondaryTap is null)
@@ -379,7 +379,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant27125 when Equals(__constant27125, EventsLibrary.kTertiaryButton):
+            case var __constant27125 when (__constant27125 == EventsLibrary.kTertiaryButton):
             {
                 if (
                     (onTertiaryTapDown is null)
@@ -409,7 +409,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
         );
         switch (down.buttons)
         {
-            case var __constant27652 when Equals(__constant27652, EventsLibrary.kPrimaryButton):
+            case var __constant27652 when (__constant27652 == EventsLibrary.kPrimaryButton):
             {
                 if (onTapDown is not null)
                 {
@@ -424,7 +424,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant27794 when Equals(__constant27794, EventsLibrary.kSecondaryButton):
+            case var __constant27794 when (__constant27794 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryTapDown is not null)
                 {
@@ -439,7 +439,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant27965 when Equals(__constant27965, EventsLibrary.kTertiaryButton):
+            case var __constant27965 when (__constant27965 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryTapDown is not null)
                 {
@@ -468,7 +468,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
         );
         switch (down.buttons)
         {
-            case var __constant28430 when Equals(__constant28430, EventsLibrary.kPrimaryButton):
+            case var __constant28430 when (__constant28430 == EventsLibrary.kPrimaryButton):
             {
                 if (onTapUp is not null)
                 {
@@ -494,7 +494,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant28654 when Equals(__constant28654, EventsLibrary.kSecondaryButton):
+            case var __constant28654 when (__constant28654 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryTapUp is not null)
                 {
@@ -520,7 +520,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant28942 when Equals(__constant28942, EventsLibrary.kTertiaryButton):
+            case var __constant28942 when (__constant28942 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryTapUp is not null)
                 {
@@ -570,7 +570,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
         var note = (reason == "") ? reason : $"{reason} ";
         switch (down.buttons)
         {
-            case var __constant29790 when Equals(__constant29790, EventsLibrary.kPrimaryButton):
+            case var __constant29790 when (__constant29790 == EventsLibrary.kPrimaryButton):
             {
                 if (onTapCancel is not null)
                 {
@@ -585,7 +585,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant29930 when Equals(__constant29930, EventsLibrary.kSecondaryButton):
+            case var __constant29930 when (__constant29930 == EventsLibrary.kSecondaryButton):
             {
                 if (onSecondaryTapCancel is not null)
                 {
@@ -600,7 +600,7 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
                 }
                 break;
             }
-            case var __constant30099 when Equals(__constant30099, EventsLibrary.kTertiaryButton):
+            case var __constant30099 when (__constant30099 == EventsLibrary.kTertiaryButton):
             {
                 if (onTertiaryTapCancel is not null)
                 {

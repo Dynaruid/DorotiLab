@@ -359,7 +359,7 @@ internal class _FilledButtonWithIconChild__filled_button : StatelessWidget
                 DorotiUiLibrary.lerpDouble(8L, 4L, scaleLocal)
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ),
-            children: Equals(effectiveIconAlignment, IconAlignment.start)
+            children: effectiveIconAlignment == IconAlignment.start
                 ? new List<Widget>
                 {
                     DartRuntimePrimitives.ConvertValue<Widget>(icon),

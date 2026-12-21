@@ -824,7 +824,7 @@ internal class _StarGenerator__star_border
 
     internal virtual double _getAngle(Offset a, Offset b, Offset c)
     {
-        if (Equals(a, c) || Equals(b, c) || Equals(b, a))
+        if (a == c || b == c || b == a)
         {
             return 0;
         }

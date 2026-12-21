@@ -363,8 +363,8 @@ public class RoundedRectSliderTrackShape : SliderTrackShape, BaseSliderTrackShap
         var activeTrackRadius = Radius.circular(
             (trackRect.height + additionalActiveTrackHeight) / 2L
         );
-        var isLTR = Equals(textDirection, TextDirection.ltr);
-        var isRTL = Equals(textDirection, TextDirection.rtl);
+        var isLTR = textDirection == TextDirection.ltr;
+        var isRTL = textDirection == TextDirection.rtl;
         bool drawInactiveTrack =
             __thumbCenter.dx
             < trackRect.right
@@ -1235,7 +1235,7 @@ public class GappedSliderTrackShape : SliderTrackShape, BaseSliderTrackShape
         {
             context.canvas.drawRRect(rightRRect, rightTrackPaint);
         }
-        var isLTR = Equals(textDirection, TextDirection.ltr);
+        var isLTR = textDirection == TextDirection.ltr;
         bool showSecondaryTrack =
             secondaryOffset is not null
             && (
@@ -1326,14 +1326,15 @@ public class GappedSliderTrackShape : SliderTrackShape, BaseSliderTrackShape
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) / 2L;
         var stopIndicatorOffset = new Offset(
-            Equals(textDirection, TextDirection.ltr)
+            textDirection == TextDirection.ltr
                 ? (trackRect.centerRight.dx - stopIndicatorTrailingSpace)
                 : (trackRect.centerLeft.dx + stopIndicatorTrailingSpace),
             trackRect.center.dy
         );
-        bool showStopIndicator = Equals(textDirection, TextDirection.ltr)
-            ? (__thumbCenter.dx < stopIndicatorOffset.dx)
-            : (__thumbCenter.dx > stopIndicatorOffset.dx);
+        bool showStopIndicator =
+            textDirection == TextDirection.ltr
+                ? (__thumbCenter.dx < stopIndicatorOffset.dx)
+                : (__thumbCenter.dx > stopIndicatorOffset.dx);
         if (showStopIndicator && !isDiscrete)
         {
             var stopIndicatorRect = Rect.fromCircle(

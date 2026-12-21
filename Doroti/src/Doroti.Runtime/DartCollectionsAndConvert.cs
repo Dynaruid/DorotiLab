@@ -91,6 +91,13 @@ public sealed class DartMap<TKey, TValue>
 
     public DartMap(IEnumerable<KeyValuePair<TKey, TValue>> values)
     {
+        // Another map's keys are already distinct: take its entries in order
+        // instead of looking each one up (quadratic in the map's size).
+        if (values is DartMap<TKey, TValue> map)
+        {
+            _items.AddRange(map._items);
+            return;
+        }
         foreach (var pair in values)
         {
             this[pair.Key] = pair.Value;
@@ -354,8 +361,17 @@ public sealed class DartMap<TKey, TValue>
         }
     }
 
-    private int Find(TKey key) =>
-        _items.FindIndex(pair => EqualityComparer<TKey>.Default.Equals(pair.Key, key));
+    // A plain loop: FindIndex with a lambda allocated a closure for every lookup.
+    private int Find(TKey key)
+    {
+        var comparer = EqualityComparer<TKey>.Default;
+        var items = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_items);
+        for (var i = 0; i < items.Length; i++)
+        {
+            if (comparer.Equals(items[i].Key, key)) return i;
+        }
+        return -1;
+    }
 
     private sealed class NonGenericEnumerator(List<KeyValuePair<TKey, TValue>> items)
         : IDictionaryEnumerator

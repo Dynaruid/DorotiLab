@@ -56,8 +56,8 @@ public class TextSelectionToolbarLayoutDelegate : SingleChildLayoutDelegate
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (TextSelectionToolbarLayoutDelegate)oldDelegate;
-        return (!Equals(anchorAbove, __oldDelegate.anchorAbove))
-            || (!Equals(anchorBelow, __oldDelegate.anchorBelow))
+        return (anchorAbove != __oldDelegate.anchorAbove)
+            || (anchorBelow != __oldDelegate.anchorBelow)
             || (fitsAbove != __oldDelegate.fitsAbove);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

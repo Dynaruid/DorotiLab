@@ -28,7 +28,7 @@ public class TextSelectionToolbarAnchors
             endGlyphHeight,
             selectionEndpoints
         );
-        if (Equals(selectionRect, Rect.zero))
+        if (selectionRect == Rect.zero)
         {
             return new TextSelectionToolbarAnchors(primaryAnchor: Offset.zero);
         }

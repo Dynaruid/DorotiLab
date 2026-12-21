@@ -168,7 +168,7 @@ public class ScrollbarPainter : ChangeNotifier
         set
         {
             var __value = value;
-            if (Equals(trackRadius, __value))
+            if (trackRadius == __value)
             {
                 return;
             }
@@ -183,7 +183,7 @@ public class ScrollbarPainter : ChangeNotifier
         {
             var __value = value;
             DartRuntimePrimitives.Assert(() => __value is not null);
-            if (Equals(textDirection, __value))
+            if (textDirection == __value)
             {
                 return;
             }
@@ -241,7 +241,7 @@ public class ScrollbarPainter : ChangeNotifier
         {
             var __value = value;
             DartRuntimePrimitives.Assert(() => (shape is null) || (__value is null));
-            if (Equals(radius, __value))
+            if (radius == __value)
             {
                 return;
             }
@@ -313,7 +313,7 @@ public class ScrollbarPainter : ChangeNotifier
         set
         {
             var __value = value;
-            if (Equals(scrollbarOrientation, __value))
+            if (scrollbarOrientation == __value)
             {
                 return;
             }
@@ -391,15 +391,9 @@ public class ScrollbarPainter : ChangeNotifier
             _lastMetrics!.minScrollExtent != _lastMetrics!.maxScrollExtent
         );
     internal virtual bool _isVertical =>
-        DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(_lastAxisDirection, AxisDirection.down)
-                || Equals(_lastAxisDirection, AxisDirection.up)
-        );
+        _lastAxisDirection == AxisDirection.down || _lastAxisDirection == AxisDirection.up;
     internal virtual bool _isReversed =>
-        DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(_lastAxisDirection, AxisDirection.up)
-                || Equals(_lastAxisDirection, AxisDirection.left)
-        );
+        _lastAxisDirection == AxisDirection.up || _lastAxisDirection == AxisDirection.left;
     internal virtual double _beforeExtent =>
         _isReversed ? _lastMetrics!.extentAfter : _lastMetrics!.extentBefore;
     internal virtual double _afterExtent =>
@@ -421,7 +415,7 @@ public class ScrollbarPainter : ChangeNotifier
             {
                 if (_isVertical)
                 {
-                    return Equals(textDirection, TextDirection.ltr)
+                    return textDirection == TextDirection.ltr
                         ? ScrollbarOrientation.right
                         : ScrollbarOrientation.left;
                 }
@@ -441,8 +435,8 @@ public class ScrollbarPainter : ChangeNotifier
             {
                 bool isVerticalOrientation(ScrollbarOrientation orientation)
                 {
-                    return Equals(orientation, ScrollbarOrientation.left)
-                        || Equals(orientation, ScrollbarOrientation.right);
+                    return orientation == ScrollbarOrientation.left
+                        || orientation == ScrollbarOrientation.right;
                     throw new InvalidOperationException(
                         "Control flow completed without returning a value."
                     );
@@ -466,7 +460,7 @@ public class ScrollbarPainter : ChangeNotifier
             && (_lastMetrics!.extentBefore == metrics.extentBefore)
             && (_lastMetrics!.extentInside == metrics.extentInside)
             && (_lastMetrics!.extentAfter == metrics.extentAfter)
-            && Equals(_lastAxisDirection, axisDirection)
+            && _lastAxisDirection == axisDirection
         )
         {
             return;
@@ -848,7 +842,7 @@ public class ScrollbarPainter : ChangeNotifier
         );
         if (fadeoutOpacityAnimation.value == 0.0)
         {
-            if (forHover && Equals(kind, PointerDeviceKind.mouse))
+            if (forHover && kind == PointerDeviceKind.mouse)
             {
                 return paddedRect.contains(((position)));
             }
@@ -938,18 +932,18 @@ public class ScrollbarPainter : ChangeNotifier
         return (!Equals(color, oldDelegate.color))
             || (!Equals(trackColor, oldDelegate.trackColor))
             || (!Equals(trackBorderColor, oldDelegate.trackBorderColor))
-            || (!Equals(textDirection, oldDelegate.textDirection))
+            || (textDirection != oldDelegate.textDirection)
             || (thickness != oldDelegate.thickness)
             || (!Equals(fadeoutOpacityAnimation, oldDelegate.fadeoutOpacityAnimation))
             || (mainAxisMargin != oldDelegate.mainAxisMargin)
             || (crossAxisMargin != oldDelegate.crossAxisMargin)
-            || (!Equals(radius, oldDelegate.radius))
-            || (!Equals(trackRadius, oldDelegate.trackRadius))
+            || (radius != oldDelegate.radius)
+            || (trackRadius != oldDelegate.trackRadius)
             || (!Equals(shape, oldDelegate.shape))
             || (!Equals(padding, oldDelegate.padding))
             || (minLength != oldDelegate.minLength)
             || (minOverscrollLength != oldDelegate.minOverscrollLength)
-            || (!Equals(scrollbarOrientation, oldDelegate.scrollbarOrientation))
+            || (scrollbarOrientation != oldDelegate.scrollbarOrientation)
             || (ignorePointer != oldDelegate.ignorePointer);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -1171,7 +1165,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             if ((_effectiveScrollController is not null) && enableGestures)
             {
                 if (
-                    Equals(_fadeoutAnimationController.status, AnimationStatus.forward)
+                    _fadeoutAnimationController.status == AnimationStatus.forward
                     && (widget.thumbVisibility ?? false)
                 )
                 {
@@ -1552,7 +1546,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
     public virtual void handleThumbPressUpdate(Offset localPosition)
     {
         DartRuntimePrimitives.Assert(() => _debugCheckHasValidScrollPosition());
-        if (Equals(_lastDragUpdateOffset, localPosition))
+        if (_lastDragUpdateOffset == localPosition)
         {
             return;
         }
@@ -1728,8 +1722,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         {
             return false;
         }
-        return !scrollController.hasClients
-            || Equals(scrollController.position.axis, notificationAxis);
+        return !scrollController.hasClients || scrollController.position.axis == notificationAxis;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -1748,7 +1741,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         {
             scrollbarPainter.update(metricsLocal, metricsLocal.axisDirection);
         }
-        if (!Equals(metricsLocal.axis, _axis))
+        if (metricsLocal.axis != _axis)
         {
             setState(() =>
             {
@@ -2007,9 +2000,10 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
     internal virtual double _pointerSignalEventDelta(PointerScrollEvent @event)
     {
         DartRuntimePrimitives.Assert(() => _cachedController is not null);
-        double delta = Equals(_cachedController!.position.axis, Axis.horizontal)
-            ? @event.scrollDelta.dx
-            : @event.scrollDelta.dy;
+        double delta =
+            _cachedController!.position.axis == Axis.horizontal
+                ? @event.scrollDelta.dx
+                : @event.scrollDelta.dy;
         if (Basic_typesLibrary.axisDirectionIsReversed(_cachedController!.position.axisDirection))
         {
             delta *= -1L;

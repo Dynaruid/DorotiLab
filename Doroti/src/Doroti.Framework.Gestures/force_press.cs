@@ -106,7 +106,7 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
         else
         {
             base.addAllowedPointer(@event);
-            if (Equals(_state, _ForceState__force_press.ready))
+            if (_state == _ForceState__force_press.ready)
             {
                 _state = _ForceState__force_press.possible;
                 _lastPosition = OffsetPair.CreateFromEventPosition(@event);
@@ -116,7 +116,7 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void handleEvent(PointerEvent @event)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _ForceState__force_press.ready));
+        DartRuntimePrimitives.Assert(() => _state != _ForceState__force_press.ready);
         if ((@event is PointerMoveEvent) || (@event is PointerDownEvent))
         {
             double pressureLocal = interpolation(
@@ -129,7 +129,7 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
             );
             _lastPosition = OffsetPair.CreateFromEventPosition(@event);
             _lastPressure = pressureLocal;
-            if (Equals(_state, _ForceState__force_press.possible))
+            if (_state == _ForceState__force_press.possible)
             {
                 if (pressureLocal > startPressure)
                 {
@@ -148,7 +148,7 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
                 }
             }
             if (
-                (pressureLocal > startPressure) && Equals(_state, _ForceState__force_press.accepted)
+                (pressureLocal > startPressure) && _state == _ForceState__force_press.accepted
             )
             {
                 _state = _ForceState__force_press.started;
@@ -178,7 +178,7 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
             if (
                 (onPeak is not null)
                 && (pressureLocal > peakPressure)
-                && Equals(_state, _ForceState__force_press.started)
+                && _state == _ForceState__force_press.started
             )
             {
                 _state = _ForceState__force_press.peaked;
@@ -209,8 +209,8 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
                 (onUpdate is not null)
                 && !double.IsNaN(pressureLocal)
                 && (
-                    Equals(_state, _ForceState__force_press.started)
-                    || Equals(_state, _ForceState__force_press.peaked)
+                    _state == _ForceState__force_press.started
+                    || _state == _ForceState__force_press.peaked
                 )
             )
             {
@@ -243,11 +243,11 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void acceptGesture(long pointer)
     {
-        if (Equals(_state, _ForceState__force_press.possible))
+        if (_state == _ForceState__force_press.possible)
         {
             _state = _ForceState__force_press.accepted;
         }
-        if ((onStart is not null) && Equals(_state, _ForceState__force_press.started))
+        if ((onStart is not null) && _state == _ForceState__force_press.started)
         {
             invokeCallback<object?>(
                 "onStart",
@@ -274,9 +274,8 @@ public class ForcePressGestureRecognizer : OneSequenceGestureRecognizer
     public override void didStopTrackingLastPointer(long pointer)
     {
         bool wasAccepted =
-            Equals(_state, _ForceState__force_press.started)
-            || Equals(_state, _ForceState__force_press.peaked);
-        if (Equals(_state, _ForceState__force_press.possible))
+            _state == _ForceState__force_press.started || _state == _ForceState__force_press.peaked;
+        if (_state == _ForceState__force_press.possible)
         {
             resolve(GestureDisposition.rejected);
             return;

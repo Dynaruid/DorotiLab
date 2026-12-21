@@ -132,10 +132,10 @@ public class ScrollableDetails
             return false;
         }
         return (__other is ScrollableDetails)
-            && Equals(__other.direction, direction)
+            && __other.direction == direction
             && Equals(__other.controller, controller)
             && Equals(__other.physics, physics)
-            && Equals(__other.decorationClipBehavior, decorationClipBehavior);
+            && __other.decorationClipBehavior == decorationClipBehavior;
     }
 }
 
@@ -434,14 +434,12 @@ public class ScrollAction : ContextAction<ScrollIntent>
     public static double getDirectionalIncrement(ScrollableState state, ScrollIntent intent)
     {
         if (
-            Equals(
-                Basic_typesLibrary.axisDirectionToAxis(intent.direction),
-                Basic_typesLibrary.axisDirectionToAxis(state.axisDirection)
-            )
+            Basic_typesLibrary.axisDirectionToAxis(intent.direction)
+            == Basic_typesLibrary.axisDirectionToAxis(state.axisDirection)
         )
         {
             double increment = _calculateScrollIncrement(state, type: intent.type);
-            return Equals(intent.direction, state.axisDirection) ? increment : -increment;
+            return intent.direction == state.axisDirection ? increment : -increment;
         }
         return 0.0;
         throw new InvalidOperationException("Control flow completed without returning a value.");

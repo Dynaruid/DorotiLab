@@ -1022,12 +1022,14 @@ public class Typography : Diagnosticable
             dense ?? dense2021,
             tall ?? tall2021
         );
-        Color dark = Equals(__colorScheme.brightness, Brightness.light)
-            ? __colorScheme.onSurface
-            : __colorScheme.surface;
-        Color lightLocal = Equals(__colorScheme.brightness, Brightness.light)
-            ? __colorScheme.surface
-            : __colorScheme.onSurface;
+        Color dark =
+            __colorScheme.brightness == Brightness.light
+                ? __colorScheme.onSurface
+                : __colorScheme.surface;
+        Color lightLocal =
+            __colorScheme.brightness == Brightness.light
+                ? __colorScheme.surface
+                : __colorScheme.onSurface;
         return @base.copyWith(
             black: @base.black.apply(displayColor: dark, bodyColor: dark, decorationColor: dark),
             white: @base.white.apply(

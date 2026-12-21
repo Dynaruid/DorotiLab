@@ -78,10 +78,10 @@ public class ImageConfiguration
         return (__other is ImageConfiguration)
             && Equals(__other.bundle, bundle)
             && (__other.devicePixelRatio == devicePixelRatio)
-            && Equals(__other.locale, locale)
-            && Equals(__other.textDirection, textDirection)
+            && __other.locale == locale
+            && __other.textDirection == textDirection
             && Equals(__other.size, size)
-            && Equals(__other.platform, platform);
+            && __other.platform == platform;
     }
 
     public override int GetHashCode() =>
@@ -657,7 +657,7 @@ public class ResizeImageKey
         }
         return (__other is ResizeImageKey)
             && Equals(__other._providerCacheKey, _providerCacheKey)
-            && Equals(__other._policy, _policy)
+            && __other._policy == _policy
             && (__other._width == _width)
             && (__other._height == _height)
             && (__other._allowUpscaling == _allowUpscaling);
@@ -958,7 +958,7 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
             && Equals(imageProvider, __other.imageProvider)
             && (width == __other.width)
             && (height == __other.height)
-            && Equals(policy, __other.policy)
+            && policy == __other.policy
             && (allowUpscaling == __other.allowUpscaling);
     }
 

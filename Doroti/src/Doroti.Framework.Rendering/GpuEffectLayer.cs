@@ -11,7 +11,7 @@ public sealed class GpuEffectLayer : OffsetLayer
 
     public void Update(GpuEffectProgram program, GpuEffectParameters parameters, Rect bounds, bool isBackdrop = false)
     {
-        if (ReferenceEquals(_program, program) && ReferenceEquals(_parameters, parameters) && Equals(_bounds, bounds) && _backdrop == isBackdrop) return;
+        if (ReferenceEquals(_program, program) && ReferenceEquals(_parameters, parameters) && _bounds == bounds && _backdrop == isBackdrop) return;
         _program = program;
         _parameters = parameters;
         _bounds = bounds;

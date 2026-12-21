@@ -608,7 +608,7 @@ public class ListWheelScrollView : StatefulWidget
         System.Diagnostics.Debug.Assert(itemExtent > 0L);
         System.Diagnostics.Debug.Assert(squeeze > 0L);
         System.Diagnostics.Debug.Assert(
-            !renderChildrenOutsideViewport || Equals(clipBehavior, Clip.none)
+            !renderChildrenOutsideViewport || clipBehavior == Clip.none
         );
     }
 
@@ -1049,7 +1049,7 @@ public class ListWheelViewport : RenderObjectWidget
         System.Diagnostics.Debug.Assert(itemExtent > 0L);
         System.Diagnostics.Debug.Assert(squeeze > 0L);
         System.Diagnostics.Debug.Assert(
-            !renderChildrenOutsideViewport || Equals(clipBehavior, Clip.none)
+            !renderChildrenOutsideViewport || clipBehavior == Clip.none
         );
     }
 

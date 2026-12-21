@@ -926,7 +926,7 @@ internal class _CupertinoSliverNavigationBarState__nav_bar
     public override void didChangeDependencies()
     {
         base.didChangeDependencies();
-        isPortrait = Equals(MediaQuery.orientationOf(context), Orientation.portrait);
+        isPortrait = MediaQuery.orientationOf(context) == Orientation.portrait;
         _updateEffectiveMiddle();
         _computeScaledHeights();
         _setupSearchableAnimation();
@@ -1055,9 +1055,8 @@ internal class _CupertinoSliverNavigationBarState__nav_bar
             return;
         }
         double? target = default!;
-        double bottomScrollOffset = Equals(widget.bottomMode, NavigationBarBottomMode.always)
-            ? 0.0
-            : _bottomHeight;
+        double bottomScrollOffset =
+            widget.bottomMode == NavigationBarBottomMode.always ? 0.0 : _bottomHeight;
         bool canScrollBottom =
             (widget._searchable || (widget.bottom is not null)) && (bottomScrollOffset > 0.0);
         if (canScrollBottom && (positionLocal.pixels < bottomScrollOffset))
@@ -1376,8 +1375,7 @@ internal class _LargeTitleNavigationBarSliverDelegate__nav_bar : SliverPersisten
 
     public override double minExtent =>
         DartRuntimePrimitives.ConvertValue<double>(
-            persistentHeight
-                + (Equals(bottomMode, NavigationBarBottomMode.always) ? bottomHeight : 0.0)
+            persistentHeight + (bottomMode == NavigationBarBottomMode.always ? bottomHeight : 0.0)
         );
     public override double maxExtent =>
         DartRuntimePrimitives.ConvertValue<double>(
@@ -1449,10 +1447,8 @@ internal class _LargeTitleNavigationBarSliverDelegate__nav_bar : SliverPersisten
                                                                         top: persistentHeight,
                                                                         left: 0.0,
                                                                         right: 0.0,
-                                                                        bottom: Equals(
-                                                                            bottomMode,
-                                                                            NavigationBarBottomMode.automatic
-                                                                        )
+                                                                        bottom: bottomMode
+                                                                        == NavigationBarBottomMode.automatic
                                                                             ? (
                                                                                 bottomHeight
                                                                                 * (
@@ -1512,10 +1508,8 @@ internal class _LargeTitleNavigationBarSliverDelegate__nav_bar : SliverPersisten
                                                                 )
                                                             );
                                                             if (
-                                                                Equals(
-                                                                    bottomMode,
-                                                                    NavigationBarBottomMode.automatic
-                                                                )
+                                                                bottomMode
+                                                                == NavigationBarBottomMode.automatic
                                                             )
                                                             {
                                                                 __collection60368.Add(
@@ -1546,7 +1540,7 @@ internal class _LargeTitleNavigationBarSliverDelegate__nav_bar : SliverPersisten
                                         )
                                     )
                                 );
-                                if (Equals(bottomMode, NavigationBarBottomMode.always))
+                                if (bottomMode == NavigationBarBottomMode.always)
                                 {
                                     __collection60282.Add(
                                         DartRuntimePrimitives.ConvertValue<Widget>(
@@ -1610,7 +1604,7 @@ internal class _LargeTitleNavigationBarSliverDelegate__nav_bar : SliverPersisten
             || (alwaysShowMiddle != __oldDelegate.alwaysShowMiddle)
             || (!Equals(heroTag, __oldDelegate.heroTag))
             || (enableBackgroundFilterBlur != __oldDelegate.enableBackgroundFilterBlur)
-            || (!Equals(bottomMode, __oldDelegate.bottomMode))
+            || (bottomMode != __oldDelegate.bottomMode)
             || (bottomHeight != __oldDelegate.bottomHeight)
             || (!Equals(controller, __oldDelegate.controller))
             || (searchable != __oldDelegate.searchable);
@@ -3131,7 +3125,7 @@ internal class _NavigationBarComponentsTransition__nav_bar
         transitionBox = bottomNavBar.renderBox.paintBounds.expandToInclude(
             topNavBar.renderBox.paintBounds
         );
-        forwardDirection = Equals(directionality, TextDirection.ltr) ? 1.0 : -1.0;
+        forwardDirection = directionality == TextDirection.ltr ? 1.0 : -1.0;
     }
 
     public virtual RelativeRect positionInTransitionBox(GlobalKey<IState> key, RenderBox from)
@@ -3235,9 +3229,10 @@ internal class _NavigationBarComponentsTransition__nav_bar
             {
                 return null;
             }
-            Curve animationCurve = Equals(animation.status, AnimationStatus.forward)
-                ? Curves.fastEaseInToSlowEaseOut
-                : Curves.fastEaseInToSlowEaseOut.flipped;
+            Curve animationCurve =
+                animation.status == AnimationStatus.forward
+                    ? Curves.fastEaseInToSlowEaseOut
+                    : Curves.fastEaseInToSlowEaseOut.flipped;
             Animation<double> pageTransitionAnimation = routeAnimation.drive(
                 new CurveTween(curve: userGestureInProgress ? Curves.linear : animationCurve)
             );
@@ -3416,7 +3411,7 @@ internal class _NavigationBarComponentsTransition__nav_bar
                     toNavBarBox: topNavBarBox,
                     curve: new Interval(
                         0.0,
-                        Equals(animation.status, AnimationStatus.forward) ? 0.7 : 1.0
+                        animation.status == AnimationStatus.forward ? 0.7 : 1.0
                     ),
                     child: new FadeTransition(
                         opacity: fadeOutBy(0.6),
@@ -3501,9 +3496,10 @@ internal class _NavigationBarComponentsTransition__nav_bar
                 )
             );
             Widget childLocal = bottomNavBarBottom.child;
-            Curve animationCurve = Equals(animation.status, AnimationStatus.forward)
-                ? Nav_barLibrary._kBottomNavBarHeaderTransitionCurve
-                : Nav_barLibrary._kBottomNavBarHeaderTransitionCurve.flipped;
+            Curve animationCurve =
+                animation.status == AnimationStatus.forward
+                    ? Nav_barLibrary._kBottomNavBarHeaderTransitionCurve
+                    : Nav_barLibrary._kBottomNavBarHeaderTransitionCurve.flipped;
             if (!searchable)
             {
                 childLocal = DartRuntimePrimitives.ConvertValue<Widget>(
@@ -3534,9 +3530,10 @@ internal class _NavigationBarComponentsTransition__nav_bar
             {
                 return null;
             }
-            Curve animationCurve = Equals(animation.status, AnimationStatus.forward)
-                ? Curves.fastEaseInToSlowEaseOut
-                : Curves.fastEaseInToSlowEaseOut.flipped;
+            Curve animationCurve =
+                animation.status == AnimationStatus.forward
+                    ? Curves.fastEaseInToSlowEaseOut
+                    : Curves.fastEaseInToSlowEaseOut.flipped;
             Animation<double> pageTransitionAnimation = routeAnimation.drive(
                 new CurveTween(curve: userGestureInProgress ? Curves.linear : animationCurve)
             );
@@ -3601,7 +3598,7 @@ internal class _NavigationBarComponentsTransition__nav_bar
             Curve backwardPositionCurve = new Interval(0.5, 1.0);
             Curve effectiveScaleCurve = default!;
             Curve effectivePositionCurve = default!;
-            if (Equals(animation.status, AnimationStatus.forward))
+            if (animation.status == AnimationStatus.forward)
             {
                 effectiveScaleCurve = forwardScaleCurve;
                 effectivePositionCurve = forwardPositionCurve;
@@ -3638,7 +3635,7 @@ internal class _NavigationBarComponentsTransition__nav_bar
                                 curve: new Interval(
                                     (
                                         (bottomBackChevron is null)
-                                        && (!Equals(animation.status, AnimationStatus.forward))
+                                        && (animation.status != AnimationStatus.forward)
                                     )
                                         ? 0.9
                                         : 0.4,
@@ -3683,7 +3680,7 @@ internal class _NavigationBarComponentsTransition__nav_bar
                     toNavBarBox: topNavBarBox,
                     curve: new Interval(
                         0.0,
-                        Equals(animation.status, AnimationStatus.forward) ? 0.7 : 1.0
+                        animation.status == AnimationStatus.forward ? 0.7 : 1.0
                     ),
                     child: new FadeTransition(
                         opacity: midClickOpacity ?? fadeInFrom(0.4),
@@ -3795,9 +3792,10 @@ internal class _NavigationBarComponentsTransition__nav_bar
                 begin: to.shift(new Offset(forwardDirection * topNavBarBox.size.width, 0.0)),
                 end: to
             );
-            Curve animationCurve = Equals(animation.status, AnimationStatus.forward)
-                ? Nav_barLibrary._kTopNavBarHeaderTransitionCurve
-                : Nav_barLibrary._kTopNavBarHeaderTransitionCurve.flipped;
+            Curve animationCurve =
+                animation.status == AnimationStatus.forward
+                    ? Nav_barLibrary._kTopNavBarHeaderTransitionCurve
+                    : Nav_barLibrary._kTopNavBarHeaderTransitionCurve.flipped;
             return (Widget?)
                 new PositionedTransition(
                     rect: userGestureInProgress
@@ -3837,9 +3835,10 @@ internal class _NavigationBarComponentsTransition__nav_bar
                 end: to
             );
             Widget childLocal = topNavBarBottom.child;
-            Curve animationCurve = Equals(animation.status, AnimationStatus.forward)
-                ? Nav_barLibrary._kTopNavBarHeaderTransitionCurve
-                : Nav_barLibrary._kTopNavBarHeaderTransitionCurve.flipped;
+            Curve animationCurve =
+                animation.status == AnimationStatus.forward
+                    ? Nav_barLibrary._kTopNavBarHeaderTransitionCurve
+                    : Nav_barLibrary._kTopNavBarHeaderTransitionCurve.flipped;
             if (!searchable)
             {
                 childLocal = DartRuntimePrimitives.ConvertValue<Widget>(

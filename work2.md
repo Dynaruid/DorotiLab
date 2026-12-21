@@ -225,11 +225,47 @@ nginx는 `location`마다 `add_header`를 두지 않고, server 단계의 `map $
 2. **비동기 링크.** 이 GPU에서 `KHR_parallel_shader_compile`을 쓸 수 있다. [doroti.web.gpu-effects.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.gpu-effects.ts)의 `pipeline()`은 `COMPILE_STATUS` · `LINK_STATUS`를 바로 물어 렌더 Worker를 막는다. 링크를 걸어 두고 `COMPLETION_STATUS_KHR`를 프레임마다 확인하면서 끝날 때까지 효과 대신 대체 그리기를 쓰면, 첫 프레임과 UI가 셰이더를 기다리지 않는다. 대체 그리기의 모양은 앱이 정해야 한다.
 3. 위 두 가지가 들어가기 전에는, Windows Chrome의 첫 방문에서 Gem 스플래시가 1분 가까이 떠 있을 수 있다.
 
+**W4-3 후속 — 1 · 2 완료(2026-12-22).** 측정 원본과 도구는 `Doroti/artifacts/web-perf/gem-shader/`에 있다. 조건은 위와 같다(Radeon 780M, ANGLE D3D11, threaded WebGL, 매번 새 프로필).
+
+*1. 셰이더.* D3D 컴파일러(FXC)는 함수 호출을 모두 펼쳐 넣는다. 비용은 루프를 펼치는 양이 아니라 무거운 함수(`hull` 사본 하나에 약 4 s, `room`)가 몇 번 복사되느냐를 따랐다. 루프 상한을 uniform으로 둔 시험(링크 54 s), 분기 없는 `cut`(62 s), ANGLE의 nested-break 최적화 끄기(49 s, 같은 DXBC)는 효과가 없었다. [gem.wgsl](samples/DorotiGemApp/assets/shaders/gem.wgsl)에서 `fs_main`의 광선들과 `trace`의 반사를 각각 루프 하나로 합쳐, `trace` · `hull` · `seen`이 한 곳에서만 불리게 했다. 광학 식과 `hull` · `cut`은 그대로다. 이 규칙은 `trace` 위 주석에 적었다.
+
+| | 변경 전 | 변경 후 |
+| --- | --- | --- |
+| 새 프로필 `linkProgram` + `LINK_STATUS` | 45.9–47.2 s | 2.5–3.0 s |
+| 앱의 실제 uniform 21가지, 픽셀 최대 차이 | — | 1/255 이하 |
+| GPU 그리기(21가지, 40회 중 최선) | — | 16가지는 같거나 0.1–0.3 ms 빠름. Ultra 네 가지와 amethyst는 0.1–0.2 ms 느림(가장 큰 차이는 prism Ultra 1.1 → 1.3 ms) |
+
+Windows 네이티브의 기본 화면 캡처는 픽셀까지 같다. 기각한 안: 면을 표로 돌리는 범용 `hull`은 링크 2.5 s였지만 GPU가 1.7–2배 느렸고, 면 묶음마다 직선 코드로 쓴 안도 링크 3.7 s에 더 느렸다.
+
+*2. 비동기 링크.* [GraphicsAndSemanticsContracts.cs](Doroti/src/Doroti.Ui/GraphicsAndSemanticsContracts.cs)의 `ISceneHostCapability`에 `PrepareGpuEffectAsync(GpuEffectProgram)`을 더했다. 기본 구현은 바로 끝나므로 네이티브 호스트는 달라지지 않는다. 웹에서는 렌더 소유자가 다음 프레임을 flush한 뒤 링크를 걸고, `KHR_parallel_shader_compile`이 있으면 `COMPLETION_STATUS_KHR`를 16 ms마다 확인한다([doroti.web.gpu-effects.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.gpu-effects.ts)). 끝나면 `MarkBrowserEffectReady`가 Task를 끝내고 다시 그리게 한다. 준비 중인 효과를 그리려는 프레임은 실패처럼 건너뛴다(배경은 두고 child를 그린다. 경고는 내지 않는다). 준비하지 않은 효과는 전처럼 그 자리에서 링크한다. WebGPU는 `createRenderPipelineAsync`로 같은 일을 하지만 측정하지 않았다. Gem은 시작할 때 효과를 준비하고, 끝날 때까지 `GemOutline`의 윤곽 돌을 그린다([GemScreen.cs](samples/DorotiGemApp/src/GemScreen.cs)).
+
+동기 링크는 렌더 Worker만이 아니라 GPU 프로세스 전체를 막는다. Worker에서 2.3 s 걸리는 링크 동안 페이지 스레드의 다른 WebGL canvas는 2,333 ms 동안 프레임을 내지 못했고, 병렬 링크에서는 가장 긴 프레임이 17 ms였다(`parallelprobe.mjs`).
+
+| 새 프로필 | 같은 커밋, 원래 셰이더 | 새 셰이더, 동기 링크 | 새 셰이더, 비동기 링크 |
+| --- | --- | --- | --- |
+| 첫 프레임 | 69.0–71.3 s | 4.13–4.23 s (5.0–7.0 s)* | 2.35–2.48 s (2.22–2.37 s)* |
+| 광선 추적한 돌이 보인 시각 | 첫 프레임과 같음 | 첫 프레임과 같음 | 4.47–4.81 s |
+| 첫 3 s의 최대 paint | 66.2–68.6 s | 2.7–4.2 s | 323–355 ms(첫 프레임) |
+| 책장 넘김 1회째 / 2회째 | 77–132 / 29–45 ms | 72–82 / 25–29 ms | 70–78 / 24–32 ms |
+| Controls 열기 1회째 / 2회째 | 103–184 / 80–137 ms | 88–127 / 67–80 ms | 82–91 / 63–66 ms |
+| 같은 프로필 새 페이지의 첫 프레임 | 1.85–4.43 s | 1.66–1.93 s | 1.40–1.48 s |
+
+\* 앞 값은 Gem 프로그램의 링크와 첫 그리기 시각을 잡는 `measure-gem-ready.mjs`, 괄호 값은 `measure-gem-scenes.mjs`다. 나머지 칸은 `measure-gem-scenes.mjs`이고, 원본은 `gem-scenes-hardware-{before-samecommit,after,async}.json`, `gem-ready-{sync,final}.json`이다.
+
+- 책이 1.8 s 먼저 나오는 대신, 광선 추적한 돌은 동기 링크보다 0.3–0.6 s 늦다. 병렬 링크가 조금 더 오래 걸리고(2.1–2.4 s 대 1.9 s), 첫 프레임 뒤에 시작하기 때문이다. 원래 셰이더로 잘못 게시한 판에서는 병렬 링크가 62–65 s 걸렸다(동기 46–50 s). 그동안에도 페이지는 계속 그려졌다.
+- 같은 프로필의 재방문에서는 링크가 몇 ms라, 스플래시가 사라지는 동안 윤곽 돌이 몇 프레임 보인 뒤 바뀐다.
+- `gl.flush()`를 빼도 Chrome에서는 링크가 같은 시각에 시작했다. 다른 브라우저에서 앱이 그리기를 멈춘 채 기다리는 일을 막으려고 남겼다.
+- [browser-gpu-effect-failure.mjs](packages/platforms/web/tests/browser-gpu-effect-failure.mjs)는 기준 화면을 찍기 전에 준비한 효과가 한 번 그려지기를 기다린다(`effectsAwaitingDraw`). 4K에서 64 MiB를 넘는지 보는 단계는 새 셰이더에서 최고치가 64.1 MB(동기 · 비동기 모두)로 나와 4096 × 2304(73 MB)로 바꿨다. normal · Book · Gem 장면은 통과한다. renamed 장면은 아래 "작업 중 발견한 것"을 본다.
+
+*3.* 이제 Windows Chrome의 첫 방문에서 책은 약 2.4 s, 광선 추적한 돌은 약 4.6 s에 나온다(루프백, 하드웨어 GPU).
+
 **W4-4 — 완료.** [doroti.web.startup.ts](packages/platforms/web/Doroti.Host.Web/Web/doroti.web.startup.ts)의 `offscreenWebGl2Available()`이 확인용 context를 `WEBGL_lose_context`로 바로 놓고 결과를 기억한다. loader와 host가 같은 결과를 쓴다.
 
 ### 작업 중 발견한 것
 
 - deploy-helper의 auto AOT 게시(Testbed)는 처음부터 빌드하면 20분 제한(`Command timed out after 1200s`)을 넘는다. threaded 자식과 compatible 자식이 각각 약 14분, 합쳐 약 28분 걸렸다. 이 문서의 게시본은 자식 게시와 병합을 직접 돌려 만들었다.
+- `browser-gpu-effect-failure.mjs`의 renamed 장면이 이 작업 전 코드(같은 커밋, 원래 셰이더, HEAD의 테스트)에서도 실패한다. 72행에서 책 종이 부분이 기준 화면과 같아지지 않는다. W4-3 변경과 무관하며 원인은 보지 않았다.
+- 같은 `--artifacts-path`로 셰이더만 바꿔 다시 게시하면, 복사한 `gem.wgsl`의 수정 시각이 이전 빌드 출력보다 오래된 경우 이전 GLSL이 그대로 들어간다(`Copy-Item`은 원본의 수정 시각을 유지한다). 셰이더를 바꾼 게시본은 wasm 안의 GLSL을 확인하거나, 파일 시각을 갱신하고 게시한다.
 - Carousel에서 `browser-smoke.mjs`가 실패한다. 클릭 · 스크롤 뒤 `__dorotiDirectDiagnostics()`가 `ManagedError: SpecialNumberValuesNotSupported`(NaN · Infinity를 JSON으로 직렬화)를 던지기 때문이다. 이번 변경과 무관하며, Testbed는 전후 모두 통과한다.
 
 ## 범위 밖

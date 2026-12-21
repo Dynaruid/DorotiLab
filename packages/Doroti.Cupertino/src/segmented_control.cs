@@ -818,7 +818,7 @@ public class _RenderSegmentedControl__segmented_control<T>
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1134,7 +1134,7 @@ public class _RenderSegmentedControl__segmented_control<T>
                     hitTest: (result, localOffset) =>
                     {
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(localOffset, position - childParentData.offset)
+                            localOffset == (position - childParentData.offset)
                         );
                         return child!.hitTest(result, position: localOffset);
                         throw new InvalidOperationException(
@@ -1533,7 +1533,7 @@ public class _RenderSegmentedControl__segmented_control<T>
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

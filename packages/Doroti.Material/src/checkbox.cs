@@ -382,12 +382,11 @@ internal class _CheckboxState__checkbox
             (widget.visualDensity ?? checkboxTheme.visualDensity) ?? defaults.visualDensity!;
         Size sizeLocal = effectiveMaterialTapTargetSize switch
         {
-            var __constant18361 when Equals(__constant18361, MaterialTapTargetSize.padded) =>
-                new Size(
-                    ConstantsLibrary.kMinInteractiveDimension,
-                    ConstantsLibrary.kMinInteractiveDimension
-                ),
-            var __constant18488 when Equals(__constant18488, MaterialTapTargetSize.shrinkWrap) =>
+            var __constant18361 when (__constant18361 == MaterialTapTargetSize.padded) => new Size(
+                ConstantsLibrary.kMinInteractiveDimension,
+                ConstantsLibrary.kMinInteractiveDimension
+            ),
+            var __constant18488 when (__constant18488 == MaterialTapTargetSize.shrinkWrap) =>
                 new Size(
                     ConstantsLibrary.kMinInteractiveDimension - 8.0,
                     ConstantsLibrary.kMinInteractiveDimension - 8.0

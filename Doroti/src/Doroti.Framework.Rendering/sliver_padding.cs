@@ -502,7 +502,7 @@ public class RenderSliverPadding : RenderSliverEdgeInsetsPadding
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }

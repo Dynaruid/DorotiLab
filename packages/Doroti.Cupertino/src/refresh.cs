@@ -115,11 +115,9 @@ public class _RenderCupertinoSliverRefresh__refresh
     public override void performLayout()
     {
         SliverConstraints constraintsLocal = constraints;
+        DartRuntimePrimitives.Assert(() => constraintsLocal.axisDirection == AxisDirection.down);
         DartRuntimePrimitives.Assert(() =>
-            Equals(constraintsLocal.axisDirection, AxisDirection.down)
-        );
-        DartRuntimePrimitives.Assert(() =>
-            Equals(constraintsLocal.growthDirection, GrowthDirection.forward)
+            constraintsLocal.growthDirection == GrowthDirection.forward
         );
         double layoutExtentLocal = (_hasLayoutExtent ? 1.0 : 0.0) * _refreshIndicatorExtent;
         if (layoutExtentLocal != layoutExtentOffsetCompensation)
@@ -436,12 +434,7 @@ internal class _CupertinoSliverRefreshControlState__refresh : State<CupertinoSli
         void goToDone()
         {
             nextState = RefreshIndicatorMode.done;
-            if (
-                Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.idle
-                )
-            )
+            if (Scheduler.SchedulerBinding.instance.schedulerPhase == Scheduler.SchedulerPhase.idle)
             {
                 setState(() =>
                 {
@@ -532,7 +525,7 @@ internal class _CupertinoSliverRefreshControlState__refresh : State<CupertinoSli
             }
             case RefreshIndicatorMode.armed:
             {
-                if (Equals(refreshState, RefreshIndicatorMode.armed) && (refreshTask is null))
+                if (refreshState == RefreshIndicatorMode.armed && (refreshTask is null))
                 {
                     goToDone();
                     goto case RefreshIndicatorMode.done;

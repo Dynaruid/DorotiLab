@@ -112,7 +112,7 @@ public class CupertinoTextSelectionToolbar : StatelessWidget
         return new _CupertinoTextSelectionToolbarShape__text_selection_toolbar(
             anchorAbove: anchorAbove,
             anchorBelow: anchorBelow,
-            shadowColor: Equals(CupertinoTheme.brightnessOf(context), Brightness.light)
+            shadowColor: CupertinoTheme.brightnessOf(context) == Brightness.light
                 ? CupertinoColors.black.withOpacity(0.2)
                 : null,
             child: new ColoredBox(
@@ -246,7 +246,7 @@ public class _RenderCupertinoTextSelectionToolbarShape__text_selection_toolbar :
         set
         {
             var __value = value;
-            if (Equals((__value), _anchorAbove))
+            if (__value == _anchorAbove)
             {
                 return;
             }
@@ -260,7 +260,7 @@ public class _RenderCupertinoTextSelectionToolbarShape__text_selection_toolbar :
         set
         {
             var __value = value;
-            if (Equals((__value), _anchorBelow))
+            if (__value == _anchorBelow)
             {
                 return;
             }
@@ -1596,7 +1596,7 @@ public class _RenderCupertinoTextSelectionToolbarItems__text_selection_toolbar
             hitTest: (result, transformed) =>
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(transformed, position - childParentData.offset)
+                    transformed == (position - childParentData.offset)
                 );
                 return child.hitTest(result, position: transformed);
                 throw new InvalidOperationException(
@@ -2052,7 +2052,7 @@ public class _RenderCupertinoTextSelectionToolbarItems__text_selection_toolbar
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

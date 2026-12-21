@@ -97,6 +97,7 @@ CollapsedCaretRegression.Run();
 WeakNotificationRegression.Run();
 ManagedNativeCallbackRegression.Run();
 FrozenScrollRecordingRegression.Run();
+RetainedLayerStoreRegression.Run();
 NativeSceneInspectionRegression.Run();
 WindowsPeerChildrenRegression.Run();
 InvocationScopeRegression.Run();

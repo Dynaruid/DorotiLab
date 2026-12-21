@@ -59,7 +59,7 @@ public class DraggableScrollableController : ChangeNotifier
     {
         _assertAttached();
         DartRuntimePrimitives.Assert(() => (size >= 0L) && (size <= 1L));
-        DartRuntimePrimitives.Assert(() => !Equals(duration, Duration.zero));
+        DartRuntimePrimitives.Assert(() => duration != Duration.zero);
         var animationController = AnimationController.CreateUnbounded(
             vsync: _attachedController!.position.context.vsync,
             value: _attachedController!.extent.currentSize

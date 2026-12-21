@@ -725,7 +725,7 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
             return;
         }
         if (
-            Equals(direction, ScrollDirection.forward)
+            direction == ScrollDirection.forward
             && (
                 (
                     _effectiveScrollOffset
@@ -737,7 +737,7 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
             return;
         }
         if (
-            Equals(direction, ScrollDirection.reverse)
+            direction == ScrollDirection.reverse
             && (
                 (
                     _effectiveScrollOffset
@@ -750,7 +750,7 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
         }
         _updateAnimation(
             snap.duration,
-            Equals(direction, ScrollDirection.forward) ? 0.0 : maxExtent,
+            direction == ScrollDirection.forward ? 0.0 : maxExtent,
             snap.curve
         );
         _controller?.forward(from: 0.0);
@@ -788,10 +788,10 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ) - constraintsLocal.scrollOffset;
             bool allowFloatingExpansion =
-                Equals(constraintsLocal.userScrollDirection, ScrollDirection.forward)
+                constraintsLocal.userScrollDirection == ScrollDirection.forward
                 || (
                     (_lastStartedScrollDirection is not null)
-                    && Equals(_lastStartedScrollDirection, ScrollDirection.forward)
+                    && _lastStartedScrollDirection == ScrollDirection.forward
                 );
             if (allowFloatingExpansion)
             {
@@ -912,7 +912,7 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
             childExtent,
             effectiveMaxExtent
         );
-        if ((targetExtent > childExtent) && (!Equals(_controller?.status, AnimationStatus.forward)))
+        if ((targetExtent > childExtent) && (_controller?.status != AnimationStatus.forward))
         {
             double targetScrollOffset = maxExtent - targetExtent;
             DartRuntimePrimitives.Assert(() => vsync is not null);

@@ -296,10 +296,8 @@ internal class _MergeableMaterialState__mergeable_material
     {
         if ((index < (checked(_children.Count) - 1L)) && (_children[(int)index] is MaterialGap))
         {
-            return Equals(
-                _animationTuples.GetValueOrDefault(_children[(int)index].key)!.controller.status,
-                AnimationStatus.reverse
-            );
+            return _animationTuples.GetValueOrDefault(_children[(int)index].key)!.controller.status
+                == AnimationStatus.reverse;
         }
         return false;
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -596,22 +594,16 @@ internal class _MergeableMaterialState__mergeable_material
     internal virtual BorderRadius _borderRadius(long index, bool start, bool end)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft,
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topRight
-            )
+            MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft
+            == MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topRight
         );
         DartRuntimePrimitives.Assert(() =>
-            Equals(
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft,
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.bottomLeft
-            )
+            MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft
+            == MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.bottomLeft
         );
         DartRuntimePrimitives.Assert(() =>
-            Equals(
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft,
-                MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.bottomRight
-            )
+            MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.topLeft
+            == MaterialLibrary.kMaterialEdges.GetValueOrDefault(MaterialType.card)!.bottomRight
         );
         Radius cardRadius = MaterialLibrary
             .kMaterialEdges.GetValueOrDefault(MaterialType.card)!
@@ -645,7 +637,7 @@ internal class _MergeableMaterialState__mergeable_material
                 ) ?? throw new global::System.NullReferenceException("A required value was null.")
             );
         }
-        if (Equals(widget.mainAxis, Axis.vertical))
+        if (widget.mainAxis == Axis.vertical)
         {
             return BorderRadius.CreateVertical(
                 top: start ? cardRadius : startRadius,

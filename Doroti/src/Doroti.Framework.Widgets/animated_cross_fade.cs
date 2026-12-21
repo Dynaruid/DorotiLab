@@ -144,7 +144,7 @@ internal class _AnimatedCrossFadeState__animated_cross_fade
             reverseDuration: widget.reverseDuration,
             vsync: this
         );
-        if (Equals(widget.crossFadeState, CrossFadeState.showSecond))
+        if (widget.crossFadeState == CrossFadeState.showSecond)
         {
             _controller.value = 1.0;
         }
@@ -154,10 +154,7 @@ internal class _AnimatedCrossFadeState__animated_cross_fade
             (status) =>
             {
                 setState(() => { });
-                if (
-                    Equals(status, AnimationStatus.completed)
-                    || Equals(status, AnimationStatus.dismissed)
-                )
+                if (status == AnimationStatus.completed || status == AnimationStatus.dismissed)
                 {
                     widget.onEnd?.Invoke();
                 }
@@ -220,11 +217,11 @@ internal class _AnimatedCrossFadeState__animated_cross_fade
     public override void didUpdateWidget(AnimatedCrossFade oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(widget.duration, oldWidget.duration))
+        if (widget.duration != oldWidget.duration)
         {
             _controller.duration = widget.duration;
         }
-        if (!Equals(widget.reverseDuration, oldWidget.reverseDuration))
+        if (widget.reverseDuration != oldWidget.reverseDuration)
         {
             _controller.reverseDuration = widget.reverseDuration;
         }
@@ -236,7 +233,7 @@ internal class _AnimatedCrossFadeState__animated_cross_fade
         {
             _secondAnimation = _initAnimation(widget.secondCurve, false);
         }
-        if (!Equals(widget.crossFadeState, oldWidget.crossFadeState))
+        if (widget.crossFadeState != oldWidget.crossFadeState)
         {
             switch (widget.crossFadeState)
             {

@@ -236,7 +236,7 @@ internal class _AndroidViewState__platform_view : State<AndroidView>
     {
         base.didChangeDependencies();
         TextDirection newLayoutDirection = _findLayoutDirection();
-        var didChangeLayoutDirection = !Equals(_layoutDirection, newLayoutDirection);
+        var didChangeLayoutDirection = _layoutDirection != newLayoutDirection;
         _layoutDirection = newLayoutDirection;
         _initializeOnce();
         if (didChangeLayoutDirection)
@@ -258,7 +258,7 @@ internal class _AndroidViewState__platform_view : State<AndroidView>
     {
         base.didUpdateWidget(oldWidget);
         TextDirection newLayoutDirection = _findLayoutDirection();
-        var didChangeLayoutDirection = !Equals(_layoutDirection, newLayoutDirection);
+        var didChangeLayoutDirection = _layoutDirection != newLayoutDirection;
         _layoutDirection = newLayoutDirection;
         if (widget.viewType != oldWidget.viewType)
         {
@@ -440,7 +440,7 @@ internal abstract class _DarwinViewState__platform_view<PlatformViewT, Controlle
     {
         base.didChangeDependencies();
         TextDirection newLayoutDirection = _findLayoutDirection();
-        var didChangeLayoutDirection = !Equals(_layoutDirection, newLayoutDirection);
+        var didChangeLayoutDirection = _layoutDirection != newLayoutDirection;
         _layoutDirection = newLayoutDirection;
         _initializeOnce();
         if (didChangeLayoutDirection)
@@ -462,7 +462,7 @@ internal abstract class _DarwinViewState__platform_view<PlatformViewT, Controlle
     {
         base.didUpdateWidget(oldWidget);
         TextDirection newLayoutDirection = _findLayoutDirection();
-        var didChangeLayoutDirection = !Equals(_layoutDirection, newLayoutDirection);
+        var didChangeLayoutDirection = _layoutDirection != newLayoutDirection;
         _layoutDirection = newLayoutDirection;
         if (widget.viewType != oldWidget.viewType)
         {

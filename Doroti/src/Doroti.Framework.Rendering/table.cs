@@ -469,7 +469,7 @@ public class RenderTable : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -542,7 +542,7 @@ public class RenderTable : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_defaultVerticalAlignment, (__value)))
+            if (_defaultVerticalAlignment == __value)
             {
                 return;
             }
@@ -556,7 +556,7 @@ public class RenderTable : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_textBaseline, __value))
+            if (_textBaseline == __value)
             {
                 return;
             }
@@ -717,8 +717,8 @@ public class RenderTable : RenderBox
                 bool addCellWrapper =
                     (checked(rawChildrens.Count) > 1L)
                     || (
-                        (!Equals(rawChildrens.Single().role, SemanticsRole.cell))
-                        && (!Equals(rawChildrens.Single().role, SemanticsRole.columnHeader))
+                        (rawChildrens.Single().role != SemanticsRole.cell)
+                        && (rawChildrens.Single().role != SemanticsRole.columnHeader)
                     );
                 SemanticsNode cellLocal = default!;
                 if (!addCellWrapper)
@@ -1670,7 +1670,7 @@ public class RenderTable : RenderBox
                     hitTest: (result, transformed) =>
                     {
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(transformed, position - childParentData.offset)
+                            transformed == (position - childParentData.offset)
                         );
                         return child.hitTest(result, position: transformed);
                     }

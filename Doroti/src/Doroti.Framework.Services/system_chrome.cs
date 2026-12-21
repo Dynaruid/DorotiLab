@@ -157,10 +157,10 @@ public class SystemUiOverlayStyle : Diagnosticable
             && Equals(__other.systemNavigationBarDividerColor, systemNavigationBarDividerColor)
             && (__other.systemNavigationBarContrastEnforced == systemNavigationBarContrastEnforced)
             && Equals(__other.statusBarColor, statusBarColor)
-            && Equals(__other.statusBarIconBrightness, statusBarIconBrightness)
-            && Equals(__other.statusBarBrightness, statusBarBrightness)
+            && __other.statusBarIconBrightness == statusBarIconBrightness
+            && __other.statusBarBrightness == statusBarBrightness
             && (__other.systemStatusBarContrastEnforced == systemStatusBarContrastEnforced)
-            && Equals(__other.systemNavigationBarIconBrightness, systemNavigationBarIconBrightness);
+            && __other.systemNavigationBarIconBrightness == systemNavigationBarIconBrightness;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -244,7 +244,7 @@ public abstract class SystemChrome
         List<SystemUiOverlay>? overlays = null
     )
     {
-        if (!Equals(mode, SystemUiMode.manual))
+        if (mode != SystemUiMode.manual)
         {
             await SystemChannels.platform.invokeMethod<object?>(
                 "SystemChrome.setEnabledSystemUIMode",
@@ -254,7 +254,7 @@ public abstract class SystemChrome
         else
         {
             DartRuntimePrimitives.Assert(() =>
-                Equals(mode, SystemUiMode.manual) && (overlays is not null)
+                mode == SystemUiMode.manual && (overlays is not null)
             );
             await SystemChannels.platform.invokeMethod<object?>(
                 "SystemChrome.setEnabledSystemUIOverlays",
@@ -330,7 +330,7 @@ public abstract class SystemChrome
 
     public static void handleAppLifecycleStateChanged(AppLifecycleState state)
     {
-        if (Equals(state, AppLifecycleState.detached))
+        if (state == AppLifecycleState.detached)
         {
             var overlayState = _overlayStates.Value;
             DartAsyncRuntime.scheduleMicrotask(() =>

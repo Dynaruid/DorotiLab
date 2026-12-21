@@ -264,7 +264,7 @@ public class CupertinoSheetTransition : StatefulWidget
         Animation<Offset> slideAnimation = curvedAnimation.drive(SheetLibrary._kTopDownTween);
         Animation<double> scaleAnimation = curvedAnimation.drive(SheetLibrary._kScaleTween);
         curvedAnimation.dispose();
-        var isDarkMode = Equals(CupertinoTheme.brightnessOf(context), Brightness.dark);
+        var isDarkMode = CupertinoTheme.brightnessOf(context) == Brightness.dark;
         var overlayColor = isDarkMode ? new Color(4291348680L) : new Color(4278190080L);
         Widget? contrastedChild =
             ((child is not null) && !secondaryAnimation.isDismissed)

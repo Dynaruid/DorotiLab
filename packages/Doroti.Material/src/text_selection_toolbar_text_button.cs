@@ -58,14 +58,9 @@ public class TextSelectionToolbarTextButton : StatelessWidget
     )
     {
         if (
-            Equals(
-                position,
-                _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.first
-            )
-            || Equals(
-                position,
-                _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.only
-            )
+            position == _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.first
+            || position
+                == _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.only
         )
         {
             return _kEndPadding;
@@ -79,14 +74,9 @@ public class TextSelectionToolbarTextButton : StatelessWidget
     )
     {
         if (
-            Equals(
-                position,
-                _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.last
-            )
-            || Equals(
-                position,
-                _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.only
-            )
+            position == _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.last
+            || position
+                == _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.only
         )
         {
             return _kEndPadding;

@@ -70,7 +70,7 @@ public class Ticker
             {
                 return true;
             }
-            if (!Equals(SchedulerBinding.instance.schedulerPhase, SchedulerPhase.idle))
+            if (SchedulerBinding.instance.schedulerPhase != SchedulerPhase.idle)
             {
                 return true;
             }

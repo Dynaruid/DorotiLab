@@ -28,11 +28,11 @@ public class StretchEffect : StatelessWidget
     internal virtual AlignmentGeometry _getAlignment(TextDirection direction)
     {
         bool isForward = stretchStrength > 0L;
-        if (Equals(axis, Axis.vertical))
+        if (axis == Axis.vertical)
         {
             return isForward ? AlignmentDirectional.topCenter : AlignmentDirectional.bottomCenter;
         }
-        if (Equals(direction, TextDirection.rtl))
+        if (direction == TextDirection.rtl)
         {
             return isForward ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart;
         }
@@ -139,7 +139,7 @@ internal class _StretchOverscrollEffectState__stretch_effect
             _fragmentShader?.dispose();
             _fragmentShader = _StretchEffectShader__stretch_effect._program!.fragmentShader();
             _fragmentShader!.setFloat(2L, maxStretchIntensity);
-            if (Equals(widget.axis, Axis.vertical))
+            if (widget.axis == Axis.vertical)
             {
                 _fragmentShader!.setFloat(3L, 0.0);
                 _fragmentShader!.setFloat(4L, widget.stretchStrength);

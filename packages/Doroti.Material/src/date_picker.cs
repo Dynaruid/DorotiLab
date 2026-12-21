@@ -486,8 +486,8 @@ internal class _DatePickerDialogState__date_picker
     internal virtual void _handleOk()
     {
         if (
-            Equals(_entryMode.value, DatePickerEntryMode.input)
-            || Equals(_entryMode.value, DatePickerEntryMode.inputOnly)
+            _entryMode.value == DatePickerEntryMode.input
+            || _entryMode.value == DatePickerEntryMode.inputOnly
         )
         {
             FormState form = _formKey.currentState!;
@@ -583,7 +583,7 @@ internal class _DatePickerDialogState__date_picker
         ThemeData theme = Theme.of(context);
         MaterialLocalizations localizations = MaterialLocalizations.of(context);
         Orientation orientationLocal = MediaQuery.orientationOf(context);
-        var isLandscapeOrientation = Equals(orientationLocal, Orientation.landscape);
+        var isLandscapeOrientation = orientationLocal == Orientation.landscape;
         DatePickerThemeData datePickerTheme = DatePickerTheme.of(context);
         DatePickerThemeData defaultsLocal = DatePickerTheme.defaults(context);
         TextTheme textThemeLocal = theme.textTheme;
@@ -596,7 +596,7 @@ internal class _DatePickerDialogState__date_picker
                 case DatePickerEntryMode.input:
                 case DatePickerEntryMode.inputOnly:
                 {
-                    if (Equals(orientationLocal, Orientation.landscape))
+                    if (orientationLocal == Orientation.landscape)
                     {
                         headlineStyle = textThemeLocal.headlineSmall;
                     }
@@ -673,7 +673,7 @@ internal class _DatePickerDialogState__date_picker
                 key: _formKey,
                 autovalidateMode: _autovalidateMode.value,
                 child: new SizedBox(
-                    height: Equals(orientationLocal, Orientation.portrait)
+                    height: orientationLocal == Orientation.portrait
                         ? Date_pickerLibrary._inputFormPortraitHeight
                         : Date_pickerLibrary._inputFormLandscapeHeight,
                     child: new Padding(
@@ -775,7 +775,7 @@ internal class _DatePickerDialogState__date_picker
                 ),
             titleStyle: headlineStyle,
             orientation: orientationLocal,
-            isShort: Equals(orientationLocal, Orientation.landscape),
+            isShort: orientationLocal == Orientation.landscape,
             entryModeButton: entryModeButtonLocal
         );
         double textScaleFactor =
@@ -817,8 +817,8 @@ internal class _DatePickerDialogState__date_picker
                                 case Orientation.portrait:
                                 {
                                     bool isInputMode =
-                                        Equals(_entryMode.value, DatePickerEntryMode.inputOnly)
-                                        || Equals(_entryMode.value, DatePickerEntryMode.input);
+                                        _entryMode.value == DatePickerEntryMode.inputOnly
+                                        || _entryMode.value == DatePickerEntryMode.input;
                                     bool showHeader = isFullyPortrait || !isInputMode;
                                     bool showPicker = isFullyPortrait || isInputMode;
                                     return new Column(
@@ -1322,7 +1322,7 @@ internal class _DatePickerHeader__date_picker : StatelessWidget
                 .clamp(
                     maxScaleFactor: Math.Min(
                         textScaleFactor,
-                        Equals(orientation, Orientation.portrait)
+                        orientation == Orientation.portrait
                             ? Date_pickerLibrary._kMaxHelpPortraitTextScaleFactor
                             : Date_pickerLibrary._kMaxHelpLandscapeTextScaleFactor
                     )
@@ -1332,7 +1332,7 @@ internal class _DatePickerHeader__date_picker : StatelessWidget
             titleText,
             semanticsLabel: titleSemanticsLabel ?? titleText,
             style: titleStyle,
-            maxLines: Equals(orientation, Orientation.portrait)
+            maxLines: orientation == Orientation.portrait
                 ? ((scaledFontSize > 70L) ? 2L : 1L)
                 : ((scaledFontSize > 40L) ? 3L : 2L),
             overflow: TextOverflow.ellipsis,
@@ -1962,8 +1962,8 @@ internal class _DateRangePickerDialogState__date_picker
     internal virtual void _handleOk()
     {
         if (
-            Equals(_entryMode.value, DatePickerEntryMode.input)
-            || Equals(_entryMode.value, DatePickerEntryMode.inputOnly)
+            _entryMode.value == DatePickerEntryMode.input
+            || _entryMode.value == DatePickerEntryMode.inputOnly
         )
         {
             _InputDateRangePickerState__date_picker picker = _inputPickerKey.currentState!;
@@ -2128,8 +2128,8 @@ internal class _DateRangePickerDialogState__date_picker
         ShapeBorder? shapeLocal = default!;
         EdgeInsets insetPaddingLocal = default!;
         bool showEntryModeButton =
-            Equals(_entryMode.value, DatePickerEntryMode.calendar)
-            || Equals(_entryMode.value, DatePickerEntryMode.input);
+            _entryMode.value == DatePickerEntryMode.calendar
+            || _entryMode.value == DatePickerEntryMode.input;
         switch (_entryMode.value)
         {
             case DatePickerEntryMode.calendar:
@@ -2193,7 +2193,7 @@ internal class _DateRangePickerDialogState__date_picker
                         selectedEndDate: _selectedEnd.value,
                         currentDate: widget.currentDate,
                         picker: new SizedBox(
-                            height: Equals(orientation, Orientation.portrait)
+                            height: orientation == Orientation.portrait
                                 ? Date_pickerLibrary._inputFormPortraitHeight
                                 : Date_pickerLibrary._inputFormLandscapeHeight,
                             child: new Padding(
@@ -2248,9 +2248,10 @@ internal class _DateRangePickerDialogState__date_picker
                     )
                 );
                 DialogThemeData dialogThemeLocal = theme.dialogTheme;
-                size = Equals(orientation, Orientation.portrait)
-                    ? Date_pickerLibrary._inputPortraitDialogSizeM3
-                    : Date_pickerLibrary._inputRangeLandscapeDialogSize;
+                size =
+                    orientation == Orientation.portrait
+                        ? Date_pickerLibrary._inputPortraitDialogSizeM3
+                        : Date_pickerLibrary._inputRangeLandscapeDialogSize;
                 elevationLocal =
                     datePickerTheme.elevation
                     ?? (
@@ -2679,7 +2680,7 @@ internal class _CalendarRangePickerDialog__date_picker : StatelessWidget
                             {
                                 var __collection72957 = new List<Widget>();
                                 if (
-                                    Equals(orientation, Orientation.landscape)
+                                    orientation == Orientation.landscape
                                     && (entryModeButton is not null)
                                 )
                                 {
@@ -2784,7 +2785,7 @@ internal class _CalendarRangePickerDialog__date_picker : StatelessWidget
                                             )
                                         );
                                         if (
-                                            Equals(orientation, Orientation.portrait)
+                                            orientation == Orientation.portrait
                                             && (entryModeButton is not null)
                                         )
                                         {
@@ -3306,15 +3307,15 @@ internal class _CalendarKeyboardNavigatorState__date_picker
         TextDirection textDirection
     )
     {
-        if (Equals(textDirection, TextDirection.rtl))
+        if (textDirection == TextDirection.rtl)
         {
-            if (Equals(traversalDirection, TraversalDirection.left))
+            if (traversalDirection == TraversalDirection.left)
             {
                 traversalDirection = TraversalDirection.right;
             }
             else
             {
-                if (Equals(traversalDirection, TraversalDirection.right))
+                if (traversalDirection == TraversalDirection.right)
                 {
                     traversalDirection = TraversalDirection.left;
                 }
@@ -3383,7 +3384,7 @@ internal class _FocusedDate__date_picker : InheritedWidget
     {
         var __oldWidget = (_FocusedDate__date_picker)oldWidget;
         return !calendarDelegate.isSameDay(date, __oldWidget.date)
-            || (!Equals(scrollDirection, __oldWidget.scrollDirection));
+            || (scrollDirection != __oldWidget.scrollDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -3434,7 +3435,7 @@ internal class _DayHeaders__date_picker : StatelessWidget
         labels.Add(SizedBox.CreateShrink());
         return new ConstrainedBox(
             constraints: new BoxConstraints(
-                maxWidth: Equals(MediaQuery.orientationOf(context), Orientation.landscape)
+                maxWidth: MediaQuery.orientationOf(context) == Orientation.landscape
                     ? Date_pickerLibrary._maxCalendarWidthLandscape
                     : Date_pickerLibrary._maxCalendarWidthPortrait,
                 maxHeight: Date_pickerLibrary._monthItemRowHeight
@@ -3807,7 +3808,7 @@ internal class _MonthItemState__date_picker : State<_MonthItem__date_picker>
                 )
             );
         bool isOneDayRangeLocal =
-            isRangeSelectedLocal && Equals(widget.selectedDateStart, widget.selectedDateEnd);
+            isRangeSelectedLocal && widget.selectedDateStart == widget.selectedDateEnd;
         bool isTodayLocal = widget.calendarDelegate.isSameDay(widget.currentDate, dayToBuild);
         return new _DayItem__date_picker(
             calendarDelegate: widget.calendarDelegate,
@@ -3940,9 +3941,10 @@ internal class _MonthItemState__date_picker : State<_MonthItem__date_picker>
             }
             paddedDayItems.AddRange(weekList.Cast<Widget>());
         }
-        double maxWidthLocal = Equals(MediaQuery.orientationOf(context), Orientation.landscape)
-            ? Date_pickerLibrary._maxCalendarWidthLandscape
-            : Date_pickerLibrary._maxCalendarWidthPortrait;
+        double maxWidthLocal =
+            MediaQuery.orientationOf(context) == Orientation.landscape
+                ? Date_pickerLibrary._maxCalendarWidthLandscape
+                : Date_pickerLibrary._maxCalendarWidthPortrait;
         return new Column(
             children: new List<Widget>
             {
@@ -4264,7 +4266,7 @@ internal class _HighlightPainter__date_picker : CustomPainter
 
     public override void paint(Canvas canvas, Size size)
     {
-        if (Equals(style, _HighlightPainterStyle__date_picker.none))
+        if (style == _HighlightPainterStyle__date_picker.none)
         {
             return;
         }
@@ -4404,9 +4406,10 @@ internal class _InputDateRangePickerDialog__date_picker : StatelessWidget
         Orientation orientationLocal = MediaQuery.orientationOf(context);
         DatePickerThemeData datePickerTheme = DatePickerTheme.of(context);
         DatePickerThemeData defaultsLocal = DatePickerTheme.defaults(context);
-        TextStyle? headlineStyle = Equals(orientationLocal, Orientation.portrait)
-            ? (datePickerTheme.headerHeadlineStyle ?? defaultsLocal.headerHeadlineStyle)
-            : Theme.of(context).textTheme.headlineSmall;
+        TextStyle? headlineStyle =
+            orientationLocal == Orientation.portrait
+                ? (datePickerTheme.headerHeadlineStyle ?? defaultsLocal.headerHeadlineStyle)
+                : Theme.of(context).textTheme.headlineSmall;
         Color? headerForegroundColorLocal =
             datePickerTheme.headerForegroundColor ?? defaultsLocal.headerForegroundColor;
         headlineStyle = headlineStyle?.copyWith(color: headerForegroundColorLocal);
@@ -4429,7 +4432,7 @@ internal class _InputDateRangePickerDialog__date_picker : StatelessWidget
             titleSemanticsLabel: semanticDateText,
             titleStyle: headlineStyle,
             orientation: orientationLocal,
-            isShort: Equals(orientationLocal, Orientation.landscape),
+            isShort: orientationLocal == Orientation.landscape,
             entryModeButton: entryModeButton
         );
         Widget actions = new ConstrainedBox(

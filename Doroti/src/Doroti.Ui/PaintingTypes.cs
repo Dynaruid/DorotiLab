@@ -864,13 +864,24 @@ public sealed class Picture : IDisposable
 
     private Picture(PathCommand[] ownedCommands) => Commands = Array.AsReadOnly(ownedCommands);
 
-    internal static Picture FromOwnedCommands(PathCommand[] ownedCommands) =>
-        new((ownedCommands ?? throw new ArgumentNullException(nameof(ownedCommands)))
-            .Select(command =>
+    // The array is the caller's to give away. Commands a Canvas recorded already own
+    // their numbers; only those added to the list from outside are copied.
+    internal static Picture FromOwnedCommands(PathCommand[] ownedCommands)
+    {
+        ArgumentNullException.ThrowIfNull(ownedCommands);
+        for (var i = 0; i < ownedCommands.Length; i++)
+        {
+            var command = ownedCommands[i];
+            if (command.HasClosedArguments) continue;
+            var arguments = Array.AsReadOnly(command.Arguments.ToArray());
+            ownedCommands[i] = command with
             {
-                var arguments = Array.AsReadOnly(command.Arguments.ToArray());
-                return command with { Arguments = arguments, ClosedArgumentStorage = arguments };
-            }).ToArray());
+                Arguments = arguments,
+                ClosedArgumentStorage = arguments,
+            };
+        }
+        return new(ownedCommands);
+    }
 
     public IReadOnlyList<PathCommand> Commands { get; }
     public bool debugDisposed => Volatile.Read(ref _disposed) != 0;

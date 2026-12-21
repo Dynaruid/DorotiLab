@@ -62,7 +62,7 @@ public class TooltipPositionContext
             return false;
         }
         return (__other is TooltipPositionContext)
-            && Equals(__other.target, target)
+            && __other.target == target
             && Equals(__other.targetSize, targetSize)
             && Equals(__other.tooltipSize, tooltipSize)
             && Equals(__other.overlaySize, overlaySize)
@@ -130,10 +130,7 @@ public class _RenderExclusiveMouseRegion__raw_tooltip : RenderMouseRegion
         if (size.contains(position))
         {
             isHit = hitTestChildren(result, position: position) || hitTestSelf(position);
-            if (
-                (isHit || Equals(behavior, HitTestBehavior.translucent))
-                && !foundInnermostMouseRegion
-            )
+            if ((isHit || behavior == HitTestBehavior.translucent) && !foundInnermostMouseRegion)
             {
                 foundInnermostMouseRegion = true;
                 result.add(new BoxHitTestEntry(this, position));
@@ -449,9 +446,7 @@ public class RawTooltipState : State<RawTooltip>, SingleTickerProviderStateMixin
                     );
         }
         DartRuntimePrimitives.Assert(
-            () =>
-                !(_timer?.isActive ?? false)
-                || (!Equals(_controller.status, AnimationStatus.reverse)),
+            () => !(_timer?.isActive ?? false) || (_controller.status != AnimationStatus.reverse),
             () => (object?)"timer must not be active when the tooltip is animating out"
         );
         if (_controller.isDismissed && (withDelay.inMicroseconds > 0L))
@@ -471,7 +466,7 @@ public class RawTooltipState : State<RawTooltip>, SingleTickerProviderStateMixin
         DartRuntimePrimitives.Assert(
             () =>
                 !(_timer?.isActive ?? false)
-                || (!Equals(_backingController?.status, AnimationStatus.reverse)),
+                || (_backingController?.status != AnimationStatus.reverse),
             () => (object?)"timer must not be active when the tooltip is animating out"
         );
         _timer?.cancel();
@@ -595,7 +590,7 @@ public class RawTooltipState : State<RawTooltip>, SingleTickerProviderStateMixin
         bool tooltipCreated = _controller.isDismissed;
         if (tooltipCreated && widget.enableFeedback)
         {
-            DartRuntimePrimitives.Assert(() => Equals(widget.triggerMode, TooltipTriggerMode.tap));
+            DartRuntimePrimitives.Assert(() => widget.triggerMode == TooltipTriggerMode.tap);
             DartRuntimePrimitives.Ignore(Feedback.forTap(context));
         }
         widget.onTriggered?.Invoke();
@@ -610,9 +605,7 @@ public class RawTooltipState : State<RawTooltip>, SingleTickerProviderStateMixin
         bool tooltipCreated = _controller.isDismissed;
         if (tooltipCreated && widget.enableFeedback)
         {
-            DartRuntimePrimitives.Assert(() =>
-                Equals(widget.triggerMode, TooltipTriggerMode.longPress)
-            );
+            DartRuntimePrimitives.Assert(() => widget.triggerMode == TooltipTriggerMode.longPress);
             DartRuntimePrimitives.Ignore(Feedback.forLongPress(context));
         }
         widget.onTriggered?.Invoke();
@@ -934,7 +927,7 @@ internal class _TooltipPositionDelegate__raw_tooltip : SingleChildLayoutDelegate
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (_TooltipPositionDelegate__raw_tooltip)oldDelegate;
-        return (!Equals(target, __oldDelegate.target))
+        return (target != __oldDelegate.target)
             || (!Equals(targetSize, __oldDelegate.targetSize))
             || (!Equals(positionDelegate, __oldDelegate.positionDelegate));
         throw new InvalidOperationException("Control flow completed without returning a value.");

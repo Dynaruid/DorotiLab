@@ -449,17 +449,15 @@ internal class _RadioListTileState__radio_list_tile<T> : State<RadioListTile<T>>
         DartRuntimePrimitives.Ignore(
             (leadingLocal, trailingLocal) = effectiveControlAffinity switch
             {
-                var __constant24953 when Equals(__constant24953, ListTileControlAffinity.leading) =>
+                var __constant24953 when (__constant24953 == ListTileControlAffinity.leading) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>(
                         (control, widget.secondary)
                     ),
-                var __constant24994
-                    when Equals(__constant24994, ListTileControlAffinity.platform) =>
+                var __constant24994 when (__constant24994 == ListTileControlAffinity.platform) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>(
                         (control, widget.secondary)
                     ),
-                var __constant25065
-                    when Equals(__constant25065, ListTileControlAffinity.trailing) =>
+                var __constant25065 when (__constant25065 == ListTileControlAffinity.trailing) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>(
                         (widget.secondary, control)
                     ),

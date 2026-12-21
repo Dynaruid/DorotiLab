@@ -97,7 +97,7 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
         set
         {
             var __value = value;
-            if (Equals((__value), _controller.duration))
+            if (__value == _controller.duration)
             {
                 return;
             }
@@ -110,7 +110,7 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
         set
         {
             var __value = value;
-            if (Equals(__value, _controller.reverseDuration))
+            if (__value == _controller.reverseDuration)
             {
                 return;
             }
@@ -136,7 +136,7 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -396,7 +396,7 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
 
     public override void paint(PaintingContext context, Offset offset)
     {
-        if ((child is not null) && _hasVisualOverflow && (!Equals(clipBehavior, Clip.none)))
+        if ((child is not null) && _hasVisualOverflow && (clipBehavior != Clip.none))
         {
             Rect rect = Offset.zero & size;
             _clipRectLayer.layer = context.pushClipRect(

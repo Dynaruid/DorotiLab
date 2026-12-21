@@ -298,22 +298,22 @@ public abstract class SchedulerBinding : BindingBase
 
     public virtual void handleAppLifecycleStateChanged(AppLifecycleState state)
     {
-        if (Equals(lifecycleState, state))
+        if (lifecycleState == state)
         {
             return;
         }
         _lifecycleState = state;
         switch (state)
         {
-            case var __case15339 when Equals(__case15339, AppLifecycleState.resumed):
-            case var __case15377 when Equals(__case15377, AppLifecycleState.inactive):
+            case var __case15339 when (__case15339 == AppLifecycleState.resumed):
+            case var __case15377 when (__case15377 == AppLifecycleState.inactive):
             {
                 _setFramesEnabledState(true);
                 break;
             }
-            case var __case15454 when Equals(__case15454, AppLifecycleState.hidden):
-            case var __case15491 when Equals(__case15491, AppLifecycleState.paused):
-            case var __case15528 when Equals(__case15528, AppLifecycleState.detached):
+            case var __case15454 when (__case15454 == AppLifecycleState.hidden):
+            case var __case15491 when (__case15491 == AppLifecycleState.paused):
+            case var __case15528 when (__case15528 == AppLifecycleState.detached):
             {
                 _setFramesEnabledState(false);
                 break;
@@ -577,7 +577,7 @@ public abstract class SchedulerBinding : BindingBase
         {
             if (_nextFrameCompleter is null)
             {
-                if (Equals(schedulerPhase, SchedulerPhase.idle))
+                if (schedulerPhase == SchedulerPhase.idle)
                 {
                     scheduleFrame();
                 }
@@ -624,15 +624,15 @@ public abstract class SchedulerBinding : BindingBase
     {
         switch (schedulerPhase)
         {
-            case var __case33516 when Equals(__case33516, SchedulerPhase.idle):
-            case var __case33548 when Equals(__case33548, SchedulerPhase.postFrameCallbacks):
+            case SchedulerPhase.idle:
+            case SchedulerPhase.postFrameCallbacks:
             {
                 scheduleFrame();
                 return;
             }
-            case var __case33635 when Equals(__case33635, SchedulerPhase.transientCallbacks):
-            case var __case33681 when Equals(__case33681, SchedulerPhase.midFrameMicrotasks):
-            case var __case33727 when Equals(__case33727, SchedulerPhase.persistentCallbacks):
+            case SchedulerPhase.transientCallbacks:
+            case SchedulerPhase.midFrameMicrotasks:
+            case SchedulerPhase.persistentCallbacks:
             {
                 return;
             }
@@ -713,7 +713,7 @@ public abstract class SchedulerBinding : BindingBase
 
     public virtual void scheduleWarmUpFrame()
     {
-        if (_warmUpFrame || (!Equals(schedulerPhase, SchedulerPhase.idle)))
+        if (_warmUpFrame || (schedulerPhase != SchedulerPhase.idle))
         {
             return;
         }
@@ -883,7 +883,7 @@ public abstract class SchedulerBinding : BindingBase
             }
             return true;
         });
-        DartRuntimePrimitives.Assert(() => Equals(schedulerPhase, SchedulerPhase.idle));
+        DartRuntimePrimitives.Assert(() => schedulerPhase == SchedulerPhase.idle);
         _hasScheduledFrame = false;
         try
         {
@@ -936,11 +936,11 @@ public abstract class SchedulerBinding : BindingBase
             return null;
         }
 
-        if ((_performanceMode is not null) && (!Equals(_performanceMode, mode)))
+        if ((_performanceMode is not null) && (_performanceMode != mode))
         {
             return null;
         }
-        if (Equals(_performanceMode, mode))
+        if (_performanceMode == mode)
         {
             DartRuntimePrimitives.Assert(() => _numPerformanceModeRequests > 0L);
             _numPerformanceModeRequests++;
@@ -983,9 +983,7 @@ public abstract class SchedulerBinding : BindingBase
 
     public virtual void handleDrawFrame()
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_schedulerPhase, SchedulerPhase.midFrameMicrotasks)
-        );
+        DartRuntimePrimitives.Assert(() => _schedulerPhase == SchedulerPhase.midFrameMicrotasks);
         _frameTimelineTask?.finish();
         try
         {

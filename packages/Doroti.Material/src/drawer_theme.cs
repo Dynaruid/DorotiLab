@@ -131,7 +131,7 @@ public class DrawerThemeData : Diagnosticable
             && Equals(__other.shape, shape)
             && Equals(__other.endShape, endShape)
             && (__other.width == width)
-            && Equals(__other.clipBehavior, clipBehavior);
+            && __other.clipBehavior == clipBehavior;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

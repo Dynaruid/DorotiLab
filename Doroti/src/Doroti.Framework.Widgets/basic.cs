@@ -90,7 +90,7 @@ public class Directionality : _UbiquitousInheritedWidget__basic
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            !Equals(textDirection, ((Directionality)oldWidget).textDirection)
+            textDirection != ((Directionality)oldWidget).textDirection
         );
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -3390,8 +3390,8 @@ public class Flex : MultiChildRenderObjectWidget
                 }
                 case Axis.vertical:
                 {
-                    return Equals(crossAxisAlignment, CrossAxisAlignment.start)
-                        || Equals(crossAxisAlignment, CrossAxisAlignment.end);
+                    return crossAxisAlignment == CrossAxisAlignment.start
+                        || crossAxisAlignment == CrossAxisAlignment.end;
                 }
                 default:
                     throw new InvalidOperationException(
@@ -3564,7 +3564,7 @@ public class Flexible : ParentDataWidget<FlexParentData>
             parentDataLocal.flex = flex;
             needsLayout = true;
         }
-        if (!Equals(parentDataLocal.fit, fit))
+        if (parentDataLocal.fit != fit)
         {
             parentDataLocal.fit = fit;
             needsLayout = true;

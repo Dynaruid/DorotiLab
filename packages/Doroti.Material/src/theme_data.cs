@@ -276,27 +276,23 @@ public class ThemeData : Diagnosticable
         );
         useSystemColors ??= false;
         bool useInkSparkle =
-            Equals(
-                (
-                    platform
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                TargetPlatform.android
-            ) && !Foundation.ConstantsLibrary.kIsWeb;
+            (
+                platform
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == TargetPlatform.android
+            && !Foundation.ConstantsLibrary.kIsWeb;
         splashFactory ??= (useInkSparkle ? InkSparkle.splashFactory : InkRipple.splashFactory);
         DartRuntimePrimitives.Assert(
             () =>
                 (colorScheme?.brightness is null)
                 || (brightness is null)
-                || Equals(
-                    colorScheme!.brightness,
-                    (
+                || colorScheme!.brightness
+                    == (
                         brightness
                         ?? throw new global::System.NullReferenceException(
                             "A required value was null."
                         )
-                    )
-                ),
+                    ),
             () =>
                 (object?)"ThemeData.brightness does not match ColorScheme.brightness. "
                 + "Either override ColorScheme.brightness or ThemeData.brightness to "
@@ -307,7 +303,7 @@ public class ThemeData : Diagnosticable
         DartRuntimePrimitives.Assert(() => (colorSchemeSeed is null) || (primaryColor is null));
         Brightness effectiveBrightness =
             (brightness ?? colorScheme?.brightness) ?? Brightness.light;
-        var isDark = Equals(effectiveBrightness, Brightness.dark);
+        var isDark = effectiveBrightness == Brightness.dark;
         {
             if (colorSchemeSeed is not null)
             {
@@ -330,7 +326,7 @@ public class ThemeData : Diagnosticable
             dividerColor ??= colorScheme.outline;
             dialogBackgroundColor ??= colorScheme.surface;
             indicatorColor ??= onPrimarySurfaceColor;
-            applyElevationOverlayColor ??= (Equals(brightness, Brightness.dark));
+            applyElevationOverlayColor ??= (brightness == Brightness.dark);
         }
         applyElevationOverlayColor ??= false;
         primarySwatch ??= Colors.blue;
@@ -338,7 +334,7 @@ public class ThemeData : Diagnosticable
         Brightness estimatedPrimaryColorBrightness = estimateBrightnessForColor(primaryColor);
         primaryColorLight ??= (isDark ? Colors.grey[500L]! : primarySwatch[100L]!);
         primaryColorDark ??= (isDark ? Colors.black : primarySwatch[700L]!);
-        var primaryIsDark = Equals(estimatedPrimaryColorBrightness, Brightness.dark);
+        var primaryIsDark = estimatedPrimaryColorBrightness == Brightness.dark;
         focusColor ??= (isDark ? Colors.white.withOpacity(0.12) : Colors.black.withOpacity(0.12));
         hoverColor ??= (isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04));
         shadowColor ??= Colors.black;
@@ -762,7 +758,7 @@ public class ThemeData : Diagnosticable
 
     public static ThemeData CreateFrom(ColorScheme colorScheme, TextTheme? textTheme = null)
     {
-        var isDark = Equals(colorScheme.brightness, Brightness.dark);
+        var isDark = colorScheme.brightness == Brightness.dark;
         Color primarySurfaceColor = isDark ? colorScheme.surface : colorScheme.primary;
         Color onPrimarySurfaceColor = isDark ? colorScheme.onSurface : colorScheme.onPrimary;
         return Create(
@@ -1105,9 +1101,8 @@ public class ThemeData : Diagnosticable
         {
             return this;
         }
-        SystemColorPalette systemColors = Equals(brightness, Brightness.dark)
-            ? SystemColor.dark
-            : SystemColor.light;
+        SystemColorPalette systemColors =
+            brightness == Brightness.dark ? SystemColor.dark : SystemColor.light;
         var theme = this;
         theme = theme.copyWith(
             colorScheme: colorScheme.copyWith(
@@ -1398,9 +1393,9 @@ public class ThemeData : Diagnosticable
             && Equals(__other.cupertinoOverrideTheme, cupertinoOverrideTheme)
             && CollectionsLibrary.mapEquals(__other.extensions, extensions)
             && Equals(__other.inputDecorationTheme, inputDecorationTheme)
-            && Equals(__other.materialTapTargetSize, materialTapTargetSize)
+            && __other.materialTapTargetSize == materialTapTargetSize
             && Equals(__other.pageTransitionsTheme, pageTransitionsTheme)
-            && Equals(__other.platform, platform)
+            && __other.platform == platform
             && Equals(__other.scrollbarTheme, scrollbarTheme)
             && Equals(__other.splashFactory, splashFactory)
             && Equals(__other.visualDensity, visualDensity)

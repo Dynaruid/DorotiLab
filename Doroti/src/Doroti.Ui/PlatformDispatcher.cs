@@ -9,6 +9,12 @@ public sealed class PlatformDispatcher : IDisposable
     private readonly object _gate = new();
     private readonly object _dispatchGate = new();
     private readonly Dictionary<ulong, DorotiView> _views = [];
+    // Snapshots of _views, kept until the next registration change. Microtasks,
+    // frame requests and scroll traces read them several times a frame; each
+    // read used to copy (and for views, sort) the registrations. Read under _gate.
+    private DorotiView[]? _registeredViews;
+    private IReadOnlyList<DorotiView>? _orderedViews;
+    private DorotiView[] RegisteredViews => _registeredViews ??= _views.Values.ToArray();
     private readonly DartMicrotaskQueue _microtasks = new();
     private CancellationTokenSource _callbackLifetime = new();
     private readonly DorotiFrameTrace _frameTrace = new();
@@ -101,7 +107,7 @@ public sealed class PlatformDispatcher : IDisposable
                 return true;
             }
 
-            registered = _views.Values.ToArray();
+            registered = RegisteredViews;
         }
         if (_applicationDispatcher is not null)
         {
@@ -157,7 +163,7 @@ public sealed class PlatformDispatcher : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            registered = _views.Values.ToArray();
+            registered = RegisteredViews;
         }
         if (registered.Length == 0)
         {
@@ -216,7 +222,7 @@ public sealed class PlatformDispatcher : IDisposable
         {
             lock (_gate)
             {
-                return _views.Values.OrderBy(view => view.viewId).ToArray();
+                return _orderedViews ??= Array.AsReadOnly(_views.Values.OrderBy(view => view.viewId).ToArray());
             }
         }
     }
@@ -237,7 +243,14 @@ public sealed class PlatformDispatcher : IDisposable
         }
     }
 
-    public DorotiView? implicitView => views.Count == 1 ? views[0] : null;
+    public DorotiView? implicitView
+    {
+        get
+        {
+            var current = views;
+            return current.Count == 1 ? current[0] : null;
+        }
+    }
     public string defaultRouteName { get; set; } = "/";
     public bool brieflyShowPassword { get; set; } = true;
     private PlatformConfiguration? _configurationSnapshot;
@@ -465,7 +478,7 @@ public sealed class PlatformDispatcher : IDisposable
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            registered = _views.Values.ToArray();
+            registered = RegisteredViews;
         }
         foreach (var view in registered)
         {
@@ -515,6 +528,8 @@ public sealed class PlatformDispatcher : IDisposable
                 throw;
             }
             _views.Add(viewId, view);
+            _registeredViews = null;
+            _orderedViews = null;
             _configurationSnapshot ??= view.environmentConfiguration;
             return view;
         }
@@ -545,6 +560,8 @@ public sealed class PlatformDispatcher : IDisposable
             if (_views.TryGetValue(view.viewId, out var current) && ReferenceEquals(current, view))
             {
                 _views.Remove(view.viewId);
+                _registeredViews = null;
+                _orderedViews = null;
                 if (_views.Count == 0)
                 {
                     _callbackLifetime.Cancel();
@@ -802,7 +819,7 @@ public sealed class PlatformDispatcher : IDisposable
         {
             if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
             dispatcher._invocationView.Value = previous;
-            DorotiCleanup.Run(() => environmentScope?.Dispose(), dispatcherScope.Dispose);
+            DorotiCleanup.Dispose(environmentScope, dispatcherScope);
         }
     }
 
@@ -853,6 +870,8 @@ public sealed class PlatformDispatcher : IDisposable
             _disposed = true;
             viewsToDispose = _views.Values.ToArray();
             _views.Clear();
+            _registeredViews = null;
+            _orderedViews = null;
             _microtasks.clear();
         }
         DorotiCleanup.Run([_callbackLifetime.Cancel, ..viewsToDispose.Select<DorotiView, Action>(view => view.DisposeFromDispatcher)]);

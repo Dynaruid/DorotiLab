@@ -263,7 +263,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (Equals(_direction, (__value)))
+            if (_direction == __value)
             {
                 return;
             }
@@ -277,7 +277,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (Equals(_alignment, (__value)))
+            if (_alignment == __value)
             {
                 return;
             }
@@ -305,7 +305,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (Equals(_runAlignment, (__value)))
+            if (_runAlignment == __value)
             {
                 return;
             }
@@ -333,7 +333,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (Equals(_crossAxisAlignment, (__value)))
+            if (_crossAxisAlignment == __value)
             {
                 return;
             }
@@ -347,7 +347,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (!Equals(_textDirection, __value))
+            if (_textDirection != __value)
             {
                 _textDirection = __value;
                 markNeedsLayout();
@@ -360,7 +360,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (!Equals(_verticalDirection, (__value)))
+            if (_verticalDirection != __value)
             {
                 _verticalDirection = (__value);
                 markNeedsLayout();
@@ -373,7 +373,7 @@ public class RenderWrap
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -400,7 +400,7 @@ public class RenderWrap
                     }
                 }
             }
-            if (Equals(alignment, WrapAlignment.start) || Equals(alignment, WrapAlignment.end))
+            if (alignment == WrapAlignment.start || alignment == WrapAlignment.end)
             {
                 switch (direction)
                 {
@@ -415,9 +415,7 @@ public class RenderWrap
                     }
                 }
             }
-            if (
-                Equals(runAlignment, WrapAlignment.start) || Equals(runAlignment, WrapAlignment.end)
-            )
+            if (runAlignment == WrapAlignment.start || runAlignment == WrapAlignment.end)
             {
                 switch (direction)
                 {
@@ -433,8 +431,8 @@ public class RenderWrap
                 }
             }
             if (
-                Equals(crossAxisAlignment, WrapCrossAlignment.start)
-                || Equals(crossAxisAlignment, WrapCrossAlignment.end)
+                crossAxisAlignment == WrapCrossAlignment.start
+                || crossAxisAlignment == WrapCrossAlignment.end
             )
             {
                 switch (direction)
@@ -924,7 +922,7 @@ public class RenderWrap
 
     public override void paint(PaintingContext context, Offset offset)
     {
-        if (_hasVisualOverflow && (!Equals(clipBehavior, Clip.none)))
+        if (_hasVisualOverflow && (clipBehavior != Clip.none))
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,
@@ -1331,7 +1329,7 @@ public class RenderWrap
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                 }

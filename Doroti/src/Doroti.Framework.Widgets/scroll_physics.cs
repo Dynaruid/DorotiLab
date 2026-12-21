@@ -314,7 +314,7 @@ public class BouncingScrollPhysics : ScrollPhysics
             ? frictionFactor((overscrollPast - offset.abs()) / position.viewportDimension)
             : frictionFactor(overscrollPast / position.viewportDimension);
         double direction = Math.Sign(offset);
-        if (easing && Equals(decelerationRate, ScrollDecelerationRate.fast))
+        if (easing && decelerationRate == ScrollDecelerationRate.fast)
         {
             return direction * offset.abs();
         }

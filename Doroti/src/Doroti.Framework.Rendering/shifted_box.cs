@@ -105,7 +105,7 @@ public abstract class RenderShiftedBox : RenderBox, RenderObjectWithChildMixin<R
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return childLocal.hitTest(result, position: transformed);
                 }
@@ -269,7 +269,7 @@ public class RenderPadding : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -452,7 +452,7 @@ public abstract class RenderAligningShiftedBox : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -880,7 +880,7 @@ public class RenderConstrainedOverflowBox : RenderAligningShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_fit, (__value)))
+            if (_fit == __value)
             {
                 return;
             }
@@ -1078,7 +1078,7 @@ public class RenderConstraintsTransformBox : RenderAligningShiftedBox, DebugOver
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -2070,7 +2070,7 @@ public class RenderBaseline : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_baselineType, __value))
+            if (_baselineType == __value)
             {
                 return;
             }

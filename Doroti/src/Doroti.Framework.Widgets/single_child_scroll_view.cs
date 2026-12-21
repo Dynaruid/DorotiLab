@@ -105,7 +105,7 @@ public class SingleChildScrollView : StatelessWidget
         ScrollViewKeyboardDismissBehavior effectiveKeyboardDismissBehavior =
             keyboardDismissBehavior
             ?? ScrollConfiguration.of(context).getKeyboardDismissBehavior(context);
-        if (Equals(effectiveKeyboardDismissBehavior, ScrollViewKeyboardDismissBehavior.onDrag))
+        if (effectiveKeyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.onDrag)
         {
             scrollable = DartRuntimePrimitives.ConvertValue<Widget>(
                 new NotificationListener<ScrollUpdateNotification>(
@@ -246,7 +246,7 @@ public class _RenderSingleChildViewport__single_child_scroll_view
         set
         {
             var __value = value;
-            if (Equals(__value, _axisDirection))
+            if (__value == _axisDirection)
             {
                 return;
             }
@@ -283,7 +283,7 @@ public class _RenderSingleChildViewport__single_child_scroll_view
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -543,9 +543,7 @@ public class _RenderSingleChildViewport__single_child_scroll_view
                 position: position,
                 hitTest: (result, transformed) =>
                 {
-                    DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position + -_paintOffset)
-                    );
+                    DartRuntimePrimitives.Assert(() => transformed == (position + -_paintOffset));
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(
                         "Callback completed without returning a value."

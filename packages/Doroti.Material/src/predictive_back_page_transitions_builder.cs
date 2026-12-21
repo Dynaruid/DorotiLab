@@ -165,7 +165,7 @@ internal class _PredictiveBackGestureDetectorState__predictive_back_page_transit
         set
         {
             var phase = value;
-            if ((!Equals(_phase, phase)) && mounted)
+            if ((_phase != phase) && mounted)
             {
                 setState(() =>
                 {
@@ -436,11 +436,8 @@ internal class _PredictiveBackSharedElementPageTransitionState__predictive_back_
             _updateCurvedAnimations();
         }
         if (
-            (!Equals(widget.phase, oldWidget.phase))
-            && Equals(
-                widget.phase,
-                _PredictiveBackPhase__predictive_back_page_transitions_builder.commit
-            )
+            (widget.phase != oldWidget.phase)
+            && widget.phase == _PredictiveBackPhase__predictive_back_page_transitions_builder.commit
         )
         {
             _updateAnimations(MediaQuery.sizeOf(context));

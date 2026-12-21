@@ -140,7 +140,7 @@ public class SwitchThemeData : Diagnosticable
             && Equals(__other.trackColor, trackColor)
             && Equals(__other.trackOutlineColor, trackOutlineColor)
             && Equals(__other.trackOutlineWidth, trackOutlineWidth)
-            && Equals(__other.materialTapTargetSize, materialTapTargetSize)
+            && __other.materialTapTargetSize == materialTapTargetSize
             && Equals(__other.mouseCursor, mouseCursor)
             && Equals(__other.overlayColor, overlayColor)
             && (__other.splashRadius == splashRadius)

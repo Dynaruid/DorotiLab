@@ -78,7 +78,7 @@ public class RenderImage : RenderBox
             return;
         }
         _resolvedAlignment = alignment.resolve(textDirection);
-        _flipHorizontally = matchTextDirection && Equals(textDirection, TextDirection.rtl);
+        _flipHorizontally = matchTextDirection && textDirection == TextDirection.rtl;
     }
 
     internal virtual void _markNeedResolution()
@@ -211,7 +211,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals((__value), _filterQuality))
+            if (__value == _filterQuality)
             {
                 return;
             }
@@ -225,7 +225,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals(__value, _colorBlendMode))
+            if (__value == _colorBlendMode)
             {
                 return;
             }
@@ -240,7 +240,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals((__value), _blendMode))
+            if (__value == _blendMode)
             {
                 return;
             }
@@ -254,7 +254,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals(__value, _fit))
+            if (__value == _fit)
             {
                 return;
             }
@@ -282,7 +282,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals((__value), _repeat))
+            if (__value == _repeat)
             {
                 return;
             }
@@ -296,7 +296,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals(__value, _centerSlice))
+            if (__value == _centerSlice)
             {
                 return;
             }
@@ -338,7 +338,7 @@ public class RenderImage : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }

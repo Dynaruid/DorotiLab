@@ -281,9 +281,7 @@ public class ButtonThemeData : Diagnosticable
         {
             case ButtonTextTheme.normal:
             {
-                return Equals(getBrightness(button), Brightness.dark)
-                    ? Colors.white
-                    : Colors.black87;
+                return getBrightness(button) == Brightness.dark ? Colors.white : Colors.black87;
             }
             case ButtonTextTheme.accent:
             {
@@ -294,8 +292,8 @@ public class ButtonThemeData : Diagnosticable
                 Color? fillColor = getFillColor(button);
                 var fillIsDark =
                     (fillColor is not null)
-                        ? Equals(ThemeData.estimateBrightnessForColor(fillColor), Brightness.dark)
-                        : Equals(getBrightness(button), Brightness.dark);
+                        ? ThemeData.estimateBrightnessForColor(fillColor) == Brightness.dark
+                        : getBrightness(button) == Brightness.dark;
                 return fillIsDark ? Colors.white : Colors.black;
             }
             default:
@@ -474,7 +472,7 @@ public class ButtonThemeData : Diagnosticable
             return false;
         }
         return (__other is ButtonThemeData)
-            && Equals(__other.textTheme, textTheme)
+            && __other.textTheme == textTheme
             && (__other.minWidth == minWidth)
             && (__other.height == height)
             && Equals(__other.padding, padding)
@@ -487,7 +485,7 @@ public class ButtonThemeData : Diagnosticable
             && Equals(__other._highlightColor, _highlightColor)
             && Equals(__other._splashColor, _splashColor)
             && Equals(__other.colorScheme, colorScheme)
-            && Equals(__other._materialTapTargetSize, _materialTapTargetSize);
+            && __other._materialTapTargetSize == _materialTapTargetSize;
     }
 
     public override int GetHashCode() =>

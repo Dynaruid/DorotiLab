@@ -96,7 +96,7 @@ public class ButtonBar : StatelessWidget
         );
         switch (buttonTheme.layoutBehavior)
         {
-            case var __constant10272 when Equals(__constant10272, ButtonBarLayoutBehavior.padded):
+            case var __constant10272 when (__constant10272 == ButtonBarLayoutBehavior.padded):
             {
                 return new Padding(
                     padding: EdgeInsets.CreateSymmetric(
@@ -106,8 +106,7 @@ public class ButtonBar : StatelessWidget
                     child: childLocal
                 );
             }
-            case var __constant10469
-                when Equals(__constant10469, ButtonBarLayoutBehavior.constrained):
+            case var __constant10469 when (__constant10469 == ButtonBarLayoutBehavior.constrained):
             {
                 return new ConstrainedBox(
                     constraints: new BoxConstraints(minHeight: 52.0),

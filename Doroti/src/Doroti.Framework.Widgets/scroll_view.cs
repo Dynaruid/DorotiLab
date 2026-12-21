@@ -212,7 +212,7 @@ public abstract class ScrollView : StatelessWidget
                 : scrollable;
         ScrollViewKeyboardDismissBehavior effectiveKeyboardDismissBehavior =
             keyboardDismissBehavior ?? ScrollViewKeyboardDismissBehavior.manual;
-        if (Equals(effectiveKeyboardDismissBehavior, ScrollViewKeyboardDismissBehavior.onDrag))
+        if (effectiveKeyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.onDrag)
         {
             return new NotificationListener<ScrollUpdateNotification>(
                 child: scrollableResult,
@@ -406,14 +406,14 @@ public abstract class BoxScrollView : ScrollView
                     right: 0.0
                 );
                 effectivePadding = DartRuntimePrimitives.ConvertValue<EdgeInsetsGeometry>(
-                    Equals(scrollDirection, Axis.vertical)
+                    scrollDirection == Axis.vertical
                         ? mediaQueryVerticalPadding
                         : mediaQueryHorizontalPadding
                 );
                 sliverLocal = DartRuntimePrimitives.ConvertValue<Widget>(
                     new MediaQuery(
                         data: mediaQuery.copyWith(
-                            padding: Equals(scrollDirection, Axis.vertical)
+                            padding: scrollDirection == Axis.vertical
                                 ? mediaQueryHorizontalPadding
                                 : mediaQueryVerticalPadding
                         ),

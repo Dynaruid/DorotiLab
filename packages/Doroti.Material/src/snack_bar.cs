@@ -426,7 +426,7 @@ internal class _SnackBarState__snack_bar : State<SnackBar>
         ThemeData theme = Theme.of(context);
         ColorScheme colorSchemeLocal = theme.colorScheme;
         SnackBarThemeData snackBarTheme = SnackBarTheme.of(context);
-        var isThemeDark = Equals(theme.brightness, Brightness.dark);
+        var isThemeDark = theme.brightness == Brightness.dark;
         Color buttonColor = isThemeDark ? colorSchemeLocal.primary : colorSchemeLocal.secondary;
         SnackBarThemeData defaults = new _SnackbarDefaultsM3__snack_bar(context);
         Brightness brightnessLocal = isThemeDark ? Brightness.light : Brightness.dark;
@@ -442,7 +442,7 @@ internal class _SnackBarState__snack_bar : State<SnackBar>
         double? widthLocal = widget.width ?? snackBarTheme.width;
         DartRuntimePrimitives.Assert(() =>
         {
-            if (!Equals(snackBarBehavior, SnackBarBehavior.floating))
+            if (snackBarBehavior != SnackBarBehavior.floating)
             {
                 string message(string parameter)
                 {
@@ -483,7 +483,7 @@ internal class _SnackBarState__snack_bar : State<SnackBar>
                 defaults.showCloseIcon
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             );
-        var isFloatingSnackBar = Equals(snackBarBehavior, SnackBarBehavior.floating);
+        var isFloatingSnackBar = snackBarBehavior == SnackBarBehavior.floating;
         var horizontalPadding = isFloatingSnackBar ? 16.0 : 24.0;
         EdgeInsetsGeometry paddingLocal =
             widget.padding

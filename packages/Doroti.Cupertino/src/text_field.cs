@@ -1106,11 +1106,11 @@ internal class _CupertinoTextFieldState__text_field
         {
             return false;
         }
-        if (Equals(cause, SelectionChangedCause.keyboard))
+        if (cause == SelectionChangedCause.keyboard)
         {
             return false;
         }
-        if (Equals(cause, SelectionChangedCause.stylusHandwriting))
+        if (cause == SelectionChangedCause.stylusHandwriting)
         {
             return true;
         }
@@ -1144,7 +1144,7 @@ internal class _CupertinoTextFieldState__text_field
             case TargetPlatform.fuchsia:
             case TargetPlatform.android:
             {
-                if (Equals(cause, SelectionChangedCause.longPress))
+                if (cause == SelectionChangedCause.longPress)
                 {
                     _editableText.bringIntoView(selection.extent);
                 }
@@ -1163,7 +1163,7 @@ internal class _CupertinoTextFieldState__text_field
             case TargetPlatform.linux:
             case TargetPlatform.windows:
             {
-                if (Equals(cause, SelectionChangedCause.drag))
+                if (cause == SelectionChangedCause.drag)
                 {
                     _editableText.hideToolbar();
                 }
@@ -1197,7 +1197,7 @@ internal class _CupertinoTextFieldState__text_field
         get
         {
             return (widget.placeholder is not null)
-                || (!Equals(widget.clearButtonMode, OverlayVisibilityMode.never))
+                || (widget.clearButtonMode != OverlayVisibilityMode.never)
                 || (widget.prefix is not null)
                 || (widget.suffix is not null);
         }
@@ -2116,7 +2116,7 @@ public class _RenderBaselineAlignedStack__text_field
         set
         {
             var __value = value;
-            if (Equals(_editableTextBaseline, __value))
+            if (_editableTextBaseline == __value)
             {
                 return;
             }
@@ -2130,7 +2130,7 @@ public class _RenderBaselineAlignedStack__text_field
         set
         {
             var __value = value;
-            if (Equals(_placeholderBaseline, __value))
+            if (_placeholderBaseline == __value)
             {
                 return;
             }
@@ -2328,7 +2328,7 @@ public class _RenderBaselineAlignedStack__text_field
             hitTest: (result, transformed) =>
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(transformed, position - editableTextParentData.offset)
+                    transformed == (position - editableTextParentData.offset)
                 );
                 return editableText.hitTest(result, position: transformed);
                 throw new InvalidOperationException(
@@ -2440,7 +2440,7 @@ public class _RenderBaselineAlignedStack__text_field
         _BaselineAlignedStackSlot__text_field oldSlot
     )
     {
-        DartRuntimePrimitives.Assert(() => !Equals(slot, oldSlot));
+        DartRuntimePrimitives.Assert(() => slot != oldSlot);
         RenderBox? oldChild = _slotToChild.GetValueOrDefault(oldSlot);
         if (Equals(oldChild, child))
         {

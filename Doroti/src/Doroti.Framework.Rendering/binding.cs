@@ -277,10 +277,8 @@ public class RenderingFlutterBinding
                     __cascade.onAccessibilityFeaturesChanged = () =>
                     {
                         if (
-                            Equals(
-                                SchedulerBinding.instance.schedulerPhase,
-                                SchedulerPhase.persistentCallbacks
-                            )
+                            SchedulerBinding.instance.schedulerPhase
+                            == SchedulerPhase.persistentCallbacks
                         )
                         {
                             SchedulerBinding.instance.addPostFrameCallback(

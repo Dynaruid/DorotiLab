@@ -97,7 +97,7 @@ public class SlideTransition : AnimatedWidget
     public override Widget build(BuildContext context)
     {
         Offset offset = position.value;
-        if (Equals(textDirection, TextDirection.rtl))
+        if (textDirection == TextDirection.rtl)
         {
             offset = new Offset(-offset.dx, offset.dy);
         }
@@ -245,10 +245,10 @@ public class SizeTransition : AnimatedWidget
                             ),
                         }
                     ),
-                heightFactor: Equals(axis, Axis.vertical)
+                heightFactor: axis == Axis.vertical
                     ? Math.Max(sizeFactor.value, 0.0)
                     : fixedCrossAxisSizeFactor,
-                widthFactor: Equals(axis, Axis.horizontal)
+                widthFactor: axis == Axis.horizontal
                     ? Math.Max(sizeFactor.value, 0.0)
                     : fixedCrossAxisSizeFactor,
                 child: child

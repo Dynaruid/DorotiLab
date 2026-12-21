@@ -225,7 +225,7 @@ public abstract class ServicesBinding : SchedulerBinding
         AppLifecycleState state
     )
     {
-        if (Equals(previousState, state))
+        if (previousState == state)
         {
             return new List<AppLifecycleState>();
         }
@@ -249,7 +249,7 @@ public abstract class ServicesBinding : SchedulerBinding
             long stateIndex = Enum.GetValues<AppLifecycleState>().ToList().IndexOf(state);
             DartRuntimePrimitives.Assert(() => previousStateIndex != -1L);
             DartRuntimePrimitives.Assert(() => stateIndex != -1L);
-            if (Equals(state, AppLifecycleState.detached))
+            if (state == AppLifecycleState.detached)
             {
                 for (
                     long i = previousStateIndex + 1L;
@@ -308,32 +308,27 @@ public abstract class ServicesBinding : SchedulerBinding
         {
             return true;
         }
-        if (Equals(starting, ending))
+        if (starting == ending)
         {
             return false;
         }
         return starting switch
         {
-            var __case13833 when Equals(__case13833, AppLifecycleState.resumed) => Equals(
-                ending,
-                AppLifecycleState.inactive
+            var __case13833 when (__case13833 == AppLifecycleState.resumed) => (
+                ending == AppLifecycleState.inactive
             ),
-            var __case13906 when Equals(__case13906, AppLifecycleState.detached) => Equals(
-                ending,
-                AppLifecycleState.resumed
-            ) || Equals(ending, AppLifecycleState.paused),
-            var __case14025 when Equals(__case14025, AppLifecycleState.inactive) => Equals(
-                ending,
-                AppLifecycleState.resumed
-            ) || Equals(ending, AppLifecycleState.hidden),
-            var __case14144 when Equals(__case14144, AppLifecycleState.hidden) => Equals(
-                ending,
-                AppLifecycleState.paused
-            ) || Equals(ending, AppLifecycleState.inactive),
-            var __case14262 when Equals(__case14262, AppLifecycleState.paused) => Equals(
-                ending,
-                AppLifecycleState.hidden
-            ) || Equals(ending, AppLifecycleState.detached),
+            var __case13906 when (__case13906 == AppLifecycleState.detached) => ending
+                == AppLifecycleState.resumed
+                || ending == AppLifecycleState.paused,
+            var __case14025 when (__case14025 == AppLifecycleState.inactive) => ending
+                == AppLifecycleState.resumed
+                || ending == AppLifecycleState.hidden,
+            var __case14144 when (__case14144 == AppLifecycleState.hidden) => ending
+                == AppLifecycleState.paused
+                || ending == AppLifecycleState.inactive,
+            var __case14262 when (__case14262 == AppLifecycleState.paused) => ending
+                == AppLifecycleState.hidden
+                || ending == AppLifecycleState.detached,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),

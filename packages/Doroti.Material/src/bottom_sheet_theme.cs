@@ -174,7 +174,7 @@ public class BottomSheetThemeData : Diagnosticable
             && (__other.showDragHandle == showDragHandle)
             && Equals(__other.dragHandleColor, dragHandleColor)
             && Equals(__other.dragHandleSize, dragHandleSize)
-            && Equals(__other.clipBehavior, clipBehavior)
+            && __other.clipBehavior == clipBehavior
             && Equals(__other.constraints, constraints);
     }
 

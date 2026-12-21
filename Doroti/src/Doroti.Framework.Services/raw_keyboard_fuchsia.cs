@@ -74,13 +74,11 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
         }
         return side switch
         {
-            var __case4021 when Equals(__case4021, KeyboardSide.any) => true,
-            var __case4053 when Equals(__case4053, KeyboardSide.all) => (modifiers & leftMask) != 0L
+            var __case4021 when (__case4021 == KeyboardSide.any) => true,
+            var __case4053 when (__case4053 == KeyboardSide.all) => (modifiers & leftMask) != 0L
                 && (modifiers & rightMask) != 0L,
-            var __case4140 when Equals(__case4140, KeyboardSide.left) => (modifiers & leftMask)
-                != 0L,
-            var __case4194 when Equals(__case4194, KeyboardSide.right) => (modifiers & rightMask)
-                != 0L,
+            var __case4140 when (__case4140 == KeyboardSide.left) => (modifiers & leftMask) != 0L,
+            var __case4194 when (__case4194 == KeyboardSide.right) => (modifiers & rightMask) != 0L,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -92,7 +90,7 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
     {
         switch (key)
         {
-            case var __case4382 when Equals(__case4382, ModifierKey.controlModifier):
+            case var __case4382 when (__case4382 == ModifierKey.controlModifier):
             {
                 return _isLeftRightModifierPressed(
                     side,
@@ -101,7 +99,7 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                     modifierRightControl
                 );
             }
-            case var __case4583 when Equals(__case4583, ModifierKey.shiftModifier):
+            case var __case4583 when (__case4583 == ModifierKey.shiftModifier):
             {
                 return _isLeftRightModifierPressed(
                     side,
@@ -110,7 +108,7 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                     modifierRightShift
                 );
             }
-            case var __case4776 when Equals(__case4776, ModifierKey.altModifier):
+            case var __case4776 when (__case4776 == ModifierKey.altModifier):
             {
                 return _isLeftRightModifierPressed(
                     side,
@@ -119,7 +117,7 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                     modifierRightAlt
                 );
             }
-            case var __case4910 when Equals(__case4910, ModifierKey.metaModifier):
+            case var __case4910 when (__case4910 == ModifierKey.metaModifier):
             {
                 return _isLeftRightModifierPressed(
                     side,
@@ -128,14 +126,14 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                     modifierRightMeta
                 );
             }
-            case var __case5048 when Equals(__case5048, ModifierKey.capsLockModifier):
+            case var __case5048 when (__case5048 == ModifierKey.capsLockModifier):
             {
                 return (modifiers & modifierCapsLock) != 0L;
             }
-            case var __case5139 when Equals(__case5139, ModifierKey.numLockModifier):
-            case var __case5179 when Equals(__case5179, ModifierKey.scrollLockModifier):
-            case var __case5222 when Equals(__case5222, ModifierKey.functionModifier):
-            case var __case5263 when Equals(__case5263, ModifierKey.symbolModifier):
+            case var __case5139 when (__case5139 == ModifierKey.numLockModifier):
+            case var __case5179 when (__case5179 == ModifierKey.scrollLockModifier):
+            case var __case5222 when (__case5222 == ModifierKey.functionModifier):
+            case var __case5263 when (__case5263 == ModifierKey.symbolModifier):
             {
                 return false;
             }
@@ -173,30 +171,30 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
         }
         switch (key)
         {
-            case var __case5848 when Equals(__case5848, ModifierKey.controlModifier):
+            case var __case5848 when (__case5848 == ModifierKey.controlModifier):
             {
                 return findSide(modifierControl, modifierLeftControl, modifierRightControl);
             }
-            case var __case5973 when Equals(__case5973, ModifierKey.shiftModifier):
+            case var __case5973 when (__case5973 == ModifierKey.shiftModifier):
             {
                 return findSide(modifierShift, modifierLeftShift, modifierRightShift);
             }
-            case var __case6090 when Equals(__case6090, ModifierKey.altModifier):
+            case var __case6090 when (__case6090 == ModifierKey.altModifier):
             {
                 return findSide(modifierAlt, modifierLeftAlt, modifierRightAlt);
             }
-            case var __case6199 when Equals(__case6199, ModifierKey.metaModifier):
+            case var __case6199 when (__case6199 == ModifierKey.metaModifier):
             {
                 return findSide(modifierMeta, modifierLeftMeta, modifierRightMeta);
             }
-            case var __case6312 when Equals(__case6312, ModifierKey.capsLockModifier):
+            case var __case6312 when (__case6312 == ModifierKey.capsLockModifier):
             {
                 return ((modifiers & modifierCapsLock) == 0L) ? null : KeyboardSide.all;
             }
-            case var __case6431 when Equals(__case6431, ModifierKey.numLockModifier):
-            case var __case6471 when Equals(__case6471, ModifierKey.scrollLockModifier):
-            case var __case6514 when Equals(__case6514, ModifierKey.functionModifier):
-            case var __case6555 when Equals(__case6555, ModifierKey.symbolModifier):
+            case var __case6431 when (__case6431 == ModifierKey.numLockModifier):
+            case var __case6471 when (__case6471 == ModifierKey.scrollLockModifier):
+            case var __case6514 when (__case6514 == ModifierKey.functionModifier):
+            case var __case6555 when (__case6555 == ModifierKey.symbolModifier):
             {
                 return null;
             }

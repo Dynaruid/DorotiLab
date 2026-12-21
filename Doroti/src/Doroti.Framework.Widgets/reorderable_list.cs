@@ -887,12 +887,9 @@ public class SliverReorderableListState
                 continue;
             }
             Rect geometry = item.targetGeometry();
-            double itemStart = Equals(_scrollDirection, Axis.vertical)
-                ? geometry.top
-                : geometry.left;
-            double itemExtentLocal = Equals(_scrollDirection, Axis.vertical)
-                ? geometry.height
-                : geometry.width;
+            double itemStart = _scrollDirection == Axis.vertical ? geometry.top : geometry.left;
+            double itemExtentLocal =
+                _scrollDirection == Axis.vertical ? geometry.height : geometry.width;
             double itemEnd = itemStart + itemExtentLocal;
             double itemMiddle = itemStart + (itemExtentLocal / 2L);
             if (_reverse)
@@ -1095,7 +1092,7 @@ public class SliverReorderableListState
             _handleReorderItem(index, index + 2L);
         }
         WidgetsLocalizations localizations = WidgetsLocalizations.of(context);
-        var isHorizontal = Equals(_scrollDirection, Axis.horizontal);
+        var isHorizontal = _scrollDirection == Axis.horizontal;
         if (index > 0L)
         {
             semanticsActions[new CustomSemanticsAction(label: localizations.reorderItemToStart)] =
@@ -1103,9 +1100,10 @@ public class SliverReorderableListState
             string reorderItemBefore = localizations.reorderItemUp;
             if (isHorizontal)
             {
-                reorderItemBefore = Equals(Directionality.of(context), TextDirection.ltr)
-                    ? localizations.reorderItemLeft
-                    : localizations.reorderItemRight;
+                reorderItemBefore =
+                    Directionality.of(context) == TextDirection.ltr
+                        ? localizations.reorderItemLeft
+                        : localizations.reorderItemRight;
             }
             semanticsActions[new CustomSemanticsAction(label: reorderItemBefore)] = moveBefore;
         }
@@ -1114,9 +1112,10 @@ public class SliverReorderableListState
             string reorderItemAfter = localizations.reorderItemDown;
             if (isHorizontal)
             {
-                reorderItemAfter = Equals(Directionality.of(context), TextDirection.ltr)
-                    ? localizations.reorderItemRight
-                    : localizations.reorderItemLeft;
+                reorderItemAfter =
+                    Directionality.of(context) == TextDirection.ltr
+                        ? localizations.reorderItemRight
+                        : localizations.reorderItemLeft;
             }
             semanticsActions[new CustomSemanticsAction(label: reorderItemAfter)] = moveAfter;
             semanticsActions[new CustomSemanticsAction(label: localizations.reorderItemToEnd)] =
@@ -1399,7 +1398,7 @@ public class _ReorderableItemState__reorderable_list : State<_ReorderableItem__r
                 newTargetOffset = Offset.zero;
             }
         }
-        if (!Equals(newTargetOffset, _targetOffset))
+        if (newTargetOffset != _targetOffset)
         {
             Offset previousTarget = _targetOffset;
             _targetOffset = newTargetOffset;
@@ -1814,7 +1813,7 @@ internal class _DragItemProxy__reorderable_list : StatelessWidget
                                 minHeight: constraints.minHeight,
                                 maxWidth: constraints.maxWidth,
                                 maxHeight: constraints.maxHeight,
-                                alignment: Equals(listState._scrollDirection, Axis.horizontal)
+                                alignment: listState._scrollDirection == Axis.horizontal
                                     ? Alignment.centerLeft
                                     : Alignment.topCenter,
                                 child: child

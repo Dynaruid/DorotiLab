@@ -706,7 +706,7 @@ public class LocalizationsResolver : ChangeNotifier, WidgetsBindingObserver
     internal virtual void _updateResolvedLocale(List<Locale>? preferredLocales)
     {
         Locale newLocale = _resolveLocales(preferredLocales, supportedLocales.Cast<Locale>());
-        if (!Equals(newLocale, _resolvedLocale))
+        if (newLocale != _resolvedLocale)
         {
             _resolvedLocale = newLocale;
             notifyListeners();

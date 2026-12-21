@@ -183,7 +183,7 @@ internal class _LinearProgressIndicatorPainter__progress_indicator : CustomPaint
             {
                 return;
             }
-            var isLtr = Equals(textDirection, TextDirection.ltr);
+            var isLtr = textDirection == TextDirection.ltr;
             double left = (isLtr ? startFraction : (1L - endFraction)) * size.width;
             double right = (isLtr ? endFraction : (1L - startFraction)) * size.width;
             var rect = Rect.fromLTRB(left, 0, right, size.height);
@@ -398,7 +398,7 @@ internal class _LinearProgressIndicatorPainter__progress_indicator : CustomPaint
             || (!Equals(__oldPainter.valueColor, valueColor))
             || (__oldPainter.value != value)
             || (__oldPainter.animationValue != animationValue)
-            || (!Equals(__oldPainter.textDirection, textDirection))
+            || (__oldPainter.textDirection != textDirection)
             || (!Equals(__oldPainter.indicatorBorderRadius, indicatorBorderRadius))
             || (!Equals(__oldPainter.stopIndicatorColor, stopIndicatorColor))
             || (__oldPainter.stopIndicatorRadius != stopIndicatorRadius)
@@ -963,7 +963,7 @@ internal class _CircularProgressIndicatorPainter__progress_indicator : CustomPai
             || (__oldPainter.rotationValue != rotationValue)
             || (__oldPainter.strokeWidth != strokeWidth)
             || (__oldPainter.strokeAlign != strokeAlign)
-            || (!Equals(__oldPainter.strokeCap, strokeCap))
+            || (__oldPainter.strokeCap != strokeCap)
             || (__oldPainter.trackGap != trackGap)
             || (__oldPainter.year2023 != year2023);
         throw new InvalidOperationException("Control flow completed without returning a value.");

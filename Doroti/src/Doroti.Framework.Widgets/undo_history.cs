@@ -85,7 +85,7 @@ public class UndoHistoryState<T> : State<UndoHistory<T>>, UndoManagerClient
     internal virtual void _updateState()
     {
         _effectiveController.value = new UndoHistoryValue(canUndo: canUndo, canRedo: canRedo);
-        if (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+        if (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
         {
             return;
         }
@@ -111,7 +111,7 @@ public class UndoHistoryState<T> : State<UndoHistory<T>>, UndoManagerClient
         {
             return;
         }
-        if (Equals(nextValue, _lastValue))
+        if (EqualityComparer<T>.Default.Equals(nextValue, _lastValue))
         {
             return;
         }
@@ -120,7 +120,9 @@ public class UndoHistoryState<T> : State<UndoHistory<T>>, UndoManagerClient
         try
         {
             widget.onTriggered(nextValue);
-            DartRuntimePrimitives.Assert(() => Equals(widget.value.value, nextValue));
+            DartRuntimePrimitives.Assert(() =>
+                EqualityComparer<T>.Default.Equals(widget.value.value, nextValue)
+            );
         }
         finally
         {

@@ -106,7 +106,7 @@ public class BoxShadow : Shadow
                 DorotiUiLibrary.lerpDouble(a.spreadRadius, b.spreadRadius, t)
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ),
-            blurStyle: Equals(a.blurStyle, BlurStyle.normal) ? b.blurStyle : a.blurStyle
+            blurStyle: a.blurStyle == BlurStyle.normal ? b.blurStyle : a.blurStyle
         );
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -142,10 +142,10 @@ public class BoxShadow : Shadow
         }
         return (__other is BoxShadow)
             && Equals(__other.color, color)
-            && Equals(__other.offset, (offset))
+            && __other.offset == offset
             && (__other.blurRadius == (blurRadius))
             && (__other.spreadRadius == spreadRadius)
-            && Equals(__other.blurStyle, blurStyle);
+            && __other.blurStyle == blurStyle;
     }
 
     public override int GetHashCode() =>

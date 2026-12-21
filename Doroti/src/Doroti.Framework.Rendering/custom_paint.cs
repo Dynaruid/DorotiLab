@@ -297,7 +297,7 @@ public class RenderCustomPaint : RenderProxyBox
             debugPreviousCanvasSaveCount = canvas.getSaveCount();
             return true;
         });
-        if (!Equals(offset, Offset.zero))
+        if (offset != Offset.zero)
         {
             canvas.translate(offset.dx, offset.dy);
         }
@@ -858,7 +858,7 @@ public class RenderCustomPaint : RenderProxyBox
         {
             configLocal.textDirection = propertiesLocal.textDirection;
         }
-        if (!Equals(configLocal.validationResult, propertiesLocal.validationResult))
+        if (configLocal.validationResult != propertiesLocal.validationResult)
         {
             configLocal.validationResult = propertiesLocal.validationResult;
         }

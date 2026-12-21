@@ -163,7 +163,7 @@ public class BannerPainter : CustomPainter
     {
         var __oldDelegate = (BannerPainter)oldDelegate;
         return (message != __oldDelegate.message)
-            || (!Equals(location, __oldDelegate.location))
+            || (location != __oldDelegate.location)
             || (!Equals(color, __oldDelegate.color))
             || (!Equals(textStyle, __oldDelegate.textStyle));
         throw new InvalidOperationException("Control flow completed without returning a value.");

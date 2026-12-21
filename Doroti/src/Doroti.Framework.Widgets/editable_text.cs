@@ -787,7 +787,7 @@ public class EditableText : StatefulWidget
             if (Foundation.ConstantsLibrary.kIsWeb)
             {
                 if (
-                    Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
+                    PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
                     || WebBrowserDetectionIo.isSafari
                 )
                 {
@@ -838,12 +838,10 @@ public class EditableText : StatefulWidget
     )
     {
         var resultButtonItem = new List<ContextMenuButtonItem>();
-        if ((onPaste is null) || (!Equals(clipboardStatus, ClipboardStatus.unknown)))
+        if ((onPaste is null) || (clipboardStatus != ClipboardStatus.unknown))
         {
-            var showShareBeforeSelectAll = Equals(
-                PlatformLibrary.defaultTargetPlatform,
-                TargetPlatform.android
-            );
+            var showShareBeforeSelectAll =
+                PlatformLibrary.defaultTargetPlatform == TargetPlatform.android;
             if (onCut is not null)
             {
                 resultButtonItem.Add(
@@ -1651,7 +1649,7 @@ public class EditableTextState
     internal virtual bool _shouldCreateInputConnection =>
         DartRuntimePrimitives.ConvertValue<bool>(
             Foundation.ConstantsLibrary.kIsWeb
-                || Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.macOS)
+                || PlatformLibrary.defaultTargetPlatform == TargetPlatform.macOS
                 || !widget.readOnly
         );
     internal virtual bool _stylusHandwritingEnabled
@@ -1709,7 +1707,7 @@ public class EditableTextState
             {
                 return widget.toolbarOptions.paste && !widget.readOnly;
             }
-            return !widget.readOnly && Equals(clipboardStatus.value, ClipboardStatus.pasteable);
+            return !widget.readOnly && clipboardStatus.value == ClipboardStatus.pasteable;
         }
     }
     public virtual bool selectAllEnabled
@@ -1759,7 +1757,7 @@ public class EditableTextState
     {
         get
         {
-            if (Foundation.ConstantsLibrary.kIsWeb || !Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+            if (Foundation.ConstantsLibrary.kIsWeb || PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
             {
                 return false;
             }
@@ -1772,7 +1770,7 @@ public class EditableTextState
     {
         get
         {
-            if (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+            if (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
             {
                 return false;
             }
@@ -1815,7 +1813,7 @@ public class EditableTextState
     {
         get
         {
-            return Equals(_liveTextInputStatus?.value, LiveTextInputStatus.enabled)
+            return _liveTextInputStatus?.value == LiveTextInputStatus.enabled
                 && !widget.obscureText
                 && !widget.readOnly
                 && textEditingValue.selection.isCollapsed;
@@ -1859,7 +1857,7 @@ public class EditableTextState
                 .setData(new ClipboardData(text: selectionLocal.textInside(textLocal)))
                 .catchError(_reportClipboardError("while copying selection to clipboard"))
         );
-        if (Equals((cause), SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             bringIntoView(textEditingValue.selection.extent);
             hideToolbar(false);
@@ -1909,7 +1907,7 @@ public class EditableTextState
                 .catchError(_reportClipboardError("while cutting selection to clipboard"))
         );
         _replaceText(new ReplaceTextIntent(textEditingValue, "", selectionLocal, ((cause))));
-        if (Equals((cause), SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             Scheduler.SchedulerBinding.instance.addPostFrameCallback(
                 (_) =>
@@ -1978,7 +1976,7 @@ public class EditableTextState
             collapsedTextEditingValue.replaced(selectionLocal, text),
             (cause)
         );
-        if (Equals((cause), SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             Scheduler.SchedulerBinding.instance.addPostFrameCallback(
                 (_) =>
@@ -2029,7 +2027,7 @@ public class EditableTextState
             ),
             (cause)
         );
-        if (Equals((cause), SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             switch (PlatformLibrary.defaultTargetPlatform)
             {
@@ -2132,7 +2130,7 @@ public class EditableTextState
                     )
             );
         }
-        if (Equals((cause), SelectionChangedCause.toolbar))
+        if (cause == SelectionChangedCause.toolbar)
         {
             hideToolbar();
         }
@@ -2648,8 +2646,8 @@ public class EditableTextState
             );
         }
         if (
-            (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
-            && (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+            (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
+            && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.android)
         )
         {
             return;
@@ -2660,14 +2658,14 @@ public class EditableTextState
             _lastOrientation = orientation;
             return;
         }
-        if (!Equals(orientation, _lastOrientation))
+        if (orientation != _lastOrientation)
         {
             _lastOrientation = orientation;
-            if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+            if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS)
             {
                 hideToolbar(false);
             }
-            if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+            if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.android)
             {
                 hideToolbar();
             }
@@ -2714,7 +2712,7 @@ public class EditableTextState
                 ((widget.contextMenuBuilder is null) != (oldWidget.contextMenuBuilder is null))
                 || (!Equals(widget.selectionControls, oldWidget.selectionControls))
                 || (!Equals(widget.onSelectionHandleTapped, oldWidget.onSelectionHandleTapped))
-                || (!Equals(widget.dragStartBehavior, oldWidget.dragStartBehavior))
+                || (widget.dragStartBehavior != oldWidget.dragStartBehavior)
                 || (!Equals(widget.magnifierConfiguration, oldWidget.magnifierConfiguration))
             )
         )
@@ -3028,7 +3026,7 @@ public class EditableTextState
         return (value.text == _value.text)
             && (value.selection.isCollapsed == _value.selection.isCollapsed)
             && (value.selection.start == _value.selection.start)
-            && (!Equals(value.selection.affinity, _value.selection.affinity));
+            && (value.selection.affinity != _value.selection.affinity);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -4243,8 +4241,8 @@ public class EditableTextState
             || (
                 userInteraction
                 && (
-                    Equals(cause, SelectionChangedCause.longPress)
-                    || Equals(cause, SelectionChangedCause.keyboard)
+                    cause == SelectionChangedCause.longPress
+                    || cause == SelectionChangedCause.keyboard
                 )
             )
         )
@@ -4286,10 +4284,7 @@ public class EditableTextState
             case TargetPlatform.iOS:
             case TargetPlatform.macOS:
             {
-                if (
-                    Equals(cause, SelectionChangedCause.longPress)
-                    || Equals(cause, SelectionChangedCause.drag)
-                )
+                if (cause == SelectionChangedCause.longPress || cause == SelectionChangedCause.drag)
                 {
                     bringIntoView(newSelection.extent);
                 }
@@ -4300,7 +4295,7 @@ public class EditableTextState
             case TargetPlatform.fuchsia:
             case TargetPlatform.android:
             {
-                if (Equals(cause, SelectionChangedCause.drag))
+                if (cause == SelectionChangedCause.drag)
                 {
                     if (oldSelection.baseOffset != newSelection.baseOffset)
                     {
@@ -4598,13 +4593,13 @@ public class EditableTextState
     {
         if (
             !_stylusHandwritingEnabled
-            || (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+            || (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS)
         )
         {
             return;
         }
         ScrollDirection scrollDirection = _scrollController.position.userScrollDirection;
-        if (!Equals(scrollDirection, ScrollDirection.idle))
+        if (scrollDirection != ScrollDirection.idle)
         {
             return;
         }
@@ -5022,7 +5017,7 @@ public class EditableTextState
                         ? pasteEnabled
                         : (pasteEnabled && (widget.selectionControls?.canPaste(this) ?? false))
                 )
-                && Equals(clipboardStatus.value, ClipboardStatus.pasteable)
+                && clipboardStatus.value == ClipboardStatus.pasteable
             )
                 ? (
                     async () =>
@@ -5193,7 +5188,7 @@ public class EditableTextState
 
     internal virtual void _scroll(ScrollIntent intent)
     {
-        if (!Equals(intent.type, ScrollIncrementType.page))
+        if (intent.type != ScrollIncrementType.page)
         {
             return;
         }
@@ -5427,10 +5422,9 @@ public class EditableTextState
                                     },
                                     undoStackModifier: (value) =>
                                     {
-                                        return Equals(
-                                            PlatformLibrary.defaultTargetPlatform,
-                                            TargetPlatform.android
-                                        )
+                                        return
+                                            PlatformLibrary.defaultTargetPlatform
+                                            == TargetPlatform.android
                                             ? value.copyWith(composing: TextRange.empty)
                                             : value;
                                         throw new InvalidOperationException(
@@ -5466,10 +5460,8 @@ public class EditableTextState
                                                     ?? (
                                                         (
                                                             !_isMultiline
-                                                            && Equals(
-                                                                PlatformLibrary.defaultTargetPlatform,
-                                                                TargetPlatform.iOS
-                                                            )
+                                                            && PlatformLibrary.defaultTargetPlatform
+                                                                == TargetPlatform.iOS
                                                         )
                                                             ? new _NeverUserScrollableScrollPhysics__editable_text()
                                                             : null
@@ -6112,8 +6104,8 @@ internal class _ScribbleCacheKey__editable_text
             return RenderComparison.identical;
         }
         bool needsLayout =
-            (!Equals(textAlign, other.textAlign))
-            || (!Equals(textDirection, other.textDirection))
+            (textAlign != other.textAlign)
+            || (textDirection != other.textDirection)
             || (!Equals(textScaler, other.textScaler))
             || (
                 !Equals(
@@ -6121,7 +6113,7 @@ internal class _ScribbleCacheKey__editable_text
                     other.textHeightBehavior ?? new TextHeightBehavior()
                 )
             )
-            || (!Equals(locale, other.locale))
+            || (locale != other.locale)
             || (!Equals(structStyle, other.structStyle))
             || (placeholder != other.placeholder)
             || (!Equals(size, other.size));
@@ -6218,7 +6210,7 @@ public class _ScribbleFocusableState__editable_text
         {
             return false;
         }
-        if (Equals(calculatedBounds, Rect.zero))
+        if (calculatedBounds == Rect.zero)
         {
             return false;
         }

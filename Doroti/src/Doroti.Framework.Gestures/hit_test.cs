@@ -73,17 +73,9 @@ internal class _OffsetTransformPart__hit_test : _TransformPart__hit_test
 
     public virtual Matrix4 multiply(Matrix4 rhs)
     {
-        return (
-            (Func<Matrix4>)(
-                () =>
-                {
-                    var __cascade = rhs.clone();
-                    __cascade.leftTranslateByDouble(offset.dx, offset.dy, 0, 1);
-                    return __cascade;
-                }
-            )
-        )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var result = rhs.clone();
+        result.leftTranslateByDouble(offset.dx, offset.dy, 0, 1);
+        return result;
     }
 }
 

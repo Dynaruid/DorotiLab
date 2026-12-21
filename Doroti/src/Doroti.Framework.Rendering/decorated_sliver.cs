@@ -45,7 +45,7 @@ public class RenderDecoratedSliver : RenderProxySliver
         set
         {
             var __value = value;
-            if (Equals(__value, position))
+            if (__value == position)
             {
                 return;
             }

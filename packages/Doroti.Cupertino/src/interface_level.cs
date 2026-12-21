@@ -26,7 +26,7 @@ public class CupertinoUserInterfaceLevel : InheritedWidget
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            !Equals(((CupertinoUserInterfaceLevel)oldWidget)._data, _data)
+            ((CupertinoUserInterfaceLevel)oldWidget)._data != _data
         );
 
     public static CupertinoUserInterfaceLevelData of(BuildContext context)

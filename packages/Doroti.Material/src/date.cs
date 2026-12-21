@@ -323,8 +323,8 @@ public class DateTimeRange<T>
             return false;
         }
         return (__other is DateTimeRange<T>)
-            && Equals(__other.start, start)
-            && Equals(__other.end, end);
+            && EqualityComparer<T>.Default.Equals(__other.start, start)
+            && EqualityComparer<T>.Default.Equals(__other.end, end);
     }
 
     public override int GetHashCode() =>

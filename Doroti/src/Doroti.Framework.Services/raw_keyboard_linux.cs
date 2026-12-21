@@ -204,19 +204,18 @@ public class GLFWKeyHelper : KeyHelper
         long modifierChange = keyCode switch
         {
             var __case12068
-                when Equals(__case12068, shiftLeftKeyCode)
-                    || Equals(__case12068, shiftRightKeyCode) => modifierShift,
+                when __case12068 == shiftLeftKeyCode || __case12068 == shiftRightKeyCode =>
+                modifierShift,
             var __case12130
-                when Equals(__case12130, controlLeftKeyCode)
-                    || Equals(__case12130, controlRightKeyCode) => modifierControl,
-            var __case12198
-                when Equals(__case12198, altLeftKeyCode) || Equals(__case12198, altRightKeyCode) =>
+                when __case12130 == controlLeftKeyCode || __case12130 == controlRightKeyCode =>
+                modifierControl,
+            var __case12198 when __case12198 == altLeftKeyCode || __case12198 == altRightKeyCode =>
                 modifierAlt,
             var __case12254
-                when Equals(__case12254, metaLeftKeyCode)
-                    || Equals(__case12254, metaRightKeyCode) => modifierMeta,
-            var __case12313 when Equals(__case12313, capsLockKeyCode) => modifierCapsLock,
-            var __case12356 when Equals(__case12356, numLockKeyCode) => modifierNumericPad,
+                when __case12254 == metaLeftKeyCode || __case12254 == metaRightKeyCode =>
+                modifierMeta,
+            var __case12313 when (__case12313 == capsLockKeyCode) => modifierCapsLock,
+            var __case12356 when (__case12356 == numLockKeyCode) => modifierNumericPad,
             _ => 0L,
         };
         return isDown ? (modifiers | modifierChange) : (modifiers & ~modifierChange);
@@ -234,27 +233,27 @@ public class GLFWKeyHelper : KeyHelper
         modifiers = _mergeModifiers(modifiers: modifiers, keyCode: keyCode, isDown: isDown);
         return key switch
         {
-            var __case12801 when Equals(__case12801, ModifierKey.controlModifier) => (
+            var __case12801 when (__case12801 == ModifierKey.controlModifier) => (
                 modifiers & modifierControl
             ) != 0L,
-            var __case12872 when Equals(__case12872, ModifierKey.shiftModifier) => (
+            var __case12872 when (__case12872 == ModifierKey.shiftModifier) => (
                 modifiers & modifierShift
             ) != 0L,
-            var __case12939 when Equals(__case12939, ModifierKey.altModifier) => (
+            var __case12939 when (__case12939 == ModifierKey.altModifier) => (
                 modifiers & modifierAlt
             ) != 0L,
-            var __case13002 when Equals(__case13002, ModifierKey.metaModifier) => (
+            var __case13002 when (__case13002 == ModifierKey.metaModifier) => (
                 modifiers & modifierMeta
             ) != 0L,
-            var __case13067 when Equals(__case13067, ModifierKey.capsLockModifier) => (
+            var __case13067 when (__case13067 == ModifierKey.capsLockModifier) => (
                 modifiers & modifierCapsLock
             ) != 0L,
-            var __case13140 when Equals(__case13140, ModifierKey.numLockModifier) => (
+            var __case13140 when (__case13140 == ModifierKey.numLockModifier) => (
                 modifiers & modifierNumericPad
             ) != 0L,
-            var __case13261 when Equals(__case13261, ModifierKey.functionModifier) => false,
-            var __case13306 when Equals(__case13306, ModifierKey.symbolModifier) => false,
-            var __case13349 when Equals(__case13349, ModifierKey.scrollLockModifier) => false,
+            var __case13261 when (__case13261 == ModifierKey.functionModifier) => false,
+            var __case13306 when (__case13306 == ModifierKey.symbolModifier) => false,
+            var __case13349 when (__case13349 == ModifierKey.scrollLockModifier) => false,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -310,21 +309,20 @@ public class GtkKeyHelper : KeyHelper
         long modifierChange = keyCode switch
         {
             var __case17133
-                when Equals(__case17133, shiftLeftKeyCode)
-                    || Equals(__case17133, shiftRightKeyCode) => modifierShift,
+                when __case17133 == shiftLeftKeyCode || __case17133 == shiftRightKeyCode =>
+                modifierShift,
             var __case17195
-                when Equals(__case17195, controlLeftKeyCode)
-                    || Equals(__case17195, controlRightKeyCode) => modifierControl,
-            var __case17263
-                when Equals(__case17263, altLeftKeyCode) || Equals(__case17263, altRightKeyCode) =>
+                when __case17195 == controlLeftKeyCode || __case17195 == controlRightKeyCode =>
+                modifierControl,
+            var __case17263 when __case17263 == altLeftKeyCode || __case17263 == altRightKeyCode =>
                 modifierMod1,
             var __case17320
-                when Equals(__case17320, metaLeftKeyCode)
-                    || Equals(__case17320, metaRightKeyCode) => modifierMeta,
+                when __case17320 == metaLeftKeyCode || __case17320 == metaRightKeyCode =>
+                modifierMeta,
             var __case17379
-                when Equals(__case17379, capsLockKeyCode)
-                    || Equals(__case17379, shiftLockKeyCode) => modifierCapsLock,
-            var __case17442 when Equals(__case17442, numLockKeyCode) => modifierMod2,
+                when __case17379 == capsLockKeyCode || __case17379 == shiftLockKeyCode =>
+                modifierCapsLock,
+            var __case17442 when (__case17442 == numLockKeyCode) => modifierMod2,
             _ => 0L,
         };
         return isDown ? (modifiers | modifierChange) : (modifiers & ~modifierChange);
@@ -342,27 +340,27 @@ public class GtkKeyHelper : KeyHelper
         modifiers = _mergeModifiers(modifiers: modifiers, keyCode: keyCode, isDown: isDown);
         return key switch
         {
-            var __case17881 when Equals(__case17881, ModifierKey.controlModifier) => (
+            var __case17881 when (__case17881 == ModifierKey.controlModifier) => (
                 modifiers & modifierControl
             ) != 0L,
-            var __case17952 when Equals(__case17952, ModifierKey.shiftModifier) => (
+            var __case17952 when (__case17952 == ModifierKey.shiftModifier) => (
                 modifiers & modifierShift
             ) != 0L,
-            var __case18019 when Equals(__case18019, ModifierKey.altModifier) => (
+            var __case18019 when (__case18019 == ModifierKey.altModifier) => (
                 modifiers & modifierMod1
             ) != 0L,
-            var __case18083 when Equals(__case18083, ModifierKey.metaModifier) => (
+            var __case18083 when (__case18083 == ModifierKey.metaModifier) => (
                 modifiers & modifierMeta
             ) != 0L,
-            var __case18148 when Equals(__case18148, ModifierKey.capsLockModifier) => (
+            var __case18148 when (__case18148 == ModifierKey.capsLockModifier) => (
                 modifiers & modifierCapsLock
             ) != 0L,
-            var __case18221 when Equals(__case18221, ModifierKey.numLockModifier) => (
+            var __case18221 when (__case18221 == ModifierKey.numLockModifier) => (
                 modifiers & modifierMod2
             ) != 0L,
-            var __case18335 when Equals(__case18335, ModifierKey.functionModifier) => false,
-            var __case18380 when Equals(__case18380, ModifierKey.symbolModifier) => false,
-            var __case18423 when Equals(__case18423, ModifierKey.scrollLockModifier) => false,
+            var __case18335 when (__case18335 == ModifierKey.functionModifier) => false,
+            var __case18380 when (__case18380 == ModifierKey.symbolModifier) => false,
+            var __case18423 when (__case18423 == ModifierKey.scrollLockModifier) => false,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),

@@ -92,41 +92,52 @@ public class PointerRouter
         }
         catch (Exception exceptionLocal)
         {
-            var stackLocal = new System.Diagnostics.StackTrace();
-            InformationCollector? collector = default!;
-            DartRuntimePrimitives.Assert(() =>
-            {
-                collector = () =>
-                    new List<DiagnosticsNode>
-                    {
-                        new DiagnosticsProperty<PointerRouter>(
-                            "router",
-                            this,
-                            level: DiagnosticLevel.debug
-                        ),
-                        new DiagnosticsProperty<Action<PointerEvent>>(
-                            "route",
-                            route,
-                            level: DiagnosticLevel.debug
-                        ),
-                        new DiagnosticsProperty<PointerEvent>(
-                            "event",
-                            @event,
-                            level: DiagnosticLevel.debug
-                        ),
-                    };
-                return true;
-            });
-            FlutterError.reportError(
-                new FlutterErrorDetails(
-                    exception: exceptionLocal,
-                    stack: stackLocal,
-                    library: "gesture library",
-                    context: new ErrorDescription("while routing a pointer event"),
-                    informationCollector: collector
-                )
-            );
+            _reportRouteError(exceptionLocal, route, @event);
         }
+    }
+
+    // Kept out of _dispatch: a lambda there capturing its parameters made every
+    // dispatch allocate their closure, error or not.
+    private void _reportRouteError(
+        Exception exceptionLocal,
+        Action<PointerEvent> route,
+        PointerEvent @event
+    )
+    {
+        var stackLocal = new System.Diagnostics.StackTrace();
+        InformationCollector? collector = default!;
+        DartRuntimePrimitives.Assert(() =>
+        {
+            collector = () =>
+                new List<DiagnosticsNode>
+                {
+                    new DiagnosticsProperty<PointerRouter>(
+                        "router",
+                        this,
+                        level: DiagnosticLevel.debug
+                    ),
+                    new DiagnosticsProperty<Action<PointerEvent>>(
+                        "route",
+                        route,
+                        level: DiagnosticLevel.debug
+                    ),
+                    new DiagnosticsProperty<PointerEvent>(
+                        "event",
+                        @event,
+                        level: DiagnosticLevel.debug
+                    ),
+                };
+            return true;
+        });
+        FlutterError.reportError(
+            new FlutterErrorDetails(
+                exception: exceptionLocal,
+                stack: stackLocal,
+                library: "gesture library",
+                context: new ErrorDescription("while routing a pointer event"),
+                informationCollector: collector
+            )
+        );
     }
 
     public virtual void route(PointerEvent @event)
@@ -134,14 +145,13 @@ public class PointerRouter
         DartMap<Action<PointerEvent>, Matrix4?>? routes = _routeMap.GetValueOrDefault(
             @event.pointer
         );
-        var copiedGlobalRoutes = new DartMap<Action<PointerEvent>, Matrix4?>(_globalRoutes);
+        // Routes added or removed while dispatching do not change who receives this
+        // event: dispatch walks a copy and skips routes removed since. The copy is
+        // an array; a DartMap copy cost a map, its list and a lookup per entry.
+        var copiedGlobalRoutes = _globalRoutes.Count == 0 ? [] : _globalRoutes.ToArray();
         if (routes is not null)
         {
-            _dispatchEventToRoutes(
-                @event,
-                routes,
-                new DartMap<Action<PointerEvent>, Matrix4?>(routes)
-            );
+            _dispatchEventToRoutes(@event, routes, routes.ToArray());
         }
         _dispatchEventToRoutes(@event, _globalRoutes, copiedGlobalRoutes);
     }
@@ -149,17 +159,15 @@ public class PointerRouter
     internal virtual void _dispatchEventToRoutes(
         PointerEvent @event,
         DartMap<Action<PointerEvent>, Matrix4?> referenceRoutes,
-        DartMap<Action<PointerEvent>, Matrix4?> copiedRoutes
+        KeyValuePair<Action<PointerEvent>, Matrix4?>[] copiedRoutes
     )
     {
-        copiedRoutes.forEach(
-            (route, transform) =>
+        foreach (var (route, transform) in copiedRoutes)
+        {
+            if (referenceRoutes.ContainsKey(route))
             {
-                if (referenceRoutes.ContainsKey(route))
-                {
-                    _dispatch(@event, route, transform);
-                }
+                _dispatch(@event, route, transform);
             }
-        );
+        }
     }
 }

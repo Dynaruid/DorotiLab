@@ -89,10 +89,7 @@ public class Drawer : StatelessWidget
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        var isDrawerStart = !Equals(
-            DrawerController.maybeOf(context)?.alignment,
-            DrawerAlignment.end
-        );
+        var isDrawerStart = DrawerController.maybeOf(context)?.alignment != DrawerAlignment.end;
         DrawerThemeData defaults = new _DrawerDefaultsM3__drawer(context);
         ShapeBorder? effectiveShape =
             shape

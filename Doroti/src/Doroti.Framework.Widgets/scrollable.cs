@@ -91,15 +91,13 @@ public class Scrollable : StatefulWidget
             )!.scrollable;
             if (
                 (axis is null)
-                || Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(scrollableLocal.axisDirection),
-                    (
+                || Basic_typesLibrary.axisDirectionToAxis(scrollableLocal.axisDirection)
+                    == (
                         axis
                         ?? throw new global::System.NullReferenceException(
                             "A required value was null."
                         )
                     )
-                )
             )
             {
                 originalContext.dependOnInheritedElement(element);
@@ -156,15 +154,13 @@ public class Scrollable : StatefulWidget
         {
             if (
                 (axis is null)
-                || Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(widget.scrollable.axisDirection),
-                    (
+                || Basic_typesLibrary.axisDirectionToAxis(widget.scrollable.axisDirection)
+                    == (
                         axis
                         ?? throw new global::System.NullReferenceException(
                             "A required value was null."
                         )
                     )
-                )
             )
             {
                 return widget.position.recommendDeferredLoading(context);
@@ -205,7 +201,7 @@ public class Scrollable : StatefulWidget
             context = scrollable.context;
             scrollable = maybeOf(context);
         }
-        if (!Enumerable.Any(futures) || Equals(duration, Duration.zero))
+        if (!Enumerable.Any(futures) || duration == Duration.zero)
         {
             return Future.value();
         }
@@ -493,7 +489,7 @@ public class ScrollableState
 
     public virtual void setCanDrag(bool value)
     {
-        if ((value == _lastCanDrag) && (!value || Equals(widget.axis, _lastAxisDirection)))
+        if ((value == _lastCanDrag) && (!value || widget.axis == _lastAxisDirection))
         {
             return;
         }
@@ -706,7 +702,7 @@ public class ScrollableState
         HashSet<LogicalKeyboardKey> pressed = HardwareKeyboard.instance.logicalKeysPressed;
         bool flipAxes =
             pressed.any(__item => _configuration.pointerAxisModifiers.Contains(__item))
-            && Equals(@event.kind, PointerDeviceKind.mouse);
+            && @event.kind == PointerDeviceKind.mouse;
         Axis axisLocal = flipAxes ? Basic_typesLibrary.flipAxis(widget.axis) : widget.axis;
         double delta = axisLocal switch
         {
@@ -1354,7 +1350,7 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             _selectionStartsInScrollable = _globalPositionInScrollable(@event.globalPosition);
         }
         Offset deltaToOrigin = ScrollableLibrary._getDeltaToScrollOrigin(state);
-        if (Equals(@event.type, SelectionEventType.endEdgeUpdate))
+        if (@event.type == SelectionEventType.endEdgeUpdate)
         {
             _currentDragEndRelatedToOrigin = _inferPositionRelatedToOrigin(@event.globalPosition);
             Offset endOffset = (
@@ -1379,7 +1375,7 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             );
         }
         SelectionResult result = base.handleSelectionEdgeUpdate(@event);
-        if (Equals(result, SelectionResult.pending))
+        if (result == SelectionResult.pending)
         {
             _autoScroller.stopAutoScroll();
             return result;
@@ -2275,18 +2271,14 @@ public class TwoDimensionalScrollableState : State<TwoDimensionalScrollable>
     {
         DartRuntimePrimitives.Assert(
             () =>
-                Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(widget.verticalDetails.direction),
-                    Axis.vertical
-                ),
+                Basic_typesLibrary.axisDirectionToAxis(widget.verticalDetails.direction)
+                == Axis.vertical,
             () => (object?)"TwoDimensionalScrollable.verticalDetails are not Axis.vertical."
         );
         DartRuntimePrimitives.Assert(
             () =>
-                Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(widget.horizontalDetails.direction),
-                    Axis.horizontal
-                ),
+                Basic_typesLibrary.axisDirectionToAxis(widget.horizontalDetails.direction)
+                == Axis.horizontal,
             () => (object?)"TwoDimensionalScrollable.horizontalDetails are not Axis.horizontal."
         );
         Widget result = new RestorationScope(
@@ -2413,7 +2405,7 @@ internal class _VerticalOuterDimension__scrollable : Scrollable
         this.horizontalKey = horizontalKey;
         this.diagonalDragBehavior = diagonalDragBehavior;
         System.Diagnostics.Debug.Assert(
-            Equals(axisDirection, AxisDirection.up) || Equals(axisDirection, AxisDirection.down)
+            axisDirection == AxisDirection.up || axisDirection == AxisDirection.down
         );
     }
 
@@ -2770,7 +2762,7 @@ internal class _HorizontalInnerDimension__scrollable : Scrollable
         this.verticalOuterKey = verticalOuterKey;
         this.diagonalDragBehavior = diagonalDragBehavior;
         System.Diagnostics.Debug.Assert(
-            Equals(axisDirection, AxisDirection.left) || Equals(axisDirection, AxisDirection.right)
+            axisDirection == AxisDirection.left || axisDirection == AxisDirection.right
         );
     }
 
@@ -2791,10 +2783,8 @@ internal class _HorizontalInnerDimensionState__scrollable : ScrollableState
     {
         verticalScrollable = Scrollable.of(context);
         DartRuntimePrimitives.Assert(() =>
-            Equals(
-                Basic_typesLibrary.axisDirectionToAxis(verticalScrollable.axisDirection),
-                Axis.vertical
-            )
+            Basic_typesLibrary.axisDirectionToAxis(verticalScrollable.axisDirection)
+            == Axis.vertical
         );
         base.didChangeDependencies();
     }

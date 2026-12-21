@@ -556,7 +556,7 @@ public class MediaQueryData
                 && (subScreen.bottom <= size.height),
             () => (object?)"'subScreen' argument cannot be outside the bounds of the screen"
         );
-        if (Equals(subScreen.size, size) && Equals(subScreen.topLeft, Offset.zero))
+        if (Equals(subScreen.size, size) && subScreen.topLeft == Offset.zero)
         {
             return this;
         }
@@ -604,7 +604,7 @@ public class MediaQueryData
             && Equals(__other.size, size)
             && (__other.devicePixelRatio == devicePixelRatio)
             && (__other.textScaleFactor == textScaleFactor)
-            && Equals(__other.platformBrightness, platformBrightness)
+            && __other.platformBrightness == platformBrightness
             && Equals(__other.padding, padding)
             && Equals(__other.viewPadding, viewPadding)
             && Equals(__other.viewInsets, viewInsets)
@@ -618,7 +618,7 @@ public class MediaQueryData
             && (__other.accessibleNavigation == accessibleNavigation)
             && (__other.boldText == boldText)
             && (__other.supportsAnnounce == supportsAnnounce)
-            && Equals(__other.navigationMode, navigationMode)
+            && __other.navigationMode == navigationMode
             && Equals(__other.gestureSettings, gestureSettings)
             && CollectionsLibrary.listEquals(__other.displayFeatures, displayFeatures)
             && (__other.supportsShowingSystemContextMenu == supportsShowingSystemContextMenu)
@@ -1130,9 +1130,8 @@ public class MediaQuery : InheritedModel<_MediaQueryAspect__media_query>
                 _MediaQueryAspect__media_query.size => !Equals(data.size, previous.size),
                 _MediaQueryAspect__media_query.width => data.size.width != previous.size.width,
                 _MediaQueryAspect__media_query.height => data.size.height != previous.size.height,
-                _MediaQueryAspect__media_query.orientation => !Equals(
-                    data.orientation,
-                    previous.orientation
+                _MediaQueryAspect__media_query.orientation => (
+                    data.orientation != previous.orientation
                 ),
                 _MediaQueryAspect__media_query.devicePixelRatio => data.devicePixelRatio
                     != previous.devicePixelRatio,
@@ -1142,9 +1141,8 @@ public class MediaQuery : InheritedModel<_MediaQueryAspect__media_query>
                     data.textScaler,
                     previous.textScaler
                 ),
-                _MediaQueryAspect__media_query.platformBrightness => !Equals(
-                    data.platformBrightness,
-                    previous.platformBrightness
+                _MediaQueryAspect__media_query.platformBrightness => (
+                    data.platformBrightness != previous.platformBrightness
                 ),
                 _MediaQueryAspect__media_query.padding => !Equals(data.padding, previous.padding),
                 _MediaQueryAspect__media_query.viewInsets => !Equals(
@@ -1168,9 +1166,8 @@ public class MediaQuery : InheritedModel<_MediaQueryAspect__media_query>
                 _MediaQueryAspect__media_query.boldText => data.boldText != previous.boldText,
                 _MediaQueryAspect__media_query.supportsAnnounce => data.supportsAnnounce
                     != previous.supportsAnnounce,
-                _MediaQueryAspect__media_query.navigationMode => !Equals(
-                    data.navigationMode,
-                    previous.navigationMode
+                _MediaQueryAspect__media_query.navigationMode => (
+                    data.navigationMode != previous.navigationMode
                 ),
                 _MediaQueryAspect__media_query.gestureSettings => !Equals(
                     data.gestureSettings,
@@ -1357,12 +1354,7 @@ internal class _MediaQueryFromViewState__media_query
         if (
             !Foundation.ConstantsLibrary.kReleaseMode
             && (_parentData is null)
-            && (
-                !Equals(
-                    effectiveData.platformBrightness,
-                    Foundation.DebugLibrary.debugBrightnessOverride
-                )
-            )
+            && (effectiveData.platformBrightness != Foundation.DebugLibrary.debugBrightnessOverride)
         )
         {
             effectiveData = effectiveData.copyWith(

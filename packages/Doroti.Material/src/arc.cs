@@ -187,7 +187,7 @@ public class MaterialPointArcTween : Tween<Offset>
         set
         {
             var __value = value;
-            if (!Equals(__value, begin))
+            if (__value != begin)
             {
                 base.begin = __value;
                 _dirty = true;
@@ -199,7 +199,7 @@ public class MaterialPointArcTween : Tween<Offset>
         set
         {
             var __value = value;
-            if (!Equals(__value, end))
+            if (__value != end)
             {
                 base.end = __value;
                 _dirty = true;
@@ -461,7 +461,7 @@ public class MaterialRectArcTween : RectTween
         set
         {
             var __value = value;
-            if (!Equals(__value, begin))
+            if (__value != begin)
             {
                 base.begin = __value;
                 _dirty = true;
@@ -473,7 +473,7 @@ public class MaterialRectArcTween : RectTween
         set
         {
             var __value = value;
-            if (!Equals(__value, end))
+            if (__value != end)
             {
                 base.end = __value;
                 _dirty = true;
@@ -557,7 +557,7 @@ public class MaterialRectCenterArcTween : RectTween
         set
         {
             var __value = value;
-            if (!Equals(__value, begin))
+            if (__value != begin)
             {
                 base.begin = __value;
                 _dirty = true;
@@ -569,7 +569,7 @@ public class MaterialRectCenterArcTween : RectTween
         set
         {
             var __value = value;
-            if (!Equals(__value, end))
+            if (__value != end)
             {
                 base.end = __value;
                 _dirty = true;

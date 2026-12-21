@@ -299,7 +299,7 @@ public abstract class _ContrastEvaluation___accessibility_evaluations : Accessib
 
     internal virtual bool _shouldSkipNodeTraversal(SemanticsNode node)
     {
-        var isDisabled = Equals(node.flagsCollection.isEnabled, Tristate.isFalse);
+        var isDisabled = node.flagsCollection.isEnabled == Tristate.isFalse;
         return node.isInvisible
             || node.isMergedIntoParent
             || node.flagsCollection.isHidden
@@ -430,7 +430,7 @@ public class MinimumTextContrastEvaluationIo : _ContrastEvaluation___accessibili
                 ((styleLocal is null) || styleLocal.inherit)
                     ? defaultTextStyle.style.merge(widget__14684__as14793.style)
                     : styleLocal;
-            isBold = Equals(effectiveTextStyle.fontWeight, FontWeight.bold);
+            isBold = effectiveTextStyle.fontWeight == FontWeight.bold;
             fontSizeLocal = effectiveTextStyle.fontSize;
         }
         else
@@ -438,7 +438,7 @@ public class MinimumTextContrastEvaluationIo : _ContrastEvaluation___accessibili
             if (widgetLocal is EditableText)
             {
                 EditableText widget__14684__as15130 = (EditableText)widgetLocal;
-                isBold = Equals(widget__14684__as15130.style.fontWeight, FontWeight.bold);
+                isBold = widget__14684__as15130.style.fontWeight == FontWeight.bold;
                 fontSizeLocal = widget__14684__as15130.style.fontSize;
             }
             else
@@ -514,8 +514,8 @@ public class MinimumNonTextContrastEvaluationIo : _ContrastEvaluation___accessib
             data.flagsCollection.isButton
             || data.flagsCollection.isSlider
             || data.flagsCollection.isTextField
-            || (!Equals(data.flagsCollection.isChecked, CheckedState.none))
-            || (!Equals(data.flagsCollection.isToggled, Tristate.none))
+            || (data.flagsCollection.isChecked != CheckedState.none)
+            || (data.flagsCollection.isToggled != Tristate.none)
             || data.hasAction(SemanticsAction.tap)
             || data.hasAction(SemanticsAction.longPress);
         return !isControl;
@@ -748,12 +748,12 @@ public static partial class _accessibility_evaluationsLibrary
             return true;
         }
         bool hasImportantFlag =
-            (!Equals(data.flagsCollection.isChecked, CheckedState.none))
-            || (!Equals(data.flagsCollection.isToggled, Tristate.none))
-            || (!Equals(data.flagsCollection.isEnabled, Tristate.none))
+            (data.flagsCollection.isChecked != CheckedState.none)
+            || (data.flagsCollection.isToggled != Tristate.none)
+            || (data.flagsCollection.isEnabled != Tristate.none)
             || data.flagsCollection.isButton
             || data.flagsCollection.isTextField
-            || (!Equals(data.flagsCollection.isFocused, Tristate.none))
+            || (data.flagsCollection.isFocused != Tristate.none)
             || data.flagsCollection.isSlider
             || data.flagsCollection.isInMutuallyExclusiveGroup;
         if (hasImportantFlag)

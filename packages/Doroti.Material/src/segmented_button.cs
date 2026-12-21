@@ -406,7 +406,7 @@ public class SegmentedButtonState<T> : State<SegmentedButton<T>>
                                 "A required value was null."
                             )
                         ),
-                        children: Equals(effectiveIconAlignment, IconAlignment.start)
+                        children: effectiveIconAlignment == IconAlignment.start
                             ? new List<Widget>
                             {
                                 DartRuntimePrimitives.ConvertValue<Widget>(iconLocal),
@@ -490,15 +490,13 @@ public class SegmentedButtonState<T> : State<SegmentedButton<T>>
         );
         double tapTargetVerticalPaddingLocal = resolvedTapTargetSize switch
         {
-            var __constant25770 when Equals(__constant25770, MaterialTapTargetSize.shrinkWrap) =>
-                0.0,
-            var __constant25817 when Equals(__constant25817, MaterialTapTargetSize.padded) =>
-                Math.Max(
-                    0,
-                    Widgets.ConstantsLibrary.kMinInteractiveDimension
-                        + densityAdjustment.dy
-                        - effectedButtonHeight
-                ),
+            var __constant25770 when (__constant25770 == MaterialTapTargetSize.shrinkWrap) => 0.0,
+            var __constant25817 when (__constant25817 == MaterialTapTargetSize.padded) => Math.Max(
+                0,
+                Widgets.ConstantsLibrary.kMinInteractiveDimension
+                    + densityAdjustment.dy
+                    - effectedButtonHeight
+            ),
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."
@@ -701,7 +699,7 @@ public class _RenderSegmentedButton__segmented_button<T>
         set
         {
             var __value = value;
-            if (Equals(__value, _textDirection))
+            if (__value == _textDirection)
             {
                 return;
             }
@@ -715,7 +713,7 @@ public class _RenderSegmentedButton__segmented_button<T>
         set
         {
             var __value = value;
-            if (Equals(__value, _direction))
+            if (__value == _direction)
             {
                 return;
             }
@@ -849,7 +847,7 @@ public class _RenderSegmentedButton__segmented_button<T>
                 (_SegmentedButtonContainerBoxParentData__segmented_button?)child.parentData!
             )!;
             RRect rChildRect = default!;
-            if (Equals(direction, Axis.vertical))
+            if (direction == Axis.vertical)
             {
                 childParentData.offset = new Offset(0.0, start);
                 var childRect = Rect.fromLTWH(
@@ -875,7 +873,7 @@ public class _RenderSegmentedButton__segmented_button<T>
 
     internal virtual Size _calculateChildSize(BoxConstraints constraints)
     {
-        return Equals(direction, Axis.horizontal)
+        return direction == Axis.horizontal
             ? _calculateHorizontalChildSize(constraints)
             : _calculateVerticalChildSize(constraints);
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -954,7 +952,7 @@ public class _RenderSegmentedButton__segmented_button<T>
 
     internal virtual Size _computeOverallSizeFromChildSize(Size childSize)
     {
-        if (Equals(direction, Axis.vertical))
+        if (direction == Axis.vertical)
         {
             return constraints.constrain(new Size(childSize.width, childSize.height * childCount));
         }
@@ -1116,7 +1114,7 @@ public class _RenderSegmentedButton__segmented_button<T>
                     (segments[(int)(index - 1L)].enabled || segments[(int)index].enabled)
                         ? enabledBorder.side.copyWith(strokeAlign: 0.0)
                         : disabledBorder.side.copyWith(strokeAlign: 0.0);
-                if (Equals(direction, Axis.horizontal))
+                if (direction == Axis.horizontal)
                 {
                     var topLocal = new Offset(dividerPos, borderRect.top);
                     var bottomLocal = new Offset(dividerPos, borderRect.bottom);
@@ -1124,7 +1122,7 @@ public class _RenderSegmentedButton__segmented_button<T>
                 }
                 else
                 {
-                    if (Equals(direction, Axis.vertical))
+                    if (direction == Axis.vertical)
                     {
                         var start = new Offset(borderRect.left, childRect.top);
                         var end = new Offset(borderRect.right, childRect.top);
@@ -1212,7 +1210,7 @@ public class _RenderSegmentedButton__segmented_button<T>
                     hitTest: (result, localOffset) =>
                     {
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(localOffset, position - childParentData.offset)
+                            localOffset == (position - childParentData.offset)
                         );
                         return child!.hitTest(result, position: localOffset);
                         throw new InvalidOperationException(
@@ -1611,7 +1609,7 @@ public class _RenderSegmentedButton__segmented_button<T>
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

@@ -37,7 +37,7 @@ public class SensitiveContentService
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         ];
-        if (Equals(contentSensitivity, ContentSensitivity._unknown))
+        if (contentSensitivity == ContentSensitivity._unknown)
         {
             throw new NotSupportedException(
                 "Android Flutter View has a content sensitivity mode "
@@ -52,7 +52,7 @@ public class SensitiveContentService
 
     public virtual async Future<bool> isSupported()
     {
-        if (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+        if (PlatformLibrary.defaultTargetPlatform != TargetPlatform.android)
         {
             return false;
         }

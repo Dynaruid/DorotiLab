@@ -205,7 +205,7 @@ internal class _MaterialState__material : State<Material>, TickerProviderStateMi
         );
         Color modelShadowColor = widget.shadowColor ?? theme.colorScheme.shadow;
         DartRuntimePrimitives.Assert(
-            () => (backgroundColor is not null) || Equals(widget.type, MaterialType.transparency),
+            () => (backgroundColor is not null) || widget.type == MaterialType.transparency,
             () =>
                 (object?)"If Material type is not MaterialType.transparency, a color must "
                 + "either be passed in through the `color` property, or be defined "
@@ -239,7 +239,7 @@ internal class _MaterialState__material : State<Material>, TickerProviderStateMi
                 },
                 child: new _InkFeatures__material(
                     key: _inkFeatureRenderer,
-                    absorbHitTest: !Equals(widget.type, MaterialType.transparency),
+                    absorbHitTest: widget.type != MaterialType.transparency,
                     color: backgroundColor,
                     vsync: this,
                     child: contents
@@ -250,7 +250,7 @@ internal class _MaterialState__material : State<Material>, TickerProviderStateMi
             (widget.borderRadius is not null)
                 ? new RoundedRectangleBorder(borderRadius: widget.borderRadius!)
                 : widget.shape;
-        if (Equals(widget.type, MaterialType.canvas) && (shapeLocal is null))
+        if (widget.type == MaterialType.canvas && (shapeLocal is null))
         {
             Color colorLocal = ElevationOverlay.applySurfaceTint(
                 backgroundColor!,
@@ -296,7 +296,7 @@ internal class _MaterialState__material : State<Material>, TickerProviderStateMi
                     ),
             }
         );
-        if (Equals(widget.type, MaterialType.transparency))
+        if (widget.type == MaterialType.transparency)
         {
             return new ClipPath(
                 clipper: new ShapeBorderClipper(

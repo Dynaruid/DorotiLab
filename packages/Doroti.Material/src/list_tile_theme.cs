@@ -232,7 +232,7 @@ public class ListTileThemeData : Diagnosticable
         return (__other is ListTileThemeData)
             && (__other.dense == dense)
             && Equals(__other.shape, shape)
-            && Equals(__other.style, style)
+            && __other.style == style
             && Equals(__other.selectedColor, selectedColor)
             && Equals(__other.iconColor, iconColor)
             && Equals(__other.titleTextStyle, titleTextStyle)
@@ -249,8 +249,8 @@ public class ListTileThemeData : Diagnosticable
             && (__other.enableFeedback == enableFeedback)
             && Equals(__other.mouseCursor, mouseCursor)
             && Equals(__other.visualDensity, visualDensity)
-            && Equals(__other.titleAlignment, titleAlignment)
-            && Equals(__other.controlAffinity, controlAffinity)
+            && __other.titleAlignment == titleAlignment
+            && __other.controlAffinity == controlAffinity
             && (__other.isThreeLine == isThreeLine);
     }
 

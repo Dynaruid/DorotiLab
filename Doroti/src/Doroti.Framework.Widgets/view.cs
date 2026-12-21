@@ -144,10 +144,10 @@ internal class _ViewState__view : State<View>, WidgetsBindingObserver
         if (checked(@event.viewId) != checked((long)widget.view.viewId)) return;
         _viewHasFocus = @event.state switch
         {
-            var __constant10380 when Equals(__constant10380, ViewFocusState.focused) => checked(
+            var __constant10380 when (__constant10380 == ViewFocusState.focused) => checked(
                 @event.viewId
             ) == checked((long)widget.view.viewId),
-            var __constant10448 when Equals(__constant10448, ViewFocusState.unfocused) => false,
+            var __constant10448 when (__constant10448 == ViewFocusState.unfocused) => false,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -159,12 +159,12 @@ internal class _ViewState__view : State<View>, WidgetsBindingObserver
         FocusNode nextFocus = default!;
         switch (@event.state)
         {
-            case var __constant10619 when Equals(__constant10619, ViewFocusState.focused):
+            case var __constant10619 when (__constant10619 == ViewFocusState.focused):
             {
                 switch (@event.direction)
                 {
                     case var __constant10693
-                        when Equals(__constant10693, ViewFocusDirection.forward):
+                        when (__constant10693 == ViewFocusDirection.forward):
                     {
                         nextFocus =
                             _policy.findFirstFocus(_scopeNode, ignoreCurrentFocus: true)
@@ -172,13 +172,13 @@ internal class _ViewState__view : State<View>, WidgetsBindingObserver
                         break;
                     }
                     case var __constant10836
-                        when Equals(__constant10836, ViewFocusDirection.backward):
+                        when (__constant10836 == ViewFocusDirection.backward):
                     {
                         nextFocus = _policy.findLastFocus(_scopeNode, ignoreCurrentFocus: true);
                         break;
                     }
                     case var __constant10965
-                        when Equals(__constant10965, ViewFocusDirection.undefined):
+                        when (__constant10965 == ViewFocusDirection.undefined):
                     {
                         nextFocus = DartRuntimePrimitives.ConvertValue<FocusNode>(_scopeNode);
                         break;
@@ -187,7 +187,7 @@ internal class _ViewState__view : State<View>, WidgetsBindingObserver
                 nextFocus.requestFocus();
                 break;
             }
-            case var __constant11086 when Equals(__constant11086, ViewFocusState.unfocused):
+            case var __constant11086 when (__constant11086 == ViewFocusState.unfocused):
             {
                 // A delayed unfocused event from another native window must
                 // not remove the current survivor's focus.

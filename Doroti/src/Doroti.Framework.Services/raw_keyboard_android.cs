@@ -151,13 +151,11 @@ public class RawKeyEventDataAndroid : RawKeyEventData
         }
         return side switch
         {
-            var __case8577 when Equals(__case8577, KeyboardSide.any) => true,
-            var __case8609 when Equals(__case8609, KeyboardSide.all) => (metaState & leftMask) != 0L
+            var __case8577 when (__case8577 == KeyboardSide.any) => true,
+            var __case8609 when (__case8609 == KeyboardSide.all) => (metaState & leftMask) != 0L
                 && (metaState & rightMask) != 0L,
-            var __case8696 when Equals(__case8696, KeyboardSide.left) => (metaState & leftMask)
-                != 0L,
-            var __case8750 when Equals(__case8750, KeyboardSide.right) => (metaState & rightMask)
-                != 0L,
+            var __case8696 when (__case8696 == KeyboardSide.left) => (metaState & leftMask) != 0L,
+            var __case8750 when (__case8750 == KeyboardSide.right) => (metaState & rightMask) != 0L,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),
@@ -169,42 +167,42 @@ public class RawKeyEventDataAndroid : RawKeyEventData
     {
         return key switch
         {
-            var __case8940 when Equals(__case8940, ModifierKey.controlModifier) =>
+            var __case8940 when (__case8940 == ModifierKey.controlModifier) =>
                 _isLeftRightModifierPressed(
                     side,
                     modifierControl,
                     modifierLeftControl,
                     modifierRightControl
                 ),
-            var __case9113 when Equals(__case9113, ModifierKey.shiftModifier) =>
+            var __case9113 when (__case9113 == ModifierKey.shiftModifier) =>
                 _isLeftRightModifierPressed(
                     side,
                     modifierShift,
                     modifierLeftShift,
                     modifierRightShift
                 ),
-            var __case9278 when Equals(__case9278, ModifierKey.altModifier) =>
+            var __case9278 when (__case9278 == ModifierKey.altModifier) =>
                 _isLeftRightModifierPressed(side, modifierAlt, modifierLeftAlt, modifierRightAlt),
-            var __case9435 when Equals(__case9435, ModifierKey.metaModifier) =>
+            var __case9435 when (__case9435 == ModifierKey.metaModifier) =>
                 _isLeftRightModifierPressed(
                     side,
                     modifierMeta,
                     modifierLeftMeta,
                     modifierRightMeta
                 ),
-            var __case9596 when Equals(__case9596, ModifierKey.capsLockModifier) => (
+            var __case9596 when (__case9596 == ModifierKey.capsLockModifier) => (
                 metaState & modifierCapsLock
             ) != 0L,
-            var __case9669 when Equals(__case9669, ModifierKey.numLockModifier) => (
+            var __case9669 when (__case9669 == ModifierKey.numLockModifier) => (
                 metaState & modifierNumLock
             ) != 0L,
-            var __case9740 when Equals(__case9740, ModifierKey.scrollLockModifier) => (
+            var __case9740 when (__case9740 == ModifierKey.scrollLockModifier) => (
                 metaState & modifierScrollLock
             ) != 0L,
-            var __case9817 when Equals(__case9817, ModifierKey.functionModifier) => (
+            var __case9817 when (__case9817 == ModifierKey.functionModifier) => (
                 metaState & modifierFunction
             ) != 0L,
-            var __case9890 when Equals(__case9890, ModifierKey.symbolModifier) => (
+            var __case9890 when (__case9890 == ModifierKey.symbolModifier) => (
                 metaState & modifierSym
             ) != 0L,
             _ => throw new InvalidOperationException(
@@ -249,27 +247,27 @@ public class RawKeyEventDataAndroid : RawKeyEventData
         }
         switch (key)
         {
-            case var __case10758 when Equals(__case10758, ModifierKey.controlModifier):
+            case var __case10758 when (__case10758 == ModifierKey.controlModifier):
             {
                 return findSide(modifierControl, modifierLeftControl, modifierRightControl);
             }
-            case var __case10883 when Equals(__case10883, ModifierKey.shiftModifier):
+            case var __case10883 when (__case10883 == ModifierKey.shiftModifier):
             {
                 return findSide(modifierShift, modifierLeftShift, modifierRightShift);
             }
-            case var __case11000 when Equals(__case11000, ModifierKey.altModifier):
+            case var __case11000 when (__case11000 == ModifierKey.altModifier):
             {
                 return findSide(modifierAlt, modifierLeftAlt, modifierRightAlt);
             }
-            case var __case11109 when Equals(__case11109, ModifierKey.metaModifier):
+            case var __case11109 when (__case11109 == ModifierKey.metaModifier):
             {
                 return findSide(modifierMeta, modifierLeftMeta, modifierRightMeta);
             }
-            case var __case11222 when Equals(__case11222, ModifierKey.capsLockModifier):
-            case var __case11263 when Equals(__case11263, ModifierKey.numLockModifier):
-            case var __case11303 when Equals(__case11303, ModifierKey.scrollLockModifier):
-            case var __case11346 when Equals(__case11346, ModifierKey.functionModifier):
-            case var __case11387 when Equals(__case11387, ModifierKey.symbolModifier):
+            case var __case11222 when (__case11222 == ModifierKey.capsLockModifier):
+            case var __case11263 when (__case11263 == ModifierKey.numLockModifier):
+            case var __case11303 when (__case11303 == ModifierKey.scrollLockModifier):
+            case var __case11346 when (__case11346 == ModifierKey.functionModifier):
+            case var __case11387 when (__case11387 == ModifierKey.symbolModifier):
             {
                 return KeyboardSide.all;
             }

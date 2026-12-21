@@ -507,7 +507,7 @@ public class _SelectableAnimatedBuilderState__navigation_drawer
     public override void didUpdateWidget(_SelectableAnimatedBuilder__navigation_drawer oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(oldWidget.duration, widget.duration))
+        if (oldWidget.duration != widget.duration)
         {
             _controller.duration = widget.duration;
         }

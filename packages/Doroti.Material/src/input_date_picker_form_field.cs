@@ -153,7 +153,7 @@ internal class _InputDatePickerFormFieldState__input_date_picker_form_field
     public override void didUpdateWidget(InputDatePickerFormField oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(widget.initialDate, oldWidget.initialDate))
+        if (widget.initialDate != oldWidget.initialDate)
         {
             WidgetsBinding.instance.addPostFrameCallback(
                 (timeStamp) =>

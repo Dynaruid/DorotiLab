@@ -325,7 +325,7 @@ public abstract class State<T> : IState, Diagnosticable
     public virtual void initState()
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_debugLifecycleState, _StateLifecycle__framework.created)
+            _debugLifecycleState == _StateLifecycle__framework.created
         );
         DartRuntimePrimitives.Assert(() =>
             Foundation.DebugLibrary.debugMaybeDispatchCreated("widgets", "State", this)
@@ -341,7 +341,7 @@ public abstract class State<T> : IState, Diagnosticable
         FrameworkWorkCounters.Add(FrameworkWork.SetState);
         DartRuntimePrimitives.Assert(() =>
         {
-            if (Equals(_debugLifecycleState, _StateLifecycle__framework.defunct))
+            if (_debugLifecycleState == _StateLifecycle__framework.defunct)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -373,7 +373,7 @@ public abstract class State<T> : IState, Diagnosticable
                     )
                 );
             }
-            if (Equals(_debugLifecycleState, _StateLifecycle__framework.created) && !mounted)
+            if (_debugLifecycleState == _StateLifecycle__framework.created && !mounted)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -430,7 +430,7 @@ public abstract class State<T> : IState, Diagnosticable
     public virtual void dispose()
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_debugLifecycleState, _StateLifecycle__framework.ready)
+            _debugLifecycleState == _StateLifecycle__framework.ready
         );
         DartRuntimePrimitives.Assert(() =>
         {
@@ -657,7 +657,7 @@ internal class _InactiveElements__framework
     internal static void _unmount(Element element)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.inactive)
+            element._lifecycleState == _ElementLifecycle__framework.inactive
         );
         DartRuntimePrimitives.Assert(() =>
         {
@@ -680,7 +680,7 @@ internal class _InactiveElements__framework
         );
         element.unmount();
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.defunct)
+            element._lifecycleState == _ElementLifecycle__framework.defunct
         );
     }
 
@@ -712,7 +712,7 @@ internal class _InactiveElements__framework
     internal static void _deactivateRecursively(Element element)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.active)
+            element._lifecycleState == _ElementLifecycle__framework.active
         );
         try
         {
@@ -772,7 +772,7 @@ internal class _InactiveElements__framework
         DartRuntimePrimitives.Assert(() => element._parent is null);
         _elements.Remove(element);
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.inactive)
+            element._lifecycleState == _ElementLifecycle__framework.inactive
         );
     }
 
@@ -1083,7 +1083,7 @@ public class BuildScope
                 Element element = _dirtyElements[(int)i];
                 DartRuntimePrimitives.Assert(() =>
                     !element.dirty
-                    || (!Equals(element._lifecycleState, _ElementLifecycle__framework.active))
+                    || (element._lifecycleState != _ElementLifecycle__framework.active)
                 );
             }
             return true;
@@ -1476,7 +1476,7 @@ public class BuildOwner
                 (parent, childToKey) =>
                 {
                     if (
-                        Equals(parent._lifecycleState, _ElementLifecycle__framework.defunct)
+                        parent._lifecycleState == _ElementLifecycle__framework.defunct
                         || (parent.renderObject?.attached == false)
                     )
                     {
@@ -1578,7 +1578,7 @@ public class BuildOwner
             DartMap<GlobalKeyBase, HashSet<Element>>? duplicates = default!;
             foreach (Element element in _debugIllFatedElements ?? new HashSet<Element>())
             {
-                if (!Equals(element._lifecycleState, _ElementLifecycle__framework.defunct))
+                if (element._lifecycleState != _ElementLifecycle__framework.defunct)
                 {
                     DartRuntimePrimitives.Assert(() => element.widget.key is not null);
                     var keyLocal = ((GlobalKeyBase?)element.widget.key!)!;
@@ -1649,10 +1649,7 @@ public class BuildOwner
                         )
                         {
                             if (
-                                !Equals(
-                                    elementLocal._lifecycleState,
-                                    _ElementLifecycle__framework.defunct
-                                )
+                                elementLocal._lifecycleState != _ElementLifecycle__framework.defunct
                             )
                             {
                                 keys.UnionWith(
@@ -1895,7 +1892,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
         {
             DartRuntimePrimitives.Assert(() =>
             {
-                if (Equals(_lifecycleState, _ElementLifecycle__framework.initial))
+                if (_lifecycleState == _ElementLifecycle__framework.initial)
                 {
                     throw DartRuntimePrimitives.AsException(
                         FlutterError.Create(
@@ -1943,7 +1940,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             var isDefunct = false;
             DartRuntimePrimitives.Assert(() =>
             {
-                isDefunct = Equals(_lifecycleState, _ElementLifecycle__framework.defunct);
+                isDefunct = _lifecycleState == _ElementLifecycle__framework.defunct;
                 return true;
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -1959,7 +1956,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             var isActive = false;
             DartRuntimePrimitives.Assert(() =>
             {
-                isActive = Equals(_lifecycleState, _ElementLifecycle__framework.active);
+                isActive = _lifecycleState == _ElementLifecycle__framework.active;
                 return true;
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -2001,7 +1998,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             Element? current = this;
             while (current is not null)
             {
-                if (Equals(current._lifecycleState, _ElementLifecycle__framework.defunct))
+                if (current._lifecycleState == _ElementLifecycle__framework.defunct)
                 {
                     break;
                 }
@@ -2316,7 +2313,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             Widget newWidget = newWidgets[(int)newChildrenTop];
             DartRuntimePrimitives.Assert(() =>
                 (oldChild is null)
-                || Equals(oldChild._lifecycleState, _ElementLifecycle__framework.active)
+                || oldChild._lifecycleState == _ElementLifecycle__framework.active
             );
             if ((oldChild is null) || !Widget.canUpdate(oldChild.widget, newWidget))
             {
@@ -2328,7 +2325,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 slotFor(newChildrenTop, previousChildLocal)
             )!;
             DartRuntimePrimitives.Assert(() =>
-                Equals(newChild._lifecycleState, _ElementLifecycle__framework.active)
+                newChild._lifecycleState == _ElementLifecycle__framework.active
             );
             newChildren[(int)newChildrenTop] = newChild;
             previousChildLocal = newChild;
@@ -2343,7 +2340,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             Widget newWidgetLocal = newWidgets[(int)newChildrenBottom];
             DartRuntimePrimitives.Assert(() =>
                 (oldChildLocal is null)
-                || Equals(oldChildLocal._lifecycleState, _ElementLifecycle__framework.active)
+                || oldChildLocal._lifecycleState == _ElementLifecycle__framework.active
             );
             if ((oldChildLocal is null) || !Widget.canUpdate(oldChildLocal.widget, newWidgetLocal))
             {
@@ -2364,10 +2361,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 );
                 DartRuntimePrimitives.Assert(() =>
                     (oldChildAlternate is null)
-                    || Equals(
-                        oldChildAlternate._lifecycleState,
-                        _ElementLifecycle__framework.active
-                    )
+                    || oldChildAlternate._lifecycleState == _ElementLifecycle__framework.active
                 );
                 if (oldChildAlternate is not null)
                 {
@@ -2416,12 +2410,12 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 slotFor(newChildrenTop, previousChildLocal)
             )!;
             DartRuntimePrimitives.Assert(() =>
-                Equals(newChildLocal._lifecycleState, _ElementLifecycle__framework.active)
+                newChildLocal._lifecycleState == _ElementLifecycle__framework.active
             );
             DartRuntimePrimitives.Assert(() =>
                 Equals(oldChildNested, newChildLocal)
                 || (oldChildNested is null)
-                || (!Equals(oldChildNested._lifecycleState, _ElementLifecycle__framework.active))
+                || (oldChildNested._lifecycleState != _ElementLifecycle__framework.active)
             );
             newChildren[(int)newChildrenTop] = newChildLocal;
             previousChildLocal = newChildLocal;
@@ -2442,7 +2436,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 replaceWithNullIfForgotten(oldChildCurrent) is not null
             );
             DartRuntimePrimitives.Assert(() =>
-                Equals(oldChildCurrent._lifecycleState, _ElementLifecycle__framework.active)
+                oldChildCurrent._lifecycleState == _ElementLifecycle__framework.active
             );
             Widget newWidgetNested = newWidgets[(int)newChildrenTop];
             DartRuntimePrimitives.Assert(() =>
@@ -2454,11 +2448,11 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 slotFor(newChildrenTop, previousChildLocal)
             )!;
             DartRuntimePrimitives.Assert(() =>
-                Equals(newChildAlternate._lifecycleState, _ElementLifecycle__framework.active)
+                newChildAlternate._lifecycleState == _ElementLifecycle__framework.active
             );
             DartRuntimePrimitives.Assert(() =>
                 Equals(oldChildCurrent, newChildAlternate)
-                || (!Equals(oldChildCurrent._lifecycleState, _ElementLifecycle__framework.active))
+                || (oldChildCurrent._lifecycleState != _ElementLifecycle__framework.active)
             );
             newChildren[(int)newChildrenTop] = newChildAlternate;
             previousChildLocal = newChildAlternate;
@@ -2485,7 +2479,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     public virtual void mount(Element? parent, object? newSlot)
     {
         DartRuntimePrimitives.Assert(
-            () => Equals(_lifecycleState, _ElementLifecycle__framework.initial),
+            () => _lifecycleState == _ElementLifecycle__framework.initial,
             () =>
                 (object?)
                     $"This element is no longer in its initial state ({_lifecycleState.ToString()})"
@@ -2497,9 +2491,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
                     $"This element already has a parent ({_parent}) and it shouldn't have one yet."
         );
         DartRuntimePrimitives.Assert(
-            () =>
-                (parent is null)
-                || Equals(parent._lifecycleState, _ElementLifecycle__framework.active),
+            () => (parent is null) || parent._lifecycleState == _ElementLifecycle__framework.active,
             () =>
                 (object?)
                     $"Parent ({parent}) should be null or in the active state ({parent?._lifecycleState.ToString()})"
@@ -2537,7 +2529,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     public virtual void update(Widget newWidget)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
+            _lifecycleState == _ElementLifecycle__framework.active
             && (!Equals(newWidget, widget))
             && Widget.canUpdate(widget, newWidget)
         );
@@ -2555,9 +2547,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
 
     public virtual void updateSlotForChild(Element child, object? newSlot)
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() => Equals(child._parent, this));
         void visit(Element element)
         {
@@ -2573,12 +2563,10 @@ public abstract class Element : DiagnosticableTree, BuildContext
 
     public virtual void updateSlot(object? newSlot)
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() => _parent is not null);
         DartRuntimePrimitives.Assert(() =>
-            Equals(_parent!._lifecycleState, _ElementLifecycle__framework.active)
+            _parent!._lifecycleState == _ElementLifecycle__framework.active
         );
         _slot = newSlot;
     }
@@ -2783,7 +2771,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
                 {
                     newChild.mount(this, newSlot);
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(newChild._lifecycleState, _ElementLifecycle__framework.active)
+                        newChild._lifecycleState == _ElementLifecycle__framework.active
                     );
                     return newChild;
                 }
@@ -2885,7 +2873,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     internal virtual void _activateWithParent(Element parent, object? newSlot)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.inactive)
+            _lifecycleState == _ElementLifecycle__framework.inactive
         );
         _parent = parent;
         _owner = parent.owner;
@@ -2902,19 +2890,17 @@ public abstract class Element : DiagnosticableTree, BuildContext
         _updateBuildScopeRecursively();
         _activateRecursively(this);
         attachRenderObject(newSlot);
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
     }
 
     internal static void _activateRecursively(Element element)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.inactive)
+            element._lifecycleState == _ElementLifecycle__framework.inactive
         );
         element.activate();
         DartRuntimePrimitives.Assert(() =>
-            Equals(element._lifecycleState, _ElementLifecycle__framework.active)
+            element._lifecycleState == _ElementLifecycle__framework.active
         );
         element.visitChildren(_activateRecursively);
     }
@@ -2927,7 +2913,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
         }
 
         DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.inactive)
+            _lifecycleState == _ElementLifecycle__framework.inactive
         );
         DartRuntimePrimitives.Assert(() => owner is not null);
         bool hadDependencies =
@@ -2960,9 +2946,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             FrameworkWorkTrace.Record(FrameworkWorkTrace.Kind.Deactivate, this);
         }
 
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() => _widget is not null);
         _ensureDeactivated();
     }
@@ -2992,7 +2976,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     public virtual void debugDeactivated()
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.inactive)
+            _lifecycleState == _ElementLifecycle__framework.inactive
         );
     }
 
@@ -3004,7 +2988,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
         }
 
         DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.inactive)
+            _lifecycleState == _ElementLifecycle__framework.inactive
         );
         DartRuntimePrimitives.Assert(() => _widget is not null);
         DartRuntimePrimitives.Assert(() => owner is not null);
@@ -3028,7 +3012,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     {
         DartRuntimePrimitives.Assert(() =>
         {
-            if (!Equals(_lifecycleState, _ElementLifecycle__framework.active))
+            if (_lifecycleState != _ElementLifecycle__framework.active)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -3062,7 +3046,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
         {
             DartRuntimePrimitives.Assert(() =>
             {
-                if (!Equals(_lifecycleState, _ElementLifecycle__framework.active))
+                if (_lifecycleState != _ElementLifecycle__framework.active)
                 {
                     throw DartRuntimePrimitives.AsException(
                         new FlutterError(
@@ -3266,7 +3250,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     {
         DartRuntimePrimitives.Assert(() =>
         {
-            if (!Equals(_lifecycleState, _ElementLifecycle__framework.active))
+            if (_lifecycleState != _ElementLifecycle__framework.active)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -3350,9 +3334,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
 
     internal virtual void _updateInheritance()
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         _inheritedElements =
             _parent?._inheritedElements ?? PersistentHashMap<Type, InheritedElement>.CreateEmpty();
     }
@@ -3440,9 +3422,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
 
     public virtual void didChangeDependencies()
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() =>
             _debugCheckOwnerBuildTargetExists("didChangeDependencies")
         );
@@ -3543,7 +3523,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
     {
         DiagnosticableDefaults.debugFillProperties(properties);
         properties.defaultDiagnosticsTreeStyle = DiagnosticsTreeStyle.dense;
-        if (!Equals(_lifecycleState, _ElementLifecycle__framework.initial))
+        if (_lifecycleState != _ElementLifecycle__framework.initial)
         {
             properties.add(new ObjectFlagProperty<long>("depth", depth, ifNull: "no depth"));
         }
@@ -3619,17 +3599,13 @@ public abstract class Element : DiagnosticableTree, BuildContext
             FrameworkWorkCounters.Add(FrameworkWork.MarkBuildAlreadyDirty);
         }
 
-        DartRuntimePrimitives.Assert(() =>
-            !Equals(_lifecycleState, _ElementLifecycle__framework.defunct)
-        );
-        if (!Equals(_lifecycleState, _ElementLifecycle__framework.active))
+        DartRuntimePrimitives.Assert(() => _lifecycleState != _ElementLifecycle__framework.defunct);
+        if (_lifecycleState != _ElementLifecycle__framework.active)
         {
             return;
         }
         DartRuntimePrimitives.Assert(() => owner is not null);
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() =>
         {
             if (owner!._debugBuilding)
@@ -3702,10 +3678,8 @@ public abstract class Element : DiagnosticableTree, BuildContext
 
     public virtual void rebuild(bool force = false)
     {
-        DartRuntimePrimitives.Assert(() =>
-            !Equals(_lifecycleState, _ElementLifecycle__framework.initial)
-        );
-        if ((!Equals(_lifecycleState, _ElementLifecycle__framework.active)) || (!_dirty && !force))
+        DartRuntimePrimitives.Assert(() => _lifecycleState != _ElementLifecycle__framework.initial);
+        if ((_lifecycleState != _ElementLifecycle__framework.active) || (!_dirty && !force))
         {
             return;
         }
@@ -3727,9 +3701,7 @@ public abstract class Element : DiagnosticableTree, BuildContext
             return true;
             throw new InvalidOperationException("Callback completed without returning a value.");
         });
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         DartRuntimePrimitives.Assert(() => owner!._debugStateLocked);
         Element? debugPreviousBuildTarget = default!;
         DartRuntimePrimitives.Assert(() =>
@@ -3907,9 +3879,7 @@ public abstract class ComponentElement : Element
     {
         base.mount(parent, newSlot);
         DartRuntimePrimitives.Assert(() => _child is null);
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         _firstBuild();
         DartRuntimePrimitives.Assert(() => _child is not null);
     }
@@ -4043,7 +4013,7 @@ public class StatefulElement : ComponentElement
     internal override void _firstBuild()
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(state._debugLifecycleState, _StateLifecycle__framework.created)
+            state._debugLifecycleState == _StateLifecycle__framework.created
         );
         object? debugCheckForReturnedFuture = DartRuntimePrimitives.CaptureVoid(() =>
             state.initState()
@@ -4150,9 +4120,7 @@ public class StatefulElement : ComponentElement
     {
         base.activate();
         state.activate();
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         markNeedsBuild();
     }
 
@@ -4168,7 +4136,7 @@ public class StatefulElement : ComponentElement
         state.dispose();
         DartRuntimePrimitives.Assert(() =>
         {
-            if (Equals(state._debugLifecycleState, _StateLifecycle__framework.defunct))
+            if (state._debugLifecycleState == _StateLifecycle__framework.defunct)
             {
                 return true;
             }
@@ -4200,7 +4168,7 @@ public class StatefulElement : ComponentElement
         DartRuntimePrimitives.Assert(() =>
         {
             Type targetType = DartRuntimePrimitives.RuntimeType(ancestor.widget);
-            if (Equals(state._debugLifecycleState, _StateLifecycle__framework.created))
+            if (state._debugLifecycleState == _StateLifecycle__framework.created)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -4225,7 +4193,7 @@ public class StatefulElement : ComponentElement
                     )
                 );
             }
-            if (Equals(state._debugLifecycleState, _StateLifecycle__framework.defunct))
+            if (state._debugLifecycleState == _StateLifecycle__framework.defunct)
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
@@ -4408,9 +4376,7 @@ public class InheritedElement : ProxyElement
 
     internal override void _updateInheritance()
     {
-        DartRuntimePrimitives.Assert(() =>
-            Equals(_lifecycleState, _ElementLifecycle__framework.active)
-        );
+        DartRuntimePrimitives.Assert(() => _lifecycleState == _ElementLifecycle__framework.active);
         PersistentHashMap<Type, InheritedElement> incomingWidgets =
             _parent?._inheritedElements ?? PersistentHashMap<Type, InheritedElement>.CreateEmpty();
         _inheritedElements = incomingWidgets.put(DartRuntimePrimitives.RuntimeType(widget), this);
@@ -5306,7 +5272,7 @@ public class IndexedSlot<T>
         }
         return (__other is IndexedSlot<T>)
             && (index == __other.index)
-            && Equals(value, __other.value);
+            && EqualityComparer<T>.Default.Equals(value, __other.value);
     }
 
     public override int GetHashCode() =>

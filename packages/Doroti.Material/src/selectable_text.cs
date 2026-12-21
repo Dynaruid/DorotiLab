@@ -509,7 +509,7 @@ internal class _SelectableTextState__selectable_text
     {
         if (
             !_effectiveFocusNode.hasFocus
-            && Equals(Scheduler.SchedulerBinding.instance.lifecycleState, AppLifecycleState.resumed)
+            && Scheduler.SchedulerBinding.instance.lifecycleState == AppLifecycleState.resumed
         )
         {
             _controller.value = new TextEditingValue(text: _controller.value.text);
@@ -535,7 +535,7 @@ internal class _SelectableTextState__selectable_text
             case TargetPlatform.iOS:
             case TargetPlatform.macOS:
             {
-                if (Equals(cause, SelectionChangedCause.longPress))
+                if (cause == SelectionChangedCause.longPress)
                 {
                     _editableText?.bringIntoView(selection.@base);
                 }
@@ -571,11 +571,11 @@ internal class _SelectableTextState__selectable_text
         {
             return false;
         }
-        if (Equals(cause, SelectionChangedCause.keyboard))
+        if (cause == SelectionChangedCause.keyboard)
         {
             return false;
         }
-        if (Equals(cause, SelectionChangedCause.longPress))
+        if (cause == SelectionChangedCause.longPress)
         {
             return true;
         }

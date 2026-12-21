@@ -331,7 +331,7 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
 
     internal virtual bool _isDark()
     {
-        return Equals(Theme.brightnessOf(context), Brightness.dark);
+        return Theme.brightnessOf(context) == Brightness.dark;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -493,7 +493,7 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                     child: new Center(
                         child: _buildCircleChild(
                             index,
-                            oldState && Equals(widget.steps[(int)index].state, StepState.error)
+                            oldState && widget.steps[(int)index].state == StepState.error
                         )
                     )
                 )
@@ -530,10 +530,7 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                 alignment: new Alignment(0.0, 0.8),
                                 child: _buildCircleChild(
                                     index,
-                                    oldState
-                                        && (
-                                            !Equals(widget.steps[(int)index].state, StepState.error)
-                                        )
+                                    oldState && (widget.steps[(int)index].state != StepState.error)
                                 )
                             )
                         )
@@ -547,10 +544,8 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
     internal virtual Widget _buildIcon(long index)
     {
         if (
-            !Equals(
-                widget.steps[(int)index].state,
-                DartCollectionRuntime.NullableMapValue<StepState>(_oldStates, index)
-            )
+            widget.steps[(int)index].state
+            != DartCollectionRuntime.NullableMapValue<StepState>(_oldStates, index)
         )
         {
             return new AnimatedCrossFade(
@@ -559,7 +554,7 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 firstCurve: new Interval(0.0, 0.6, curve: Curves.fastOutSlowIn),
                 secondCurve: new Interval(0.4, 1.0, curve: Curves.fastOutSlowIn),
                 sizeCurve: Curves.fastOutSlowIn,
-                crossFadeState: Equals(widget.steps[(int)index].state, StepState.error)
+                crossFadeState: widget.steps[(int)index].state == StepState.error
                     ? CrossFadeState.showSecond
                     : CrossFadeState.showFirst,
                 duration: ThemeLibrary.kThemeAnimationDuration
@@ -567,7 +562,7 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
         }
         else
         {
-            if (!Equals(widget.steps[(int)index].state, StepState.error))
+            if (widget.steps[(int)index].state != StepState.error)
             {
                 return _buildCircle(index, false);
             }
@@ -980,10 +975,8 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                             DartRuntimePrimitives.ConvertValue<Widget>(
                                                 new InkWell(
                                                     onTap: (
-                                                        !Equals(
-                                                            widget.steps[(int)i].state,
-                                                            StepState.disabled
-                                                        )
+                                                        widget.steps[(int)i].state
+                                                        != StepState.disabled
                                                     )
                                                         ? (
                                                             () =>
@@ -1001,10 +994,8 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                                             }
                                                         )
                                                         : null,
-                                                    canRequestFocus: !Equals(
-                                                        widget.steps[(int)i].state,
-                                                        StepState.disabled
-                                                    ),
+                                                    canRequestFocus: widget.steps[(int)i].state
+                                                        != StepState.disabled,
                                                     child: _buildVerticalHeader(i)
                                                 )
                                             ),
@@ -1045,10 +1036,8 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                             DartRuntimePrimitives.ConvertValue<Widget>(
                                                 new InkResponse(
                                                     onTap: (
-                                                        !Equals(
-                                                            widget.steps[(int)i].state,
-                                                            StepState.disabled
-                                                        )
+                                                        widget.steps[(int)i].state
+                                                        != StepState.disabled
                                                     )
                                                         ? (
                                                             () =>
@@ -1057,10 +1046,8 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                                             }
                                                         )
                                                         : null,
-                                                    canRequestFocus: !Equals(
-                                                        widget.steps[(int)i].state,
-                                                        StepState.disabled
-                                                    ),
+                                                    canRequestFocus: widget.steps[(int)i].state
+                                                        != StepState.disabled,
                                                     child: new Row(
                                                         children: new List<Widget>
                                                         {

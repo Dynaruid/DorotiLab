@@ -65,14 +65,23 @@ public sealed class SkiaFallbackFontCollection(string? defaultFamily = null) : I
                 && (codePoint is null || font.Covers(codePoint.Value)))
             .OrderBy(font => font.Distance(style)).FirstOrDefault()?.Typeface;
 
-    internal bool Covers(SKTypeface face, int codePoint) =>
-        _fonts.FirstOrDefault(f => f.Typeface == face)?.Covers(codePoint) ?? true;
+    internal bool Covers(SKTypeface face, int codePoint) => Find(face)?.Covers(codePoint) ?? true;
 
-    internal SkiaFontFaceDescriptor? Descriptor(SKTypeface face) =>
-        _fonts.FirstOrDefault(f => f.Typeface == face)?.Descriptor;
+    internal SkiaFontFaceDescriptor? Descriptor(SKTypeface face) => Find(face)?.Descriptor;
 
     internal IReadOnlyList<Doroti.Ui.FontVariation> Variations(SKTypeface face) =>
-        _fonts.FirstOrDefault(f => f.Typeface == face)?.Descriptor?.Variations ?? [];
+        Find(face)?.Descriptor?.Variations ?? [];
+
+    // A loop, not FirstOrDefault: text measurement asks once per run, and the
+    // lambda capturing the face allocated a closure and a delegate each time.
+    private RegisteredFont? Find(SKTypeface face)
+    {
+        foreach (var font in _fonts)
+        {
+            if (font.Typeface == face) return font;
+        }
+        return null;
+    }
 
     internal SKTypeface? MatchCharacter(int codePoint, SKFontStyle? style = null)
     {

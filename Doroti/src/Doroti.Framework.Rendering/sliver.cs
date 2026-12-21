@@ -214,10 +214,8 @@ public class SliverConstraints : Constraints
             return (scrollOffset >= 0.0)
                 && (crossAxisExtent >= 0.0)
                 && (
-                    !Equals(
-                        Basic_typesLibrary.axisDirectionToAxis((axisDirection)),
-                        Basic_typesLibrary.axisDirectionToAxis((crossAxisDirection))
-                    )
+                    Basic_typesLibrary.axisDirectionToAxis((axisDirection))
+                    != Basic_typesLibrary.axisDirectionToAxis((crossAxisDirection))
                 )
                 && (viewportMainAxisExtent >= 0.0)
                 && (remainingPaintExtent >= 0.0);
@@ -336,10 +334,8 @@ public class SliverConstraints : Constraints
             verifyDouble((crossAxisExtent), "crossAxisExtent");
             verifyDouble((scrollOffset), "scrollOffset", mustBePositive: true);
             verify(
-                !Equals(
-                    Basic_typesLibrary.axisDirectionToAxis((axisDirection)),
-                    Basic_typesLibrary.axisDirectionToAxis((crossAxisDirection))
-                ),
+                Basic_typesLibrary.axisDirectionToAxis((axisDirection))
+                    != Basic_typesLibrary.axisDirectionToAxis((crossAxisDirection)),
                 "The \"axisDirection\" and the \"crossAxisDirection\" are along the same axis."
             );
             verifyDouble((viewportMainAxisExtent), "viewportMainAxisExtent", mustBePositive: true);
@@ -385,15 +381,15 @@ public class SliverConstraints : Constraints
             return false;
         }
         DartRuntimePrimitives.Assert(() => __other.debugAssertIsValid());
-        return Equals(__other.axisDirection, axisDirection)
-            && Equals(__other.growthDirection, growthDirection)
-            && Equals(__other.userScrollDirection, userScrollDirection)
+        return __other.axisDirection == axisDirection
+            && __other.growthDirection == growthDirection
+            && __other.userScrollDirection == userScrollDirection
             && (__other.scrollOffset == scrollOffset)
             && (__other.precedingScrollExtent == precedingScrollExtent)
             && (__other.overlap == overlap)
             && (__other.remainingPaintExtent == remainingPaintExtent)
             && (__other.crossAxisExtent == crossAxisExtent)
-            && Equals(__other.crossAxisDirection, crossAxisDirection)
+            && __other.crossAxisDirection == crossAxisDirection
             && (__other.viewportMainAxisExtent == viewportMainAxisExtent)
             && (__other.remainingCacheExtent == remainingCacheExtent)
             && (__other.cacheOrigin == cacheOrigin);
@@ -1153,7 +1149,7 @@ public abstract class RenderSliver : RenderObject
     {
         DartRuntimePrimitives.Assert(() =>
         {
-            if (Equals(p0, p1))
+            if (p0 == p1)
             {
                 return true;
             }

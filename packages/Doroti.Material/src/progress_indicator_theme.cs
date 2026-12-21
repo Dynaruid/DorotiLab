@@ -206,7 +206,7 @@ public class ProgressIndicatorThemeData : Diagnosticable
             && (__other.stopIndicatorRadius == stopIndicatorRadius)
             && (__other.strokeAlign == strokeAlign)
             && (__other.strokeWidth == strokeWidth)
-            && Equals(__other.strokeCap, strokeCap)
+            && __other.strokeCap == strokeCap
             && Equals(__other.constraints, constraints)
             && (__other.trackGap == trackGap)
             && Equals(__other.circularTrackPadding, circularTrackPadding)

@@ -510,15 +510,15 @@ internal class _CupertinoButtonState__button
         Color? backgroundColor = (
             (widget.color is null)
                 ? (
-                    (!Equals(widget._style, _CupertinoButtonStyle__button.plain))
+                    (widget._style != _CupertinoButtonStyle__button.plain)
                         ? primaryColorLocal
                         : null
                 )
                 : CupertinoDynamicColor.maybeResolve(widget.color, context)
         )?.withOpacity(
-            Equals(widget._style, _CupertinoButtonStyle__button.tinted)
+            widget._style == _CupertinoButtonStyle__button.tinted
                 ? (
-                    Equals(CupertinoTheme.brightnessOf(context), Brightness.light)
+                    CupertinoTheme.brightnessOf(context) == Brightness.light
                         ? ConstantsLibrary.kCupertinoButtonTintedOpacityLight
                         : ConstantsLibrary.kCupertinoButtonTintedOpacityDark
                 )
@@ -549,7 +549,7 @@ internal class _CupertinoButtonState__button
                 .withSaturation(ConstantsLibrary.kCupertinoFocusColorSaturation)
                 .toColor();
         TextStyle textStyle = (
-            Equals(widget.sizeStyle, CupertinoButtonSize.small)
+            widget.sizeStyle == CupertinoButtonSize.small
                 ? themeData.textTheme.actionSmallTextStyle
                 : themeData.textTheme.actionTextStyle
         ).copyWith(color: effectiveForegroundColor);

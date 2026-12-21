@@ -3918,21 +3918,40 @@ public sealed partial class SkiaSceneRenderer
                     ? SKPathFillType.EvenOdd
                     : SKPathFillType.Winding,
         };
-        foreach (var command in path.Commands)
+        var verbs = path.Verbs;
+        var values = path.Values;
+        var at = 0;
+        foreach (var verb in verbs)
         {
-            var a = command.Arguments;
-            switch (command.Operation)
+            var a = values.Slice(at, PathVerbs.ArgumentCount(verb));
+            at += a.Length;
+            switch (verb)
             {
-                case "moveTo":
+                case PathVerb.MoveTo:
                     builder.MoveTo((float)a[0], (float)a[1]);
                     break;
-                case "lineTo":
+                case PathVerb.LineTo:
                     builder.LineTo((float)a[0], (float)a[1]);
                     break;
-                case "quadraticBezierTo":
+                case PathVerb.RelativeMoveTo:
+                    builder.RMoveTo((float)a[0], (float)a[1]);
+                    break;
+                case PathVerb.RelativeLineTo:
+                    builder.RLineTo((float)a[0], (float)a[1]);
+                    break;
+                case PathVerb.QuadraticBezierTo:
                     builder.QuadTo((float)a[0], (float)a[1], (float)a[2], (float)a[3]);
                     break;
-                case "cubicTo":
+                case PathVerb.ConicTo:
+                    builder.ConicTo(
+                        (float)a[0],
+                        (float)a[1],
+                        (float)a[2],
+                        (float)a[3],
+                        (float)a[4]
+                    );
+                    break;
+                case PathVerb.CubicTo:
                     builder.CubicTo(
                         (float)a[0],
                         (float)a[1],
@@ -3942,26 +3961,26 @@ public sealed partial class SkiaSceneRenderer
                         (float)a[5]
                     );
                     break;
-                case "addRect":
+                case PathVerb.AddRect:
                     builder.AddRect(
                         new((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
                         SKPathDirection.Clockwise
                     );
                     break;
-                case "addOval":
+                case PathVerb.AddOval:
                     builder.AddOval(
                         new((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
                         SKPathDirection.Clockwise
                     );
                     break;
-                case "addArc":
+                case PathVerb.AddArc:
                     builder.AddArc(
                         new((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
                         (float)(a[4] * 180 / Math.PI),
                         (float)(a[5] * 180 / Math.PI)
                     );
                     break;
-                case "arcTo":
+                case PathVerb.ArcTo:
                     builder.ArcTo(
                         new((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
                         (float)(a[4] * 180 / Math.PI),
@@ -3969,7 +3988,19 @@ public sealed partial class SkiaSceneRenderer
                         a[6] != 0
                     );
                     break;
-                case "addRSuperellipse":
+                case PathVerb.ArcToPoint:
+                    // Flutter passes the rotation to SkPath::arcTo in degrees, as given.
+                    builder.ArcTo(
+                        (float)a[2],
+                        (float)a[3],
+                        (float)a[4],
+                        a[5] != 0 ? SKPathArcSize.Large : SKPathArcSize.Small,
+                        a[6] != 0 ? SKPathDirection.Clockwise : SKPathDirection.CounterClockwise,
+                        (float)a[0],
+                        (float)a[1]
+                    );
+                    break;
+                case PathVerb.AddRSuperellipse:
                     using (
                         var superellipse = SkiaRSuperellipsePath.Create(
                             new RSuperellipse(
@@ -3986,29 +4017,22 @@ public sealed partial class SkiaSceneRenderer
                     }
 
                     break;
-                case "addRRect":
+                case PathVerb.AddRRect:
                     using (var rounded = new SKRoundRect())
                     {
-                        var radii =
-                            a.Count >= 12
-                                ? new[]
-                                {
-                                    new SKPoint((float)a[4], (float)a[5]),
-                                    new SKPoint((float)a[6], (float)a[7]),
-                                    new SKPoint((float)a[8], (float)a[9]),
-                                    new SKPoint((float)a[10], (float)a[11]),
-                                }
-                                : Enumerable
-                                    .Repeat(new SKPoint((float)a[4], (float)a[5]), 4)
-                                    .ToArray();
                         rounded.SetRectRadii(
                             new((float)a[0], (float)a[1], (float)a[2], (float)a[3]),
-                            radii
+                            [
+                                new SKPoint((float)a[4], (float)a[5]),
+                                new SKPoint((float)a[6], (float)a[7]),
+                                new SKPoint((float)a[8], (float)a[9]),
+                                new SKPoint((float)a[10], (float)a[11]),
+                            ]
                         );
                         builder.AddRoundRect(rounded, SKPathDirection.Clockwise);
                     }
                     break;
-                case "close":
+                case PathVerb.Close:
                     builder.Close();
                     break;
             }

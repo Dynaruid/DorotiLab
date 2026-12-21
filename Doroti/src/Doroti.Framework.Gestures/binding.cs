@@ -42,7 +42,7 @@ internal class _Resampler__binding
 
     public virtual void addOrDispatch(PointerEvent @event)
     {
-        if (Equals(@event.kind, PointerDeviceKind.touch))
+        if (@event.kind == PointerDeviceKind.touch)
         {
             _lastEventTime = @event.timeStamp;
             PointerEventResampler resampler = _resamplers.putIfAbsent(
@@ -60,7 +60,7 @@ internal class _Resampler__binding
     public virtual void sample(Duration samplingOffset, SamplingClock clock)
     {
         SchedulerBinding scheduler = SchedulerBinding.instance;
-        if (Equals(_frameTime, Duration.zero))
+        if (_frameTime == Duration.zero)
         {
             _frameTime = Duration.Create(
                 milliseconds: new DateTimeOffset(clock.now()).ToUnixTimeMilliseconds()
@@ -395,65 +395,91 @@ public abstract class GestureBinding
             }
             catch (Exception exceptionLocal)
             {
-                var stackLocal = new StackTrace(exceptionLocal, true);
-                FlutterError.reportError(
-                    new FlutterErrorDetailsForPointerEventDispatcher(
-                        exception: exceptionLocal,
-                        stack: stackLocal,
-                        library: "gesture library",
-                        context: new ErrorDescription(
-                            "while dispatching a non-hit-tested pointer event"
-                        ),
-                        @event: @event,
-                        informationCollector: () =>
-                            new List<DiagnosticsNode>
-                            {
-                                new DiagnosticsProperty<PointerEvent>(
-                                    "Event",
-                                    @event,
-                                    style: DiagnosticsTreeStyle.errorProperty
-                                ),
-                            }
-                    )
-                );
+                _reportRouteError(exceptionLocal, @event);
             }
             return;
         }
+        // Entries added without a transform pushed between them share one Matrix4
+        // (every proxy box under its child does). Events are immutable, so those
+        // entries can share one transformed copy instead of each allocating its own.
+        Matrix4? sharedTransform = null;
+        PointerEvent? sharedEvent = null;
         foreach (HitTestEntry<HitTestTarget> entry in hitTestResult.path)
         {
             try
             {
-                entry.target.handleEvent(@event.transformed(entry.transform), entry);
+                var transform = entry.transform;
+                if (sharedEvent is null || !ReferenceEquals(transform, sharedTransform))
+                {
+                    sharedEvent = @event.transformed(transform);
+                    sharedTransform = transform;
+                }
+                entry.target.handleEvent(sharedEvent, entry);
             }
             catch (Exception exceptionAlternate)
             {
-                var stackAlternate = new StackTrace(exceptionAlternate, true);
-                FlutterError.reportError(
-                    new FlutterErrorDetailsForPointerEventDispatcher(
-                        exception: exceptionAlternate,
-                        stack: stackAlternate,
-                        library: "gesture library",
-                        context: new ErrorDescription("while dispatching a pointer event"),
-                        @event: @event,
-                        hitTestEntry: entry,
-                        informationCollector: () =>
-                            new List<DiagnosticsNode>
-                            {
-                                new DiagnosticsProperty<PointerEvent>(
-                                    "Event",
-                                    @event,
-                                    style: DiagnosticsTreeStyle.errorProperty
-                                ),
-                                new DiagnosticsProperty<HitTestTarget>(
-                                    "Target",
-                                    entry.target,
-                                    style: DiagnosticsTreeStyle.errorProperty
-                                ),
-                            }
-                    )
-                );
+                _reportDispatchError(exceptionAlternate, @event, entry);
             }
         }
+    }
+
+    // The reports below stay out of dispatchEvent: their lambdas capture the event
+    // and the entry, and a capture there allocated a closure for every event and
+    // every entry, error or not.
+    private static void _reportRouteError(Exception exceptionLocal, PointerEvent @event)
+    {
+        var stackLocal = new StackTrace(exceptionLocal, true);
+        FlutterError.reportError(
+            new FlutterErrorDetailsForPointerEventDispatcher(
+                exception: exceptionLocal,
+                stack: stackLocal,
+                library: "gesture library",
+                context: new ErrorDescription("while dispatching a non-hit-tested pointer event"),
+                @event: @event,
+                informationCollector: () =>
+                    new List<DiagnosticsNode>
+                    {
+                        new DiagnosticsProperty<PointerEvent>(
+                            "Event",
+                            @event,
+                            style: DiagnosticsTreeStyle.errorProperty
+                        ),
+                    }
+            )
+        );
+    }
+
+    private static void _reportDispatchError(
+        Exception exceptionAlternate,
+        PointerEvent @event,
+        HitTestEntry<HitTestTarget> entry
+    )
+    {
+        var stackAlternate = new StackTrace(exceptionAlternate, true);
+        FlutterError.reportError(
+            new FlutterErrorDetailsForPointerEventDispatcher(
+                exception: exceptionAlternate,
+                stack: stackAlternate,
+                library: "gesture library",
+                context: new ErrorDescription("while dispatching a pointer event"),
+                @event: @event,
+                hitTestEntry: entry,
+                informationCollector: () =>
+                    new List<DiagnosticsNode>
+                    {
+                        new DiagnosticsProperty<PointerEvent>(
+                            "Event",
+                            @event,
+                            style: DiagnosticsTreeStyle.errorProperty
+                        ),
+                        new DiagnosticsProperty<HitTestTarget>(
+                            "Target",
+                            entry.target,
+                            style: DiagnosticsTreeStyle.errorProperty
+                        ),
+                    }
+            )
+        );
     }
 
     public virtual void handleEvent(PointerEvent @event, HitTestEntry<HitTestTarget> entry)

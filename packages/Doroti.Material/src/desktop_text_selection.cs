@@ -239,7 +239,7 @@ public class _DesktopTextSelectionControlsToolbarState__desktop_text_selection
         DartRuntimePrimitives.Assert(() => Widgets.DebugLibrary.debugCheckHasMediaQuery(context));
         if (
             (widget.handlePaste is not null)
-            && Equals(widget.clipboardStatus?.value, ClipboardStatus.unknown)
+            && widget.clipboardStatus?.value == ClipboardStatus.unknown
         )
         {
             return SizedBox.CreateShrink();
@@ -275,7 +275,7 @@ public class _DesktopTextSelectionControlsToolbarState__desktop_text_selection
         }
         if (
             (widget.handlePaste is not null)
-            && Equals(widget.clipboardStatus?.value, ClipboardStatus.pasteable)
+            && widget.clipboardStatus?.value == ClipboardStatus.pasteable
         )
         {
             addToolbarButton(localizations.pasteButtonLabel, widget.handlePaste!);

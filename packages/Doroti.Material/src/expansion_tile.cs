@@ -121,9 +121,7 @@ public class ExpansionTile : StatefulWidget
         this.expansionAnimationStyle = expansionAnimationStyle;
         this.internalAddSemanticForOnTap = internalAddSemanticForOnTap;
         this.statesController = statesController;
-        System.Diagnostics.Debug.Assert(
-            !Equals(expandedCrossAxisAlignment, CrossAxisAlignment.baseline)
-        );
+        System.Diagnostics.Debug.Assert(expandedCrossAxisAlignment != CrossAxisAlignment.baseline);
     }
 
     public override IState createState() =>
@@ -185,7 +183,7 @@ internal class _ExpansionTileState__expansion_tile : State<ExpansionTile>
         string stateHint = _tileController.isExpanded
             ? localizations.collapsedHint
             : localizations.expandedHint;
-        if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS))
+        if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS)
         {
             _timer?.cancel();
             _timer = new Timer(
@@ -218,7 +216,7 @@ internal class _ExpansionTileState__expansion_tile : State<ExpansionTile>
         }
         else
         {
-            if (!Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+            if (PlatformLibrary.defaultTargetPlatform != TargetPlatform.android)
             {
                 DartRuntimePrimitives.Ignore(
                     SemanticsService
@@ -279,7 +277,7 @@ internal class _ExpansionTileState__expansion_tile : State<ExpansionTile>
 
     internal virtual Widget? _buildLeadingIcon(BuildContext context, Animation<double> animation)
     {
-        if (!Equals(_effectiveAffinity(), ListTileControlAffinity.leading))
+        if (_effectiveAffinity() != ListTileControlAffinity.leading)
         {
             return null;
         }
@@ -289,7 +287,7 @@ internal class _ExpansionTileState__expansion_tile : State<ExpansionTile>
 
     internal virtual Widget? _buildTrailingIcon(BuildContext context, Animation<double> animation)
     {
-        if (!Equals(_effectiveAffinity(), ListTileControlAffinity.trailing))
+        if (_effectiveAffinity() != ListTileControlAffinity.trailing)
         {
             return null;
         }
@@ -341,7 +339,7 @@ internal class _ExpansionTileState__expansion_tile : State<ExpansionTile>
                 statesController: widget.statesController
             )
         );
-        if (Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android))
+        if (PlatformLibrary.defaultTargetPlatform == TargetPlatform.android)
         {
             return new Widgets.Semantics(
                 label: semanticsHint,

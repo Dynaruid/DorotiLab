@@ -1171,10 +1171,10 @@ public class ColorScheme : Diagnosticable
     )
     {
         MaterialColor __primarySwatch = primarySwatch ?? Colors.blue;
-        var isDark = Equals((brightness), Brightness.dark);
-        var primaryIsDark = Equals(_brightnessFor(__primarySwatch), Brightness.dark);
+        var isDark = brightness == Brightness.dark;
+        var primaryIsDark = _brightnessFor(__primarySwatch) == Brightness.dark;
         Color secondaryLocal = accentColor ?? (isDark ? Colors.tealAccent[200L]! : __primarySwatch);
-        var secondaryIsDark = Equals(_brightnessFor(secondaryLocal), Brightness.dark);
+        var secondaryIsDark = _brightnessFor(secondaryLocal) == Brightness.dark;
         return new ColorScheme(
             primary: __primarySwatch,
             secondary: secondaryLocal,
@@ -1514,7 +1514,7 @@ public class ColorScheme : Diagnosticable
             return false;
         }
         return (__other is ColorScheme)
-            && Equals(__other.brightness, brightness)
+            && __other.brightness == brightness
             && Equals(__other.primary, primary)
             && Equals(__other.onPrimary, onPrimary)
             && Equals(__other.primaryContainer, primaryContainer)
@@ -2180,7 +2180,7 @@ public class ColorScheme : Diagnosticable
             () => (contrastLevel >= -1.0) && (contrastLevel <= 1.0),
             () => (object?)"contrastLevel must be between -1.0 and 1.0 inclusive."
         );
-        var isDarkLocal = Equals((brightness), Brightness.dark);
+        var isDarkLocal = brightness == Brightness.dark;
         Hct sourceColor = Hct.fromInt(seedColor.value);
         return schemeVariant switch
         {

@@ -2000,7 +2000,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
                 }
                 else
                 {
-                    if (!Equals(newThumbRect, thumbTween.transform(1)))
+                    if (newThumbRect != thumbTween.transform(1))
                     {
                         Rect startingRectLocal =
                             moveThumbRectInBound(currentThumbRect, children) ?? newThumbRect;
@@ -2144,7 +2144,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
                     hitTest: (result, localOffset) =>
                     {
                         DartRuntimePrimitives.Assert(() =>
-                            Equals(localOffset, position - childParentData.offset)
+                            localOffset == (position - childParentData.offset)
                         );
                         return child!.hitTest(result, position: localOffset);
                         throw new InvalidOperationException(
@@ -2519,7 +2519,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

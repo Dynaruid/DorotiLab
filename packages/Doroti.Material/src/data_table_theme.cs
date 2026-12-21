@@ -215,7 +215,7 @@ public class DataTableThemeData : Diagnosticable
             && (__other.checkboxHorizontalMargin == checkboxHorizontalMargin)
             && Equals(__other.headingCellCursor, headingCellCursor)
             && Equals(__other.dataRowCursor, dataRowCursor)
-            && Equals(__other.headingRowAlignment, headingRowAlignment);
+            && __other.headingRowAlignment == headingRowAlignment;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

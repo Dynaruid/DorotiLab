@@ -260,13 +260,13 @@ public class ButtonStyle : Diagnosticable
             && Equals(__other.maximumSize, maximumSize)
             && Equals(__other.iconColor, iconColor)
             && Equals(__other.iconSize, iconSize)
-            && Equals(__other.iconAlignment, iconAlignment)
+            && __other.iconAlignment == iconAlignment
             && Equals(__other.side, side)
             && Equals(__other.shape, shape)
             && Equals(__other.mouseCursor, mouseCursor)
             && Equals(__other.visualDensity, visualDensity)
-            && Equals(__other.tapTargetSize, tapTargetSize)
-            && Equals(__other.animationDuration, animationDuration)
+            && __other.tapTargetSize == tapTargetSize
+            && __other.animationDuration == animationDuration
             && (__other.enableFeedback == enableFeedback)
             && Equals(__other.alignment, alignment)
             && Equals(__other.splashFactory, splashFactory)

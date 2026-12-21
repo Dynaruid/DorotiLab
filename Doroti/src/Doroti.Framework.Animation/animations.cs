@@ -147,7 +147,7 @@ public class ProxyAnimation
                 {
                     notifyListeners();
                 }
-                if (!Equals(_status, _parent!.status))
+                if (_status != _parent!.status)
                 {
                     notifyStatusListeners(_parent!.status);
                 }
@@ -529,7 +529,7 @@ public class CurvedAnimation : Animation<double>, AnimationWithParentMixin<doubl
         get
         {
             return (reverseCurve is null)
-                || (!Equals(_curveDirection ?? parent.status, AnimationStatus.reverse));
+                || ((_curveDirection ?? parent.status) != AnimationStatus.reverse);
         }
     }
 
@@ -641,7 +641,7 @@ public class TrainHoppingAnimation
     internal virtual void _statusChangeHandler(AnimationStatus status)
     {
         DartRuntimePrimitives.Assert(() => _currentTrain is not null);
-        if (!Equals(status, _lastStatus))
+        if (status != _lastStatus)
         {
             notifyStatusListeners(status);
             _lastStatus = status;
@@ -908,7 +908,7 @@ public abstract class CompoundAnimation<T>
 
     internal virtual void _maybeNotifyStatusListeners(AnimationStatus __unused0)
     {
-        if (!Equals(status, _lastStatus))
+        if (status != _lastStatus)
         {
             _lastStatus = status;
             notifyStatusListeners(status);

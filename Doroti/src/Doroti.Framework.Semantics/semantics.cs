@@ -38,15 +38,15 @@ public static class AccessibilityFocusBlockTypeMembers
     )
     {
         if (
-            Equals(value, AccessibilityFocusBlockType.blockSubtree)
-            || Equals(other, AccessibilityFocusBlockType.blockSubtree)
+            value == AccessibilityFocusBlockType.blockSubtree
+            || other == AccessibilityFocusBlockType.blockSubtree
         )
         {
             return AccessibilityFocusBlockType.blockSubtree;
         }
         if (
-            Equals(value, AccessibilityFocusBlockType.blockNode)
-            || Equals(other, AccessibilityFocusBlockType.blockNode)
+            value == AccessibilityFocusBlockType.blockNode
+            || other == AccessibilityFocusBlockType.blockNode
         )
         {
             return AccessibilityFocusBlockType.blockNode;
@@ -233,7 +233,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
     internal static FlutterError? _semanticsTab(SemanticsNode node)
     {
         SemanticsData data = node.getSemanticsData();
-        if (Equals(data.flagsCollection.isSelected, Tristate.none))
+        if (data.flagsCollection.isSelected == Tristate.none)
         {
             return new FlutterError("A tab needs selected states");
         }
@@ -242,7 +242,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return null;
         }
         if (
-            (!Equals(data.flagsCollection.isEnabled, Tristate.isFalse))
+            (data.flagsCollection.isEnabled != Tristate.isFalse)
             && !data.hasAction(SemanticsAction.tap)
         )
         {
@@ -262,7 +262,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         node.visitChildren(
             (child) =>
             {
-                if (!Equals(child.getSemanticsData().role, SemanticsRole.tab))
+                if (child.getSemanticsData().role != SemanticsRole.tab)
                 {
                     error = new FlutterError("Children of TabBar must have the tab role");
                 }
@@ -279,7 +279,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         node.visitChildren(
             (child) =>
             {
-                if (!Equals(child.getSemanticsData().role, SemanticsRole.row))
+                if (child.getSemanticsData().role != SemanticsRole.row)
                 {
                     error = new FlutterError("Children of Table must have the row role");
                 }
@@ -292,7 +292,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
 
     internal static FlutterError? _semanticsRow(SemanticsNode node)
     {
-        if (!Equals(node.parent?.role, SemanticsRole.table))
+        if (node.parent?.role != SemanticsRole.table)
         {
             return new FlutterError("A row must be a child of a table");
         }
@@ -301,8 +301,8 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             (child) =>
             {
                 if (
-                    (!Equals(child.getSemanticsData().role, SemanticsRole.cell))
-                    && (!Equals(child.getSemanticsData().role, SemanticsRole.columnHeader))
+                    (child.getSemanticsData().role != SemanticsRole.cell)
+                    && (child.getSemanticsData().role != SemanticsRole.columnHeader)
                 )
                 {
                     error = new FlutterError(
@@ -318,10 +318,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
 
     internal static FlutterError? _semanticsCell(SemanticsNode node)
     {
-        if (
-            (!Equals(node.parent?.role, SemanticsRole.row))
-            && (!Equals(node.parent?.role, SemanticsRole.cell))
-        )
+        if ((node.parent?.role != SemanticsRole.row) && (node.parent?.role != SemanticsRole.cell))
         {
             return new FlutterError("A cell must be a child of a row or another cell");
         }
@@ -331,10 +328,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
 
     internal static FlutterError? _semanticsColumnHeader(SemanticsNode node)
     {
-        if (
-            (!Equals(node.parent?.role, SemanticsRole.row))
-            && (!Equals(node.parent?.role, SemanticsRole.cell))
-        )
+        if ((node.parent?.role != SemanticsRole.row) && (node.parent?.role != SemanticsRole.cell))
         {
             return new FlutterError("A columnHeader must be a child or another cell");
         }
@@ -349,7 +343,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         bool validateRadioGroupChildren(SemanticsNode node)
         {
             SemanticsData data = node.getSemanticsData();
-            if (Equals(data.role, SemanticsRole.radioGroup))
+            if (data.role == SemanticsRole.radioGroup)
             {
                 return error is null;
             }
@@ -358,7 +352,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
                 node.visitChildren(validateRadioGroupChildren);
                 return error is null;
             }
-            if (Equals(data.flagsCollection.isChecked, CheckedState.isTrue))
+            if (data.flagsCollection.isChecked == CheckedState.isTrue)
             {
                 if (hasCheckedChild)
                 {
@@ -406,8 +400,8 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         while (currentNode?.parent is not null)
         {
             if (
-                Equals(currentNode?.parent?.role, SemanticsRole.menu)
-                || Equals(currentNode?.parent?.role, SemanticsRole.menuBar)
+                currentNode?.parent?.role == SemanticsRole.menu
+                || currentNode?.parent?.role == SemanticsRole.menuBar
             )
             {
                 return null;
@@ -421,7 +415,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
     internal static FlutterError? _semanticsMenuItemCheckbox(SemanticsNode node)
     {
         SemanticsData data = node.getSemanticsData();
-        if (Equals(data.flagsCollection.isChecked, CheckedState.none))
+        if (data.flagsCollection.isChecked == CheckedState.none)
         {
             return new FlutterError("a menu item checkbox must be checkable");
         }
@@ -429,8 +423,8 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         while (currentNode?.parent is not null)
         {
             if (
-                Equals(currentNode?.parent?.role, SemanticsRole.menu)
-                || Equals(currentNode?.parent?.role, SemanticsRole.menuBar)
+                currentNode?.parent?.role == SemanticsRole.menu
+                || currentNode?.parent?.role == SemanticsRole.menuBar
             )
             {
                 return null;
@@ -444,7 +438,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
     internal static FlutterError? _semanticsMenuItemRadio(SemanticsNode node)
     {
         SemanticsData data = node.getSemanticsData();
-        if (Equals(data.flagsCollection.isChecked, CheckedState.none))
+        if (data.flagsCollection.isChecked == CheckedState.none)
         {
             return new FlutterError("a menu item radio must be checkable");
         }
@@ -452,8 +446,8 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         while (currentNode?.parent is not null)
         {
             if (
-                Equals(currentNode?.parent?.role, SemanticsRole.menu)
-                || Equals(currentNode?.parent?.role, SemanticsRole.menuBar)
+                currentNode?.parent?.role == SemanticsRole.menu
+                || currentNode?.parent?.role == SemanticsRole.menuBar
             )
             {
                 return null;
@@ -490,7 +484,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         SemanticsData parentSemanticsData = parentLocal.getSemanticsData();
-        if (!Equals(parentSemanticsData.role, SemanticsRole.list))
+        if (parentSemanticsData.role != SemanticsRole.list)
         {
             return new FlutterError(
                 $"Semantics node {node.id} has role {data.role}, but its "
@@ -503,11 +497,11 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
     }
 
     internal static bool _isLandmarkRole(SemanticsData nodeData) =>
-        Equals(nodeData.role, SemanticsRole.complementary)
-        || Equals(nodeData.role, SemanticsRole.contentInfo)
-        || Equals(nodeData.role, SemanticsRole.main)
-        || Equals(nodeData.role, SemanticsRole.navigation)
-        || Equals(nodeData.role, SemanticsRole.region);
+        nodeData.role == SemanticsRole.complementary
+        || nodeData.role == SemanticsRole.contentInfo
+        || nodeData.role == SemanticsRole.main
+        || nodeData.role == SemanticsRole.navigation
+        || nodeData.role == SemanticsRole.region;
 
     internal static bool _isSameRoleExisted(SemanticsNode semanticsNode)
     {
@@ -515,9 +509,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         var sameRoleCount = 0L;
         foreach (long id in treeNodes.Keys)
         {
-            if (
-                Equals(treeNodes.GetValueOrDefault(id)?.getSemanticsData().role, semanticsNode.role)
-            )
+            if (treeNodes.GetValueOrDefault(id)?.getSemanticsData().role == semanticsNode.role)
             {
                 sameRoleCount++;
                 if (sameRoleCount > 1L)
@@ -657,7 +649,7 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
         }
         if (
             data.flagsCollection.isAccessibilityFocusBlocked
-            && (!Equals(data.flagsCollection.isFocused, Tristate.none))
+            && (data.flagsCollection.isFocused != Tristate.none)
         )
         {
             return new FlutterError(
@@ -774,7 +766,7 @@ public class CustomSemanticsAction
         return (__other is CustomSemanticsAction)
             && (__other.label == label)
             && (__other.hint == hint)
-            && Equals(__other.action, action);
+            && __other.action == action;
     }
 
     public override string ToString()
@@ -998,13 +990,11 @@ public class SemanticsLabelBuilder
                 (textDirection is not null)
                 && (partDirection is not null)
                 && (
-                    !Equals(
-                        textDirection,
-                        (
-                            partDirection
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
+                    textDirection
+                    != (
+                        partDirection
+                        ?? throw new global::System.NullReferenceException(
+                            "A required value was null."
                         )
                     )
                 )
@@ -1256,13 +1246,13 @@ public class SemanticsData : Diagnosticable
         {
             properties.add(new IterableProperty<string>("controls", controlsNodes, ifEmpty: null));
         }
-        if (!Equals(role, SemanticsRole.none))
+        if (role != SemanticsRole.none)
         {
             properties.add(
                 new EnumProperty<SemanticsRole>("role", role, defaultValue: SemanticsRole.none)
             );
         }
-        if (!Equals(validationResult, SemanticsValidationResult.none))
+        if (validationResult != SemanticsValidationResult.none)
         {
             properties.add(
                 new EnumProperty<SemanticsValidationResult>(
@@ -1296,8 +1286,8 @@ public class SemanticsData : Diagnosticable
             && Equals(__other.attributedDecreasedValue, attributedDecreasedValue)
             && Equals(__other.attributedHint, attributedHint)
             && (__other.tooltip == tooltip)
-            && Equals(__other.textDirection, textDirection)
-            && Equals(__other.rect, rect)
+            && __other.textDirection == textDirection
+            && __other.rect == rect
             && CollectionsLibrary.setEquals(__other.tags, tags)
             && (__other.scrollChildCount == scrollChildCount)
             && (__other.scrollIndex == scrollIndex)
@@ -1311,10 +1301,10 @@ public class SemanticsData : Diagnosticable
             && Equals(__other.transform, transform)
             && (__other.headingLevel == headingLevel)
             && Equals(__other.linkUrl, linkUrl)
-            && Equals(__other.role, role)
-            && Equals(__other.validationResult, validationResult)
-            && Equals(__other.inputType, inputType)
-            && Equals(__other.hitTestBehavior, hitTestBehavior)
+            && __other.role == role
+            && __other.validationResult == validationResult
+            && __other.inputType == inputType
+            && __other.hitTestBehavior == hitTestBehavior
             && _sortedListsEqual(__other.customSemanticsActionIds, customSemanticsActionIds)
             && CollectionsLibrary.setEquals(controlsNodes, __other.controlsNodes)
             && Equals(__other.traversalParentIdentifier, traversalParentIdentifier)
@@ -1982,7 +1972,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
         {
             var __value = value;
             DartRuntimePrimitives.Assert(() => (__value).isFinite);
-            if (!Equals(_rect, (__value)))
+            if (_rect != __value)
             {
                 _rect = (__value);
                 _markDirty();
@@ -2386,7 +2376,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
             || (!Equals(_attributedDecreasedValue, config.attributedDecreasedValue))
             || (_tooltip != config.tooltip)
             || (!Equals(_flags, config._flags))
-            || (!Equals(_textDirection, config.textDirection))
+            || (_textDirection != config.textDirection)
             || (!Equals(_sortKey, config._sortKey))
             || (!Equals(_textSelection, config._textSelection))
             || (_scrollPosition != config._scrollPosition)
@@ -2401,9 +2391,9 @@ public class SemanticsNode : DiagnosticableTreeMixin
             || (_areUserActionsBlocked != config.isBlockingUserActions)
             || (_headingLevel != config._headingLevel)
             || (!Equals(_linkUrl, config._linkUrl))
-            || (!Equals(_role, config.role))
-            || (!Equals(_validationResult, config.validationResult))
-            || (!Equals(_hitTestBehavior, config.hitTestBehavior))
+            || (_role != config.role)
+            || (_validationResult != config.validationResult)
+            || (_hitTestBehavior != config.hitTestBehavior)
             || (!Equals(_traversalChildIdentifier, config._traversalChildIdentifier))
             || (!Equals(_traversalParentIdentifier, config._traversalParentIdentifier))
             || (_minValue != config._minValue)
@@ -2478,7 +2468,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
 
     internal virtual bool _canHandleAction(SemanticsAction action, object? args)
     {
-        if (Equals(action, SemanticsAction.customAction))
+        if (action == SemanticsAction.customAction)
         {
             return (args is long) && _canPerformCustomAction(((long)args));
         }
@@ -2669,15 +2659,15 @@ public class SemanticsNode : DiagnosticableTreeMixin
                     {
                         attributedDecreasedValueLocal = node._attributedDecreasedValue;
                     }
-                    if (Equals(roleLocal, SemanticsRole.none))
+                    if (roleLocal == SemanticsRole.none)
                     {
                         roleLocal = node._role;
                     }
-                    if (Equals(inputTypeLocal, SemanticsInputType.none))
+                    if (inputTypeLocal == SemanticsInputType.none)
                     {
                         inputTypeLocal = node._inputType;
                     }
-                    if (Equals(hitTestBehaviorLocal, DorotiUiLibrary.SemanticsHitTestBehavior.defer))
+                    if (hitTestBehaviorLocal == DorotiUiLibrary.SemanticsHitTestBehavior.defer)
                     {
                         hitTestBehaviorLocal = node._hitTestBehavior;
                     }
@@ -2746,19 +2736,17 @@ public class SemanticsNode : DiagnosticableTreeMixin
                     }
                     minValueLocal ??= node._minValue;
                     maxValueLocal ??= node._maxValue;
-                    if (Equals(validationResultLocal, SemanticsValidationResult.none))
+                    if (validationResultLocal == SemanticsValidationResult.none)
                     {
                         validationResultLocal = node._validationResult;
                     }
                     else
                     {
-                        if (Equals(validationResultLocal, SemanticsValidationResult.valid))
+                        if (validationResultLocal == SemanticsValidationResult.valid)
                         {
                             if (
-                                (!Equals(node._validationResult, SemanticsValidationResult.none))
-                                && (
-                                    !Equals(node._validationResult, SemanticsValidationResult.valid)
-                                )
+                                (node._validationResult != SemanticsValidationResult.none)
+                                && (node._validationResult != SemanticsValidationResult.valid)
                             )
                             {
                                 validationResultLocal = node._validationResult;
@@ -3401,7 +3389,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
         properties.add(
             new EnumProperty<TextDirection>("textDirection", _textDirection, defaultValue: null)
         );
-        if (!Equals(_role, SemanticsRole.none))
+        if (_role != SemanticsRole.none)
         {
             properties.add(new EnumProperty<SemanticsRole>("role", _role));
         }
@@ -3429,11 +3417,11 @@ public class SemanticsNode : DiagnosticableTreeMixin
         properties.add(new DoubleProperty("scrollExtentMax", scrollExtentMax, defaultValue: null));
         properties.add(new IntProperty("indexInParent", indexInParent, defaultValue: null));
         properties.add(new IntProperty("headingLevel", _headingLevel, defaultValue: 0L));
-        if (!Equals(_inputType, SemanticsInputType.none))
+        if (_inputType != SemanticsInputType.none)
         {
             properties.add(new EnumProperty<SemanticsInputType>("inputType", _inputType));
         }
-        if (!Equals(validationResult, SemanticsValidationResult.none))
+        if (validationResult != SemanticsValidationResult.none)
         {
             properties.add(
                 new EnumProperty<SemanticsValidationResult>(
@@ -3613,7 +3601,7 @@ internal class _SemanticsSortGroup__semantics : IComparable<_SemanticsSortGroup_
             }
         }
         horizontalGroups.sort();
-        if (Equals(textDirection, TextDirection.rtl))
+        if (textDirection == TextDirection.rtl)
         {
             horizontalGroups = Enumerable.Reverse(horizontalGroups).ToList();
         }
@@ -3652,11 +3640,11 @@ internal class _SemanticsSortGroup__semantics : IComparable<_SemanticsSortGroup_
                 Offset centerDelta = nextCenter - centerLocal;
                 double directionLocal = centerDelta.direction;
                 bool isLtrAndForward =
-                    Equals(textDirection, TextDirection.ltr)
+                    textDirection == TextDirection.ltr
                     && ((-Math.PI / 4L) < directionLocal)
                     && (directionLocal < (3L * Math.PI / 4L));
                 bool isRtlAndForward =
-                    Equals(textDirection, TextDirection.rtl)
+                    textDirection == TextDirection.rtl
                     && (
                         (directionLocal < (-3L * Math.PI / 4L))
                         || (directionLocal > (3L * Math.PI / 4L))
@@ -4099,7 +4087,7 @@ public class SemanticsOwner : ChangeNotifier
             return;
         }
         if (
-            Equals(action, SemanticsAction.showOnScreen)
+            action == SemanticsAction.showOnScreen
             && (_nodes.GetValueOrDefault(id)?._showOnScreen is not null)
         )
         {
@@ -5017,7 +5005,7 @@ public class SemanticsConfiguration
     }
     public virtual bool isSelected
     {
-        get => Equals(_flags.isSelected, Tristate.isTrue);
+        get => _flags.isSelected == Tristate.isTrue;
         set
         {
             var __value = value;
@@ -5050,9 +5038,7 @@ public class SemanticsConfiguration
     public virtual bool? isChecked
     {
         get =>
-            Equals(_flags.isChecked, CheckedState.none)
-                ? null
-                : object.Equals(_flags.isChecked, CheckedState.isTrue);
+            _flags.isChecked == CheckedState.none ? null : _flags.isChecked == CheckedState.isTrue;
         set
         {
             var __value = value;
@@ -5072,9 +5058,7 @@ public class SemanticsConfiguration
     public virtual bool? isCheckStateMixed
     {
         get =>
-            Equals(_flags.isChecked, CheckedState.none)
-                ? null
-                : object.Equals(_flags.isChecked, CheckedState.mixed);
+            _flags.isChecked == CheckedState.none ? null : _flags.isChecked == CheckedState.mixed;
         set
         {
             var __value = value;
@@ -5107,7 +5091,7 @@ public class SemanticsConfiguration
     }
     public virtual bool isFocusable
     {
-        get => !Equals(_flags.isFocused, Tristate.none);
+        get => _flags.isFocused != Tristate.none;
         set
         {
             var __value = value;
@@ -5117,7 +5101,7 @@ public class SemanticsConfiguration
             }
             else
             {
-                if (Equals(_flags.isFocused, Tristate.none))
+                if (_flags.isFocused == Tristate.none)
                 {
                     _flags = _flags.copyWith(isFocused: Tristate.isFalse);
                 }
@@ -5143,7 +5127,7 @@ public class SemanticsConfiguration
             var __value = value;
             _accessibilityFocusBlockType = (__value);
             _flags = _flags.copyWith(
-                isAccessibilityFocusBlocked: !Equals((__value), AccessibilityFocusBlockType.none)
+                isAccessibilityFocusBlocked: __value != AccessibilityFocusBlockType.none
             );
             _hasBeenAnnotated = true;
         }
@@ -5417,7 +5401,7 @@ public class SemanticsConfiguration
     {
         get
         {
-            if (!Equals(_role, SemanticsRole.none))
+            if (_role != SemanticsRole.none)
             {
                 return true;
             }
@@ -5475,7 +5459,7 @@ public class SemanticsConfiguration
         {
             return false;
         }
-        if (!Equals(_localeForSubtree, other._localeForSubtree))
+        if (_localeForSubtree != other._localeForSubtree)
         {
             return false;
         }
@@ -5484,8 +5468,8 @@ public class SemanticsConfiguration
             return false;
         }
         if (
-            (!Equals(_hitTestBehavior, DorotiUiLibrary.SemanticsHitTestBehavior.defer))
-            || (!Equals(other._hitTestBehavior, DorotiUiLibrary.SemanticsHitTestBehavior.defer))
+            (_hitTestBehavior != DorotiUiLibrary.SemanticsHitTestBehavior.defer)
+            || (other._hitTestBehavior != DorotiUiLibrary.SemanticsHitTestBehavior.defer)
         )
         {
             return false;
@@ -5578,11 +5562,11 @@ public class SemanticsConfiguration
         {
             _attributedDecreasedValue = child._attributedDecreasedValue;
         }
-        if (Equals(_role, SemanticsRole.none))
+        if (_role == SemanticsRole.none)
         {
             _role = child._role;
         }
-        if (Equals(_inputType, SemanticsInputType.none))
+        if (_inputType == SemanticsInputType.none)
         {
             _inputType = child._inputType;
         }
@@ -5607,15 +5591,15 @@ public class SemanticsConfiguration
                 _controlsNodes = new HashSet<string>();
             }
         }
-        if (!Equals(child._validationResult, _validationResult))
+        if (child._validationResult != _validationResult)
         {
-            if (Equals(child._validationResult, SemanticsValidationResult.invalid))
+            if (child._validationResult == SemanticsValidationResult.invalid)
             {
                 _validationResult = SemanticsValidationResult.invalid;
             }
             else
             {
-                if (Equals(_validationResult, SemanticsValidationResult.none))
+                if (_validationResult == SemanticsValidationResult.none)
                 {
                     _validationResult = child._validationResult;
                 }
@@ -5627,8 +5611,8 @@ public class SemanticsConfiguration
         _minValue ??= child._minValue;
         _maxValue ??= child._maxValue;
         if (
-            Equals(_hitTestBehavior, DorotiUiLibrary.SemanticsHitTestBehavior.defer)
-            && (!Equals(child._hitTestBehavior, DorotiUiLibrary.SemanticsHitTestBehavior.defer))
+            _hitTestBehavior == DorotiUiLibrary.SemanticsHitTestBehavior.defer
+            && (child._hitTestBehavior != DorotiUiLibrary.SemanticsHitTestBehavior.defer)
         )
         {
             _hitTestBehavior = child._hitTestBehavior;
@@ -5718,7 +5702,7 @@ public static partial class SemanticsLibrary
         {
             return thisAttributedString;
         }
-        if ((!Equals(thisTextDirection, otherTextDirection)) && (otherTextDirection is not null))
+        if ((thisTextDirection != otherTextDirection) && (otherTextDirection is not null))
         {
             TextDirection otherTextDirection__value266687 = (
                 otherTextDirection
@@ -5854,15 +5838,15 @@ public static partial class SemanticsLibrary
     internal static long _toBitMask(SemanticsFlags flags)
     {
         var bitmask = 0L;
-        if (!Equals(flags.isChecked, CheckedState.none))
+        if (flags.isChecked != CheckedState.none)
         {
             bitmask |= 1L << (int)0L;
         }
-        if (Equals(flags.isChecked, CheckedState.isTrue))
+        if (flags.isChecked == CheckedState.isTrue)
         {
             bitmask |= 1L << (int)1L;
         }
-        if (Equals(flags.isSelected, Tristate.isTrue))
+        if (flags.isSelected == Tristate.isTrue)
         {
             bitmask |= 1L << (int)2L;
         }
@@ -5874,15 +5858,15 @@ public static partial class SemanticsLibrary
         {
             bitmask |= 1L << (int)4L;
         }
-        if (Equals(flags.isFocused, Tristate.isTrue))
+        if (flags.isFocused == Tristate.isTrue)
         {
             bitmask |= 1L << (int)5L;
         }
-        if (!Equals(flags.isEnabled, Tristate.none))
+        if (flags.isEnabled != Tristate.none)
         {
             bitmask |= 1L << (int)6L;
         }
-        if (Equals(flags.isEnabled, Tristate.isTrue))
+        if (flags.isEnabled == Tristate.isTrue)
         {
             bitmask |= 1L << (int)7L;
         }
@@ -5918,11 +5902,11 @@ public static partial class SemanticsLibrary
         {
             bitmask |= 1L << (int)15L;
         }
-        if (!Equals(flags.isToggled, Tristate.none))
+        if (flags.isToggled != Tristate.none)
         {
             bitmask |= 1L << (int)16L;
         }
-        if (Equals(flags.isToggled, Tristate.isTrue))
+        if (flags.isToggled == Tristate.isTrue)
         {
             bitmask |= 1L << (int)17L;
         }
@@ -5938,7 +5922,7 @@ public static partial class SemanticsLibrary
         {
             bitmask |= 1L << (int)20L;
         }
-        if (!Equals(flags.isFocused, Tristate.none))
+        if (flags.isFocused != Tristate.none)
         {
             bitmask |= 1L << (int)21L;
         }
@@ -5954,27 +5938,27 @@ public static partial class SemanticsLibrary
         {
             bitmask |= 1L << (int)24L;
         }
-        if (Equals(flags.isChecked, CheckedState.mixed))
+        if (flags.isChecked == CheckedState.mixed)
         {
             bitmask |= 1L << (int)25L;
         }
-        if (!Equals(flags.isExpanded, Tristate.none))
+        if (flags.isExpanded != Tristate.none)
         {
             bitmask |= 1L << (int)26L;
         }
-        if (Equals(flags.isExpanded, Tristate.isTrue))
+        if (flags.isExpanded == Tristate.isTrue)
         {
             bitmask |= 1L << (int)27L;
         }
-        if (!Equals(flags.isSelected, Tristate.none))
+        if (flags.isSelected != Tristate.none)
         {
             bitmask |= 1L << (int)28L;
         }
-        if (!Equals(flags.isRequired, Tristate.none))
+        if (flags.isRequired != Tristate.none)
         {
             bitmask |= 1L << (int)29L;
         }
-        if (Equals(flags.isRequired, Tristate.isTrue))
+        if (flags.isRequired == Tristate.isTrue)
         {
             bitmask |= 1L << (int)30L;
         }

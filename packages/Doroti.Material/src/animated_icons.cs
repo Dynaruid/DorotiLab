@@ -69,7 +69,7 @@ public class AnimatedIcon : StatelessWidget
                     progress: progress,
                     color: iconColor,
                     scale: iconSize / iconData.size.width,
-                    shouldMirror: Equals((textDirectionLocal), TextDirection.rtl)
+                    shouldMirror: textDirectionLocal == TextDirection.rtl
                         && iconData.matchTextDirection,
                     uiPathFactory: _pathFactory
                 )

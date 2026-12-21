@@ -147,7 +147,7 @@ internal class _MenuAnchorScope__menu_anchor : InheritedWidget
             () => Equals(__oldWidget.state, state),
             () => (object?)"The state of a MenuAnchor should not change."
         );
-        return !Equals(__oldWidget.animationStatus, animationStatus);
+        return __oldWidget.animationStatus != animationStatus;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -1779,7 +1779,7 @@ internal class _SubmenuButtonState__menu_anchor : State<SubmenuButton>
                                 ._maybeOf(context)!
                                 ._root;
                             if (
-                                Equals(_parent?._orientation, Axis.horizontal)
+                                _parent?._orientation == Axis.horizontal
                                 && !root._menuController.isOpen
                             )
                             {
@@ -1810,10 +1810,8 @@ internal class _SubmenuButtonState__menu_anchor : State<SubmenuButton>
                                     leadingIcon: widget.leadingIcon,
                                     trailingIcon: widget.trailingIcon,
                                     hasSubmenu: true,
-                                    showDecoration: Equals(
-                                        _parent?._orientation ?? Axis.horizontal,
-                                        Axis.vertical
-                                    ),
+                                    showDecoration: (_parent?._orientation ?? Axis.horizontal)
+                                        == Axis.vertical,
                                     submenuIcon: submenuIconLocal,
                                     child: child
                                 )
@@ -1932,7 +1930,7 @@ internal class _SubmenuButtonState__menu_anchor : State<SubmenuButton>
         }
         if (_menuController.isOpen)
         {
-            if (!Equals(_animationStatus, AnimationStatus.reverse))
+            if (_animationStatus != AnimationStatus.reverse)
             {
                 return;
             }
@@ -1940,12 +1938,12 @@ internal class _SubmenuButtonState__menu_anchor : State<SubmenuButton>
             {
                 return;
             }
-            if (Equals(_parent?._orientation, Axis.horizontal))
+            if (_parent?._orientation == Axis.horizontal)
             {
                 return;
             }
         }
-        if (Equals(widget.hoverOpenDelay, Duration.zero))
+        if (widget.hoverOpenDelay == Duration.zero)
         {
             _menuController.open();
             return;
@@ -1967,10 +1965,7 @@ internal class _SubmenuButtonState__menu_anchor : State<SubmenuButton>
 
     internal virtual bool _debugValidateHoverOpenDelay()
     {
-        if (
-            Equals(_parent?._orientation, Axis.horizontal)
-            && (widget.hoverOpenDelay > Duration.zero)
-        )
+        if (_parent?._orientation == Axis.horizontal && (widget.hoverOpenDelay > Duration.zero))
         {
             throw DartRuntimePrimitives.AsException(
                 new FlutterError(
@@ -2081,7 +2076,7 @@ internal class _SubmenuDirectionalFocusAction__menu_anchor : DirectionalFocusAct
             case (Axis.vertical, TextDirection.ltr, TraversalDirection.left):
             case (Axis.vertical, TextDirection.rtl, TraversalDirection.right):
             {
-                if (Equals((_parent?._parent)?._orientation, Axis.horizontal))
+                if ((_parent?._parent)?._orientation == Axis.horizontal)
                 {
                     if (isSubmenu)
                     {
@@ -3209,7 +3204,7 @@ internal class _MenuItemLabel__menu_anchor : StatelessWidget
             Menu_anchorLibrary._kLabelItemDefaultSpacing + (density.horizontal * 2L)
         );
         Widget leadings = default!;
-        if (Equals(overflowAxis, Axis.vertical))
+        if (overflowAxis == Axis.vertical)
         {
             leadings = DartRuntimePrimitives.ConvertValue<Widget>(
                 new Expanded(
@@ -3574,7 +3569,7 @@ internal class _MenuLayout__menu_anchor : SingleChildLayoutDelegate
         {
             if (offLeftSide(xLocal))
             {
-                if (!Equals(parentOrientation, orientation))
+                if (parentOrientation != orientation)
                 {
                     xLocal = allowedRect.left;
                 }
@@ -3595,7 +3590,7 @@ internal class _MenuLayout__menu_anchor : SingleChildLayoutDelegate
             {
                 if (offRightSide(xLocal))
                 {
-                    if (!Equals(parentOrientation, orientation))
+                    if (parentOrientation != orientation)
                     {
                         xLocal = allowedRect.right - childSize.width;
                     }
@@ -3639,7 +3634,7 @@ internal class _MenuLayout__menu_anchor : SingleChildLayoutDelegate
                     double newYLocal = anchorRect.top - childSize.height;
                     if (!offTop(newYLocal))
                     {
-                        if (Equals(parentOrientation, Axis.horizontal))
+                        if (parentOrientation == Axis.horizontal)
                         {
                             yLocal = newYLocal - alignmentOffset.dy;
                         }
@@ -3662,14 +3657,14 @@ internal class _MenuLayout__menu_anchor : SingleChildLayoutDelegate
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (_MenuLayout__menu_anchor)oldDelegate;
-        return (!Equals(anchorRect, __oldDelegate.anchorRect))
-            || (!Equals(textDirection, __oldDelegate.textDirection))
+        return (anchorRect != __oldDelegate.anchorRect)
+            || (textDirection != __oldDelegate.textDirection)
             || (!Equals(alignment, __oldDelegate.alignment))
-            || (!Equals(alignmentOffset, __oldDelegate.alignmentOffset))
-            || (!Equals(menuPosition, __oldDelegate.menuPosition))
+            || (alignmentOffset != __oldDelegate.alignmentOffset)
+            || (menuPosition != __oldDelegate.menuPosition)
             || (!Equals(menuPadding, __oldDelegate.menuPadding))
-            || (!Equals(orientation, __oldDelegate.orientation))
-            || (!Equals(parentOrientation, __oldDelegate.parentOrientation))
+            || (orientation != __oldDelegate.orientation)
+            || (parentOrientation != __oldDelegate.parentOrientation)
             || (!Equals(reservedPadding, __oldDelegate.reservedPadding))
             || (heightFactor != __oldDelegate.heightFactor)
             || !CollectionsLibrary.setEquals(avoidBounds, __oldDelegate.avoidBounds);
@@ -3831,7 +3826,7 @@ internal class _MenuPanelState__menu_anchor : State<_MenuPanel__menu_anchor>
             }
         }
         List<Widget> childrenLocal = widget.children.ToList();
-        if (Equals(widget.orientation, Axis.horizontal))
+        if (widget.orientation == Axis.horizontal)
         {
             childrenLocal = childrenLocal
                 .map<Widget, Widget>(

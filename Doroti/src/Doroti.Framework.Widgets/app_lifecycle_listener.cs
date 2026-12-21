@@ -99,89 +99,85 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
     {
         DartRuntimePrimitives.Assert(() => _debugAssertNotDisposed());
         AppLifecycleState? previousState = _lifecycleState;
-        if (Equals(state, previousState))
+        if (state == previousState)
         {
             return;
         }
         _lifecycleState = state;
         switch (state)
         {
-            case var __constant8105 when Equals(__constant8105, AppLifecycleState.resumed):
+            case var __constant8105 when (__constant8105 == AppLifecycleState.resumed):
             {
                 DartRuntimePrimitives.Assert(
                     () =>
                         (previousState is null)
-                        || Equals(previousState, AppLifecycleState.inactive)
-                        || Equals(previousState, AppLifecycleState.detached),
+                        || previousState == AppLifecycleState.inactive
+                        || previousState == AppLifecycleState.detached,
                     () => (object?)$"Invalid state transition from {previousState} to {state}"
                 );
                 onResume?.Invoke();
                 break;
             }
-            case var __constant8419 when Equals(__constant8419, AppLifecycleState.inactive):
+            case var __constant8419 when (__constant8419 == AppLifecycleState.inactive):
             {
                 DartRuntimePrimitives.Assert(
                     () =>
                         (previousState is null)
-                        || Equals(previousState, AppLifecycleState.hidden)
-                        || Equals(previousState, AppLifecycleState.resumed),
+                        || previousState == AppLifecycleState.hidden
+                        || previousState == AppLifecycleState.resumed,
                     () => (object?)$"Invalid state transition from {previousState} to {state}"
                 );
-                if (Equals(previousState, AppLifecycleState.hidden))
+                if (previousState == AppLifecycleState.hidden)
                 {
                     onShow?.Invoke();
                 }
                 else
                 {
-                    if ((previousState is null) || Equals(previousState, AppLifecycleState.resumed))
+                    if ((previousState is null) || previousState == AppLifecycleState.resumed)
                     {
                         onInactive?.Invoke();
                     }
                 }
                 break;
             }
-            case var __constant8918 when Equals(__constant8918, AppLifecycleState.hidden):
+            case var __constant8918 when (__constant8918 == AppLifecycleState.hidden):
             {
                 DartRuntimePrimitives.Assert(
                     () =>
                         (previousState is null)
-                        || Equals(previousState, AppLifecycleState.paused)
-                        || Equals(previousState, AppLifecycleState.inactive),
+                        || previousState == AppLifecycleState.paused
+                        || previousState == AppLifecycleState.inactive,
                     () => (object?)$"Invalid state transition from {previousState} to {state}"
                 );
-                if (Equals(previousState, AppLifecycleState.paused))
+                if (previousState == AppLifecycleState.paused)
                 {
                     onRestart?.Invoke();
                 }
                 else
                 {
-                    if (
-                        (previousState is null) || Equals(previousState, AppLifecycleState.inactive)
-                    )
+                    if ((previousState is null) || previousState == AppLifecycleState.inactive)
                     {
                         onHide?.Invoke();
                     }
                 }
                 break;
             }
-            case var __constant9416 when Equals(__constant9416, AppLifecycleState.paused):
+            case var __constant9416 when (__constant9416 == AppLifecycleState.paused):
             {
                 DartRuntimePrimitives.Assert(
-                    () =>
-                        (previousState is null) || Equals(previousState, AppLifecycleState.hidden),
+                    () => (previousState is null) || previousState == AppLifecycleState.hidden,
                     () => (object?)$"Invalid state transition from {previousState} to {state}"
                 );
-                if ((previousState is null) || Equals(previousState, AppLifecycleState.hidden))
+                if ((previousState is null) || previousState == AppLifecycleState.hidden)
                 {
                     onPause?.Invoke();
                 }
                 break;
             }
-            case var __constant9745 when Equals(__constant9745, AppLifecycleState.detached):
+            case var __constant9745 when (__constant9745 == AppLifecycleState.detached):
             {
                 DartRuntimePrimitives.Assert(
-                    () =>
-                        (previousState is null) || Equals(previousState, AppLifecycleState.paused),
+                    () => (previousState is null) || previousState == AppLifecycleState.paused,
                     () => (object?)$"Invalid state transition from {previousState} to {state}"
                 );
                 onDetach?.Invoke();

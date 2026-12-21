@@ -266,7 +266,7 @@ public class _RenderSliverPrototypeExtentList__sliver_prototype_extent_list
         get
         {
             DartRuntimePrimitives.Assert(() => (child is not null) && child!.hasSize);
-            return Equals(constraints.axis, Axis.vertical) ? child!.size.height : child!.size.width;
+            return constraints.axis == Axis.vertical ? child!.size.height : child!.size.width;
         }
     }
 }

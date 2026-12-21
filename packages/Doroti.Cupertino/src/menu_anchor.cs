@@ -886,7 +886,7 @@ internal class _MenuOverlayState__menu_anchor
     {
         base.didChangeDependencies();
         TextDirection newTextDirection = Directionality.of(context);
-        if (!Equals(_textDirection, newTextDirection))
+        if (_textDirection != newTextDirection)
         {
             _textDirection = newTextDirection;
             _resolvePosition();
@@ -907,8 +907,8 @@ internal class _MenuOverlayState__menu_anchor
             _resolveMotion();
         }
         if (
-            (!Equals(oldWidget.anchorRect, widget.anchorRect))
-            || (!Equals(oldWidget.anchorPosition, widget.anchorPosition))
+            (oldWidget.anchorRect != widget.anchorRect)
+            || (oldWidget.anchorPosition != widget.anchorPosition)
             || (!Equals(oldWidget.overlaySize, widget.overlaySize))
         )
         {
@@ -1318,7 +1318,7 @@ internal class _MenuOverlayState__menu_anchor
         {
             if (
                 (feature.bounds.shortestSide > 0L)
-                || Equals(feature.state, DisplayFeatureState.postureHalfOpened)
+                || feature.state == DisplayFeatureState.postureHalfOpened
             )
             {
                 boundsLocal.Add(feature.bounds);
@@ -1486,7 +1486,7 @@ internal class _ShadowPainter__menu_anchor : CustomPainter
     public override bool shouldRepaint(CustomPainter oldDelegate)
     {
         var __oldDelegate = (_ShadowPainter__menu_anchor)oldDelegate;
-        return (!Equals(__oldDelegate.brightness, brightness))
+        return (__oldDelegate.brightness != brightness)
             || (!Equals(__oldDelegate.repaint, repaint));
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -1726,8 +1726,8 @@ internal class _MenuLayoutDelegate__menu_anchor : SingleChildLayoutDelegate
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (_MenuLayoutDelegate__menu_anchor)oldDelegate;
-        return (!Equals(anchorRect, __oldDelegate.anchorRect))
-            || (!Equals(attachmentPoint, __oldDelegate.attachmentPoint))
+        return (anchorRect != __oldDelegate.anchorRect)
+            || (attachmentPoint != __oldDelegate.attachmentPoint)
             || !CollectionsLibrary.setEquals(avoidBounds, __oldDelegate.avoidBounds)
             || (heightFactor != __oldDelegate.heightFactor)
             || (!Equals(menuAlignment, __oldDelegate.menuAlignment))
@@ -2178,7 +2178,7 @@ public class CupertinoMenuItem : StatelessWidget, CupertinoMenuEntry
         TextScaler textScaler
     )
     {
-        var isDark = Equals(CupertinoTheme.maybeBrightnessOf(context), Brightness.dark);
+        var isDark = CupertinoTheme.maybeBrightnessOf(context) == Brightness.dark;
         return _DynamicTypeStyle__menu_anchor
             .subhead.resolveTextStyle(textScaler)
             .copyWith(
@@ -2968,7 +2968,7 @@ internal class _CupertinoMenuItemInteractionHandlerState__menu_anchor
                     )
                         ? decorationLocal.backgroundBlendMode
                         : (
-                            Equals(CupertinoTheme.maybeBrightnessOf(context), Brightness.light)
+                            CupertinoTheme.maybeBrightnessOf(context) == Brightness.light
                                 ? BlendMode.multiply
                                 : BlendMode.plus
                         )
@@ -3195,7 +3195,7 @@ public class _SwipeRegionState__menu_anchor : State<_SwipeRegion__menu_anchor>
                 "Control flow completed without returning a value."
             );
         }
-        if (Equals(delay, Duration.zero))
+        if (delay == Duration.zero)
         {
             _recognizer = DartRuntimePrimitives.ConvertValue<Gestures.MultiDragGestureRecognizer>(
                 (
@@ -3450,7 +3450,7 @@ internal class _SwipeHandle__menu_anchor : Gestures.Drag
     {
         Offset oldPosition = _position;
         _position += details.delta;
-        if (!Equals(_position, oldPosition))
+        if (_position != oldPosition)
         {
             _updateSwipe();
             onSwipeUpdate?.Invoke(details);

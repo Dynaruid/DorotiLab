@@ -243,7 +243,7 @@ internal class _ShapeDecorationPainter__shape_decoration : BoxPainter
 
     internal virtual void _precache(Rect rect, TextDirection? textDirection)
     {
-        if (Equals(rect, _lastRect) && Equals(textDirection, _lastTextDirection))
+        if (rect == _lastRect && textDirection == _lastTextDirection)
         {
             return;
         }
@@ -311,7 +311,7 @@ internal class _ShapeDecorationPainter__shape_decoration : BoxPainter
     {
         bool debugHandleDisabledShadowStart(Canvas canvas, BoxShadow boxShadow, Path path)
         {
-            if (DebugLibrary.debugDisableShadows && Equals(boxShadow.blurStyle, BlurStyle.outer))
+            if (DebugLibrary.debugDisableShadows && boxShadow.blurStyle == BlurStyle.outer)
             {
                 canvas.save();
                 var clipPathLocal = new Path();
@@ -327,7 +327,7 @@ internal class _ShapeDecorationPainter__shape_decoration : BoxPainter
         }
         bool debugHandleDisabledShadowEnd(Canvas canvas, BoxShadow boxShadow)
         {
-            if (DebugLibrary.debugDisableShadows && Equals(boxShadow.blurStyle, BlurStyle.outer))
+            if (DebugLibrary.debugDisableShadows && boxShadow.blurStyle == BlurStyle.outer)
             {
                 canvas.restore();
             }
@@ -429,7 +429,7 @@ internal class _ShapeDecorationPainter__shape_decoration : BoxPainter
         if ((_decoration.shape is OutlinedBorder) && (_decoration.color is not null))
         {
             BorderSide sideLocal = ((OutlinedBorder?)_decoration.shape)!.side;
-            if ((sideLocal.color.alpha == 255L) && Equals(sideLocal.style, BorderStyle.solid))
+            if ((sideLocal.color.alpha == 255L) && sideLocal.style == BorderStyle.solid)
             {
                 return rect.deflate(sideLocal.strokeInset / 2L);
             }

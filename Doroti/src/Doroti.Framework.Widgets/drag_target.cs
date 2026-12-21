@@ -736,7 +736,7 @@ public class _DragAvatar__drag_target<T> : Drag, IDragAvatar
         Offset oldPosition = _position;
         _position += _restrictAxis(details.delta);
         updateDrag(_position);
-        if ((onDragUpdate is not null) && (!Equals(_position, oldPosition)))
+        if ((onDragUpdate is not null) && (_position != oldPosition))
         {
             onDragUpdate!(details);
         }
@@ -855,7 +855,7 @@ public class _DragAvatar__drag_target<T> : Drag, IDragAvatar
     public virtual void finishDrag(_DragEndKind__drag_target endKind, Velocity? velocity = null)
     {
         var wasAccepted = false;
-        if (Equals(endKind, _DragEndKind__drag_target.dropped) && (_activeTarget is not null))
+        if (endKind == _DragEndKind__drag_target.dropped && (_activeTarget is not null))
         {
             _activeTarget!.didDrop(this);
             wasAccepted = true;

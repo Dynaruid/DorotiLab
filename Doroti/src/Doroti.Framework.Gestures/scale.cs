@@ -389,7 +389,7 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
         base.addAllowedPointer(@event);
         _velocityTrackers[@event.pointer] = new VelocityTracker(@event.kind);
         _initialEventTimestamp = @event.timeStamp;
-        if (Equals(_state, _ScaleState__scale.ready))
+        if (_state == _ScaleState__scale.ready)
         {
             _state = _ScaleState__scale.possible;
             _initialSpan = 0.0;
@@ -409,7 +409,7 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
         startTrackingPointer(@event.pointer, @event.transform);
         _velocityTrackers[@event.pointer] = new VelocityTracker(@event.kind);
         _initialEventTimestamp = @event.timeStamp;
-        if (Equals(_state, _ScaleState__scale.ready))
+        if (_state == _ScaleState__scale.ready)
         {
             _state = _ScaleState__scale.possible;
             _initialPanZoomScaleFactor = 1.0;
@@ -419,7 +419,7 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void handleEvent(PointerEvent @event)
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_state, _ScaleState__scale.ready));
+        DartRuntimePrimitives.Assert(() => _state != _ScaleState__scale.ready);
         var didChangeConfiguration = false;
         var shouldStartIfAccepted = false;
         if (@event is PointerMoveEvent)
@@ -664,7 +664,7 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
                 .Values.map((x) => x.rotation)
                 .reduce((a, b) => a + b);
         }
-        if (Equals(_state, _ScaleState__scale.started))
+        if (_state == _ScaleState__scale.started)
         {
             if (onEnd is not null)
             {
@@ -741,11 +741,11 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
 
     internal virtual void _advanceStateMachine(bool shouldStartIfAccepted, PointerEvent @event)
     {
-        if (Equals(_state, _ScaleState__scale.ready))
+        if (_state == _ScaleState__scale.ready)
         {
             _state = _ScaleState__scale.possible;
         }
-        if (Equals(_state, _ScaleState__scale.possible))
+        if (_state == _ScaleState__scale.possible)
         {
             double spanDelta = (_currentSpan - _initialSpan).abs();
             double focalPointDeltaLocal = (
@@ -779,13 +779,13 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
                 resolve(GestureDisposition.accepted);
             }
         }
-        if (Equals(_state, _ScaleState__scale.accepted) && shouldStartIfAccepted)
+        if (_state == _ScaleState__scale.accepted && shouldStartIfAccepted)
         {
             _initialEventTimestamp = @event.timeStamp;
             _state = _ScaleState__scale.started;
             _dispatchOnStartCallbackIfNeeded();
         }
-        if (Equals(_state, _ScaleState__scale.started))
+        if (_state == _ScaleState__scale.started)
         {
             _scaleVelocityTracker?.addPosition(@event.timeStamp, new Offset(_scaleFactor, 0));
             if (onUpdate is not null)
@@ -828,7 +828,7 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
 
     internal virtual void _dispatchOnStartCallbackIfNeeded()
     {
-        DartRuntimePrimitives.Assert(() => Equals(_state, _ScaleState__scale.started));
+        DartRuntimePrimitives.Assert(() => _state == _ScaleState__scale.started);
         if (onStart is not null)
         {
             invokeCallback<object?>(
@@ -873,11 +873,11 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
 
     public override void acceptGesture(long pointer)
     {
-        if (Equals(_state, _ScaleState__scale.possible))
+        if (_state == _ScaleState__scale.possible)
         {
             _state = _ScaleState__scale.started;
             _dispatchOnStartCallbackIfNeeded();
-            if (Equals(dragStartBehavior, DragStartBehavior.start))
+            if (dragStartBehavior == DragStartBehavior.start)
             {
                 _initialFocalPoint = (
                     _currentFocalPoint

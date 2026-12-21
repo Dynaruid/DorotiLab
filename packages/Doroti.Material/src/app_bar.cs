@@ -320,9 +320,8 @@ internal class _AppBarState__app_bar : State<AppBar>
         Color? backgroundColor = null
     )
     {
-        SystemUiOverlayStyle style = Equals(brightness, Brightness.dark)
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark;
+        SystemUiOverlayStyle style =
+            brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
         return new SystemUiOverlayStyle(
             statusBarColor: backgroundColor,
             statusBarBrightness: style.statusBarBrightness,

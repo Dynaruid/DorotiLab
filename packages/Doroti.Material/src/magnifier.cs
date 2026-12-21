@@ -10,10 +10,8 @@ public class TextMagnifier : StatefulWidget
 {
     public static TextMagnifierConfiguration adaptiveMagnifierConfiguration =
         new TextMagnifierConfiguration(
-            shouldDisplayHandlesInMagnifier: Equals(
-                PlatformLibrary.defaultTargetPlatform,
-                TargetPlatform.iOS
-            ),
+            shouldDisplayHandlesInMagnifier: PlatformLibrary.defaultTargetPlatform
+                == TargetPlatform.iOS,
             magnifierBuilder: (context, controller, magnifierInfo) =>
             {
                 switch (PlatformLibrary.defaultTargetPlatform)

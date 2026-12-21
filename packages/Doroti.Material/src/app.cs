@@ -29,11 +29,11 @@ public enum ThemeMode
 
 public static class ThemeModeMembers
 {
-    public static bool isSystem(this ThemeMode value) => Equals(value, ThemeMode.system);
+    public static bool isSystem(this ThemeMode value) => value == ThemeMode.system;
 
-    public static bool isLight(this ThemeMode value) => Equals(value, ThemeMode.light);
+    public static bool isLight(this ThemeMode value) => value == ThemeMode.light;
 
-    public static bool isDark(this ThemeMode value) => Equals(value, ThemeMode.dark);
+    public static bool isDark(this ThemeMode value) => value == ThemeMode.dark;
 }
 
 public class MaterialApp : StatefulWidget
@@ -585,10 +585,10 @@ internal class _MaterialAppState__app : State<MaterialApp>
 
     internal virtual bool _isDarkTheme(BuildContext context)
     {
-        return Equals(widget.themeMode, ThemeMode.dark)
+        return widget.themeMode == ThemeMode.dark
             || (
-                Equals(widget.themeMode, ThemeMode.system)
-                && Equals(MediaQuery.platformBrightnessOf(context), Brightness.dark)
+                widget.themeMode == ThemeMode.system
+                && MediaQuery.platformBrightnessOf(context) == Brightness.dark
             );
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -600,8 +600,8 @@ internal class _MaterialAppState__app : State<MaterialApp>
         ThemeMode mode = app.themeMode ?? ThemeMode.system;
         Brightness platformBrightness = MediaQuery.platformBrightnessOf(context);
         bool useDarkTheme =
-            Equals(mode, ThemeMode.dark)
-            || (Equals(mode, ThemeMode.system) && Equals(platformBrightness, Brightness.dark));
+            mode == ThemeMode.dark
+            || (mode == ThemeMode.system && platformBrightness == Brightness.dark);
         bool highContrast = MediaQuery.highContrastOf(context);
         if (useDarkTheme && highContrast)
         {
@@ -617,7 +617,7 @@ internal class _MaterialAppState__app : State<MaterialApp>
         }
         themeLocal ??= (app.resolveTheme() ?? ThemeData.Create());
         SystemChrome.setSystemUIOverlayStyle(
-            Equals(themeLocal.brightness, Brightness.dark)
+            themeLocal.brightness == Brightness.dark
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark
         );

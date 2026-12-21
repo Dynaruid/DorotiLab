@@ -40,7 +40,7 @@ public abstract class ClipContext
             }
         }
         painter();
-        if (Equals(clipBehavior, Clip.antiAliasWithSaveLayer))
+        if (clipBehavior == Clip.antiAliasWithSaveLayer)
         {
             canvas.restore();
         }

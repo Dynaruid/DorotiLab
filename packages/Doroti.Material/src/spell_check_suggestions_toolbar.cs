@@ -154,12 +154,12 @@ public class SpellCheckSuggestionsToolbar : StatelessWidget
                         alignment: Alignment.centerLeft,
                         child: new Text(
                             AdaptiveTextSelectionToolbar.getButtonLabel(context, buttonItem),
-                            style: Equals(buttonItem.type, ContextMenuButtonType.delete)
+                            style: buttonItem.type == ContextMenuButtonType.delete
                                 ? new TextStyle(color: Colors.blue)
                                 : null
                         )
                     );
-                    if (!Equals(buttonItem.type, ContextMenuButtonType.delete))
+                    if (buttonItem.type != ContextMenuButtonType.delete)
                     {
                         return button;
                     }

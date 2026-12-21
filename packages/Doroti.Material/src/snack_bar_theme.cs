@@ -201,7 +201,7 @@ public class SnackBarThemeData : Diagnosticable
             && Equals(__other.contentTextStyle, contentTextStyle)
             && (__other.elevation == elevation)
             && Equals(__other.shape, shape)
-            && Equals(__other.behavior, behavior)
+            && __other.behavior == behavior
             && (__other.width == width)
             && Equals(__other.insetPadding, insetPadding)
             && (__other.showCloseIcon == showCloseIcon)
@@ -209,7 +209,7 @@ public class SnackBarThemeData : Diagnosticable
             && (__other.actionOverflowThreshold == actionOverflowThreshold)
             && Equals(__other.actionBackgroundColor, actionBackgroundColor)
             && Equals(__other.disabledActionBackgroundColor, disabledActionBackgroundColor)
-            && Equals(__other.dismissDirection, dismissDirection);
+            && __other.dismissDirection == dismissDirection;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

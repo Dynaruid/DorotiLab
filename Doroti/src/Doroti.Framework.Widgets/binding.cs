@@ -1719,7 +1719,7 @@ public class WidgetsFlutterBinding
         {
             try
             {
-                if (Equals(await observer.didRequestAppExit(), AppExitResponse.cancel))
+                if ((await observer.didRequestAppExit()) == AppExitResponse.cancel)
                 {
                     didCancel = true;
                 }

@@ -106,7 +106,7 @@ public class CupertinoFormSection : StatelessWidget
                 );
         switch (_type)
         {
-            case var __constant9391 when Equals(__constant9391, CupertinoListSectionType.@base):
+            case var __constant9391 when (__constant9391 == CupertinoListSectionType.@base):
             {
                 return new CupertinoListSection(
                     header: headerWidget,
@@ -119,8 +119,7 @@ public class CupertinoFormSection : StatelessWidget
                     children: children
                 );
             }
-            case var __constant9746
-                when Equals(__constant9746, CupertinoListSectionType.insetGrouped):
+            case var __constant9746 when (__constant9746 == CupertinoListSectionType.insetGrouped):
             {
                 return new CupertinoListSection(
                     header: headerWidget,

@@ -67,18 +67,13 @@ public abstract class TwoDimensionalScrollView : StatelessWidget
     {
         DartRuntimePrimitives.Assert(
             () =>
-                Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(verticalDetails.direction),
-                    Axis.vertical
-                ),
+                Basic_typesLibrary.axisDirectionToAxis(verticalDetails.direction) == Axis.vertical,
             () => (object?)"TwoDimensionalScrollView.verticalDetails are not Axis.vertical."
         );
         DartRuntimePrimitives.Assert(
             () =>
-                Equals(
-                    Basic_typesLibrary.axisDirectionToAxis(horizontalDetails.direction),
-                    Axis.horizontal
-                ),
+                Basic_typesLibrary.axisDirectionToAxis(horizontalDetails.direction)
+                == Axis.horizontal,
             () => (object?)"TwoDimensionalScrollView.horizontalDetails are not Axis.horizontal."
         );
         ScrollableDetails mainAxisDetails = mainAxis switch
@@ -136,7 +131,7 @@ public abstract class TwoDimensionalScrollView : StatelessWidget
         ScrollViewKeyboardDismissBehavior effectiveKeyboardDismissBehavior =
             keyboardDismissBehavior
             ?? ScrollConfiguration.of(context).getKeyboardDismissBehavior(context);
-        if (Equals(effectiveKeyboardDismissBehavior, ScrollViewKeyboardDismissBehavior.onDrag))
+        if (effectiveKeyboardDismissBehavior == ScrollViewKeyboardDismissBehavior.onDrag)
         {
             return new NotificationListener<ScrollUpdateNotification>(
                 child: scrollableResult,

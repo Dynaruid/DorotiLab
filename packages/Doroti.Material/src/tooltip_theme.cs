@@ -165,11 +165,11 @@ public class TooltipThemeData : Diagnosticable
             && (__other.excludeFromSemantics == excludeFromSemantics)
             && Equals(__other.decoration, decoration)
             && Equals(__other.textStyle, textStyle)
-            && Equals(__other.textAlign, textAlign)
-            && Equals(__other.waitDuration, waitDuration)
-            && Equals(__other.showDuration, showDuration)
-            && Equals(__other.exitDuration, exitDuration)
-            && Equals(__other.triggerMode, triggerMode)
+            && __other.textAlign == textAlign
+            && __other.waitDuration == waitDuration
+            && __other.showDuration == showDuration
+            && __other.exitDuration == exitDuration
+            && __other.triggerMode == triggerMode
             && (__other.enableFeedback == enableFeedback);
     }
 

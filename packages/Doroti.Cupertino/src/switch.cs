@@ -441,7 +441,7 @@ internal class _CupertinoSwitchState__switch
         if (isInteractive)
         {
             reactionController.forward();
-            if (!Equals(_dragStartPosition, Offset.zero))
+            if (_dragStartPosition != Offset.zero)
             {
                 double delta =
                     (details.globalPosition - _dragStartPosition).dx / SwitchLibrary._kTrackWidth;
@@ -1364,7 +1364,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1472,7 +1472,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        if (Equals(reaction.status, AnimationStatus.reverse) && !_stopPressAnimation)
+        if (reaction.status == AnimationStatus.reverse && !_stopPressAnimation)
         {
             _stopPressAnimation = true;
         }
@@ -1519,7 +1519,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
         }
         else
         {
-            if (Equals(positionController.status, AnimationStatus.forward))
+            if (positionController.status == AnimationStatus.forward)
             {
                 lerpedThumbColor = DorotiUiLibrary.Color.lerp(
                     inactivePressedColor,
@@ -1529,7 +1529,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
             }
             else
             {
-                if (Equals(positionController.status, AnimationStatus.reverse))
+                if (positionController.status == AnimationStatus.reverse)
                 {
                     lerpedThumbColor = DorotiUiLibrary.Color.lerp(
                         inactiveColor,

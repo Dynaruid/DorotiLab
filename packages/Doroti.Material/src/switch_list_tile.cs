@@ -397,13 +397,11 @@ public class SwitchListTile : StatelessWidget
         DartRuntimePrimitives.Ignore(
             (leadingLocal, trailingLocal) = effectiveControlAffinity switch
             {
-                var __constant23578 when Equals(__constant23578, ListTileControlAffinity.leading) =>
+                var __constant23578 when (__constant23578 == ListTileControlAffinity.leading) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>((control, secondary)),
-                var __constant23641
-                    when Equals(__constant23641, ListTileControlAffinity.trailing) =>
+                var __constant23641 when (__constant23641 == ListTileControlAffinity.trailing) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>((secondary, control)),
-                var __constant23677
-                    when Equals(__constant23677, ListTileControlAffinity.platform) =>
+                var __constant23677 when (__constant23677 == ListTileControlAffinity.platform) =>
                     DartRuntimePrimitives.ConvertValue<(Widget?, Widget?)>((secondary, control)),
                 _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                     throw new InvalidOperationException(

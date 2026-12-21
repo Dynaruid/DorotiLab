@@ -932,7 +932,7 @@ internal class _ViewContentState__search_anchor : State<_ViewContent__search_anc
     public override void didUpdateWidget(_ViewContent__search_anchor oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (!Equals(widget.viewRect, oldWidget.viewRect))
+        if (widget.viewRect != oldWidget.viewRect)
         {
             setState(() =>
             {

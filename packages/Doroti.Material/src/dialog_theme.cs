@@ -458,7 +458,7 @@ public class DialogThemeData : Diagnosticable
             && Equals(__other.actionsPadding, actionsPadding)
             && Equals(__other.barrierColor, barrierColor)
             && Equals(__other.insetPadding, insetPadding)
-            && Equals(__other.clipBehavior, clipBehavior)
+            && __other.clipBehavior == clipBehavior
             && Equals(__other.constraints, constraints);
     }
 

@@ -277,7 +277,7 @@ public class CupertinoScrollBehavior : ScrollBehavior
 
     public override ScrollPhysics getScrollPhysics(BuildContext context)
     {
-        if (Equals(getPlatform(context), TargetPlatform.macOS))
+        if (getPlatform(context) == TargetPlatform.macOS)
         {
             return new BouncingScrollPhysics(decelerationRate: ScrollDecelerationRate.fast);
         }
@@ -467,7 +467,7 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
         Brightness brightnessLocal =
             effectiveThemeData.brightness ?? MediaQuery.platformBrightnessOf(context);
         SystemChrome.setSystemUIOverlayStyle(
-            Equals(brightnessLocal, Brightness.dark)
+            brightnessLocal == Brightness.dark
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark
         );
@@ -547,7 +547,7 @@ internal class _CupertinoInspectorButton__app : InspectorButton
                 (ConstantsLibrary.kMinInteractiveDimensionCupertino - buttonSize) / 2L
             ),
             child: (
-                Equals(variant, InspectorButtonVariant.toggle)
+                variant == InspectorButtonVariant.toggle
                 && !(
                     toggledOn
                     ?? throw new global::System.NullReferenceException("A required value was null.")

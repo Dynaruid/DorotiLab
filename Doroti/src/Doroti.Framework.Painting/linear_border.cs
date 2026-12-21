@@ -282,7 +282,7 @@ public class LinearBorder : OutlinedBorder
     )
     {
         EdgeInsets insets = dimensions.resolve(textDirection);
-        var rtlLocal = Equals(textDirection, TextDirection.rtl);
+        var rtlLocal = textDirection == TextDirection.rtl;
         var path = new Path();
         var paintLocal = (
             (Func<Paint>)(
@@ -321,7 +321,7 @@ public class LinearBorder : OutlinedBorder
             }
             canvas.drawPath(path, paintLocal);
         }
-        if ((start is not null) && (start!.size != 0.0) && (!Equals(side.style, BorderStyle.none)))
+        if ((start is not null) && (start!.size != 0.0) && (side.style != BorderStyle.none))
         {
             var insetRect = Rect.fromLTWH(
                 rect.left,
@@ -336,7 +336,7 @@ public class LinearBorder : OutlinedBorder
             var r = Rect.fromLTWH(x, y, widthLocal, heightLocal);
             drawEdge(r, side.color);
         }
-        if ((end is not null) && (end!.size != 0.0) && (!Equals(side.style, BorderStyle.none)))
+        if ((end is not null) && (end!.size != 0.0) && (side.style != BorderStyle.none))
         {
             var insetRectLocal = Rect.fromLTWH(
                 rect.left,
@@ -352,7 +352,7 @@ public class LinearBorder : OutlinedBorder
             var rLocal = Rect.fromLTWH(xLocal, yLocal, widthAlternate, heightAlternate);
             drawEdge(rLocal, side.color);
         }
-        if ((top is not null) && (top!.size != 0.0) && (!Equals(side.style, BorderStyle.none)))
+        if ((top is not null) && (top!.size != 0.0) && (side.style != BorderStyle.none))
         {
             double widthNested = rect.width * top!.size;
             double startX = (rect.width - widthNested) * ((top!.alignment + 1.0) / 2.0);
@@ -360,11 +360,7 @@ public class LinearBorder : OutlinedBorder
             var rAlternate = Rect.fromLTWH(xAlternate, rect.top, widthNested, insets.top);
             drawEdge(rAlternate, side.color);
         }
-        if (
-            (bottom is not null)
-            && (bottom!.size != 0.0)
-            && (!Equals(side.style, BorderStyle.none))
-        )
+        if ((bottom is not null) && (bottom!.size != 0.0) && (side.style != BorderStyle.none))
         {
             double widthCurrent = rect.width * bottom!.size;
             double startXLocal = (rect.width - widthCurrent) * ((bottom!.alignment + 1.0) / 2.0);

@@ -353,16 +353,16 @@ public class RefreshIndicatorState
                 || (
                     (notification is ScrollUpdateNotification)
                     && (((ScrollUpdateNotification)notification).dragDetails is not null)
-                    && Equals(widget.triggerMode, RefreshIndicatorTriggerMode.anywhere)
+                    && widget.triggerMode == RefreshIndicatorTriggerMode.anywhere
                 )
             )
             && (
                 (
-                    Equals(notification.metrics.axisDirection, AxisDirection.up)
+                    notification.metrics.axisDirection == AxisDirection.up
                     && (notification.metrics.extentAfter == 0.0)
                 )
                 || (
-                    Equals(notification.metrics.axisDirection, AxisDirection.down)
+                    notification.metrics.axisDirection == AxisDirection.down
                     && (notification.metrics.extentBefore == 0.0)
                 )
             )
@@ -399,10 +399,7 @@ public class RefreshIndicatorState
         };
         if (indicatorAtTopNow != _isIndicatorAtTop)
         {
-            if (
-                Equals(_status, RefreshIndicatorStatus.drag)
-                || Equals(_status, RefreshIndicatorStatus.armed)
-            )
+            if (_status == RefreshIndicatorStatus.drag || _status == RefreshIndicatorStatus.armed)
             {
                 DartRuntimePrimitives.Ignore(_dismiss(RefreshIndicatorStatus.canceled));
             }
@@ -414,11 +411,11 @@ public class RefreshIndicatorState
                 ScrollUpdateNotification notification__as16986 =
                     (ScrollUpdateNotification)notification;
                 if (
-                    Equals(_status, RefreshIndicatorStatus.drag)
-                    || Equals(_status, RefreshIndicatorStatus.armed)
+                    _status == RefreshIndicatorStatus.drag
+                    || _status == RefreshIndicatorStatus.armed
                 )
                 {
-                    if (Equals(notification__as16986.metrics.axisDirection, AxisDirection.down))
+                    if (notification__as16986.metrics.axisDirection == AxisDirection.down)
                     {
                         _dragOffset =
                             (
@@ -436,7 +433,7 @@ public class RefreshIndicatorState
                     }
                     else
                     {
-                        if (Equals(notification__as16986.metrics.axisDirection, AxisDirection.up))
+                        if (notification__as16986.metrics.axisDirection == AxisDirection.up)
                         {
                             _dragOffset =
                                 (
@@ -456,7 +453,7 @@ public class RefreshIndicatorState
                     _checkDragOffset(notification__as16986.metrics.viewportDimension);
                 }
                 if (
-                    Equals(_status, RefreshIndicatorStatus.armed)
+                    _status == RefreshIndicatorStatus.armed
                     && (notification__as16986.dragDetails is null)
                 )
                 {
@@ -470,11 +467,11 @@ public class RefreshIndicatorState
                     OverscrollNotification notification__as17855 =
                         (OverscrollNotification)notification;
                     if (
-                        Equals(_status, RefreshIndicatorStatus.drag)
-                        || Equals(_status, RefreshIndicatorStatus.armed)
+                        _status == RefreshIndicatorStatus.drag
+                        || _status == RefreshIndicatorStatus.armed
                     )
                     {
-                        if (Equals(notification__as17855.metrics.axisDirection, AxisDirection.down))
+                        if (notification__as17855.metrics.axisDirection == AxisDirection.down)
                         {
                             _dragOffset =
                                 (
@@ -486,12 +483,7 @@ public class RefreshIndicatorState
                         }
                         else
                         {
-                            if (
-                                Equals(
-                                    notification__as17855.metrics.axisDirection,
-                                    AxisDirection.up
-                                )
-                            )
+                            if (notification__as17855.metrics.axisDirection == AxisDirection.up)
                             {
                                 _dragOffset =
                                     (
@@ -557,7 +549,7 @@ public class RefreshIndicatorState
         {
             return false;
         }
-        if (Equals(_status, RefreshIndicatorStatus.drag))
+        if (_status == RefreshIndicatorStatus.drag)
         {
             notification.disallowIndicator();
             return true;
@@ -596,21 +588,20 @@ public class RefreshIndicatorState
     internal virtual void _checkDragOffset(double containerExtent)
     {
         DartRuntimePrimitives.Assert(() =>
-            Equals(_status, RefreshIndicatorStatus.drag)
-            || Equals(_status, RefreshIndicatorStatus.armed)
+            _status == RefreshIndicatorStatus.drag || _status == RefreshIndicatorStatus.armed
         );
         double newValue =
             (
                 _dragOffset
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) / (containerExtent * Refresh_indicatorLibrary._kDragContainerExtentPercentage);
-        if (Equals(_status, RefreshIndicatorStatus.armed))
+        if (_status == RefreshIndicatorStatus.armed)
         {
             newValue = Math.Max(newValue, 1.0 / Refresh_indicatorLibrary._kDragSizeFactorLimit);
         }
         _positionController.value = DorotiUiLibrary.clampDouble(newValue, 0.0, 1.0);
         if (
-            Equals(_status, RefreshIndicatorStatus.drag)
+            _status == RefreshIndicatorStatus.drag
             && (_valueColor.value!.alpha == _effectiveValueColor.alpha)
         )
         {
@@ -623,8 +614,7 @@ public class RefreshIndicatorState
     {
         await Future.value();
         DartRuntimePrimitives.Assert(() =>
-            Equals(newMode, RefreshIndicatorStatus.canceled)
-            || Equals(newMode, RefreshIndicatorStatus.done)
+            newMode == RefreshIndicatorStatus.canceled || newMode == RefreshIndicatorStatus.done
         );
         setState(() =>
         {
@@ -663,7 +653,7 @@ public class RefreshIndicatorState
                 break;
             }
         }
-        if (mounted && Equals(_status, newMode))
+        if (mounted && _status == newMode)
         {
             _dragOffset = null;
             _isIndicatorAtTop = null;
@@ -676,8 +666,8 @@ public class RefreshIndicatorState
 
     internal virtual void _show()
     {
-        DartRuntimePrimitives.Assert(() => !Equals(_status, RefreshIndicatorStatus.refresh));
-        DartRuntimePrimitives.Assert(() => !Equals(_status, RefreshIndicatorStatus.snap));
+        DartRuntimePrimitives.Assert(() => _status != RefreshIndicatorStatus.refresh);
+        DartRuntimePrimitives.Assert(() => _status != RefreshIndicatorStatus.snap);
         var completer = new Completer<object?>();
         DartRuntimePrimitives.Ignore(_pendingRefreshFuture = completer.future);
         _status = RefreshIndicatorStatus.snap;
@@ -691,7 +681,7 @@ public class RefreshIndicatorState
                 .then(
                     (value) =>
                     {
-                        if (mounted && Equals(_status, RefreshIndicatorStatus.snap))
+                        if (mounted && _status == RefreshIndicatorStatus.snap)
                         {
                             setState(() =>
                             {
@@ -701,7 +691,7 @@ public class RefreshIndicatorState
                             DartRuntimePrimitives.Ignore(
                                 refreshResult.whenComplete(() =>
                                 {
-                                    if (mounted && Equals(_status, RefreshIndicatorStatus.refresh))
+                                    if (mounted && _status == RefreshIndicatorStatus.refresh)
                                     {
                                         completer.complete();
                                         DartRuntimePrimitives.Ignore(
@@ -721,10 +711,7 @@ public class RefreshIndicatorState
 
     public virtual Future show(bool atTop = true)
     {
-        if (
-            (!Equals(_status, RefreshIndicatorStatus.refresh))
-            && (!Equals(_status, RefreshIndicatorStatus.snap))
-        )
+        if ((_status != RefreshIndicatorStatus.refresh) && (_status != RefreshIndicatorStatus.snap))
         {
             if (_status is null)
             {
@@ -763,8 +750,7 @@ public class RefreshIndicatorState
             return true;
         });
         bool showIndeterminateIndicator =
-            Equals(_status, RefreshIndicatorStatus.refresh)
-            || Equals(_status, RefreshIndicatorStatus.done);
+            _status == RefreshIndicatorStatus.refresh || _status == RefreshIndicatorStatus.done;
         return new Stack(
             children: (
                 (Func<List<Widget>>)(

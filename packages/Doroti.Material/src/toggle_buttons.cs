@@ -177,7 +177,7 @@ public class ToggleButtons : StatelessWidget
         }
         else
         {
-            if (Equals(direction, Axis.horizontal))
+            if (direction == Axis.horizontal)
             {
                 if (_isFirstButton(index, length, textDirection))
                 {
@@ -248,7 +248,7 @@ public class ToggleButtons : StatelessWidget
         }
         else
         {
-            if (Equals(direction, Axis.horizontal))
+            if (direction == Axis.horizontal)
             {
                 if (_isFirstButton(index, length, textDirection))
                 {
@@ -537,7 +537,7 @@ public class ToggleButtons : StatelessWidget
                     switch (tapTargetSize ?? theme.materialTapTargetSize)
                     {
                         case var __constant27628
-                            when Equals(__constant27628, MaterialTapTargetSize.padded):
+                            when (__constant27628 == MaterialTapTargetSize.padded):
                         {
                             minPaddingSize = direction switch
                             {
@@ -559,7 +559,7 @@ public class ToggleButtons : StatelessWidget
                             break;
                         }
                         case var __constant27973
-                            when Equals(__constant27973, MaterialTapTargetSize.shrinkWrap):
+                            when (__constant27973 == MaterialTapTargetSize.shrinkWrap):
                         {
                             minPaddingSize = Size.zero;
                             break;
@@ -661,7 +661,7 @@ public class ToggleButtons : StatelessWidget
                 }
             )
         );
-        if (Equals(direction, Axis.vertical))
+        if (direction == Axis.vertical)
         {
             return new IntrinsicWidth(
                 child: new Column(
@@ -1022,7 +1022,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_direction, __value))
+            if (_direction == __value)
             {
                 return;
             }
@@ -1036,7 +1036,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_verticalDirection, __value))
+            if (_verticalDirection == __value)
             {
                 return;
             }
@@ -1134,7 +1134,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1196,7 +1196,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
 
     public override double computeMaxIntrinsicHeight(double width)
     {
-        return Equals(direction, Axis.horizontal)
+        return direction == Axis.horizontal
             ? ((borderSide.width * 2.0) + _maxHeight(child, width))
             : (leadingBorderSide.width + _maxHeight(child, width) + trailingBorderSide.width);
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1204,7 +1204,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
 
     public override double computeMinIntrinsicHeight(double width)
     {
-        return Equals(direction, Axis.horizontal)
+        return direction == Axis.horizontal
             ? ((borderSide.width * 2.0) + _minHeight(child, width))
             : (leadingBorderSide.width + _maxHeight(child, width) + trailingBorderSide.width);
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1212,7 +1212,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
 
     public override double computeMaxIntrinsicWidth(double height)
     {
-        return Equals(direction, Axis.horizontal)
+        return direction == Axis.horizontal
             ? (leadingBorderSide.width + _maxWidth(child, height) + trailingBorderSide.width)
             : ((borderSide.width * 2.0) + _maxWidth(child, height));
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1220,7 +1220,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
 
     public override double computeMinIntrinsicWidth(double height)
     {
-        return Equals(direction, Axis.horizontal)
+        return direction == Axis.horizontal
             ? (leadingBorderSide.width + _minWidth(child, height) + trailingBorderSide.width)
             : ((borderSide.width * 2.0) + _minWidth(child, height));
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1303,7 +1303,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
             return;
         }
         var childParentData = ((BoxParentData?)child!.parentData!)!;
-        if (Equals(direction, Axis.horizontal))
+        if (direction == Axis.horizontal)
         {
             childParentData.offset = textDirection switch
             {
@@ -1436,7 +1436,7 @@ public class _SelectToggleButtonRenderObject__toggle_buttons : RenderShiftedBox
             context.canvas.drawPath(leadingPath, leadingPaint);
             return;
         }
-        if (Equals(direction, Axis.horizontal))
+        if (direction == Axis.horizontal)
         {
             switch (textDirection)
             {
@@ -2129,7 +2129,7 @@ public class _RenderInputPadding__toggle_buttons : RenderShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_direction, __value))
+            if (_direction == __value)
             {
                 return;
             }
@@ -2255,7 +2255,7 @@ public class _RenderInputPadding__toggle_buttons : RenderShiftedBox
             position: center,
             hitTest: (result, position) =>
             {
-                DartRuntimePrimitives.Assert(() => Equals(position, center));
+                DartRuntimePrimitives.Assert(() => position == center);
                 return child!.hitTest(result, position: center);
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."

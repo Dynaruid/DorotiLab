@@ -42,7 +42,7 @@ public class RenderListBody
         set
         {
             var __value = value;
-            if (Equals(_axisDirection, __value))
+            if (_axisDirection == __value)
             {
                 return;
             }
@@ -813,7 +813,7 @@ public class RenderListBody
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                 }

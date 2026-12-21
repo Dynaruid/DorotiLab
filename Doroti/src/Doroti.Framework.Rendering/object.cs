@@ -85,7 +85,7 @@ public class PaintingContext : ClipContext
             DartRuntimePrimitives.Assert(() =>
                 DartRuntimePrimitives.Identical(updatedLayer, childLayer)
             );
-            DartRuntimePrimitives.Assert(() => Equals(debugOldOffset, updatedLayer.offset));
+            DartRuntimePrimitives.Assert(() => debugOldOffset == updatedLayer.offset);
         }
         child._needsCompositedLayerUpdate = false;
         DartRuntimePrimitives.Assert(() =>
@@ -122,7 +122,7 @@ public class PaintingContext : ClipContext
         DartRuntimePrimitives.Assert(() =>
             DartRuntimePrimitives.Identical(updatedLayer, childLayer)
         );
-        DartRuntimePrimitives.Assert(() => Equals(debugOldOffset, updatedLayer.offset));
+        DartRuntimePrimitives.Assert(() => debugOldOffset == updatedLayer.offset);
         child._needsCompositedLayerUpdate = false;
     }
 
@@ -378,7 +378,7 @@ public class PaintingContext : ClipContext
         ClipRectLayer? oldLayer = null
     )
     {
-        if (Equals(clipBehavior, Clip.none))
+        if (clipBehavior == Clip.none)
         {
             painter(this, offset);
             return null;
@@ -424,7 +424,7 @@ public class PaintingContext : ClipContext
         ClipRRectLayer? oldLayer = null
     )
     {
-        if (Equals(clipBehavior, Clip.none))
+        if (clipBehavior == Clip.none)
         {
             painter(this, offset);
             return null;
@@ -471,7 +471,7 @@ public class PaintingContext : ClipContext
         ClipRSuperellipseLayer? oldLayer = null
     )
     {
-        if (Equals(clipBehavior, Clip.none))
+        if (clipBehavior == Clip.none)
         {
             painter(this, offset);
             return null;
@@ -518,7 +518,7 @@ public class PaintingContext : ClipContext
         ClipPathLayer? oldLayer = null
     )
     {
-        if (Equals(clipBehavior, Clip.none))
+        if (clipBehavior == Clip.none)
         {
             painter(this, offset);
             return null;
@@ -3384,8 +3384,8 @@ public class _SemanticsParentData__object
             && (__other.mergeIntoParent == mergeIntoParent)
             && (__other.blocksUserActions == blocksUserActions)
             && (__other.explicitChildNodes == explicitChildNodes)
-            && Equals(__other.localeForChildren, localeForChildren)
-            && Equals(__other.accessibilityFocusBlockType, accessibilityFocusBlockType)
+            && __other.localeForChildren == localeForChildren
+            && __other.accessibilityFocusBlockType == accessibilityFocusBlockType
             && CollectionsLibrary.setEquals(__other.tagsForChildren, tagsForChildren);
     }
 
@@ -3761,12 +3761,7 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
             (parentData?.blocksUserActions ?? false)
             || configProvider.effective.isBlockingUserActions;
         AccessibilityFocusBlockType accessibilityFocusBlockTypeLocal = default!;
-        if (
-            Equals(
-                parentData?.accessibilityFocusBlockType,
-                AccessibilityFocusBlockType.blockSubtree
-            )
-        )
+        if (parentData?.accessibilityFocusBlockType == AccessibilityFocusBlockType.blockSubtree)
         {
             accessibilityFocusBlockTypeLocal = AccessibilityFocusBlockType.blockSubtree;
         }
@@ -3858,10 +3853,7 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
             );
         }
         if (
-            !Equals(
-                accessibilityFocusBlockTypeLocal,
-                configProvider.effective.accessibilityFocusBlockType
-            )
+            accessibilityFocusBlockTypeLocal != configProvider.effective.accessibilityFocusBlockType
         )
         {
             configProvider.updateConfig(
@@ -3880,7 +3872,7 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
                 }
             );
         }
-        if (!Equals(localeForChildrenLocal, configProvider.effective.locale))
+        if (localeForChildrenLocal != configProvider.effective.locale)
         {
             configProvider.updateConfig(
                 (config) =>
@@ -3889,7 +3881,7 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
                 }
             );
         }
-        if (!Equals(accessibilityFocusBlockTypeLocal, AccessibilityFocusBlockType.none))
+        if (accessibilityFocusBlockTypeLocal != AccessibilityFocusBlockType.none)
         {
             configProvider.updateConfig(
                 (config) =>
@@ -4082,7 +4074,7 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
         DartRuntimePrimitives.Assert(() => !geometryDirty);
         if (isRoot)
         {
-            if (!Equals(geometry?.rect, renderObject.semanticBounds))
+            if (geometry?.rect != renderObject.semanticBounds)
             {
                 markNeedsBuild();
             }

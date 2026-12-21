@@ -4,6 +4,7 @@ using Doroti.Framework.Rendering;
 using Doroti.Framework.Scheduler;
 using Doroti.Framework.Services;
 using Doroti.Framework.Widgets;
+using Doroti.Generated;
 using Doroti.Material;
 using Doroti.Runtime;
 using Doroti.Ui;
@@ -22,7 +23,7 @@ internal sealed class GemScreen : StatefulWidget
         private readonly TextEditingController note = new("turn slowly");
         private Stone stone = null!;
         private GraphicsFeatureSupport? features;
-        private bool focusFirst, active = true;
+        private bool focusFirst, active = true, preparing, effectReady;
         private int attempts;
         private Widget? book;
         private (BookView, int, int, double, double, bool, double, Fidelity)? painted;
@@ -40,6 +41,7 @@ internal sealed class GemScreen : StatefulWidget
             // The browser already knows its backend before the first scene.
             // Some native hosts only attach the GPU during the first paint.
             features = ReadFeatures();
+            PrepareEffect();
             if (features?.Wgsl != true && attempts == 0) Probe();
         }
 
@@ -52,8 +54,26 @@ internal sealed class GemScreen : StatefulWidget
         {
             if (!mounted || !active) return;
             setState(() => features = ReadFeatures());
+            PrepareEffect();
             if (features?.Wgsl != true && ++attempts < 6) Probe();
         });
+
+        // A browser can build the stone's shader in the background, which takes
+        // seconds on a first visit. Until then the stone is drawn as an outline,
+        // so the book does not wait for it.
+        private void PrepareEffect()
+        {
+            if (preparing || features?.Wgsl != true) return;
+            var scene = View.of(context).GetCapabilityOrDefault<ISceneHostCapability>(DorotiCapabilityIds.GraphicsScene);
+            if (scene == null) return;
+            var prepared = scene.PrepareGpuEffectAsync(Effects.Gem);
+            preparing = true;
+            effectReady = prepared.IsCompleted;
+            Future.fromTask(prepared).whenComplete(() =>
+            {
+                if (mounted && !effectReady) setState(() => effectReady = true);
+            });
+        }
 
         public override void didChangeAppLifecycleState(AppLifecycleState state)
         {
@@ -160,7 +180,7 @@ internal sealed class GemScreen : StatefulWidget
                     });
                 }
                 var fidelity = stone.Fidelity(dpr);
-                bool gpu = features?.Wgsl == true, traced = gpu && fidelity.Traced;
+                bool gpu = features?.Wgsl == true, traced = gpu && fidelity.Traced && effectReady;
                 // Bending the pages needs two textures the size of the book.
                 double scale = fidelity.PageScale/Fidelity.DefaultPageScale(dpr);
                 double cost = v.Width*v.Height*dpr*dpr*4*2.6*scale*scale;

@@ -80,7 +80,7 @@ public class Scrollbar : StatelessWidget
 
     public override Widget build(BuildContext context)
     {
-        if (Equals(Theme.of(context).platform, TargetPlatform.iOS))
+        if (Theme.of(context).platform == TargetPlatform.iOS)
         {
             return new CupertinoScrollbar(
                 thumbVisibility: thumbVisibility ?? false,

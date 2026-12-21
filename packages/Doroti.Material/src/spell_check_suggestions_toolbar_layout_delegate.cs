@@ -34,7 +34,7 @@ public class SpellCheckSuggestionsToolbarLayoutDelegate : SingleChildLayoutDeleg
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (SpellCheckSuggestionsToolbarLayoutDelegate)oldDelegate;
-        return !Equals(anchor, __oldDelegate.anchor);
+        return anchor != __oldDelegate.anchor;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -404,7 +404,7 @@ public class _TextSelectionToolbarTrailingEdgeAlignRenderBox__text_selection_too
         set
         {
             var __value = value;
-            if (Equals(__value, textDirection))
+            if (__value == textDirection)
             {
                 return;
             }
@@ -446,7 +446,7 @@ public class _TextSelectionToolbarTrailingEdgeAlignRenderBox__text_selection_too
         );
         var childParentData = ((ToolbarItemsParentData?)child!.parentData!)!;
         childParentData.offset = new Offset(
-            Equals(textDirection, TextDirection.rtl) ? 0.0 : (size.width - child!.size.width),
+            textDirection == TextDirection.rtl ? 0.0 : (size.width - child!.size.width),
             0.0
         );
     }
@@ -466,7 +466,7 @@ public class _TextSelectionToolbarTrailingEdgeAlignRenderBox__text_selection_too
             hitTest: (result, transformed) =>
             {
                 DartRuntimePrimitives.Assert(() =>
-                    Equals(transformed, position - childParentData.offset)
+                    transformed == (position - childParentData.offset)
                 );
                 return child!.hitTest(result, position: transformed);
                 throw new InvalidOperationException(
@@ -625,7 +625,7 @@ public class _RenderTextSelectionToolbarItemsLayout__text_selection_toolbar
         set
         {
             var __value = value;
-            if (Equals(__value, textDirection))
+            if (__value == textDirection)
             {
                 return;
             }
@@ -688,7 +688,7 @@ public class _RenderTextSelectionToolbarItemsLayout__text_selection_toolbar
     internal virtual Size _placeChildrenHorizontally()
     {
         RenderBox navButton = firstChild!;
-        var isRtl = Equals(textDirection, TextDirection.rtl);
+        var isRtl = textDirection == TextDirection.rtl;
         var contentItems = new List<RenderBox>();
         var totalWidth = 0.0;
         var maxHeight = 0.0;
@@ -894,7 +894,7 @@ public class _RenderTextSelectionToolbarItemsLayout__text_selection_toolbar
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(transformed, position - childParentData.offset)
+                        transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
                     throw new InvalidOperationException(

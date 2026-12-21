@@ -1990,7 +1990,7 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
 
     public virtual bool _shouldShowInSummaryTree(DiagnosticsNode node)
     {
-        if (Equals(node.level, DiagnosticLevel.error))
+        if (node.level == DiagnosticLevel.error)
         {
             return true;
         }
@@ -3292,7 +3292,7 @@ internal class _WidgetInspectorState__widget_inspector
         {
             DiagnosticsNode diagnostics = children[(int)i];
             if (
-                Equals(diagnostics.style, DiagnosticsTreeStyle.offstage)
+                diagnostics.style == DiagnosticsTreeStyle.offstage
                 || (diagnostics.value is not RenderObject)
             )
             {
@@ -3794,7 +3794,7 @@ public class _TransformedRect__widget_inspector
             return false;
         }
         return (__other is _TransformedRect__widget_inspector)
-            && Equals(__other.rect, rect)
+            && __other.rect == rect
             && Equals(__other.transform, transform);
     }
 
@@ -3839,7 +3839,7 @@ internal class _InspectorOverlayRenderState__widget_inspector
             return false;
         }
         return (__other is _InspectorOverlayRenderState__widget_inspector)
-            && Equals(__other.overlayRect, overlayRect)
+            && __other.overlayRect == overlayRect
             && Equals(__other.selected, selected)
             && CollectionsLibrary.listEquals(__other.candidates, candidates)
             && (__other.tooltip == tooltip);
@@ -4393,7 +4393,7 @@ internal class _WidgetInspectorButtonGroupState__widget_inspector
             }
             TextDirection textDirection = Directionality.of(context);
             var buttonLabel =
-                $"Move to the {((_usesDefaultAlignment == Equals(textDirection, TextDirection.ltr)) ? "right" : "left")}";
+                $"Move to the {((_usesDefaultAlignment == (textDirection == TextDirection.ltr)) ? "right" : "left")}";
             return (Widget?)
                 new _WidgetInspectorButton__widget_inspector(
                     button: buttonBuilder(

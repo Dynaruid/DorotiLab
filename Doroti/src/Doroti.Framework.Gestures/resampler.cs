@@ -199,7 +199,7 @@ public class PointerEventResampler
             _pointerIdentifier = pointerIdentifier;
             if ((eventLocal is not PointerMoveEvent) && (eventLocal is not PointerHoverEvent))
             {
-                if (!Equals(positionLocal, _position))
+                if (positionLocal != _position)
                 {
                     Offset deltaLocal = positionLocal - _position;
                     callback(
@@ -232,7 +232,7 @@ public class PointerEventResampler
     {
         Offset position = _positionAt(sampleTime);
         PointerEvent? next = _next;
-        if ((!Equals(position, _position)) && (next is not null))
+        if ((position != _position) && (next is not null))
         {
             Offset delta = position - _position;
             callback(

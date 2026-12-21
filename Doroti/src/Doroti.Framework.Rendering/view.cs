@@ -302,16 +302,16 @@ public class RenderView : RenderObject, RenderObjectWithChildMixin<RenderBox>
         SystemUiOverlayStyle? lowerOverlayStyle = default!;
         switch (PlatformLibrary.defaultTargetPlatform)
         {
-            case var __constant17241 when Equals(__constant17241, TargetPlatform.android):
+            case var __constant17241 when (__constant17241 == TargetPlatform.android):
             {
                 lowerOverlayStyle = layer!.find<SystemUiOverlayStyle>(bottomLocal);
                 break;
             }
-            case var __constant17347 when Equals(__constant17347, TargetPlatform.fuchsia):
-            case var __constant17382 when Equals(__constant17382, TargetPlatform.iOS):
-            case var __constant17413 when Equals(__constant17413, TargetPlatform.linux):
-            case var __constant17446 when Equals(__constant17446, TargetPlatform.macOS):
-            case var __constant17479 when Equals(__constant17479, TargetPlatform.windows):
+            case var __constant17347 when (__constant17347 == TargetPlatform.fuchsia):
+            case var __constant17382 when (__constant17382 == TargetPlatform.iOS):
+            case var __constant17413 when (__constant17413 == TargetPlatform.linux):
+            case var __constant17446 when (__constant17446 == TargetPlatform.macOS):
+            case var __constant17479 when (__constant17479 == TargetPlatform.windows):
             {
                 break;
             }
@@ -335,7 +335,7 @@ public class RenderView : RenderObject, RenderObjectWithChildMixin<RenderBox>
             SystemChrome.setSystemUIOverlayStyle(overlayStyle);
             return;
         }
-        var isAndroid = Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android);
+        var isAndroid = PlatformLibrary.defaultTargetPlatform == TargetPlatform.android;
         SystemUiOverlayStyle definedOverlayStyle = (upperOverlayStyle ?? lowerOverlayStyle)!;
         var overlayStyleLocal = new SystemUiOverlayStyle(
             statusBarBrightness: definedOverlayStyle.statusBarBrightness,

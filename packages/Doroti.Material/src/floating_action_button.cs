@@ -766,7 +766,7 @@ internal class _FABDefaultsM3__floating_action_button : FloatingActionButtonThem
 
     internal virtual bool _isExtended =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(type, _FloatingActionButtonType__floating_action_button.extended)
+            type == _FloatingActionButtonType__floating_action_button.extended
         );
     public override Color? foregroundColor =>
         DartRuntimePrimitives.ConvertValue<Color>(_colors.onPrimaryContainer);

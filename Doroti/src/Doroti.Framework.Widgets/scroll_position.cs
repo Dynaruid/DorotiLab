@@ -133,10 +133,8 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
         DartRuntimePrimitives.Assert(() => hasPixels);
         DartRuntimePrimitives.Assert(
             () =>
-                !Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.persistentCallbacks
-                ),
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                != Scheduler.SchedulerPhase.persistentCallbacks,
             () =>
                 (object?)
                     "A scrollable's position should not change during the build, layout, and paint phases, otherwise the rendering will be confused."
@@ -308,7 +306,7 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 (currentMetrics.extentBefore == _lastMetrics!.extentBefore)
                 && (currentMetrics.extentInside == _lastMetrics!.extentInside)
                 && (currentMetrics.extentAfter == _lastMetrics!.extentAfter)
-                && Equals(currentMetrics.axisDirection, _lastMetrics!.axisDirection)
+                && currentMetrics.axisDirection == _lastMetrics!.axisDirection
             );
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -328,7 +326,7 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 Physics.Tolerance.defaultTolerance.distance
             )
             || _didChangeViewportDimensionOrReceiveCorrection
-            || (!Equals(_lastAxis, axis))
+            || (_lastAxis != axis)
         )
         {
             DartRuntimePrimitives.Assert(() => minScrollExtent <= maxScrollExtent);
@@ -526,7 +524,7 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
         {
             return;
         }
-        if (Equals((duration), Duration.zero))
+        if (duration == Duration.zero)
         {
             jumpTo(target);
             return;
@@ -657,10 +655,8 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
     public virtual void didUpdateScrollMetrics()
     {
         DartRuntimePrimitives.Assert(() =>
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         );
         DartRuntimePrimitives.Assert(() => _haveScheduledUpdateNotification);
         _haveScheduledUpdateNotification = false;

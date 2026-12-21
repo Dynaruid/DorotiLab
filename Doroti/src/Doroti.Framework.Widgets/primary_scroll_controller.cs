@@ -57,7 +57,7 @@ public class PrimaryScrollController : InheritedWidget
         TargetPlatform platform = ScrollConfiguration.of(context).getPlatform(context);
         if (result.automaticallyInheritForPlatforms.Contains(platform))
         {
-            return Equals(result.scrollDirection, (scrollDirection));
+            return result.scrollDirection == scrollDirection;
         }
         return false;
         throw new InvalidOperationException("Control flow completed without returning a value.");

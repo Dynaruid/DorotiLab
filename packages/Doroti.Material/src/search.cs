@@ -89,10 +89,10 @@ public abstract class SearchDelegate<T>
         ColorScheme colorSchemeLocal = theme.colorScheme;
         return theme.copyWith(
             appBarTheme: new AppBarThemeData(
-                systemOverlayStyle: Equals(colorSchemeLocal.brightness, Brightness.dark)
+                systemOverlayStyle: colorSchemeLocal.brightness == Brightness.dark
                     ? SystemUiOverlayStyle.light
                     : SystemUiOverlayStyle.dark,
-                backgroundColor: Equals(colorSchemeLocal.brightness, Brightness.dark)
+                backgroundColor: colorSchemeLocal.brightness == Brightness.dark
                     ? Colors.grey[900L]
                     : Colors.white,
                 iconTheme: theme.primaryIconTheme.copyWith(color: Colors.grey),
@@ -343,7 +343,7 @@ internal class _SearchPageState__search<T> : State<_SearchPage__search<T>>
             return;
         }
         widget.animation.removeStatusListener(_onAnimationStatusChanged);
-        if (Equals(widget.@delegate._currentBody, _SearchBody__search.suggestions))
+        if (widget.@delegate._currentBody == _SearchBody__search.suggestions)
         {
             focusNode.requestFocus();
         }
@@ -366,8 +366,7 @@ internal class _SearchPageState__search<T> : State<_SearchPage__search<T>>
     internal virtual void _onFocusChanged()
     {
         if (
-            focusNode.hasFocus
-            && (!Equals(widget.@delegate._currentBody, _SearchBody__search.suggestions))
+            focusNode.hasFocus && (widget.@delegate._currentBody != _SearchBody__search.suggestions)
         )
         {
             widget.@delegate.showSuggestions(context);

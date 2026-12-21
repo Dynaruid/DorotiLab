@@ -169,7 +169,10 @@ fn readLight(uv: vec2f, lod: f32) -> vec3f {
 
 fn studioTexel(x: i32, y: i32) -> vec3f {
     let i = y*STUDIO.x + x;
-    let w = g.env[i/4][i%4];
+    // Picked with select: WebGL emulates a vector indexed at run time, slowly.
+    let e = g.env[i/4];
+    let r = i%4;
+    let w = select(select(e.x, e.y, r == 1), select(e.z, e.w, r == 3), r >= 2);
     return vec3f(vec3u(w, w >> 9u, w >> 18u) & vec3u(511u)) * exp2(f32(w >> 27u) - 24.0);
 }
 
@@ -226,8 +229,10 @@ fn paperUv(x: vec2f) -> vec2f {
     return (g.center.xy + mat2x2f(g.axes.xy, g.axes.zw)*(x*unit())) / g.center.z;
 }
 
-fn seen(pos: vec3f, t: vec3f, lod: f32, eye: vec3f, ground: vec3f) -> vec3f {
-    if (t.z < -0.02) {
+// What light leaving the stone at pos along t comes from: the paper below,
+// where paper is set, or else the room.
+fn seen(pos: vec3f, t: vec3f, lod: f32, eye: vec3f, ground: vec3f, paper: bool) -> vec3f {
+    if (paper && t.z < -0.02) {
         var reach = t.xy * (-pos.z / t.z);
         reach *= min(1.0, 58.0/unit()/max(0.001, length(reach)));
         let dim = 1.0 - 0.07*min(1.0, g.glass.x*8.0);
@@ -304,81 +309,107 @@ fn fire(start: vec3f, dir: vec3f, run: f32, within: vec3f, haze: vec3f) -> vec3f
 // Follows one ray through the stone. With camera set it returns what the eye
 // sees; otherwise how much lamp light the ray carries back to the paper.
 // Alpha is the chord through the solid, zero when the ray misses.
+// Shader compilers copy a function into every place that calls it, and the
+// Direct3D compiler behind WebGL on Windows spends seconds on each copy of hull
+// and room. So fs_main calls trace from one place, and trace calls hull and seen
+// from one place each.
 fn trace(o: vec3f, d: vec3f, camera: bool, bounces: i32, eye: vec3f, ground: vec3f, lamp: vec3f) -> vec4f {
     let ball = girth();
     let off = o - (culet() + g.up.xyz*ball.x);
     let along = dot(off, d);
     if (dot(off, off) - along*along > ball.y*ball.y) { return vec4f(0.0); }
-    let first = hull(o, d);
-    if (first.tin >= first.tout || first.tout <= 0.0) { return vec4f(0.0); }
-    let chord = first.tout - first.tin;
-    if (bounces == 0) { return vec4f(first.tin, 0.0, 0.0, chord); }
-
     let ior = 1.0 + g.glass.x;
     let base = (ior - 1.0)/(ior + 1.0);
     let f0 = base*base;
     let split = g.glass.y * 0.085 * g.glass.x;
-    var pos = o + d*first.tin;
-    let mirror = fresnel(dot(-d, first.nin), select(f0, max(f0, 0.022), camera));
-    var color = vec3f(0.0);
-    if (camera) {
-        color = mirror * room(reflect(d, first.nin), eye, ground);
-    } else {
-        color = vec3f(mirror * lampLobe(reflect(d, first.nin), lamp));
-    }
-    var dir = refract(d, first.nin, 1.0/ior);
-    var through = vec3f(1.0 - mirror);
+    let three = g.glass.z > 0.5;
     let sigma = g.dye.xyz * unit();
     // A cloudy body scatters blue the most: it glows bluish and lets a warmer light through.
     let haze = vec3f(0.62, 0.86, 1.30) * (g.body.x * unit());
-    let within = sunk(lamp, first.nin, ior);
+    var pos = o;
+    var dir = d;
+    var chord = 0.0;
+    var color = vec3f(0.0);
+    var through = vec3f(1.0);
+    var within = vec3f(0.0);
     var glow = vec3f(0.3);
-    if (camera) { glow = vec3f(0.80, 0.90, 1.0) * g.light.w * (0.18 + 0.56*pow(0.5 + 0.5*dot(first.nin, lamp), 1.5)); }
-    for (var i = 0; i < bounces; i++) {
-        let wall = hull(pos, dir);
-        let run = max(wall.tout, 0.0);
-        if (camera && i == 0) {
-            if (g.body.y > 0.0) { color += through * g.body.y * 4.0 * g.light.w * fire(pos, dir, run, within, haze); }
-            // Moonstone's layers lie across its axis and send back a broad blue glow.
-            let layers = abs(dot(normalize(within - dir), g.up.xyz));
-            color += through * g.body.z * g.light.w * vec3f(0.36, 0.63, 1.0) * 2.4 * pow(layers, 30.0) * (1.0 - exp(-run/20.0));
-        }
-        let clear = exp(-haze*run);
-        color += through * (1.0 - clear) * glow;
-        pos += dir*run;
-        through *= clear * exp(-sigma*run);
+    // Each pass follows the ray to a surface and lets out the light that leaves
+    // there. The first finds where the ray goes in and what the skin mirrors. For
+    // the eye one more pass after the bounces lets out the light still caught
+    // inside, which leaves somewhere farther on, well mixed by then.
+    let last = select(bounces - 1, bounces, camera);
+    for (var i = -1; i <= last; i++) {
+        var wall = Span(0.0, 0.0, vec3f(0.0), vec3f(0.0));
+        if (i < bounces) { wall = hull(pos, dir); }
         let c = dot(dir, wall.nout);
-        let k = 1.0 - ior*ior*(1.0 - c*c);
-        if (k > 0.0) {
-            let inside = fresnel(sqrt(k), f0);
-            let green = bend(dir, wall.nout, c, ior);
-            var leaving: vec3f;
-            if (g.glass.z > 0.5) {
-                let red = bend(dir, wall.nout, c, ior - split);
-                let blue = bend(dir, wall.nout, c, ior + split);
-                if (camera) {
-                    let lod = max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run));
-                    leaving = vec3f(seen(pos, red, lod, eye, ground).r, seen(pos, green, lod, eye, ground).g,
-                        seen(pos, blue, lod, eye, ground).b);
-                } else {
-                    leaving = vec3f(lampLobe(red, lamp), lampLobe(green, lamp), lampLobe(blue, lamp));
-                }
-            } else if (camera) {
-                // Without the split all three colours leave together.
-                leaving = seen(pos, green, max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run)), eye, ground);
-            } else {
-                leaving = vec3f(lampLobe(green, lamp));
+        // How much leaves, and which way: along out, or bent through the wall.
+        var share = vec3f(0.0);
+        var out = dir;
+        var bent = false;
+        var lod = 3.0;
+        var paper = true;
+        if (i < 0) {
+            if (wall.tin >= wall.tout || wall.tout <= 0.0) { return vec4f(0.0); }
+            chord = wall.tout - wall.tin;
+            if (bounces == 0) { return vec4f(wall.tin, 0.0, 0.0, chord); }
+            pos = o + d*wall.tin;
+            let mirror = fresnel(dot(-d, wall.nin), select(f0, max(f0, 0.022), camera));
+            share = vec3f(mirror);
+            out = reflect(d, wall.nin);
+            // The skin mirrors the room.
+            paper = false;
+            if (camera) { glow = vec3f(0.80, 0.90, 1.0) * g.light.w * (0.18 + 0.56*pow(0.5 + 0.5*dot(wall.nin, lamp), 1.5)); }
+            dir = refract(d, wall.nin, 1.0/ior);
+            through = vec3f(1.0 - mirror);
+            within = sunk(lamp, wall.nin, ior);
+        } else if (i < bounces) {
+            let run = max(wall.tout, 0.0);
+            if (camera && i == 0) {
+                if (g.body.y > 0.0) { color += through * g.body.y * 4.0 * g.light.w * fire(pos, dir, run, within, haze); }
+                // Moonstone's layers lie across its axis and send back a broad blue glow.
+                let layers = abs(dot(normalize(within - dir), g.up.xyz));
+                color += through * g.body.z * g.light.w * vec3f(0.36, 0.63, 1.0) * 2.4 * pow(layers, 30.0) * (1.0 - exp(-run/20.0));
             }
-            color += through * (1.0 - inside) * leaving;
-            through *= inside;
+            let clear = exp(-haze*run);
+            color += through * (1.0 - clear) * glow;
+            pos += dir*run;
+            through *= clear * exp(-sigma*run);
+            let k = 1.0 - ior*ior*(1.0 - c*c);
+            if (k > 0.0) {
+                let inside = fresnel(sqrt(k), f0);
+                share = through * (1.0 - inside);
+                bent = true;
+                lod = max(min(2.0, f32(i)*0.9), min(3.0, 2.5*haze.y*run));
+                through *= inside;
+            }
+        } else {
+            let clear = exp(-haze*40.0);
+            color += through * (1.0 - clear)*glow;
+            share = through * clear * exp(-sigma*40.0) * 0.7;
         }
-        dir = reflect(dir, wall.nout);
-        if (max(through.x, max(through.y, through.z)) < 0.02) { break; }
-    }
-    // Light still caught inside leaves somewhere farther on, well mixed by then.
-    if (camera) {
-        let clear = exp(-haze*40.0);
-        color += through * ((1.0 - clear)*glow + clear * exp(-sigma*40.0) * seen(pos, dir, 3.0, eye, ground) * 0.7);
+        if (i < 0 || bent || i == bounces) {
+            // Red, green and blue are bent by their own amounts. Without the split
+            // all three leave together, along green's way.
+            let each = bent && three;
+            var leaving = vec3f(0.0);
+            for (var h = select(1, 0, each); h < select(2, 3, each); h++) {
+                var to = out;
+                if (bent) { to = bend(dir, wall.nout, c, ior + split*f32(h - 1)); }
+                var light = vec3f(0.0);
+                if (camera) {
+                    light = seen(pos, to, lod, eye, ground, paper);
+                } else {
+                    light = vec3f(lampLobe(to, lamp));
+                }
+                leaving += light * select(vec3f(1.0), vec3f(f32(h == 0), f32(h == 1), f32(h == 2)), each);
+            }
+            color += share * leaving;
+        }
+        if (i >= 0 && i < bounces) {
+            dir = reflect(dir, wall.nout);
+            // So little is left that the rest goes straight to the last pass.
+            if (max(through.x, max(through.y, through.z)) < 0.02) { i = bounces - 1; }
+        }
     }
     return vec4f(color, chord);
 }
@@ -407,30 +438,14 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     var jitter = select(select(vec2f(0.0), vec2f(0.25), count == 2), vec2f(0.125, 0.375), count > 2);
     var sum = vec3f(0.0);
     var covered = 0.0;
-    var ground = vec3f(0.0);
-    for (var i = 0; i < count; i++) {
-        let at = q + (inv*jitter)/(scale*g.shape.w);
-        let start = vec3f(at, 0.0) - ray*400.0;
-        if (i == 0) { ground = readLight(paperUv(vec2f(0.0)), 3.0); }
-        let hit = trace(start, ray, true, bounces, eye, ground, lamp);
-        if (hit.a > 0.0) {
-            sum += hit.rgb;
-            covered += 1.0;
-        }
-        jitter = select(-jitter, vec2f(-jitter.y, jitter.x), count > 2);
-    }
-    // Where every ray meets the stone the paper under it is out of sight, and so is its shadow.
-    if (covered == f32(count)) { return outputColor(sum/covered, p); }
+    let ground = readLight(paperUv(vec2f(0.0)), 3.0);
 
     // What reaches this point of the paper from the lamp. The lamp has some
     // breadth, so a soft shadow is taken from more rays across it.
     let origin = vec3f(q, -g.glass.w/scale);
     let glints = g.view.z > 0.5;
-    var shade = vec3f(1.0);
-    var veiled = false;
-    let fall = trace(origin, lamp, false, select(0, bounces, glints), eye, vec3f(0.0), lamp);
-    let own = smoothstep(0.0, 30.0, fall.a);
-    var dark = own;
+    let solid = min(1.0, g.glass.x*8.0 + g.dye.w);
+    let near = 1.0 - smoothstep(88.0, 128.0, length(q));
     let acrossLamp = normalize(vec3f(-lamp.y, lamp.x, 0.0));
     var lean = (acrossLamp + cross(lamp, acrossLamp)) * 0.06;
     // The extra rays stand evenly round the lamp. Each pixel turns the ring by its own
@@ -443,36 +458,78 @@ fn outputColor(c: vec3f, p: vec2f) -> vec4f {
     let turned = grain*spin;
     let drawn = fract(52.9829189 * fract(dot(cell.yx + 47.0, vec2f(0.06711056, 0.00583715))));
     lean = (lean*cos(turned) + cross(lamp, lean)*sin(turned)) * sqrt(0.3 + 0.7*drawn);
-    for (var i = 0; i < around; i++) {
-        dark += smoothstep(0.0, 30.0, trace(origin, normalize(lamp + lean), false, 0, eye, vec3f(0.0), lamp).a);
-        lean = lean*cos(spin) + cross(lamp, lean)*sin(spin);
+    // Light the stone throws back onto the paper around it.
+    let rays = select(0, i32(g.view.z), glints && near > 0.0 && solid > 0.0);
+
+    // Every ray in turn, the eye's first. From the paper (i from zero) one goes
+    // straight up, one to the middle of the lamp, the extra ones round the lamp,
+    // and last those thrown back, aimed at points over the stone from just above
+    // the paper upwards.
+    var roof = vec4f(0.0);
+    var fall = vec4f(0.0);
+    var dark = 0.0;
+    var glow = vec3f(0.0);
+    for (var n = 0; n < count + 2 + around + rays; n++) {
+        let i = n - count;
+        var source = origin;
+        var aim = lamp;
+        var depth = 0;
+        if (i < 0) {
+            source = vec3f(q + (inv*jitter)/(scale*g.shape.w), 0.0) - ray*400.0;
+            aim = ray;
+            depth = bounces;
+        } else if (i == 0) {
+            // Where every ray meets the stone the paper under it is out of sight, and so is its shadow.
+            if (covered == f32(count)) { break; }
+            aim = vec3f(0.0, 0.0, 1.0);
+        } else if (i == 1) {
+            depth = select(0, bounces, glints);
+        } else if (i < 2 + around) {
+            aim = normalize(lamp + lean);
+            lean = lean*cos(spin) + cross(lamp, lean)*sin(spin);
+        } else {
+            // Only where the shadow falls: stray light is lost on lit paper.
+            if (dark <= 0.0) { break; }
+            let up = select(0.5, f32(i - 2 - around)/max(f32(rays - 1), 1.0), rays > 1);
+            aim = normalize(vec3f(0.0, 0.0, 8.0 + 30.0*up) - origin);
+            depth = bounces;
+        }
+        let hit = trace(source, aim, i < 0, depth, eye, ground, lamp);
+        if (i < 0) {
+            if (hit.a > 0.0) {
+                sum += hit.rgb;
+                covered += 1.0;
+            }
+            jitter = select(-jitter, vec2f(-jitter.y, jitter.x), count > 2);
+        } else if (i == 0) {
+            roof = hit;
+        } else if (i == 1) {
+            fall = hit;
+            dark = smoothstep(0.0, 30.0, hit.a);
+        } else if (i < 2 + around) {
+            dark += smoothstep(0.0, 30.0, hit.a);
+        } else {
+            glow += hit.rgb * (0.35 + aim.z);
+        }
     }
+    if (covered == f32(count)) { return outputColor(sum/covered, p); }
+
     // Coverage of the lamp, from none to whole.
     dark /= 1.0 + f32(around);
-    let solid = min(1.0, g.glass.x*8.0 + g.dye.w);
+    var shade = vec3f(1.0);
+    var veiled = false;
     if (dark > 0.0) {
         veiled = true;
         // What the stone lets through fades in with its own thickness on the middle ray.
+        let own = smoothstep(0.0, 30.0, fall.a);
         shade = mix(vec3f(1.0), 0.44 + 0.5*own*select(vec3f(0.0), fall.rgb, glints), dark*solid);
     }
     // Close under the stone the paper sees almost none of the room.
-    let roof = trace(origin, vec3f(0.0, 0.0, 1.0), false, 0, eye, vec3f(0.0), lamp);
     if (roof.a > 0.0) {
         veiled = true;
         shade *= 1.0 - 0.5*solid*(1.0 - smoothstep(0.0, 70.0, roof.x));
     }
-    // Light the stone throws back onto the paper around it.
-    let near = 1.0 - smoothstep(88.0, 128.0, length(q));
-    if (glints && near > 0.0 && solid > 0.0 && dark > 0.0) {
-        // The rays aim at points over the stone, from just above the paper upwards.
-        let rays = i32(g.view.z);
-        var glow = vec3f(0.0);
-        for (var i = 0; i < rays; i++) {
-            let up = select(0.5, f32(i)/max(f32(rays - 1), 1.0), rays > 1);
-            let aim = normalize(vec3f(0.0, 0.0, 8.0 + 30.0*up) - origin);
-            glow += trace(origin, aim, false, bounces, eye, vec3f(0.0), lamp).rgb * (0.35 + aim.z);
-        }
-        // Only where the shadow falls: stray light is lost on lit paper.
+    if (rays > 0 && dark > 0.0) {
         glow *= 1.02/f32(rays) * near * solid * dark;
         if (max(glow.x, max(glow.y, glow.z)) > 0.004) {
             veiled = true;

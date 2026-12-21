@@ -177,8 +177,8 @@ internal class _DismissibleClipper__dismissible : CustomClipper<Rect>
     public override bool shouldReclip(CustomClipper<Rect> oldClipper)
     {
         var __oldClipper = (_DismissibleClipper__dismissible)oldClipper;
-        return (!Equals(__oldClipper.axis, axis))
-            || (!Equals(__oldClipper.moveAnimation.value, moveAnimation.value));
+        return (__oldClipper.axis != axis)
+            || (__oldClipper.moveAnimation.value != moveAnimation.value);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -305,9 +305,9 @@ internal class _DismissibleState__dismissible
     {
         get
         {
-            return Equals(widget.direction, DismissDirection.horizontal)
-                || Equals(widget.direction, DismissDirection.endToStart)
-                || Equals(widget.direction, DismissDirection.startToEnd);
+            return widget.direction == DismissDirection.horizontal
+                || widget.direction == DismissDirection.endToStart
+                || widget.direction == DismissDirection.startToEnd;
         }
     }
 
@@ -539,7 +539,7 @@ internal class _DismissibleState__dismissible
             DartRuntimePrimitives.Assert(() => vy != 0.0);
             flingDirection = _extentToDirection(vy);
         }
-        if (Equals(flingDirection, _dismissDirection))
+        if (flingDirection == _dismissDirection)
         {
             return _FlingGestureKind__dismissible.forward;
         }
@@ -725,8 +725,8 @@ internal class _DismissibleState__dismissible
         {
             DismissDirection directionLocal = _dismissDirection;
             if (
-                Equals(directionLocal, DismissDirection.endToStart)
-                || Equals(directionLocal, DismissDirection.up)
+                directionLocal == DismissDirection.endToStart
+                || directionLocal == DismissDirection.up
             )
             {
                 backgroundLocal = widget.secondaryBackground;
@@ -736,7 +736,7 @@ internal class _DismissibleState__dismissible
         {
             DartRuntimePrimitives.Assert(() =>
             {
-                if (!Equals(_resizeAnimation!.status, AnimationStatus.forward))
+                if (_resizeAnimation!.status != AnimationStatus.forward)
                 {
                     DartRuntimePrimitives.Assert(() => _resizeAnimation!.isCompleted);
                     throw DartRuntimePrimitives.AsException(
@@ -789,7 +789,7 @@ internal class _DismissibleState__dismissible
                 new Stack(children: new List<Widget> { content })
             );
         }
-        if (Equals(widget.direction, DismissDirection.none))
+        if (widget.direction == DismissDirection.none)
         {
             return content;
         }

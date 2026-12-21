@@ -89,30 +89,29 @@ public class RawKeyEventDataWeb : RawKeyEventData
     {
         return key switch
         {
-            var __case4855 when Equals(__case4855, ModifierKey.controlModifier) => (
+            var __case4855 when (__case4855 == ModifierKey.controlModifier) => (
                 metaState & modifierControl
             ) != 0L,
-            var __case4926 when Equals(__case4926, ModifierKey.shiftModifier) => (
+            var __case4926 when (__case4926 == ModifierKey.shiftModifier) => (
                 metaState & modifierShift
             ) != 0L,
-            var __case4993 when Equals(__case4993, ModifierKey.altModifier) => (
-                metaState & modifierAlt
-            ) != 0L,
-            var __case5056 when Equals(__case5056, ModifierKey.metaModifier) => (
+            var __case4993 when (__case4993 == ModifierKey.altModifier) => (metaState & modifierAlt)
+                != 0L,
+            var __case5056 when (__case5056 == ModifierKey.metaModifier) => (
                 metaState & modifierMeta
             ) != 0L,
-            var __case5121 when Equals(__case5121, ModifierKey.numLockModifier) => (
+            var __case5121 when (__case5121 == ModifierKey.numLockModifier) => (
                 metaState & modifierNumLock
             ) != 0L,
-            var __case5192 when Equals(__case5192, ModifierKey.capsLockModifier) => (
+            var __case5192 when (__case5192 == ModifierKey.capsLockModifier) => (
                 metaState & modifierCapsLock
             ) != 0L,
-            var __case5265 when Equals(__case5265, ModifierKey.scrollLockModifier) => (
+            var __case5265 when (__case5265 == ModifierKey.scrollLockModifier) => (
                 metaState & modifierScrollLock
             ) != 0L,
             var __case5425
-                when Equals(__case5425, ModifierKey.functionModifier)
-                    || Equals(__case5425, ModifierKey.symbolModifier) => false,
+                when __case5425 == ModifierKey.functionModifier
+                    || __case5425 == ModifierKey.symbolModifier => false,
             _ => throw new InvalidOperationException(
                 "Switch expression did not handle the supplied value."
             ),

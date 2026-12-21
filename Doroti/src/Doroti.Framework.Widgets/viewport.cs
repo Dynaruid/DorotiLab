@@ -50,7 +50,7 @@ public class Viewport : MultiChildRenderObjectWidget
                 || (__slivers.where((child) => Equals(child.key, center)).Count() == 1L)
         );
         System.Diagnostics.Debug.Assert(
-            (!Equals(cacheExtentStyle, CacheExtentStyle.viewport)) || (cacheExtent is not null)
+            (cacheExtentStyle != CacheExtentStyle.viewport) || (cacheExtent is not null)
         );
     }
 

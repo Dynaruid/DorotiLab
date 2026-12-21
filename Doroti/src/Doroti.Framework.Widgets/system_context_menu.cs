@@ -51,7 +51,7 @@ public class SystemContextMenu : StatefulWidget
 
     public static bool isSupported(BuildContext context)
     {
-        return Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.iOS)
+        return PlatformLibrary.defaultTargetPlatform == TargetPlatform.iOS
             && (MediaQuery.maybeSupportsShowingSystemContextMenu(context) ?? false);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

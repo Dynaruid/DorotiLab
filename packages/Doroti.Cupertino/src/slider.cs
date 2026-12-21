@@ -592,7 +592,7 @@ public class _RenderCupertinoSlider__slider : RenderConstrainedBox
         set
         {
             var __value = value;
-            if (Equals(_textDirection, (__value)))
+            if (_textDirection == __value)
             {
                 return;
             }

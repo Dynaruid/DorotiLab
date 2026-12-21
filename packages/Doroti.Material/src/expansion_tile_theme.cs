@@ -180,7 +180,7 @@ public class ExpansionTileThemeData : Diagnosticable
             && Equals(__other.collapsedTextColor, collapsedTextColor)
             && Equals(__other.shape, shape)
             && Equals(__other.collapsedShape, collapsedShape)
-            && Equals(__other.clipBehavior, clipBehavior)
+            && __other.clipBehavior == clipBehavior
             && Equals(__other.expansionAnimationStyle, expansionAnimationStyle);
     }
 

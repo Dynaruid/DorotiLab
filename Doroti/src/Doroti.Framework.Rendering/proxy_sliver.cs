@@ -801,7 +801,7 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
         set
         {
             var __value = value;
-            if (Equals(_localeForSubtree, __value))
+            if (_localeForSubtree == __value)
             {
                 return;
             }
@@ -864,7 +864,7 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
         set
         {
             var __value = value;
-            if (Equals(textDirection, __value))
+            if (textDirection == __value)
             {
                 return;
             }
@@ -1135,7 +1135,7 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
         {
             config.controlsNodes = _properties.controlsNodes;
         }
-        if (!Equals(config.validationResult, _properties.validationResult))
+        if (config.validationResult != _properties.validationResult)
         {
             config.validationResult = _properties.validationResult;
         }

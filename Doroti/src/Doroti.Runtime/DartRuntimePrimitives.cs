@@ -110,6 +110,13 @@ public static class DartRuntimePrimitives
         return result;
     }
 
+    /// <summary>A value type that already has the requested static type needs no conversion.
+    /// Overload resolution picks this for such arguments, so a double, bool or enum is not
+    /// boxed on its way through the object overload. Reference types keep the object
+    /// overload, whose nullable parameter the generated code relies on.</summary>
+    public static T ConvertValue<T>(T value)
+        where T : struct => value;
+
     /// <summary>Converts a dynamically typed Dart value to the statically emitted CLR contract.</summary>
     public static T ConvertValue<T>(object? value)
     {

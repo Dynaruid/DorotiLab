@@ -50,10 +50,10 @@ public class MagnifierInfo
             return false;
         }
         return (__other is MagnifierInfo)
-            && Equals(__other.globalGesturePosition, globalGesturePosition)
-            && Equals(__other.caretRect, caretRect)
-            && Equals(__other.currentLineBoundaries, currentLineBoundaries)
-            && Equals(__other.fieldBounds, fieldBounds);
+            && __other.globalGesturePosition == globalGesturePosition
+            && __other.caretRect == caretRect
+            && __other.currentLineBoundaries == currentLineBoundaries
+            && __other.fieldBounds == fieldBounds;
     }
 
     public override int GetHashCode() =>
@@ -440,7 +440,7 @@ public class _RenderMagnification__magnifier : RenderProxyBox
         set
         {
             var __value = value;
-            if (Equals(_focalPointOffset, __value))
+            if (_focalPointOffset == __value)
             {
                 return;
             }

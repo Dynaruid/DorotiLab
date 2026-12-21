@@ -576,20 +576,22 @@ public class _RangeSliderState__range_slider
         );
         return showValueIndicator switch
         {
-            var __constant32003 when Equals(__constant32003, ShowValueIndicator.never) =>
+            var __constant32003 when (__constant32003 == ShowValueIndicator.never) =>
                 DartRuntimePrimitives.ConvertValue<Widget>(SizedBox.CreateShrink()),
-            var __constant32062 when Equals(__constant32062, ShowValueIndicator.onlyForDiscrete) =>
-                (widget.divisions is not null) ? valueIndicator : SizedBox.CreateShrink(),
-            var __constant32183
-                when Equals(__constant32183, ShowValueIndicator.onlyForContinuous) => (
+            var __constant32062 when (__constant32062 == ShowValueIndicator.onlyForDiscrete) => (
+                widget.divisions is not null
+            )
+                ? valueIndicator
+                : SizedBox.CreateShrink(),
+            var __constant32183 when (__constant32183 == ShowValueIndicator.onlyForContinuous) => (
                 widget.divisions is null
             )
                 ? valueIndicator
                 : SizedBox.CreateShrink(),
             var __logical32306
-                when Equals(__logical32306, ShowValueIndicator.alwaysVisible)
-                    || Equals(__logical32306, ShowValueIndicator.always) => valueIndicator,
-            var __constant32383 when Equals(__constant32383, ShowValueIndicator.onDrag) =>
+                when __logical32306 == ShowValueIndicator.alwaysVisible
+                    || __logical32306 == ShowValueIndicator.always => valueIndicator,
+            var __constant32383 when (__constant32383 == ShowValueIndicator.onDrag) =>
                 valueIndicator,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
@@ -1007,7 +1009,7 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
         set
         {
             var __value = value;
-            if (Equals(_platform, (__value)))
+            if (_platform == __value)
             {
                 return;
             }
@@ -1161,7 +1163,7 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
         set
         {
             var __value = value;
-            if (Equals((__value), _textDirection))
+            if (__value == _textDirection)
             {
                 return;
             }
@@ -1226,20 +1228,20 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
 
     public virtual bool shouldAlwaysShowValueIndicator =>
         DartRuntimePrimitives.ConvertValue<bool>(
-            Equals(_sliderTheme.showValueIndicator, ShowValueIndicator.alwaysVisible)
+            _sliderTheme.showValueIndicator == ShowValueIndicator.alwaysVisible
         );
     public virtual bool shouldShowValueIndicatorWhenDragged =>
         _sliderTheme.showValueIndicator! switch
         {
-            var __constant45371 when Equals(__constant45371, ShowValueIndicator.onlyForDiscrete) =>
+            var __constant45371 when (__constant45371 == ShowValueIndicator.onlyForDiscrete) =>
                 isDiscrete,
-            var __constant45425
-                when Equals(__constant45425, ShowValueIndicator.onlyForContinuous) => !isDiscrete,
+            var __constant45425 when (__constant45425 == ShowValueIndicator.onlyForContinuous) =>
+                !isDiscrete,
             var __logical45482
-                when Equals(__logical45482, ShowValueIndicator.alwaysVisible)
-                    || Equals(__logical45482, ShowValueIndicator.always) => true,
-            var __constant45555 when Equals(__constant45555, ShowValueIndicator.onDrag) => true,
-            var __constant45594 when Equals(__constant45594, ShowValueIndicator.never) => false,
+                when __logical45482 == ShowValueIndicator.alwaysVisible
+                    || __logical45482 == ShowValueIndicator.always => true,
+            var __constant45555 when (__constant45555 == ShowValueIndicator.onDrag) => true,
+            var __constant45594 when (__constant45594 == ShowValueIndicator.never) => false,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."
@@ -1290,9 +1292,9 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
         }
         var (textLocal, labelPainter) = thumb switch
         {
-            var __constant46482 when Equals(__constant46482, Thumb.start) => ((string, TextPainter))
+            var __constant46482 when (__constant46482 == Thumb.start) => ((string, TextPainter))
                 (labelsLocal.start, _startLabelPainter),
-            var __constant46539 when Equals(__constant46539, Thumb.end) => ((string, TextPainter))
+            var __constant46539 when (__constant46539 == Thumb.end) => ((string, TextPainter))
                 (labelsLocal.end, _endLabelPainter),
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
@@ -1446,12 +1448,12 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
         {
             switch (_lastThumbSelection!)
             {
-                case var __constant49928 when Equals(__constant49928, Thumb.start):
+                case var __constant49928 when (__constant49928 == Thumb.start):
                 {
                     _state.startFocusNode.requestFocus();
                     break;
                 }
-                case var __constant50002 when Equals(__constant50002, Thumb.end):
+                case var __constant50002 when (__constant50002 == Thumb.end):
                 {
                     _state.endFocusNode.requestFocus();
                     break;
@@ -1461,11 +1463,11 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
             RangeValues currentValues = _discretizeRangeValues(values);
             _newValues = _lastThumbSelection! switch
             {
-                var __constant50438 when Equals(__constant50438, Thumb.start) => new RangeValues(
+                var __constant50438 when (__constant50438 == Thumb.start) => new RangeValues(
                     tapValue,
                     currentValues.end
                 ),
-                var __constant50503 when Equals(__constant50503, Thumb.end) => new RangeValues(
+                var __constant50503 when (__constant50503 == Thumb.end) => new RangeValues(
                     currentValues.start,
                     tapValue
                 ),
@@ -1541,11 +1543,11 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
             double currentDragValue = _discretize(dragValue);
             _newValues = _lastThumbSelection! switch
             {
-                var __constant52496 when Equals(__constant52496, Thumb.start) => new RangeValues(
+                var __constant52496 when (__constant52496 == Thumb.start) => new RangeValues(
                     Math.Min(currentDragValue, currentValues.end - _minThumbSeparationValue),
                     currentValues.end
                 ),
-                var __constant52656 when Equals(__constant52656, Thumb.end) => new RangeValues(
+                var __constant52656 when (__constant52656 == Thumb.end) => new RangeValues(
                     currentValues.start,
                     Math.Max(currentDragValue, currentValues.start + _minThumbSeparationValue)
                 ),
@@ -1791,8 +1793,8 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
             isDiscrete: isDiscrete,
             isEnabled: isEnabled
         );
-        bool startThumbSelected = Equals(_lastThumbSelection, Thumb.start) && !hoveringEndThumb;
-        bool endThumbSelected = Equals(_lastThumbSelection, Thumb.end) && !hoveringStartThumb;
+        bool startThumbSelected = _lastThumbSelection == Thumb.start && !hoveringEndThumb;
+        bool endThumbSelected = _lastThumbSelection == Thumb.end && !hoveringStartThumb;
         Size resolvedscreenSize = screenSize.isEmpty ? size : screenSize;
         if (_state.startFocusNode.hasFocus)
         {
@@ -1928,7 +1930,7 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
             }
         }
         double thumbDelta = (_endThumbCenter.dx - _startThumbCenter.dx).abs();
-        var isLastThumbStart = Equals(_lastThumbSelection, Thumb.start);
+        var isLastThumbStart = _lastThumbSelection == Thumb.start;
         Thumb bottomThumb = isLastThumbStart ? Thumb.end : Thumb.start;
         Thumb topThumb = isLastThumbStart ? Thumb.start : Thumb.end;
         Offset bottomThumbCenter = isLastThumbStart ? _endThumbCenter : _startThumbCenter;
@@ -2006,7 +2008,7 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
                 )
                 : _sliderTheme,
             thumb: bottomThumb,
-            isPressed: Equals(bottomThumb, Thumb.start) ? startThumbSelected : endThumbSelected
+            isPressed: bottomThumb == Thumb.start ? startThumbSelected : endThumbSelected
         );
         if (shouldPaintValueIndicators)
         {
@@ -2119,7 +2121,7 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
                 )
                 : _sliderTheme,
             thumb: topThumb,
-            isPressed: Equals(topThumb, Thumb.start) ? startThumbSelected : endThumbSelected
+            isPressed: topThumb == Thumb.start ? startThumbSelected : endThumbSelected
         );
     }
 

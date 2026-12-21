@@ -261,6 +261,7 @@ public static partial class DorotiWebWorkerSurface
         // Submit that work once through the owning GPU context; JavaScript then
         // finalizes any newly-hidden band before yielding to the browser.
         _context!.Flush();
+        StartEffectPreparations();
         return result;
     }
 
@@ -398,6 +399,7 @@ public static partial class DorotiWebWorkerSurface
 
     private static void ReleaseGpu()
     {
+        RestartEffectPreparations();
         _surface?.Dispose();
         _surface = null;
         _renderTarget?.Dispose();

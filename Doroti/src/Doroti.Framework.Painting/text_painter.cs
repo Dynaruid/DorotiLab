@@ -56,8 +56,8 @@ public class PlaceholderDimensions
         }
         return (__other is PlaceholderDimensions)
             && Equals(__other.size, size)
-            && Equals(__other.alignment, alignment)
-            && Equals(__other.baseline, baseline)
+            && __other.alignment == alignment
+            && __other.baseline == baseline
             && (__other.baselineOffset == baselineOffset);
     }
 
@@ -553,7 +553,7 @@ internal class _LineCaretMetrics__text_painter
 
     public virtual _LineCaretMetrics__text_painter shift(Offset offset)
     {
-        return Equals(offset, Offset.zero)
+        return offset == Offset.zero
             ? this
             : new _LineCaretMetrics__text_painter(
                 offset: offset + this.offset,
@@ -829,7 +829,7 @@ public class TextPainter
         set
         {
             var __value = value;
-            if (Equals(_textAlign, (__value)))
+            if (_textAlign == __value)
             {
                 return;
             }
@@ -843,7 +843,7 @@ public class TextPainter
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -899,7 +899,7 @@ public class TextPainter
         set
         {
             var __value = value;
-            if (Equals(_locale, __value))
+            if (_locale == __value)
             {
                 return;
             }
@@ -952,7 +952,7 @@ public class TextPainter
         set
         {
             var __value = value;
-            if (Equals(_textWidthBasis, (__value)))
+            if (_textWidthBasis == __value)
             {
                 return;
             }
@@ -992,7 +992,7 @@ public class TextPainter
                 return new List<TextBox>();
             }
             List<TextBox> rawBoxes = layout.inlinePlaceholderBoxes;
-            if (Equals(offset, Offset.zero))
+            if (offset == Offset.zero)
             {
                 return rawBoxes;
             }
@@ -1590,7 +1590,7 @@ public class TextPainter
             boxHeightStyle: boxHeightStyle,
             boxWidthStyle: boxWidthStyle
         );
-        return Equals(offset, Offset.zero)
+        return offset == Offset.zero
             ? boxes
             : boxes.map((box) => _shiftTextBox(box, offset)).ToList();
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1611,7 +1611,7 @@ public class TextPainter
         GlyphInfo? rawGlyphInfo = cachedLayout.paragraph.getClosestGlyphInfoForOffset(
             offset - cachedLayout.paintOffset
         );
-        if ((rawGlyphInfo is null) || Equals(cachedLayout.paintOffset, Offset.zero))
+        if ((rawGlyphInfo is null) || cachedLayout.paintOffset == Offset.zero)
         {
             return rawGlyphInfo;
         }
@@ -1691,7 +1691,7 @@ public class TextPainter
             return new List<LineMetrics>();
         }
         List<LineMetrics> rawMetrics = layout.lineMetrics;
-        return Equals(offset, Offset.zero)
+        return offset == Offset.zero
             ? rawMetrics
             : rawMetrics.map((metrics) => _shiftLineMetrics(metrics, offset)).ToList();
         throw new InvalidOperationException("Control flow completed without returning a value.");

@@ -331,8 +331,8 @@ internal class _RouterState__router<T> : State<Router<T>>, RestorationMixin<Rout
         {
             if (
                 (_currentIntentionToReport is not null)
-                && (!Equals(_currentIntentionToReport, RouteInformationReportingType.none))
-                && (!Equals(_currentIntentionToReport, status))
+                && (_currentIntentionToReport != RouteInformationReportingType.none)
+                && (_currentIntentionToReport != status)
             )
             {
                 FlutterError.reportError(

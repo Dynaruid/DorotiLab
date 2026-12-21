@@ -127,10 +127,8 @@ public class OverlayEntry : Listenable
         }
         overlay._entries.Remove(this);
         if (
-            Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            == Scheduler.SchedulerPhase.persistentCallbacks
         )
         {
             Scheduler.SchedulerBinding.instance.addPostFrameCallback(
@@ -1256,7 +1254,7 @@ public class _RenderTheater__overlay
         set
         {
             var __value = value;
-            if (Equals(_textDirection, __value))
+            if (_textDirection == __value)
             {
                 return;
             }
@@ -1283,7 +1281,7 @@ public class _RenderTheater__overlay
         set
         {
             var __value = value;
-            if (!Equals(__value, _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = __value;
                 markNeedsPaint();
@@ -1558,7 +1556,7 @@ public class _RenderTheater__overlay
 
     public override void paint(PaintingContext context, Offset offset)
     {
-        if (!Equals(clipBehavior, Clip.none))
+        if (clipBehavior != Clip.none)
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,
@@ -2227,7 +2225,7 @@ internal class _OverlayPortalState__overlay : State<OverlayPortal>
         _OverlayEntryLocation__overlay? cachedLocation = _locationCache;
         _RenderTheaterMarker__overlay marker = _RenderTheaterMarker__overlay.of(
             context,
-            targetRootOverlay: Equals(overlayLocation, OverlayChildLocation.rootOverlay)
+            targetRootOverlay: overlayLocation == OverlayChildLocation.rootOverlay
         );
         bool isCacheValid =
             (cachedLocation is not null)
@@ -2307,8 +2305,7 @@ internal class _OverlayPortalState__overlay : State<OverlayPortal>
     {
         base.didUpdateWidget(oldWidget);
         _childModelMayHaveChanged =
-            _childModelMayHaveChanged
-            || (!Equals(oldWidget.overlayLocation, widget.overlayLocation));
+            _childModelMayHaveChanged || (oldWidget.overlayLocation != widget.overlayLocation);
         if (!Equals(oldWidget.controller, widget.controller))
         {
             oldWidget.controller._attachTarget = null;
@@ -2334,10 +2331,8 @@ internal class _OverlayPortalState__overlay : State<OverlayPortal>
     {
         DartRuntimePrimitives.Assert(
             () =>
-                !Equals(
-                    Scheduler.SchedulerBinding.instance.schedulerPhase,
-                    Scheduler.SchedulerPhase.persistentCallbacks
-                ),
+                Scheduler.SchedulerBinding.instance.schedulerPhase
+                != Scheduler.SchedulerPhase.persistentCallbacks,
             () =>
                 (object?)
                     $"{DartRuntimePrimitives.RuntimeType(widget.controller)}.show() should not be called during build."
@@ -2353,10 +2348,8 @@ internal class _OverlayPortalState__overlay : State<OverlayPortal>
     public virtual void hide()
     {
         DartRuntimePrimitives.Assert(() =>
-            !Equals(
-                Scheduler.SchedulerBinding.instance.schedulerPhase,
-                Scheduler.SchedulerPhase.persistentCallbacks
-            )
+            Scheduler.SchedulerBinding.instance.schedulerPhase
+            != Scheduler.SchedulerPhase.persistentCallbacks
         );
         setState(() =>
         {

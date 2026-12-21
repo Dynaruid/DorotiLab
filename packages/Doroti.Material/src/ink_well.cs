@@ -709,7 +709,7 @@ public class _InkResponseState__ink_well
         }
         if (
             (widget.radius != oldWidget.radius)
-            || (!Equals(widget.highlightShape, oldWidget.highlightShape))
+            || (widget.highlightShape != oldWidget.highlightShape)
             || (!Equals(widget.borderRadius, oldWidget.borderRadius))
         )
         {
@@ -822,7 +822,7 @@ public class _InkResponseState__ink_well
                 break;
             }
         }
-        if (Equals(type, _HighlightType__ink_well.pressed))
+        if (type == _HighlightType__ink_well.pressed)
         {
             widget.parentState?.markChildInkResponsePressed(this, value);
         }

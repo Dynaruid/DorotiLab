@@ -243,7 +243,7 @@ internal class _CupertinoScrollbarState__scrollbar : RawScrollbarState<Cupertino
 
     public override void handleTrackTapDown(Gestures.TapDownDetails details)
     {
-        if (!Equals(ScrollConfiguration.of(context).getPlatform(context), TargetPlatform.iOS))
+        if (ScrollConfiguration.of(context).getPlatform(context) != TargetPlatform.iOS)
         {
             base.handleTrackTapDown(details);
         }

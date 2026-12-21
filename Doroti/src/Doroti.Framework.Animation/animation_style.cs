@@ -96,7 +96,7 @@ public class AnimationStyle : Diagnosticable
 
     internal static T? _lerp<T>(T? a, T? b, double t, Func<T?, T?, double, T> lerp)
     {
-        if (Equals(a, b) || (t == 0.0))
+        if (EqualityComparer<T>.Default.Equals(a, b) || (t == 0.0))
         {
             return a;
         }
@@ -136,9 +136,9 @@ public class AnimationStyle : Diagnosticable
         }
         return (__other is AnimationStyle)
             && Equals(__other.curve, curve)
-            && Equals(__other.duration, duration)
+            && __other.duration == duration
             && Equals(__other.reverseCurve, reverseCurve)
-            && Equals(__other.reverseDuration, reverseDuration);
+            && __other.reverseDuration == reverseDuration;
     }
 
     public override int GetHashCode() =>

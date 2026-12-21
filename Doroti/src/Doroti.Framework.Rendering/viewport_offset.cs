@@ -54,13 +54,10 @@ public abstract class ViewportOffset : ChangeNotifier
     {
         if (
             (duration is null)
-            || Equals(
-                (
-                    duration
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
-                Duration.zero
-            )
+            || (
+                duration
+                ?? throw new global::System.NullReferenceException("A required value was null.")
+            ) == Duration.zero
         )
         {
             jumpTo(to);

@@ -172,7 +172,7 @@ public class PopupMenuThemeData : Diagnosticable
             && Equals(__other.labelTextStyle, labelTextStyle)
             && (__other.enableFeedback == enableFeedback)
             && Equals(__other.mouseCursor, mouseCursor)
-            && Equals(__other.position, position)
+            && __other.position == position
             && Equals(__other.iconColor, iconColor)
             && (__other.iconSize == iconSize);
     }

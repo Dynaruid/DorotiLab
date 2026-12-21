@@ -363,7 +363,7 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
         _Slot__sliver_resizing_header oldSlot
     )
     {
-        DartRuntimePrimitives.Assert(() => !Equals(slot, oldSlot));
+        DartRuntimePrimitives.Assert(() => slot != oldSlot);
         RenderBox? oldChild = _slotToChild.GetValueOrDefault(oldSlot);
         if (Equals(oldChild, child))
         {

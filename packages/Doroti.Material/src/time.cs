@@ -75,7 +75,7 @@ public class TimeOfDay : IComparable<TimeOfDay>
     public virtual DayPeriod period => (hour < hoursPerPeriod) ? DayPeriod.am : DayPeriod.pm;
     public virtual long hourOfPeriod =>
         ((hour == 0L) || (hour == 12L)) ? 12L : (hour - periodOffset);
-    public virtual long periodOffset => Equals(period, DayPeriod.am) ? 0L : hoursPerPeriod;
+    public virtual long periodOffset => period == DayPeriod.am ? 0L : hoursPerPeriod;
 
     public virtual string format(BuildContext context)
     {

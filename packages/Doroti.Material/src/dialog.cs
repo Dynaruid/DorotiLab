@@ -429,12 +429,7 @@ public class AlertDialog : StatelessWidget
                         textAlign: (icon is null) ? TextAlign.start : TextAlign.center,
                         child: new Widgets.Semantics(
                             namesRoute: (labelLocal is null)
-                                && (
-                                    !Equals(
-                                        PlatformLibrary.defaultTargetPlatform,
-                                        TargetPlatform.iOS
-                                    )
-                                ),
+                                && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS),
                             container: true,
                             child: title
                         )
@@ -922,12 +917,7 @@ public class SimpleDialog : StatelessWidget
                         style: effectiveTitleTextStyle,
                         child: new Widgets.Semantics(
                             namesRoute: (labelLocal is null)
-                                && (
-                                    !Equals(
-                                        PlatformLibrary.defaultTargetPlatform,
-                                        TargetPlatform.iOS
-                                    )
-                                ),
+                                && (PlatformLibrary.defaultTargetPlatform != TargetPlatform.iOS),
                             container: true,
                             child: title
                         )

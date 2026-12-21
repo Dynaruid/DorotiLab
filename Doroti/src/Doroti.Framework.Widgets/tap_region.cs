@@ -115,10 +115,7 @@ public class RenderTapRegionSurface : RenderProxyBoxWithHitTestBehavior, TapRegi
 
     internal virtual void _handleSemanticsAction(SemanticsActionEvent @event)
     {
-        if (
-            (!Equals(@event.type, SemanticsAction.tap))
-            && (!Equals(@event.type, SemanticsAction.longPress))
-        )
+        if ((@event.type != SemanticsAction.tap) && (@event.type != SemanticsAction.longPress))
         {
             return;
         }

@@ -157,9 +157,8 @@ public class Badge : StatelessWidget
         AlignmentGeometry effectiveAlignment =
             (alignment ?? badgeTheme.alignment) ?? defaults.alignment!;
         TextDirection textDirectionLocal = Directionality.of(context);
-        var defaultOffset = Equals(textDirectionLocal, TextDirection.ltr)
-            ? new Offset(4, -4)
-            : new Offset(-4, -4);
+        var defaultOffset =
+            textDirectionLocal == TextDirection.ltr ? new Offset(4, -4) : new Offset(-4, -4);
         Offset effectiveOffset =
             ((offset ?? badgeTheme.offset) ?? defaultOffset) + new Offset(0, 8);
         return new Stack(
@@ -277,7 +276,7 @@ public class _RenderBadge__badge : RenderAligningShiftedBox
         set
         {
             var __value = value;
-            if (Equals(_offset, __value))
+            if (_offset == __value)
             {
                 return;
             }

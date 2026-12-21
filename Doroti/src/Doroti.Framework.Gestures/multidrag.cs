@@ -208,7 +208,7 @@ public abstract class MultiDragGestureRecognizer : GestureRecognizer
             if (@event is PointerUpEvent)
             {
                 PointerUpEvent @event__as8876 = (PointerUpEvent)@event;
-                DartRuntimePrimitives.Assert(() => Equals(@event__as8876.delta, Offset.zero));
+                DartRuntimePrimitives.Assert(() => @event__as8876.delta == Offset.zero);
                 state._up();
                 _removeState(@event__as8876.pointer);
             }
@@ -217,7 +217,7 @@ public abstract class MultiDragGestureRecognizer : GestureRecognizer
                 if (@event is PointerCancelEvent)
                 {
                     PointerCancelEvent @event__as9050 = (PointerCancelEvent)@event;
-                    DartRuntimePrimitives.Assert(() => Equals(@event__as9050.delta, Offset.zero));
+                    DartRuntimePrimitives.Assert(() => @event__as9050.delta == Offset.zero);
                     state._cancel();
                     _removeState(@event__as9050.pointer);
                 }

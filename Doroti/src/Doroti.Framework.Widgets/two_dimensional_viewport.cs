@@ -49,12 +49,11 @@ public abstract class TwoDimensionalViewport : RenderObjectWidget
         this.scrollCacheExtent = scrollCacheExtent;
         this.clipBehavior = clipBehavior;
         System.Diagnostics.Debug.Assert(
-            Equals(verticalAxisDirection, AxisDirection.down)
-                || Equals(verticalAxisDirection, AxisDirection.up)
+            verticalAxisDirection == AxisDirection.down || verticalAxisDirection == AxisDirection.up
         );
         System.Diagnostics.Debug.Assert(
-            Equals(horizontalAxisDirection, AxisDirection.left)
-                || Equals(horizontalAxisDirection, AxisDirection.right)
+            horizontalAxisDirection == AxisDirection.left
+                || horizontalAxisDirection == AxisDirection.right
         );
     }
 
@@ -480,12 +479,11 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
             );
         _clipBehavior = clipBehavior;
         System.Diagnostics.Debug.Assert(
-            Equals(verticalAxisDirection, AxisDirection.down)
-                || Equals(verticalAxisDirection, AxisDirection.up)
+            verticalAxisDirection == AxisDirection.down || verticalAxisDirection == AxisDirection.up
         );
         System.Diagnostics.Debug.Assert(
-            Equals(horizontalAxisDirection, AxisDirection.left)
-                || Equals(horizontalAxisDirection, AxisDirection.right)
+            horizontalAxisDirection == AxisDirection.left
+                || horizontalAxisDirection == AxisDirection.right
         );
     }
 
@@ -517,7 +515,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_horizontalAxisDirection, (__value)))
+            if (_horizontalAxisDirection == __value)
             {
                 return;
             }
@@ -553,7 +551,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_verticalAxisDirection, (__value)))
+            if (_verticalAxisDirection == __value)
             {
                 return;
             }
@@ -600,7 +598,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_mainAxis, (__value)))
+            if (_mainAxis == __value)
             {
                 return;
             }
@@ -658,7 +656,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         set
         {
             CacheExtentStyle? __value = value;
-            if (Equals(__value, cacheExtentStyle))
+            if (__value == cacheExtentStyle)
             {
                 return;
             }
@@ -712,7 +710,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         set
         {
             var __value = value;
-            if (Equals(_clipBehavior, (__value)))
+            if (_clipBehavior == __value)
             {
                 return;
             }
@@ -873,15 +871,15 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
                 hitTest: (result, transformed) =>
                 {
                     DartRuntimePrimitives.Assert(() =>
-                        Equals(
-                            transformed,
+                        transformed
+                        == (
                             position
-                                - (
-                                    childParentData.paintOffset
-                                    ?? throw new global::System.NullReferenceException(
-                                        "A required value was null."
-                                    )
+                            - (
+                                childParentData.paintOffset
+                                ?? throw new global::System.NullReferenceException(
+                                    "A required value was null."
                                 )
+                            )
                         )
                     );
                     return child.hitTest(result, position: transformed);
@@ -1581,7 +1579,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         {
             return;
         }
-        if (_hasVisualOverflow && (!Equals(clipBehavior, Clip.none)))
+        if (_hasVisualOverflow && (clipBehavior != Clip.none))
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,

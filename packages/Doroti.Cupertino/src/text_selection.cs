@@ -375,7 +375,7 @@ public class _CupertinoTextSelectionControlsToolbarState__text_selection
     {
         if (
             (widget.handlePaste is not null)
-            && Equals(widget.clipboardStatus?.value, ClipboardStatus.unknown)
+            && widget.clipboardStatus?.value == ClipboardStatus.unknown
         )
         {
             return SizedBox.CreateShrink();
@@ -426,7 +426,7 @@ public class _CupertinoTextSelectionControlsToolbarState__text_selection
         }
         if (
             (widget.handlePaste is not null)
-            && Equals(widget.clipboardStatus?.value, ClipboardStatus.pasteable)
+            && widget.clipboardStatus?.value == ClipboardStatus.pasteable
         )
         {
             addToolbarButton(localizations.pasteButtonLabel, widget.handlePaste!);

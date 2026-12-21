@@ -95,7 +95,7 @@ internal class _GlowingOverscrollIndicatorState__overscroll_indicator
     public override void didUpdateWidget(GlowingOverscrollIndicator oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if ((!Equals(oldWidget.color, widget.color)) || (!Equals(oldWidget.axis, widget.axis)))
+        if ((!Equals(oldWidget.color, widget.color)) || (oldWidget.axis != widget.axis))
         {
             _leadingController!.color = widget.color;
             _leadingController!.axis = widget.axis;
@@ -110,7 +110,7 @@ internal class _GlowingOverscrollIndicatorState__overscroll_indicator
         {
             return false;
         }
-        if (!Equals(notification.metrics.axis, widget.axis))
+        if (notification.metrics.axis != widget.axis)
         {
             return false;
         }
@@ -466,7 +466,7 @@ public class _GlowController__overscroll_indicator : ChangeNotifier
         set
         {
             var __value = value;
-            if (Equals(axis, __value))
+            if (axis == __value)
             {
                 return;
             }
@@ -490,9 +490,8 @@ public class _GlowController__overscroll_indicator : ChangeNotifier
         _pullRecedeTimer?.cancel();
         _pullRecedeTimer = null;
         velocity = DorotiUiLibrary.clampDouble(velocity, _minVelocity, _maxVelocity);
-        _glowOpacityTween.begin = Equals(_state, _GlowState__overscroll_indicator.idle)
-            ? 0.3
-            : _glowOpacity.value;
+        _glowOpacityTween.begin =
+            _state == _GlowState__overscroll_indicator.idle ? 0.3 : _glowOpacity.value;
         _glowOpacityTween.end = DorotiUiLibrary.clampDouble(
             velocity * _velocityGlowFactor,
             (_glowOpacityTween.begin),
@@ -543,7 +542,7 @@ public class _GlowController__overscroll_indicator : ChangeNotifier
             _displacementTickerLastElapsed = null;
         }
         _glowController.duration = _pullTime;
-        if (!Equals(_state, _GlowState__overscroll_indicator.pull))
+        if (_state != _GlowState__overscroll_indicator.pull)
         {
             _glowController.forward(from: 0.0);
             _state = _GlowState__overscroll_indicator.pull;
@@ -567,7 +566,7 @@ public class _GlowController__overscroll_indicator : ChangeNotifier
 
     public virtual void scrollEnd()
     {
-        if (Equals(_state, _GlowState__overscroll_indicator.pull))
+        if (_state == _GlowState__overscroll_indicator.pull)
         {
             _recede(_recedeTime);
         }
@@ -603,8 +602,8 @@ public class _GlowController__overscroll_indicator : ChangeNotifier
     internal virtual void _recede(Duration duration)
     {
         if (
-            Equals(_state, _GlowState__overscroll_indicator.recede)
-            || Equals(_state, _GlowState__overscroll_indicator.idle)
+            _state == _GlowState__overscroll_indicator.recede
+            || _state == _GlowState__overscroll_indicator.idle
         )
         {
             return;
@@ -855,7 +854,7 @@ internal class _StretchingOverscrollIndicatorState__overscroll_indicator
         {
             return false;
         }
-        if (!Equals(notification.metrics.axis, widget.axis))
+        if (notification.metrics.axis != widget.axis)
         {
             return false;
         }
@@ -938,8 +937,8 @@ internal class _StretchingOverscrollIndicatorState__overscroll_indicator
                         ),
                     };
                     if (
-                        Equals(notification__as28637.metrics.axisDirection, AxisDirection.left)
-                        || Equals(notification__as28637.metrics.axisDirection, AxisDirection.up)
+                        notification__as28637.metrics.axisDirection == AxisDirection.left
+                        || notification__as28637.metrics.axisDirection == AxisDirection.up
                     )
                     {
                         velocityLocal = -velocityLocal;
@@ -1035,8 +1034,8 @@ internal class _StretchingOverscrollIndicatorState__overscroll_indicator
                         _lastOverscrollNotification?.metrics.viewportDimension ?? mainAxisSize;
                     double overscrollLocal = -stretch;
                     if (
-                        Equals(widget.axisDirection, AxisDirection.up)
-                        || Equals(widget.axisDirection, AxisDirection.left)
+                        widget.axisDirection == AxisDirection.up
+                        || widget.axisDirection == AxisDirection.left
                     )
                     {
                         overscrollLocal = -overscrollLocal;

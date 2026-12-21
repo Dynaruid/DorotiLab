@@ -292,7 +292,7 @@ public class CupertinoDatePicker : StatefulWidget
                 && ((global::Doroti.Runtime.DartNumeric.Modulo(60L, minuteInterval)) == 0L)
         );
         System.Diagnostics.Debug.Assert(
-            (!Equals(mode, CupertinoDatePickerMode.dateAndTime))
+            (mode != CupertinoDatePickerMode.dateAndTime)
                 || (minimumDate is null)
                 || !(initialDateTime ?? new DateTime()).isBefore(
                     (
@@ -306,7 +306,7 @@ public class CupertinoDatePicker : StatefulWidget
                 )
         );
         System.Diagnostics.Debug.Assert(
-            (!Equals(mode, CupertinoDatePickerMode.dateAndTime))
+            (mode != CupertinoDatePickerMode.dateAndTime)
                 || (maximumDate is null)
                 || !(initialDateTime ?? new DateTime()).isAfter(
                     (
@@ -320,16 +320,13 @@ public class CupertinoDatePicker : StatefulWidget
                 )
         );
         System.Diagnostics.Debug.Assert(
-            (
-                (!Equals(mode, CupertinoDatePickerMode.date))
-                && (!Equals(mode, CupertinoDatePickerMode.monthYear))
-            ) || ((minimumYear >= 1L) && ((initialDateTime ?? new DateTime()).Year >= minimumYear))
+            ((mode != CupertinoDatePickerMode.date) && (mode != CupertinoDatePickerMode.monthYear))
+                || (
+                    (minimumYear >= 1L) && ((initialDateTime ?? new DateTime()).Year >= minimumYear)
+                )
         );
         System.Diagnostics.Debug.Assert(
-            (
-                (!Equals(mode, CupertinoDatePickerMode.date))
-                && (!Equals(mode, CupertinoDatePickerMode.monthYear))
-            )
+            ((mode != CupertinoDatePickerMode.date) && (mode != CupertinoDatePickerMode.monthYear))
                 || (maximumYear is null)
                 || (
                     (initialDateTime ?? new DateTime()).Year
@@ -342,10 +339,7 @@ public class CupertinoDatePicker : StatefulWidget
                 )
         );
         System.Diagnostics.Debug.Assert(
-            (
-                (!Equals(mode, CupertinoDatePickerMode.date))
-                && (!Equals(mode, CupertinoDatePickerMode.monthYear))
-            )
+            ((mode != CupertinoDatePickerMode.date) && (mode != CupertinoDatePickerMode.monthYear))
                 || (minimumDate is null)
                 || !(
                     minimumDate
@@ -353,19 +347,14 @@ public class CupertinoDatePicker : StatefulWidget
                 ).isAfter(initialDateTime ?? new DateTime())
         );
         System.Diagnostics.Debug.Assert(
-            (
-                (!Equals(mode, CupertinoDatePickerMode.date))
-                && (!Equals(mode, CupertinoDatePickerMode.monthYear))
-            )
+            ((mode != CupertinoDatePickerMode.date) && (mode != CupertinoDatePickerMode.monthYear))
                 || (maximumDate is null)
                 || !(
                     maximumDate
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ).isBefore(initialDateTime ?? new DateTime())
         );
-        System.Diagnostics.Debug.Assert(
-            Equals(mode, CupertinoDatePickerMode.date) || !showDayOfWeek
-        );
+        System.Diagnostics.Debug.Assert(mode == CupertinoDatePickerMode.date || !showDayOfWeek);
         System.Diagnostics.Debug.Assert(
             (
                 global::Doroti.Runtime.DartNumeric.Modulo(
@@ -376,8 +365,8 @@ public class CupertinoDatePicker : StatefulWidget
         );
         System.Diagnostics.Debug.Assert(
             !showTimeSeparator
-                || Equals(mode, CupertinoDatePickerMode.dateAndTime)
-                || Equals(mode, CupertinoDatePickerMode.time)
+                || mode == CupertinoDatePickerMode.dateAndTime
+                || mode == CupertinoDatePickerMode.time
         );
         System.Diagnostics.Debug.Assert(
             (selectableDayPredicate is null)
@@ -675,7 +664,7 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
     {
         base.didUpdateWidget(oldWidget);
         DartRuntimePrimitives.Assert(
-            () => Equals(oldWidget.mode, widget.mode),
+            () => oldWidget.mode == widget.mode,
             () => (object?)$"The {GetType()}'s mode cannot change once it's built."
         );
         if (!widget.use24hFormat && oldWidget.use24hFormat)
@@ -688,7 +677,7 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
     public override void didChangeDependencies()
     {
         base.didChangeDependencies();
-        textDirectionFactor = Equals(Directionality.of(context), TextDirection.ltr) ? 1L : -1L;
+        textDirectionFactor = Directionality.of(context) == TextDirection.ltr ? 1L : -1L;
         localizations = CupertinoLocalizations.of(context);
         alignCenterLeft =
             (textDirectionFactor == 1L) ? Alignment.centerLeft : Alignment.centerRight;
@@ -819,12 +808,11 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     {
                         return null;
                     }
-                    string dateText = Equals(
-                        rangeStart,
-                        DartRuntimePrimitives.CreateDateTime(now.Year, now.Month, now.Day)
-                    )
-                        ? localizations.todayLabel
-                        : localizations.datePickerMediumDate(rangeStart);
+                    string dateText =
+                        rangeStart
+                        == DartRuntimePrimitives.CreateDateTime(now.Year, now.Month, now.Day)
+                            ? localizations.todayLabel
+                            : localizations.datePickerMediumDate(rangeStart);
                     bool isDisabled = !_isSelectableDate(rangeStart);
                     Widget childLocal = itemPositioningBuilder(
                         context,
@@ -1264,17 +1252,18 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
             _getEstimatedColumnWidth(_PickerColumnType__date_picker.hour),
             _getEstimatedColumnWidth(_PickerColumnType__date_picker.minute),
         };
-        var pickerBuilders = Equals(Directionality.of(context), TextDirection.rtl)
-            ? new List<Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>>
-            {
-                _buildMinutePicker,
-                _buildHourPicker,
-            }
-            : new List<Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>>
-            {
-                _buildHourPicker,
-                _buildMinutePicker,
-            };
+        var pickerBuilders =
+            Directionality.of(context) == TextDirection.rtl
+                ? new List<Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>>
+                {
+                    _buildMinutePicker,
+                    _buildHourPicker,
+                }
+                : new List<Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>>
+                {
+                    _buildHourPicker,
+                    _buildMinutePicker,
+                };
         if (widget.showTimeSeparator)
         {
             columnWidthsLocal.Insert(
@@ -1288,9 +1277,9 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
             switch (localizations.datePickerDateTimeOrder)
             {
                 case var __constant47363
-                    when Equals(__constant47363, DatePickerDateTimeOrder.date_time_dayPeriod):
+                    when (__constant47363 == DatePickerDateTimeOrder.date_time_dayPeriod):
                 case var __constant47421
-                    when Equals(__constant47421, DatePickerDateTimeOrder.time_dayPeriod_date):
+                    when (__constant47421 == DatePickerDateTimeOrder.time_dayPeriod_date):
                 {
                     pickerBuilders.Add(_buildAmPmPicker);
                     columnWidthsLocal.Add(
@@ -1299,9 +1288,9 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     break;
                 }
                 case var __constant47610
-                    when Equals(__constant47610, DatePickerDateTimeOrder.date_dayPeriod_time):
+                    when (__constant47610 == DatePickerDateTimeOrder.date_dayPeriod_time):
                 case var __constant47668
-                    when Equals(__constant47668, DatePickerDateTimeOrder.dayPeriod_time_date):
+                    when (__constant47668 == DatePickerDateTimeOrder.dayPeriod_time_date):
                 {
                     pickerBuilders.Insert(checked((int)0L), _buildAmPmPicker);
                     columnWidthsLocal.Insert(
@@ -1312,14 +1301,14 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                 }
             }
         }
-        if (Equals(widget.mode, CupertinoDatePickerMode.dateAndTime))
+        if (widget.mode == CupertinoDatePickerMode.dateAndTime)
         {
             switch (localizations.datePickerDateTimeOrder)
             {
                 case var __constant48071
-                    when Equals(__constant48071, DatePickerDateTimeOrder.time_dayPeriod_date):
+                    when (__constant48071 == DatePickerDateTimeOrder.time_dayPeriod_date):
                 case var __constant48129
-                    when Equals(__constant48129, DatePickerDateTimeOrder.dayPeriod_time_date):
+                    when (__constant48129 == DatePickerDateTimeOrder.dayPeriod_time_date):
                 {
                     pickerBuilders.Add(_buildMediumDatePicker);
                     columnWidthsLocal.Add(
@@ -1328,9 +1317,9 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     break;
                 }
                 case var __constant48319
-                    when Equals(__constant48319, DatePickerDateTimeOrder.date_time_dayPeriod):
+                    when (__constant48319 == DatePickerDateTimeOrder.date_time_dayPeriod):
                 case var __constant48377
-                    when Equals(__constant48377, DatePickerDateTimeOrder.date_dayPeriod_time):
+                    when (__constant48377 == DatePickerDateTimeOrder.date_dayPeriod_time):
                 {
                     pickerBuilders.Insert(checked((int)0L), _buildMediumDatePicker);
                     columnWidthsLocal.Insert(
@@ -1503,7 +1492,7 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
     public override void didChangeDependencies()
     {
         base.didChangeDependencies();
-        textDirectionFactor = Equals(Directionality.of(context), TextDirection.ltr) ? 1L : -1L;
+        textDirectionFactor = Directionality.of(context) == TextDirection.ltr ? 1L : -1L;
         localizations = CupertinoLocalizations.of(context);
         alignCenterLeft =
             (textDirectionFactor == 1L) ? Alignment.centerLeft : Alignment.centerRight;
@@ -1750,12 +1739,10 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                                         ).Month < month
                                     )
                                 );
-                            string monthName = Equals(
-                                widget.mode,
-                                CupertinoDatePickerMode.monthYear
-                            )
-                                ? localizations.datePickerStandaloneMonth(month)
-                                : localizations.datePickerMonth(month);
+                            string monthName =
+                                widget.mode == CupertinoDatePickerMode.monthYear
+                                    ? localizations.datePickerStandaloneMonth(month)
+                                    : localizations.datePickerMonth(month);
                             Widget childLocal = itemPositioningBuilder(
                                 context,
                                 new Text(
@@ -1988,7 +1975,7 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
             dateOrder ?? localizations.datePickerDateOrder;
         switch (datePickerDateOrderLocal)
         {
-            case var __constant63400 when Equals(__constant63400, DatePickerDateOrder.mdy):
+            case var __constant63400 when (__constant63400 == DatePickerDateOrder.mdy):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2032,7 +2019,7 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                 };
                 break;
             }
-            case var __constant63776 when Equals(__constant63776, DatePickerDateOrder.dmy):
+            case var __constant63776 when (__constant63776 == DatePickerDateOrder.dmy):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2076,7 +2063,7 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                 };
                 break;
             }
-            case var __constant64152 when Equals(__constant64152, DatePickerDateOrder.ymd):
+            case var __constant64152 when (__constant64152 == DatePickerDateOrder.ymd):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2120,7 +2107,7 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                 };
                 break;
             }
-            case var __constant64528 when Equals(__constant64528, DatePickerDateOrder.ydm):
+            case var __constant64528 when (__constant64528 == DatePickerDateOrder.ydm):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2307,7 +2294,7 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
     public override void didChangeDependencies()
     {
         base.didChangeDependencies();
-        textDirectionFactor = Equals(Directionality.of(context), TextDirection.ltr) ? 1L : -1L;
+        textDirectionFactor = Directionality.of(context) == TextDirection.ltr ? 1L : -1L;
         localizations = CupertinoLocalizations.of(context);
         alignCenterLeft =
             (textDirectionFactor == 1L) ? Alignment.centerLeft : Alignment.centerRight;
@@ -2325,7 +2312,7 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
             localizations,
             context,
             false,
-            standaloneMonth: Equals(widget.mode, CupertinoDatePickerMode.monthYear)
+            standaloneMonth: widget.mode == CupertinoDatePickerMode.monthYear
         );
         estimatedColumnWidths[
             FoundationRuntimePorts.EnumIndex(_PickerColumnType__date_picker.year)
@@ -2413,12 +2400,10 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                                         ).Month < month
                                     )
                                 );
-                            string monthName = Equals(
-                                widget.mode,
-                                CupertinoDatePickerMode.monthYear
-                            )
-                                ? localizations.datePickerStandaloneMonth(month)
-                                : localizations.datePickerMonth(month);
+                            string monthName =
+                                widget.mode == CupertinoDatePickerMode.monthYear
+                                    ? localizations.datePickerStandaloneMonth(month)
+                                    : localizations.datePickerMonth(month);
                             Widget childLocal = itemPositioningBuilder(
                                 context,
                                 new Text(
@@ -2626,8 +2611,8 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
             dateOrder ?? localizations.datePickerDateOrder;
         switch (datePickerDateOrderLocal)
         {
-            case var __constant76081 when Equals(__constant76081, DatePickerDateOrder.mdy):
-            case var __constant76117 when Equals(__constant76117, DatePickerDateOrder.dmy):
+            case var __constant76081 when (__constant76081 == DatePickerDateOrder.mdy):
+            case var __constant76117 when (__constant76117 == DatePickerDateOrder.dmy):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2659,8 +2644,8 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                 };
                 break;
             }
-            case var __constant76406 when Equals(__constant76406, DatePickerDateOrder.ymd):
-            case var __constant76442 when Equals(__constant76442, DatePickerDateOrder.ydm):
+            case var __constant76406 when (__constant76406 == DatePickerDateOrder.ymd):
+            case var __constant76442 when (__constant76442 == DatePickerDateOrder.ydm):
             {
                 pickerBuilders = new List<
                     Func<double, Func<BuildContext, Widget?, Widget>, Widget?, Widget>
@@ -2910,11 +2895,11 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             widget.initialTimerDuration.inMinutes,
             60L
         );
-        if (!Equals(widget.mode, CupertinoTimerPickerMode.ms))
+        if (widget.mode != CupertinoTimerPickerMode.ms)
         {
             selectedHour = widget.initialTimerDuration.inHours;
         }
-        if (!Equals(widget.mode, CupertinoTimerPickerMode.hm))
+        if (widget.mode != CupertinoTimerPickerMode.hm)
         {
             selectedSecond = global::Doroti.Runtime.DartNumeric.Modulo(
                 widget.initialTimerDuration.inSeconds,
@@ -2947,7 +2932,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
     {
         base.didUpdateWidget(oldWidget);
         DartRuntimePrimitives.Assert(
-            () => Equals(oldWidget.mode, widget.mode),
+            () => oldWidget.mode == widget.mode,
             () => (object?)"The CupertinoTimerPicker's mode cannot change once it's built"
         );
     }
@@ -2992,14 +2977,14 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             localizations.timerPickerMinuteLabels.Cast<string?>().ToList(),
             textStyle
         );
-        if (!Equals(widget.mode, CupertinoTimerPickerMode.ms))
+        if (widget.mode != CupertinoTimerPickerMode.ms)
         {
             hourLabelWidth = _measureLabelsMaxWidth(
                 localizations.timerPickerHourLabels.Cast<string?>().ToList(),
                 textStyle
             );
         }
-        if (!Equals(widget.mode, CupertinoTimerPickerMode.hm))
+        if (widget.mode != CupertinoTimerPickerMode.hm)
         {
             secondLabelWidth = _measureLabelsMaxWidth(
                 localizations.timerPickerSecondLabels.Cast<string?>().ToList(),
@@ -3219,7 +3204,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             magnification: Date_pickerLibrary._kMagnification,
             offAxisFraction: _calculateOffAxisFraction(
                 additionalPadding.start,
-                Equals(widget.mode, CupertinoTimerPickerMode.ms) ? 0L : 1L
+                widget.mode == CupertinoTimerPickerMode.ms ? 0L : 1L
             ),
             itemExtent: widget.itemExtent,
             backgroundColor: widget.backgroundColor,
@@ -3328,7 +3313,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             magnification: Date_pickerLibrary._kMagnification,
             offAxisFraction: _calculateOffAxisFraction(
                 additionalPadding.start,
-                Equals(widget.mode, CupertinoTimerPickerMode.ms) ? 1L : 2L
+                widget.mode == CupertinoTimerPickerMode.ms ? 1L : 2L
             ),
             itemExtent: widget.itemExtent,
             backgroundColor: widget.backgroundColor,
@@ -3460,7 +3445,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             builder: (context, constraints) =>
             {
                 List<Widget> columns = default!;
-                if (Equals(widget.mode, CupertinoTimerPickerMode.hms))
+                if (widget.mode == CupertinoTimerPickerMode.hms)
                 {
                     pickerColumnWidth =
                         Date_pickerLibrary._kTimerPickerColumnIntrinsicWidth
@@ -3476,7 +3461,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 {
                     totalWidth = constraints.maxWidth;
                     pickerColumnWidth =
-                        totalWidth / (Equals(widget.mode, CupertinoTimerPickerMode.hms) ? 3L : 2L);
+                        totalWidth / (widget.mode == CupertinoTimerPickerMode.hms ? 3L : 2L);
                 }
                 double baseLabelContentWidth =
                     numberLabelWidth + Date_pickerLibrary._kTimerPickerLabelPadSize;

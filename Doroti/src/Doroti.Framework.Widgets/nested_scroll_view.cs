@@ -451,7 +451,7 @@ public class _NestedScrollCoordinator__nested_scroll_view
 
     public virtual void updateUserScrollDirection(ScrollDirection value)
     {
-        if (Equals(userScrollDirection, (value)))
+        if (userScrollDirection == value)
         {
             return;
         }

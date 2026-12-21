@@ -449,7 +449,7 @@ public class _RenderSliverFloatingHeader__sliver_floating_header : RenderSliverS
                     lastScrollOffset
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ) - constraints.scrollOffset;
-            if (Equals(constraints.userScrollDirection, ScrollDirection.forward))
+            if (constraints.userScrollDirection == ScrollDirection.forward)
             {
                 if (effectiveScrollOffset > childExtent)
                 {

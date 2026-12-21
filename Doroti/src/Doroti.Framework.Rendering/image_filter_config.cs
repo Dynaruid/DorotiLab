@@ -167,7 +167,7 @@ internal class _BlurImageFilterConfig__image_filter_config : ImageFilterConfig
         return (__other is _BlurImageFilterConfig__image_filter_config)
             && (__other.sigmaX == sigmaX)
             && (__other.sigmaY == sigmaY)
-            && Equals(__other.tileMode, tileMode)
+            && __other.tileMode == tileMode
             && (__other.bounded == bounded);
     }
 

@@ -62,7 +62,7 @@ public abstract class ElevationOverlay
         if (
             (elevation > 0.0)
             && theme.applyElevationOverlayColor
-            && Equals(theme.brightness, Brightness.dark)
+            && theme.brightness == Brightness.dark
             && Equals(color.withOpacity(1.0), theme.colorScheme.surface.withOpacity(1.0))
         )
         {

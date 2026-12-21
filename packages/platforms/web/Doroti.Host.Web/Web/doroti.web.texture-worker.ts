@@ -1,11 +1,12 @@
 import type { BrowserTextureFrame } from "./doroti.web.textures.js";
 import { stagePlatformBitmap } from "./doroti.web.js";
-import { releaseEffectPrograms } from "./doroti.web.gpu-effects.js";
+import { effectsAwaitingDraw, releaseEffectPrograms } from "./doroti.web.gpu-effects.js";
 import { textureSourceBytes, textureViewBudget } from "./doroti.web.texture-budget.js";
 
 export interface TextureSurface {
   RegisterBrowserTexture(): string;
   MarkBrowserTexture(id: string): void;
+  MarkBrowserEffectReady(key: string): void;
   UnregisterBrowserTexture(id: string): void;
   ReleaseBrowserTextureImage(token: number): void;
 }
@@ -41,7 +42,11 @@ let maxTextureDimension = 0;
 let initialized = false;
 let disposal: Promise<void> | undefined;
 let viewBudget = textureViewBudget(0);
-export { allocateEffect, executeEffect } from "./doroti.web.gpu-effects.js";
+export { allocateEffect, executeEffect, prepareEffect, effectPending } from "./doroti.web.gpu-effects.js";
+/** A program prepareEffect started can now draw without waiting. */
+export function effectProgramReady(key: string): void {
+  if (initialized && !closed) surface.MarkBrowserEffectReady(key);
+}
 const effectWarnings = new WeakMap<WebGL2RenderingContext, Map<string, string>>();
 export function reportWebGlEffectFailure(assetId: string, reason: string): boolean {
   if (closed || lost || gpu || !initialized) return false;
@@ -284,6 +289,7 @@ export function disposeTextures(contextLost = false): Promise<void> {
 export function diagnostics(): Record<string, unknown> {
   return { schema: 1, ...counts, registrations: entries.size, pending: [...entries.values()].filter(e => e.pending).length,
     live: allocations.size, gpuBytes: sourceBytes + effectBytes, effectBytes, peakGpuBytes: peakBytes, pendingBytes, retiring: retired.size, completions: completions.size,
+    effectsAwaitingDraw: effectsAwaitingDraw(),
     current: [...allocations.values()].filter(allocation => !allocation.retiring).length,
     inFlightRetirements: [...allocations.values()].filter(allocation => allocation.retiring).length,
     sources: [...entries].map(([textureId, entry]) => ({ textureId, generation: entry.generation,

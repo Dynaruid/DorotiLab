@@ -693,14 +693,14 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
         switch (_appLifecycleState)
         {
             case null:
-            case var __constant63443 when Equals(__constant63443, AppLifecycleState.detached):
+            case var __constant63443 when (__constant63443 == AppLifecycleState.detached):
             {
                 return true;
             }
-            case var __constant63566 when Equals(__constant63566, AppLifecycleState.inactive):
-            case var __constant63605 when Equals(__constant63605, AppLifecycleState.resumed):
-            case var __constant63643 when Equals(__constant63643, AppLifecycleState.hidden):
-            case var __constant63680 when Equals(__constant63680, AppLifecycleState.paused):
+            case var __constant63566 when (__constant63566 == AppLifecycleState.inactive):
+            case var __constant63605 when (__constant63605 == AppLifecycleState.resumed):
+            case var __constant63643 when (__constant63643 == AppLifecycleState.hidden):
+            case var __constant63680 when (__constant63680 == AppLifecycleState.paused):
             {
                 DartRuntimePrimitives.Ignore(
                     SystemNavigator.setFrameworkHandlesBack(notification.canHandlePop)
@@ -968,7 +968,7 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
 
     internal virtual bool _shouldUpdateLocalizations(WidgetsApp oldWidget)
     {
-        return (!Equals(widget.locale, oldWidget.locale))
+        return (widget.locale != oldWidget.locale)
             || (
                 !Equals(widget.localeListResolutionCallback, oldWidget.localeListResolutionCallback)
             )

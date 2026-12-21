@@ -117,13 +117,13 @@ public class StrutStyle : Diagnosticable
         if (
             (fontFamily != other.fontFamily)
             || (fontSize != other.fontSize)
-            || (!Equals(fontWeight, other.fontWeight))
-            || (!Equals(fontStyle, other.fontStyle))
+            || (fontWeight != other.fontWeight)
+            || (fontStyle != other.fontStyle)
             || (height != other.height)
             || (leading != other.leading)
             || (forceStrutHeight != other.forceStrutHeight)
             || (!CollectionsLibrary.listEquals(fontFamilyFallback, other.fontFamilyFallback))
-            || ((height is not null) && (!Equals(leadingDistribution, other.leadingDistribution)))
+            || ((height is not null) && (leadingDistribution != other.leadingDistribution))
         )
         {
             return RenderComparison.layout;
@@ -197,12 +197,12 @@ public class StrutStyle : Diagnosticable
         return (__other is StrutStyle)
             && (__other.fontFamily == fontFamily)
             && (__other.fontSize == fontSize)
-            && Equals(__other.fontWeight, fontWeight)
-            && Equals(__other.fontStyle, fontStyle)
+            && __other.fontWeight == fontWeight
+            && __other.fontStyle == fontStyle
             && (__other.height == height)
             && (__other.leading == leading)
             && (__other.forceStrutHeight == forceStrutHeight)
-            && ((height is null) || Equals(leadingDistribution, __other.leadingDistribution))
+            && ((height is null) || leadingDistribution == __other.leadingDistribution)
             && CollectionsLibrary.listEquals(__other.fontFamilyFallback, fontFamilyFallback);
     }
 

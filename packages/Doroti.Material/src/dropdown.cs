@@ -290,7 +290,7 @@ public class _DropdownMenuItemButtonState__dropdown<T> : State<_DropdownMenuItem
                     onTap: _handleOnTap,
                     onFocusChange: _handleFocusChange,
                     mouseCursor: widget.mouseCursor,
-                    child: Equals(highlightModeLocal, FocusHighlightMode.touch)
+                    child: highlightModeLocal == FocusHighlightMode.touch
                         ? new Ink(
                             color: isSelected ? Theme.of(context).focusColor : null,
                             child: childLocal
@@ -537,7 +537,7 @@ internal class _DropdownMenuRouteLayout__dropdown<T> : SingleChildLayoutDelegate
         DartRuntimePrimitives.Assert(() =>
         {
             Rect container = Offset.zero & size;
-            if (Equals(container.intersect(buttonRect), buttonRect))
+            if (container.intersect(buttonRect) == buttonRect)
             {
                 DartRuntimePrimitives.Assert(() => menuLimits.top >= 0.0);
                 DartRuntimePrimitives.Assert(() =>
@@ -571,8 +571,8 @@ internal class _DropdownMenuRouteLayout__dropdown<T> : SingleChildLayoutDelegate
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (_DropdownMenuRouteLayout__dropdown<T>)oldDelegate;
-        return (!Equals(buttonRect, __oldDelegate.buttonRect))
-            || (!Equals(textDirection, __oldDelegate.textDirection));
+        return (buttonRect != __oldDelegate.buttonRect)
+            || (textDirection != __oldDelegate.textDirection);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -1169,7 +1169,7 @@ public class DropdownButton<T> : StatefulWidget
                         .where(
                             (item) =>
                             {
-                                return Equals(item.value, value);
+                                return EqualityComparer<T>.Default.Equals(item.value, value);
                                 throw new InvalidOperationException(
                                     "Callback completed without returning a value."
                                 );
@@ -1613,7 +1613,7 @@ internal class _DropdownButtonState__dropdown<T> : State<DropdownButton<T>>, Wid
         );
         Orientation newOrientation = _getOrientation(context);
         _lastOrientation ??= newOrientation;
-        if (!Equals(newOrientation, _lastOrientation))
+        if (newOrientation != _lastOrientation)
         {
             _removeDropdownRoute();
             _lastOrientation = newOrientation;

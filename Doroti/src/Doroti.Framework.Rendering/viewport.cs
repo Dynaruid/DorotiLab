@@ -258,13 +258,11 @@ public abstract class RenderViewportBase<ParentDataClass>
         _paintOrder = paintOrder;
         _clipBehavior = clipBehavior;
         System.Diagnostics.Debug.Assert(
-            !Equals(
-                Basic_typesLibrary.axisDirectionToAxis(axisDirection),
-                Basic_typesLibrary.axisDirectionToAxis(crossAxisDirection)
-            )
+            Basic_typesLibrary.axisDirectionToAxis(axisDirection)
+                != Basic_typesLibrary.axisDirectionToAxis(crossAxisDirection)
         );
         System.Diagnostics.Debug.Assert(
-            (cacheExtent is not null) || Equals(cacheExtentStyle, CacheExtentStyle.pixel)
+            (cacheExtent is not null) || cacheExtentStyle == CacheExtentStyle.pixel
         );
     }
 
@@ -292,7 +290,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         set
         {
             var __value = value;
-            if (Equals((__value), _axisDirection))
+            if (__value == _axisDirection)
             {
                 return;
             }
@@ -306,7 +304,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         set
         {
             var __value = value;
-            if (Equals((__value), _crossAxisDirection))
+            if (__value == _crossAxisDirection)
             {
                 return;
             }
@@ -408,7 +406,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         set
         {
             var __value = value;
-            if (Equals((__value), cacheExtentStyle))
+            if (__value == cacheExtentStyle)
             {
                 return;
             }
@@ -443,7 +441,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         set
         {
             var __value = value;
-            if (!Equals((__value), _paintOrder))
+            if (__value != _paintOrder)
             {
                 _paintOrder = (__value);
                 markNeedsPaint();
@@ -457,7 +455,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         set
         {
             var __value = value;
-            if (!Equals((__value), _clipBehavior))
+            if (__value != _clipBehavior)
             {
                 _clipBehavior = (__value);
                 markNeedsPaint();
@@ -789,7 +787,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         {
             return;
         }
-        if (hasVisualOverflow && (!Equals(clipBehavior, Clip.none)))
+        if (hasVisualOverflow && (clipBehavior != Clip.none))
         {
             _clipRectLayer.layer = context.pushClipRect(
                 needsCompositing,
@@ -1631,7 +1629,7 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
         _center = center;
         System.Diagnostics.Debug.Assert((anchor >= 0.0) && (anchor <= 1.0));
         System.Diagnostics.Debug.Assert(
-            (!Equals(cacheExtentStyle, CacheExtentStyle.viewport)) || (cacheExtent is not null)
+            (cacheExtentStyle != CacheExtentStyle.viewport) || (cacheExtent is not null)
         );
     }
 
@@ -2292,7 +2290,7 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
         SliverGeometry childLayoutGeometry
     )
     {
-        DartRuntimePrimitives.Assert(() => Equals(growthDirection, GrowthDirection.forward));
+        DartRuntimePrimitives.Assert(() => growthDirection == GrowthDirection.forward);
         _maxScrollExtent += childLayoutGeometry.scrollExtent;
         if (childLayoutGeometry.hasVisualOverflow)
         {
@@ -2307,7 +2305,7 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
         GrowthDirection growthDirection
     )
     {
-        DartRuntimePrimitives.Assert(() => Equals(growthDirection, GrowthDirection.forward));
+        DartRuntimePrimitives.Assert(() => growthDirection == GrowthDirection.forward);
         var childParentData = ((SliverLogicalParentData?)(object?)child.parentData!)!;
         childParentData.layoutOffset = layoutOffset;
     }
@@ -2330,7 +2328,7 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         DartRuntimePrimitives.Assert(() =>
-            Equals(child.constraints.growthDirection, GrowthDirection.forward)
+            child.constraints.growthDirection == GrowthDirection.forward
         );
         var scrollOffsetToChild = 0.0;
         RenderSliver? current = firstChild;
@@ -2347,7 +2345,7 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         DartRuntimePrimitives.Assert(() =>
-            Equals(child.constraints.growthDirection, GrowthDirection.forward)
+            child.constraints.growthDirection == GrowthDirection.forward
         );
         var pinnedExtent = 0.0;
         RenderSliver? current = firstChild;

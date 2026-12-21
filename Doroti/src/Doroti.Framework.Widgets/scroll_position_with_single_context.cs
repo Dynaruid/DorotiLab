@@ -120,7 +120,7 @@ public class ScrollPositionWithSingleContext : ScrollPosition, ScrollActivityDel
 
     public virtual void updateUserScrollDirection(ScrollDirection value)
     {
-        if (Equals(userScrollDirection, value))
+        if (userScrollDirection == value)
         {
             return;
         }

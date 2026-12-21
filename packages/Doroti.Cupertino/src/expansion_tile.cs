@@ -194,7 +194,7 @@ internal class _CupertinoExpansionTileState__expansion_tile : State<CupertinoExp
                         __collection7070.Add(DartRuntimePrimitives.ConvertValue<Widget>(header));
                         if (
                             animation.isAnimating
-                            && Equals(widget.transitionMode, ExpansionTileTransitionMode.fade)
+                            && widget.transitionMode == ExpansionTileTransitionMode.fade
                         )
                         {
                             __collection7070.Add(
@@ -212,12 +212,12 @@ internal class _CupertinoExpansionTileState__expansion_tile : State<CupertinoExp
                 )
             )()
         );
-        if (Equals(widget.transitionMode, ExpansionTileTransitionMode.scroll))
+        if (widget.transitionMode == ExpansionTileTransitionMode.scroll)
         {
             return childLocal;
         }
         DartRuntimePrimitives.Assert(() =>
-            Equals(widget.transitionMode, ExpansionTileTransitionMode.fade)
+            widget.transitionMode == ExpansionTileTransitionMode.fade
         );
         return new LayoutBuilder(
             builder: (context, constraints) =>

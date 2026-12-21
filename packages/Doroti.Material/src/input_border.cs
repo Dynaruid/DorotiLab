@@ -265,13 +265,13 @@ public class UnderlineInputBorder : InputBorder
         BorderRadius? borderRadius = null
     )
     {
-        if (Equals(borderSide.style, BorderStyle.none))
+        if (borderSide.style == BorderStyle.none)
         {
             return;
         }
         if (
-            (!Equals(this.borderRadius.bottomLeft, Radius.zero))
-            || (!Equals(this.borderRadius.bottomRight, Radius.zero))
+            (this.borderRadius.bottomLeft != Radius.zero)
+            || (this.borderRadius.bottomRight != Radius.zero)
         )
         {
             var updatedBorderRadius = new BorderRadius(
@@ -504,7 +504,7 @@ public class OutlineInputBorder : InputBorder
         );
         double cornerArcSweep = Math.PI / 2.0;
         var path = new Path();
-        if (!Equals(scaledRRect.tlRadius, Radius.zero))
+        if (scaledRRect.tlRadius != Radius.zero)
         {
             double tlCornerArcSweep = Math.Acos(
                 DorotiUiLibrary.clampDouble(1L - (start / scaledRRect.tlRadiusX), 0.0, 1.0)
@@ -525,7 +525,7 @@ public class OutlineInputBorder : InputBorder
         {
             path.moveTo(start + extent, scaledRRect.top);
             path.lineTo(scaledRRect.right - scaledRRect.trRadiusX, scaledRRect.top);
-            if (!Equals(scaledRRect.trRadius, Radius.zero))
+            if (scaledRRect.trRadius != Radius.zero)
             {
                 path.addArc(trCorner, trCornerArcStart, trCornerArcSweep);
             }
@@ -541,17 +541,17 @@ public class OutlineInputBorder : InputBorder
                 path.addArc(trCorner, trCornerArcStart + sweep, trCornerArcSweep - sweep);
             }
         }
-        if (!Equals(scaledRRect.brRadius, Radius.zero))
+        if (scaledRRect.brRadius != Radius.zero)
         {
             path.moveTo(scaledRRect.right, scaledRRect.top + scaledRRect.trRadiusY);
         }
         path.lineTo(scaledRRect.right, scaledRRect.bottom - scaledRRect.brRadiusY);
-        if (!Equals(scaledRRect.brRadius, Radius.zero))
+        if (scaledRRect.brRadius != Radius.zero)
         {
             path.addArc(brCorner, 0.0, cornerArcSweep);
         }
         path.lineTo(scaledRRect.left + scaledRRect.blRadiusX, scaledRRect.bottom);
-        if (!Equals(scaledRRect.blRadius, Radius.zero))
+        if (scaledRRect.blRadius != Radius.zero)
         {
             path.addArc(blCorner, Math.PI / 2.0, cornerArcSweep);
         }

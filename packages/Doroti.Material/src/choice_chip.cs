@@ -332,7 +332,7 @@ internal class _ChoiceChipDefaultsM3__choice_chip : ChipThemeData
     }
 
     public override double? elevation =>
-        Equals(_chipVariant, _ChipVariant__choice_chip.flat) ? 0.0 : (isEnabled ? 1.0 : 0.0);
+        _chipVariant == _ChipVariant__choice_chip.flat ? 0.0 : (isEnabled ? 1.0 : 0.0);
     public override double? pressElevation => 1.0;
     public override TextStyle? labelStyle =>
         _textTheme.labelLarge?.copyWith(
@@ -350,23 +350,23 @@ internal class _ChoiceChipDefaultsM3__choice_chip : ChipThemeData
                         && states.Contains(WidgetState.disabled)
                     )
                     {
-                        return Equals(_chipVariant, _ChipVariant__choice_chip.flat)
+                        return _chipVariant == _ChipVariant__choice_chip.flat
                             ? _colors.onSurface.withOpacity(0.12)
                             : _colors.onSurface.withOpacity(0.12);
                     }
                     if (states.Contains(WidgetState.disabled))
                     {
-                        return Equals(_chipVariant, _ChipVariant__choice_chip.flat)
+                        return _chipVariant == _ChipVariant__choice_chip.flat
                             ? null
                             : _colors.onSurface.withOpacity(0.12);
                     }
                     if (states.Contains(WidgetState.selected))
                     {
-                        return Equals(_chipVariant, _ChipVariant__choice_chip.flat)
+                        return _chipVariant == _ChipVariant__choice_chip.flat
                             ? _colors.secondaryContainer
                             : _colors.secondaryContainer;
                     }
-                    return Equals(_chipVariant, _ChipVariant__choice_chip.flat)
+                    return _chipVariant == _ChipVariant__choice_chip.flat
                         ? null
                         : _colors.surfaceContainerLow;
                     throw new InvalidOperationException(
@@ -377,9 +377,7 @@ internal class _ChoiceChipDefaultsM3__choice_chip : ChipThemeData
         );
     public override Color? shadowColor =>
         DartRuntimePrimitives.ConvertValue<Color>(
-            Equals(_chipVariant, _ChipVariant__choice_chip.flat)
-                ? Colors.transparent
-                : _colors.shadow
+            _chipVariant == _ChipVariant__choice_chip.flat ? Colors.transparent : _colors.shadow
         );
     public override Color? surfaceTintColor =>
         DartRuntimePrimitives.ConvertValue<Color>(Colors.transparent);
@@ -396,7 +394,7 @@ internal class _ChoiceChipDefaultsM3__choice_chip : ChipThemeData
                 : _colors.onSurface
         );
     public override BorderSide? side =>
-        (Equals(_chipVariant, _ChipVariant__choice_chip.flat) && !isSelected)
+        (_chipVariant == _ChipVariant__choice_chip.flat && !isSelected)
             ? (
                 isEnabled
                     ? new BorderSide(color: _colors.outlineVariant)

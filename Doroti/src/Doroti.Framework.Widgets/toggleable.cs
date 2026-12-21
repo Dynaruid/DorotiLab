@@ -255,7 +255,7 @@ public abstract class ToggleablePainter : ChangeNotifier
         set
         {
             var __value = value;
-            if (Equals(__value, _downPosition))
+            if (__value == _downPosition)
             {
                 return;
             }

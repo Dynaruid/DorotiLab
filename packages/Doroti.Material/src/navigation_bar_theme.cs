@@ -162,7 +162,7 @@ public class NavigationBarThemeData : Diagnosticable
             && Equals(__other.indicatorShape, indicatorShape)
             && Equals(__other.labelTextStyle, labelTextStyle)
             && Equals(__other.iconTheme, iconTheme)
-            && Equals(__other.labelBehavior, labelBehavior)
+            && __other.labelBehavior == labelBehavior
             && Equals(__other.overlayColor, overlayColor)
             && Equals(__other.labelPadding, labelPadding);
     }

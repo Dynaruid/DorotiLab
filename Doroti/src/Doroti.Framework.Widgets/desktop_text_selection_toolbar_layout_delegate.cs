@@ -35,7 +35,7 @@ public class DesktopTextSelectionToolbarLayoutDelegate : SingleChildLayoutDelega
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
     {
         var __oldDelegate = (DesktopTextSelectionToolbarLayoutDelegate)oldDelegate;
-        return !Equals(anchor, __oldDelegate.anchor);
+        return anchor != __oldDelegate.anchor;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

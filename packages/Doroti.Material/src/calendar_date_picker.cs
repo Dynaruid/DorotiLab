@@ -488,9 +488,10 @@ internal class _CalendarDatePickerState__calendar_date_picker : State<CalendarDa
                 .scale(Calendar_date_pickerLibrary._fontSizeToScale)
             / Calendar_date_pickerLibrary._fontSizeToScale;
         Orientation orientation = MediaQuery.orientationOf(context);
-        double maxDayPickerHeight = Equals(orientation, Orientation.portrait)
-            ? Calendar_date_pickerLibrary._maxDayPickerHeightM3
-            : Calendar_date_pickerLibrary._maxDayPickerHeightLandscape;
+        double maxDayPickerHeight =
+            orientation == Orientation.portrait
+                ? Calendar_date_pickerLibrary._maxDayPickerHeightM3
+                : Calendar_date_pickerLibrary._maxDayPickerHeightLandscape;
         double scaledMaxDayPickerHeight =
             (textScaleFactor > 1.3)
                 ? (
@@ -602,7 +603,7 @@ public class _DatePickerModeToggleButtonState__calendar_date_picker
     {
         base.initState();
         _controller = new AnimationController(
-            value: Equals(widget.mode, DatePickerMode.year) ? 0.5 : 0,
+            value: widget.mode == DatePickerMode.year ? 0.5 : 0,
             upperBound: 0.5,
             duration: Duration.Create(milliseconds: 200L),
             vsync: this
@@ -614,11 +615,11 @@ public class _DatePickerModeToggleButtonState__calendar_date_picker
     )
     {
         base.didUpdateWidget(oldWidget);
-        if (Equals(oldWidget.mode, widget.mode))
+        if (oldWidget.mode == widget.mode)
         {
             return;
         }
-        if (Equals(widget.mode, DatePickerMode.year))
+        if (widget.mode == DatePickerMode.year)
         {
             _controller.forward();
         }
@@ -700,7 +701,7 @@ public class _DatePickerModeToggleButtonState__calendar_date_picker
                                         )
                                     )
                                 );
-                                if (Equals(widget.mode, DatePickerMode.day))
+                                if (widget.mode == DatePickerMode.day)
                                 {
                                     __collection19110.Add(
                                         DartRuntimePrimitives.ConvertValue<Widget>(
@@ -1195,15 +1196,15 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
         TextDirection textDirection
     )
     {
-        if (Equals(textDirection, TextDirection.rtl))
+        if (textDirection == TextDirection.rtl)
         {
-            if (Equals(traversalDirection, TraversalDirection.left))
+            if (traversalDirection == TraversalDirection.left)
             {
                 traversalDirection = TraversalDirection.right;
             }
             else
             {
-                if (Equals(traversalDirection, TraversalDirection.right))
+                if (traversalDirection == TraversalDirection.right)
                 {
                     traversalDirection = TraversalDirection.left;
                 }
@@ -1528,7 +1529,7 @@ internal class _DayPickerState__calendar_date_picker : State<_DayPicker__calenda
         DatePickerThemeData defaultsLocal = DatePickerTheme.defaults(context);
         TextStyle? weekdayStyleLocal = datePickerTheme.weekdayStyle ?? defaultsLocal.weekdayStyle;
         Orientation orientation = MediaQuery.orientationOf(context);
-        var isLandscapeOrientation = Equals(orientation, Orientation.landscape);
+        var isLandscapeOrientation = orientation == Orientation.landscape;
         long year = widget.displayedMonth.Year;
         long month = widget.displayedMonth.Month;
         long daysInMonth = widget.calendarDelegate.getDaysInMonth(year, month);
@@ -1723,7 +1724,7 @@ internal class _DayState__calendar_date_picker : State<_Day__calendar_date_picke
             )
         );
         Orientation orientation = MediaQuery.orientationOf(context);
-        if (Equals(orientation, Orientation.portrait))
+        if (orientation == Orientation.portrait)
         {
             dayWidget = DartRuntimePrimitives.ConvertValue<Widget>(
                 new Padding(padding: EdgeInsets.CreateAll(4.0), child: dayWidget)
@@ -1784,9 +1785,10 @@ internal class _DayPickerGridDelegate__calendar_date_picker : SliverGridDelegate
                 .scale(Calendar_date_pickerLibrary._fontSizeToScale)
             / Calendar_date_pickerLibrary._fontSizeToScale;
         Orientation orientation = MediaQuery.orientationOf(context);
-        double dayPickerRowHeight = Equals(orientation, Orientation.portrait)
-            ? Calendar_date_pickerLibrary._dayPickerRowHeightM3
-            : Calendar_date_pickerLibrary._dayPickerRowHeightLandscape;
+        double dayPickerRowHeight =
+            orientation == Orientation.portrait
+                ? Calendar_date_pickerLibrary._dayPickerRowHeightM3
+                : Calendar_date_pickerLibrary._dayPickerRowHeightLandscape;
         double scaledRowHeight =
             (textScaleFactor > 1.3)
                 ? (((textScaleFactor - 1L) * 30L) + dayPickerRowHeight)
@@ -1877,10 +1879,7 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
     public override void didUpdateWidget(YearPicker oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        if (
-            (!Equals(widget.selectedDate, oldWidget.selectedDate))
-            && (widget.selectedDate is not null)
-        )
+        if ((widget.selectedDate != oldWidget.selectedDate) && (widget.selectedDate is not null))
         {
             _scrollController!.jumpTo(
                 _scrollOffsetForYear(

@@ -458,7 +458,7 @@ public class TabBarThemeData : Diagnosticable
         return (__other is TabBarThemeData)
             && Equals(__other.indicator, indicator)
             && Equals(__other.indicatorColor, indicatorColor)
-            && Equals(__other.indicatorSize, indicatorSize)
+            && __other.indicatorSize == indicatorSize
             && Equals(__other.dividerColor, dividerColor)
             && (__other.dividerHeight == dividerHeight)
             && Equals(__other.labelColor, labelColor)
@@ -469,9 +469,9 @@ public class TabBarThemeData : Diagnosticable
             && Equals(__other.overlayColor, overlayColor)
             && Equals(__other.splashFactory, splashFactory)
             && Equals(__other.mouseCursor, mouseCursor)
-            && Equals(__other.tabAlignment, tabAlignment)
+            && __other.tabAlignment == tabAlignment
             && Equals(__other.textScaler, textScaler)
-            && Equals(__other.indicatorAnimation, indicatorAnimation)
+            && __other.indicatorAnimation == indicatorAnimation
             && Equals(__other.splashBorderRadius, splashBorderRadius);
     }
 

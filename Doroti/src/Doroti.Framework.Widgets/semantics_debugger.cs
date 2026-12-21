@@ -306,7 +306,7 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
         var __oldDelegate = (_SemanticsDebuggerPainter__semantics_debugger)oldDelegate;
         return (!Equals(owner, __oldDelegate.owner))
             || (generation != __oldDelegate.generation)
-            || (!Equals(pointerPosition, __oldDelegate.pointerPosition));
+            || (pointerPosition != __oldDelegate.pointerPosition);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -315,12 +315,10 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
         SemanticsData data = node.getSemanticsData();
         var annotations = new List<string>();
         var wantsTap = false;
-        if (!Equals(data.flagsCollection.isChecked, CheckedState.none))
+        if (data.flagsCollection.isChecked != CheckedState.none)
         {
             annotations.Add(
-                Equals(data.flagsCollection.isChecked, CheckedState.isTrue)
-                    ? "checked"
-                    : "unchecked"
+                data.flagsCollection.isChecked == CheckedState.isTrue ? "checked" : "unchecked"
             );
             wantsTap = true;
         }
@@ -364,7 +362,7 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
         }
         string message = default!;
         bool shouldIgnoreDuplicatedLabel =
-            Equals(PlatformLibrary.defaultTargetPlatform, TargetPlatform.android)
+            PlatformLibrary.defaultTargetPlatform == TargetPlatform.android
             && (data.attributedLabel.@string == data.tooltip);
         string tooltipAndLabel = string.Join("\n", new List<string>());
         if (tooltipAndLabel.Length == 0)

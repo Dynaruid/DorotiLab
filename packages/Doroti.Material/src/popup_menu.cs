@@ -274,7 +274,7 @@ public class PopupMenuItemState<T, W> : State<W>
         );
         if (!widget.enabled)
         {
-            var isDark = Equals(theme.brightness, Brightness.dark);
+            var isDark = theme.brightness == Brightness.dark;
             item = IconTheme.merge(
                 data: new IconThemeData(opacity: isDark ? 0.5 : 0.38),
                 child: item
@@ -888,7 +888,7 @@ internal class _PopupMenuRouteLayout__popup_menu : SingleChildLayoutDelegate
         );
         return (!Equals(position, __oldDelegate.position))
             || (selectedItemIndex != __oldDelegate.selectedItemIndex)
-            || (!Equals(textDirection, __oldDelegate.textDirection))
+            || (textDirection != __oldDelegate.textDirection)
             || !CollectionsLibrary.listEquals(itemSizes, __oldDelegate.itemSizes)
             || (!Equals(padding, __oldDelegate.padding))
             || !CollectionsLibrary.setEquals(avoidBounds, __oldDelegate.avoidBounds);
@@ -1389,12 +1389,12 @@ public class PopupMenuButtonState<T> : State<PopupMenuButton<T>>
         Offset offsetLocal = default!;
         switch (popupMenuPosition)
         {
-            case var __constant59105 when Equals(__constant59105, PopupMenuPosition.over):
+            case var __constant59105 when (__constant59105 == PopupMenuPosition.over):
             {
                 offsetLocal = widget.offset;
                 break;
             }
-            case var __constant59172 when Equals(__constant59172, PopupMenuPosition.under):
+            case var __constant59172 when (__constant59172 == PopupMenuPosition.under):
             {
                 offsetLocal = new Offset(0.0, button.size.height) + widget.offset;
                 if (widget.child is null)
@@ -1516,7 +1516,7 @@ public class PopupMenuButtonState<T> : State<PopupMenuButton<T>>
             );
             MaterialTapTargetSize tapTargetSizeLocal =
                 widget.style?.tapTargetSize ?? MaterialTapTargetSize.shrinkWrap;
-            if (Equals(tapTargetSizeLocal, MaterialTapTargetSize.padded))
+            if (tapTargetSizeLocal == MaterialTapTargetSize.padded)
             {
                 return new ConstrainedBox(
                     constraints: new BoxConstraints(

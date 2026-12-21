@@ -121,15 +121,15 @@ public class ButtonBarThemeData : Diagnosticable
             return false;
         }
         return (__other is ButtonBarThemeData)
-            && Equals(__other.alignment, alignment)
-            && Equals(__other.mainAxisSize, mainAxisSize)
-            && Equals(__other.buttonTextTheme, buttonTextTheme)
+            && __other.alignment == alignment
+            && __other.mainAxisSize == mainAxisSize
+            && __other.buttonTextTheme == buttonTextTheme
             && (__other.buttonMinWidth == buttonMinWidth)
             && (__other.buttonHeight == buttonHeight)
             && Equals(__other.buttonPadding, buttonPadding)
             && (__other.buttonAlignedDropdown == buttonAlignedDropdown)
-            && Equals(__other.layoutBehavior, layoutBehavior)
-            && Equals(__other.overflowDirection, overflowDirection);
+            && __other.layoutBehavior == layoutBehavior
+            && __other.overflowDirection == overflowDirection;
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

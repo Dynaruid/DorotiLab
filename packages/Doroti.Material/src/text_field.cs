@@ -992,7 +992,7 @@ internal class _TextFieldState__text_field
         {
             return false;
         }
-        if (Equals(cause, SelectionChangedCause.keyboard))
+        if (cause == SelectionChangedCause.keyboard)
         {
             return false;
         }
@@ -1005,8 +1005,8 @@ internal class _TextFieldState__text_field
             return false;
         }
         if (
-            Equals(cause, SelectionChangedCause.longPress)
-            || Equals(cause, SelectionChangedCause.stylusHandwriting)
+            cause == SelectionChangedCause.longPress
+            || cause == SelectionChangedCause.stylusHandwriting
         )
         {
             return true;
@@ -1047,7 +1047,7 @@ internal class _TextFieldState__text_field
             case TargetPlatform.fuchsia:
             case TargetPlatform.android:
             {
-                if (Equals(cause, SelectionChangedCause.longPress))
+                if (cause == SelectionChangedCause.longPress)
                 {
                     _editableText?.bringIntoView(selection.extent);
                 }
@@ -1066,7 +1066,7 @@ internal class _TextFieldState__text_field
             case TargetPlatform.linux:
             case TargetPlatform.windows:
             {
-                if (Equals(cause, SelectionChangedCause.drag))
+                if (cause == SelectionChangedCause.drag)
                 {
                     _editableText?.hideToolbar();
                 }
@@ -1488,7 +1488,7 @@ internal class _TextFieldState__text_field
         );
         long? semanticsMaxValueLength = default!;
         if (
-            (!Equals(_effectiveMaxLengthEnforcement, MaxLengthEnforcement.none))
+            (_effectiveMaxLengthEnforcement != MaxLengthEnforcement.none)
             && (widget.maxLength is not null)
             && (
                 (
