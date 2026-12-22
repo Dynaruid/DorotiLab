@@ -141,6 +141,15 @@ public sealed class Paint
 {
     internal Paint SnapshotForText() => (Paint)MemberwiseClone();
 
+    // Whether text drawn with this paint differs from other text only by its color. The font
+    // decides whether the edges of glyphs are smooth.
+    internal bool IsSolidFill =>
+        style == PaintingStyle.fill
+        && shader is null
+        && colorFilter is null
+        && maskFilter is not { sigma: > 0 }
+        && blendMode == BlendMode.srcOver;
+
     public Color color { get; set; } = new(0xFF000000);
 
     public PaintingStyle style { get; set; } = PaintingStyle.fill;
@@ -788,11 +797,13 @@ internal sealed record CanvasImageNinePayload(
     PaintSnapshot Paint
 );
 
-// Backgrounds holds one entry for each text run, or is null when no run has a background.
+// Backgrounds and Foregrounds hold one entry for each text run, or are null when no run has one.
+// A foreground that is only a color is not among them.
 internal sealed record CanvasParagraphPayload(
     Paragraph Paragraph,
     Offset Offset,
-    IReadOnlyList<PaintSnapshot?>? Backgrounds = null
+    IReadOnlyList<PaintSnapshot?>? Backgrounds = null,
+    IReadOnlyList<PaintSnapshot?>? Foregrounds = null
 );
 
 internal sealed record CanvasShadowPayload(
@@ -1851,7 +1862,9 @@ public class Canvas
     public void drawParagraph(Paragraph paragraph, Offset offset) =>
         Record(
             CanvasOp.drawParagraph,
-            new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset, paragraph.CaptureBackgrounds())
+            new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset,
+                paragraph.CapturePaints(TextPaintParts.background, static style => style.background),
+                paragraph.CapturePaints(TextPaintParts.foreground, static style => style.foreground))
         );
 }
 
@@ -2149,17 +2162,17 @@ public sealed class Paragraph : IDisposable
     internal double? NativeAlphabeticBaseline { get; init; }
     internal IReadOnlyList<ParagraphHostLineSnapshot> PaintLines => _lines;
 
-    // What the runs paint besides their glyphs. Most text has nothing.
+    // What the runs paint besides glyphs in one color. Most text has nothing.
     internal TextPaintParts PaintParts { get; }
 
     // The height of each run's background around the baseline, when a run has one.
     internal IReadOnlyList<(double Ascent, double Descent)>? BackgroundExtents { get; init; }
 
-    internal IReadOnlyList<PaintSnapshot?>? CaptureBackgrounds() =>
-        (PaintParts & TextPaintParts.background) == 0
+    internal IReadOnlyList<PaintSnapshot?>? CapturePaints(TextPaintParts part, Func<TextStyle, Paint?> paint) =>
+        (PaintParts & part) == 0
             ? null
             : Array.AsReadOnly(TextRuns
-                .Select(run => run.Style.background is { } paint ? PaintSnapshot.Capture(paint) : null)
+                .Select(run => (run.Style.PaintParts & part) == 0 ? null : PaintSnapshot.Capture(paint(run.Style)!))
                 .ToArray());
 
     internal double TextAdvance(int start, int end) => AdvanceBetween(start, end);

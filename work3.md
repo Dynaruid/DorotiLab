@@ -331,10 +331,27 @@ Testbed의 Windows 앱은 띄워서 화면을 보았다. Web과 Android는 빌�
 
 시험 시트를 Testbed에 잠시 넣어 Windows 앱(GPU, 200% 배율)과 Chrome(WebGL)에서도 눈으로 보았고, 샘플 파일은 되돌렸다. Android와 Desktop은 빌드만 했다. Linux(Qt), iOS, macOS는 빌드하지 않았다. `Doroti.Riverpod.Tests`도 빌드만 했다.
 
+#### `foreground` 페인트와, 포커스가 있는 채로 닫을 때의 오류
+
+| 확인 | 고치기 전 | 후 |
+| --- | --- | --- |
+| [글자의 픽셀 시험](Doroti/tests/Doroti.Skia.Rendering.Tests/ParagraphDecorationRegression.cs), Release와 Debug | 312개 중 32개 실패(기본 문단, Debug) | 기본 문단 314개, `DorotiShapedParagraphs` 320개 모두 통과 |
+| Interaction.Tests의 새 사례 3개 | Debug는 모두 실패, Release는 2개 실패 | Release와 Debug 모두 통과 (전체 160개 통과) |
+| Scroll · Skia.Rendering · Localization · Intl · Riverpod, Release와 Debug | | 통과 |
+| Debug Windows 앱을 입력란에 포커스가 있는 채로 닫기 | 5번 중 2번 오류 | 7번 모두 오류 없음 |
+| 프레임당 할당, testbed-scroll의 UI / 래스터 | 40,096 / 10,152 B | 39,752 / 9,992 B |
+| 프레임당 할당, gem-drag의 UI / 래스터 | 101,088 / 31,096 B | 101,240 / 31,000 B |
+
+- **`foreground`를 페인트 그대로 쓴다.** 그라데이션 · 이미지 셰이더 · 외곽선 · 흐림 · 색 필터 · 혼합 모드가 글자에 적용된다. 기본 문단과 `DorotiShapedParagraphs` 문단 모두 그렇다. 글자의 자리와 크기는 페인트와 무관하다. 색만 있는 페인트는 전과 같은 길로 그린다.
+- **Flutter와 같은 점.** 그라데이션의 좌표는 글자가 아니라 캔버스 기준이다. 그림자는 외곽선 글자에서도 채워서 그리고, 밑줄은 페인트의 색으로 긋는다.
+- **그림 캐시.** 외곽선과 흐림은 글자 상자 밖으로 나갈 수 있어 그 그림은 캐시하지 않는다. 그라데이션은 전처럼 캐시한다.
+- **새로 보이는 것.** `Icon.blendMode`와 Cupertino 메뉴의 부제목(`plus` · `hardLight`)은 혼합 모드를 `foreground`로 넘기므로 이제 배경과 섞인다.
+- **닫을 때의 오류.** 화면을 떼는 일은 호스트의 이벤트 밖에서 일어나서, 그동안 예약한 microtask가 기다리지 않고 바로 실행됐다. 그래서 포커스 변경이 위젯을 치우는 도중에 처리됐다. 이제 [치우는 일 전체가 하나의 이벤트](Doroti/src/Doroti.Ui/PlatformDispatcher.cs)이고, microtask는 Dart처럼 그 뒤에 돈다. 오류는 커서가 보이는 순간에 닫을 때만 났다. 순서 자체는 Release에서도 틀렸다.
+
+시험 시트를 넣은 복사본으로 Windows 앱(GPU, 200% 배율)과 Chrome(WebGL)에서도 눈으로 보았다. Android, Linux(Qt), iOS, macOS에서는 빌드하지도 실행하지도 않았다. 창이 여러 개일 때 하나만 닫는 경우는 시험하지 않았다.
+
 #### 찾았지만 고치지 않은 것
 
-- **`foreground`는 색만 쓴다.** `TextStyle.foreground`에 그라데이션이나 외곽선(`PaintingStyle.stroke`)을 주어도 글자는 단색으로 채워진다.
-- **입력란에 포커스가 있는 채로 앱을 닫으면 Debug에서 오류가 보고된다.** 위젯을 치우는 도중에 포커스 변경이 바로 처리되어, 이미 버린 `_CaretPainter`를 쓴다. 고치기 전 소스에서도 같다. Release에서는 단언이 없어 드러나지 않는다.
 - **값 형식의 "선택 없음"을 표현할 수 없다.** `DropdownButton<int>`나 `CupertinoSegmentedControl<int>`에서 선택 값을 생략하면 0을 고른 것이 된다. `DropdownButton<int?>`처럼 nullable 형식을 쓰면 된다. 해당하는 곳은 `DOTCONV904`가 가리킨다.
 - **`LogicalKeySet`을 `Shortcuts`에 쓸 수 없다.** `ShortcutActivator`가 클래스라서 빠졌고, 쓰면 컴파일 오류가 난다. `SingleActivator`를 쓴다.
 - `ChannelBuffers.push`는 리스너가 없으면 오류로 끝난다. Dart는 메시지 하나를 보관했다가 전한다.
@@ -390,7 +407,7 @@ Testbed의 Windows 앱은 띄워서 화면을 보았다. Web과 Android는 빌�
 | --- | --- | --- |
 | 1 | 3-3의 CI job | 여섯 시험 프로젝트가 PR에서 돈다 |
 | 2 | 2-2 · 2-3 | 2절 표. 전후 할당을 이 문서에 기록 |
-| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)와 [다른 결함](#찾아서-고친-다른-결함), [남겨 두었던 결함](#남겨-두었던-결함도-고쳤다), 1-3과 [그다음에 남은 결함](#그다음에-남은-결함도-고쳤다), 글자의 [밑줄 · 그림자 · 배경색](#글자의-밑줄--그림자--배경색을-그린다) | 각 절의 **[통과]** 항목과 확인 표 |
+| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)와 [다른 결함](#찾아서-고친-다른-결함), [남겨 두었던 결함](#남겨-두었던-결함도-고쳤다), 1-3과 [그다음에 남은 결함](#그다음에-남은-결함도-고쳤다), 글자의 [밑줄 · 그림자 · 배경색](#글자의-밑줄--그림자--배경색을-그린다), [`foreground`와 닫을 때의 오류](#foreground-페인트와-포커스가-있는-채로-닫을-때의-오류) | 각 절의 **[통과]** 항목과 확인 표 |
 | 3 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 여섯 시험 통과 |
 | 4 | 그 뒤에 찾은 [결함](#찾았지만-고치지-않은-것) | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
 | 5 | 2-4 · 2-5 | 실제 장면의 래스터 시간과 할당으로 채택 여부 결정 |

@@ -45,9 +45,11 @@ The cases cover:
 - theme extensions and adaptations of an application;
 - colors, shadows, paths and shapes of `Doroti.Ui`, compared with the values
   `dart:ui` gives and, for paths, with pixels;
-- the background, shadow and line of a text in an application, by the pixels of
-  `App.Paint`: a change of one of them alone, text being composed, and the marks on
-  text without a `Material`;
+- the background, shadow, line and foreground paint of a text in an application, by
+  the pixels of `App.Paint`: a change of one of them alone, text being composed, and
+  the marks on text without a `Material`;
+- closing an application while a text field has the focus: what a disposed state
+  schedules runs after the whole tree is unmounted;
 - tweens without a begin or with a null end;
 - ranges of a list, whose second number is an end in Dart and a length in .NET.
 

@@ -111,7 +111,7 @@ public sealed partial class SkiaSceneRenderer
             PrepareDecoratedRuns(request, layout.Runs));
     }
 
-    // Null when the paragraph paints only glyphs.
+    // Null when the paragraph paints only glyphs, each run in one color.
     private DecoratedTextRun[]? PrepareDecoratedRuns(ParagraphRequest request, ParagraphTextRun[] runs)
     {
         if (Array.TrueForAll(runs, static run => run.Style.PaintParts == TextPaintParts.none)) return null;
@@ -402,7 +402,7 @@ public sealed partial class SkiaSceneRenderer
             var style = runs.Length == 0 ? null : runs[0].Style;
             if (style is { fontFamilyFallback.Count: > 0 } or { fontFeatures.Count: > 0 } or { fontVariations.Count: > 0 })
                 return null;
-            // The key does not name the background, the shadows or the decoration.
+            // The key does not name the background, the shadows, the decoration or a foreground paint.
             if (style is { PaintParts: not TextPaintParts.none }) return null;
             var color = ParagraphColor(request, style);
             // Color.value is virtual. Leave custom colors to the normal layout path.
@@ -443,7 +443,8 @@ public sealed partial class SkiaSceneRenderer
     {
         private readonly Lazy<List<ShapedPaintLine>> _lines = new(() => BuildParagraphPaint(placements, decorated));
 
-        internal void Draw(SkiaSceneRenderer renderer, SKCanvas canvas, Offset offset, IReadOnlyList<PaintSnapshot?>? backgrounds)
+        internal void Draw(SkiaSceneRenderer renderer, SKCanvas canvas, Offset offset,
+            IReadOnlyList<PaintSnapshot?>? backgrounds, IReadOnlyList<PaintSnapshot?>? foregrounds)
         {
             var lines = _lines.Value;
             if (lines.Count == 0) return;
@@ -473,8 +474,10 @@ public sealed partial class SkiaSceneRenderer
                         }
                 foreach (var glyphs in line.Glyphs)
                 {
+                    using var foreground = glyphs.ForegroundRun is { } run && foregrounds?[run] is { } value
+                        ? renderer.ToPaint(value) : null;
                     paint.Color = glyphs.Color;
-                    canvas.DrawText(glyphs.Blob, x, y, paint);
+                    canvas.DrawText(glyphs.Blob, x, y, foreground ?? paint);
                 }
                 foreach (var piece in line.Pieces)
                     if ((piece.Style.Style.PaintParts & TextPaintParts.decoration) != 0)
@@ -496,5 +499,6 @@ public sealed partial class SkiaSceneRenderer
     // The immutable native blob owns its typeface and positioned data. The
     // public Paragraph and every recorded Picture share this managed owner.
     // Skia releases it after the last retained snapshot is collected.
-    private sealed record ShapedPaintRun(SKTextBlob Blob, SKColor Color);
+    // ForegroundRun is the text run whose foreground paint takes the place of the color.
+    private sealed record ShapedPaintRun(SKTextBlob Blob, SKColor Color, int? ForegroundRun);
 }

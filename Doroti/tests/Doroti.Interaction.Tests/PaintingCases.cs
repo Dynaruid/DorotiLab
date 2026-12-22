@@ -40,6 +40,7 @@ internal static class PaintingCases
         ("painting: text shadows change gradually", TextShadows),
         ("painting: a shadow without a radius is sharp", SharpShadow),
         ("painting: a text can change only its background, shadow or line", TextParts),
+        ("painting: a text can have a gradient or an outline", TextForeground),
         ("painting: text being composed is underlined", ComposedText),
         ("painting: text without a Material has two yellow lines", BareText),
         ("painting: an infinite size stays infinite", Infinite),
@@ -333,6 +334,43 @@ internal static class PaintingCases
         }
     }
 
+    private static void TextForeground()
+    {
+        var foreground = new ValueNotifier<Paint>(new Paint { color = Red });
+        using var app = App.Material(new Center(child: new ValueListenableBuilder<Paint>(valueListenable: foreground, builder: (_, paint, _) =>
+            new Text("III", style: new TextStyle(fontSize: 90, foreground: paint)))));
+        var bounds = app.Bounds(app.Text("III"));
+        var left = Rect.fromLTRB(bounds.left, bounds.top, bounds.center.dx, bounds.bottom);
+        var right = Rect.fromLTRB(bounds.center.dx, bounds.top, bounds.right, bounds.bottom);
+        var filled = Count(bounds, SKColors.Red);
+        Check.That(filled > 500, $"a color: {filled}");
+
+        Show(new Paint { shader = Doroti.Ui.Gradient.linear(bounds.centerLeft, bounds.centerRight, [Red, Red, Blue, Blue], [0, .5, .5, 1]) });
+        Check.That(Count(left, SKColors.Red) > filled / 3 && Count(left, SKColors.Blue) == 0, "a gradient is red on the left");
+        Check.That(Count(right, SKColors.Blue) > filled / 3 && Count(right, SKColors.Red) == 0, "a gradient is blue on the right");
+
+        Show(new Paint { color = Red, style = PaintingStyle.stroke, strokeWidth = 2 });
+        using (var pixels = app.Paint())
+        {
+            var middle = Enumerable.Range((int)bounds.left, (int)bounds.width).Select(x => pixels.GetPixel(x, (int)bounds.center.dy).Green < 128).ToArray();
+            Check.Equal(6, middle.Zip(middle.Skip(1)).Count(pair => !pair.First && pair.Second), "two walls for each of three letters");
+        }
+        Show(new Paint { color = Red });
+        Check.Equal(filled, Count(bounds, SKColors.Red), "a color again");
+
+        void Show(Paint paint)
+        {
+            app.Run(() => foreground.value = paint);
+            app.Settle();
+            Check.Equal(bounds, app.Bounds(app.Text("III")), "the size of the text");
+        }
+        int Count(Rect area, SKColor expected)
+        {
+            using var pixels = app.Paint();
+            return CountIn(pixels, area, color => color == expected);
+        }
+    }
+
     private static void ComposedText()
     {
         var text = new TextEditingController();
@@ -345,9 +383,6 @@ internal static class PaintingCases
         var all = Type(new TextRange(0, 4));
         Check.That(part > 0 && all > part * 1.5, $"the composed part is underlined: {part} and {all}");
         Check.Equal(0, Type(TextRange.empty), "committed text");
-        // Closing an app while a field has the focus reports a disposed caret in Debug.
-        app.Run(() => FocusManager.instance.primaryFocus?.unfocus());
-        app.Settle();
 
         int Type(TextRange composing)
         {

@@ -366,9 +366,12 @@ public class WidgetsFlutterBinding
         {
             if (_rootElement is not null && _buildOwner is not null)
             {
-                attachToBuildOwner(new RootWidget());
-                _buildOwner.buildScope(_rootElement);
-                _buildOwner.finalizeTree();
+                platformDispatcher.RunAsEvent(() =>
+                {
+                    attachToBuildOwner(new RootWidget());
+                    _buildOwner.buildScope(_rootElement);
+                    _buildOwner.finalizeTree();
+                });
             }
         });
         _rootElement = null;

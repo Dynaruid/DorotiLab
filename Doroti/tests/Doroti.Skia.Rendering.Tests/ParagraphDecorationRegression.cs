@@ -6,8 +6,8 @@ using Gradient = Doroti.Ui.Gradient;
 using UiImage = Doroti.Ui.Image;
 
 /// <summary>
-/// The background, the shadows and the lines of a text style, checked by pixel. It runs on the
-/// default and on the shaped layout.
+/// The background, the shadows, the lines and the foreground paint of a text style, checked by
+/// pixel. It runs on the default and on the shaped layout.
 /// </summary>
 internal sealed class ParagraphDecorationRegression : IDisposable
 {
@@ -37,11 +37,13 @@ internal sealed class ParagraphDecorationRegression : IDisposable
         test.LineExtents();
         test.Backgrounds();
         test.Shadows();
+        test.ForegroundPlaces();
+        test.ForegroundPaints();
         test.Recordings();
         if (test._failures.Count != 0)
             throw new InvalidOperationException($"{test._failures.Count} of {test._checks} checks of text decorations failed:\n  "
                 + string.Join("\n  ", test._failures));
-        Console.WriteLine($"PASS: {test._checks} pixel checks of text backgrounds, shadows and decorations: placement, styles, "
+        Console.WriteLine($"PASS: {test._checks} pixel checks of text backgrounds, shadows, decorations and foreground paints: placement, styles, "
             + "wrapping, placeholders, directions and recordings");
     }
 
@@ -325,6 +327,116 @@ internal sealed class ParagraphDecorationRegression : IDisposable
         }
     }
 
+    // A gradient that is red everywhere must look like red text, wherever the layout puts the glyphs.
+    private void ForegroundPlaces()
+    {
+        var plain = Style(Black);
+        Same("one run", 1000, TextAlign.left, TextDirection.ltr, style => [Run("Hamburg", style)]);
+        Same("a part of a text", 1000, TextAlign.left, TextDirection.ltr, style => [Run("one ", plain), Run("two", style), Run(" six", plain)]);
+        Same("two parts", 1000, TextAlign.left, TextDirection.ltr, style => [Run("one", style), Run("two", plain), Run("six", style)]);
+        Same("spacing", 1000, TextAlign.left, TextDirection.ltr, style => [Run("two two", style)], spacing: 3);
+        foreach (var align in new[] { TextAlign.center, TextAlign.right, TextAlign.justify })
+            Same($"wrapped, {align}", 230, align, TextDirection.ltr, style => [Run("one two ", style), Run("three\nfour", plain)]);
+        Same("a placeholder", 1000, TextAlign.left, TextDirection.ltr, style => [Run("a", style), Placeholder(style, 50, 20), Run("b", style)]);
+        Same("mixed directions", 1000, TextAlign.left, TextDirection.ltr,
+            style => [Run("ab \u05d0\u05d1", plain), Run("\u05d2\u05d3 cd", style), Run(" ef", plain)]);
+        Same("a fallback font", 1000, TextAlign.left, TextDirection.ltr, style => [Run("ab\ud55c\uae00cd", style)]);
+#if DOROTI_SHAPED_PARAGRAPHS
+        Same("an ellipsis", 200, TextAlign.left, TextDirection.ltr, style => [Run("one ", plain), Run("two three", style)], ellipsis: "\u2026");
+#endif
+
+        void Same(string name, double width, TextAlign align, TextDirection direction, Func<TextStyle, ParagraphTextRun[]> runs,
+            double? spacing = null, string? ellipsis = null)
+        {
+            var red = Gradient.linear(Offset.zero, new Offset(Width, 0), [Red, Red], [0, 1]);
+            using var expected = Layout(width, align, direction, ellipsis, ellipsis is null ? null : 1,
+                runs(new TextStyle(color: Red, fontFamily: Roboto, fontSize: Size, letterSpacing: spacing)));
+            // The color of the paint is black, so glyphs that ignore the gradient are seen.
+            using var actual = Layout(width, align, direction, ellipsis, ellipsis is null ? null : 1,
+                runs(new TextStyle(foreground: new Paint { shader = red }, fontFamily: Roboto, fontSize: Size, letterSpacing: spacing)));
+            using var expectedPixels = Draw(expected);
+            using var actualPixels = Draw(actual);
+            Check(Count(expectedPixels, IsRed) > 0, $"{name}: there is red text");
+            Near(0, Difference(expectedPixels, actualPixels), $"{name}: a red gradient and red text", 2);
+        }
+    }
+
+    private void ForegroundPaints()
+    {
+        // The gradient has its place on the canvas, not in the text.
+        var middle = Origin.dx + 100;
+        var gradient = Gradient.linear(new Offset(middle - 100, 0), new Offset(middle + 100, 0), [Red, Red, Yellow, Yellow], [0, .5, .5, 1]);
+        using (var pixels = DrawStyled("Hamburg", new Paint { shader = gradient }))
+        {
+            var red = Bounds(pixels, IsRed);
+            var yellow = Bounds(pixels, IsYellow);
+            Check(Count(pixels, IsRed) > 1000 && red.right <= middle + .3, $"a gradient, first color: {red}");
+            Check(Count(pixels, IsYellow) > 1000 && yellow.left >= middle - .3, $"a gradient, second color: {yellow}");
+        }
+
+        // A capital I of this font is a rectangle, so its outline can be measured.
+        foreach (var spacing in new double?[] { null, 4 })
+        {
+            const double stroke = 3;
+            var name = $"an outline, letter spacing {spacing}";
+            using var filled = DrawStyled("I", new Paint { color = Red }, spacing);
+            using var outlined = DrawStyled("I", new Paint { color = Red, style = PaintingStyle.stroke, strokeWidth = stroke }, spacing);
+            var box = Bounds(filled, IsRed);
+            Near(box.inflate(stroke / 2), Bounds(outlined, IsRed), name);
+            var walls = Runs(outlined, IsRed, vertical: false, box.center.dy);
+            Equal(2, walls.Count, $"{name}: it is hollow");
+            foreach (var wall in walls) Near(stroke, wall.End - wall.Start, $"{name}: its width");
+        }
+
+        // The size of a text does not depend on its paint.
+        using (var plain = Layout(Run("Hamburg", Style(Black))))
+        using (var outlined = Layout(Run("Hamburg", Painted(new Paint { style = PaintingStyle.stroke, strokeWidth = 9 }))))
+            Check(plain.maxIntrinsicWidth == outlined.maxIntrinsicWidth && plain.height == outlined.height, "the size with an outline");
+
+        // Paragraphs with the same text and color share their layout, but not their paint.
+        using (var solid = DrawStyled("Hamburg", new Paint { color = Red }))
+        using (var outlined = DrawStyled("Hamburg", new Paint { color = Red, style = PaintingStyle.stroke, strokeWidth = 1 }))
+        using (var again = DrawStyled("Hamburg", new Paint { color = Red }))
+        using (var colored = Layout(Run("Hamburg", Style(Red))))
+        using (var expected = Draw(colored))
+        {
+            Check(!Same(solid, outlined), "the same text with an outline");
+            Check(Same(solid, again), "the same text without the outline");
+            Check(Same(expected, solid), "a foreground that is only a color");
+        }
+
+        using (var blurred = DrawStyled("I", new Paint { color = Red, maskFilter = MaskFilter.blur(BlurStyle.normal, 6) }))
+        using (var sharp = DrawStyled("I", new Paint { color = Red }))
+        {
+            static bool Tinted(SKColor color) => color.Green < 250;
+            var inner = Bounds(sharp, Tinted);
+            var outer = Bounds(blurred, Tinted);
+            Check(outer.left < inner.left - 3 && outer.top < inner.top - 3 && outer.right > inner.right + 3 && outer.bottom > inner.bottom + 3,
+                $"a blur: {inner} and {outer}");
+        }
+        using (var filtered = DrawStyled("Hamburg", new Paint { color = Black, colorFilter = ColorFilter.mode(Red, BlendMode.srcIn) }))
+            Check(Count(filtered, IsRed) > 1000 && Count(filtered, IsBlack) == 0, "a color filter");
+        using (var multiplied = DrawStyled("Hamburg", new Paint { color = new Color(0xff00ffff), blendMode = BlendMode.multiply }, background: Yellow))
+            Check(Count(multiplied, color => color is { Red: < 20, Green: > 235, Blue: < 20 }) > 1000, "a blend mode sees the background");
+
+        // Shadows are filled and lines have the color of the paint, as in SkParagraph.
+        using (var shadow = Layout(Run("I", new TextStyle(foreground: new Paint { color = Clear, style = PaintingStyle.stroke, strokeWidth = 3 },
+            fontFamily: Roboto, fontSize: Size, shadows: [new(Red, new Offset(30, 0), 0)]))))
+        using (var pixels = Draw(shadow))
+        using (var filled = DrawStyled("I", new Paint { color = Red }))
+            Near(Bounds(filled, IsRed).shift(new Offset(30, 0)), Bounds(pixels, IsRed), "the shadow of an outline");
+        using (var line = Layout(Run("Hamburg", new TextStyle(foreground: new Paint { color = Red, shader = Gradient.linear(Offset.zero,
+            new Offset(Width, 0), [Yellow, Yellow], [0, 1]) }, fontFamily: Roboto, fontSize: Size, decoration: TextDecoration.underline))))
+        using (var pixels = Draw(line))
+            Near(line.maxIntrinsicWidth, Row(pixels, IsRed, Origin.dy + line.alphabeticBaseline + Underline * Size), "the line of a text with a gradient");
+
+        SKBitmap DrawStyled(string text, Paint paint, double? spacing = null, Color? background = null)
+        {
+            using var paragraph = Layout(Run(text, Painted(paint, spacing, background)));
+            return Draw(paragraph);
+        }
+    }
+
     private void Recordings()
     {
         // A picture keeps the paint it was recorded with.
@@ -336,11 +448,32 @@ internal sealed class ParagraphDecorationRegression : IDisposable
             using var pixels = Play(picture, null);
             Check(Count(pixels, IsYellow) > 0 && Count(pixels, IsRed) == 0, "a background after its paint changed");
         }
+        var pen = new Paint { color = Red, style = PaintingStyle.stroke, strokeWidth = 2 };
+        using var outlined = Layout(Run("Hg", Painted(pen)));
+        using (var picture = Record(outlined, Origin))
+        {
+            using var before = Play(picture, null);
+            (pen.color, pen.style) = (Yellow, PaintingStyle.fill);
+            using var after = Play(picture, null);
+            Check(Count(before, IsRed) > 0 && Same(before, after), "a foreground after its paint changed");
+        }
 
-        // The image of a background lives as long as the frame that shows it.
+        // The image of a background or a foreground lives as long as the frame that shows it.
         var image = Decode();
+        var letters = Decode();
+        using (var filled = Layout(Run("Hg", Painted(new Paint { shader = Tiled(letters) }))))
+        {
+            using var picture = Record(filled, Origin);
+            var builder = new SceneBuilder(1);
+            builder.addPicture(Offset.zero, picture);
+            using var scene = builder.build();
+            using var submission = new DorotiSceneSubmission(scene, null);
+            letters.Dispose();
+            using var pixels = Play(submission.Scene.Commands, 1);
+            Check(Count(pixels, IsRed) > 100 && Count(pixels, IsBlack) == 0, "a foreground after its image is gone");
+        }
         using (var filled = Layout(Placeholder(new TextStyle(fontFamily: Roboto, fontSize: 10,
-            background: new Paint { shader = new ImageShader(image, TileMode.repeated, TileMode.repeated, Matrix4.identity()) }), 60, 40)))
+            background: new Paint { shader = Tiled(image) }), 60, 40)))
         {
             using var picture = Record(filled, Origin);
             var builder = new SceneBuilder(1);
@@ -358,17 +491,21 @@ internal sealed class ParagraphDecorationRegression : IDisposable
             ("shadow", new TextStyle(color: Black, fontFamily: Roboto, fontSize: Size, shadows: [new(Red, new Offset(90, 70), 3)])),
             ("two lines", new TextStyle(color: Black, fontFamily: Roboto, fontSize: 12, decoration: TextDecoration.underline,
                 decorationColor: Red, decorationStyle: TextDecorationStyle.doubleLine, decorationThickness: 4)),
+            ("an outline", Painted(new Paint { color = Red, style = PaintingStyle.stroke, strokeWidth = 24 })),
+            ("a blurred text", Painted(new Paint { color = Red, maskFilter = MaskFilter.blur(BlurStyle.normal, 8) })),
             ("one line", Style(Black, TextDecoration.underline, Red)),
+            ("a gradient", Painted(new Paint { shader = Gradient.linear(Origin, Origin + new Offset(60, 60), [Red, Black], [0, 1]) })),
         })
         {
             using var paragraph = Layout(Run("Hg", style));
             using var picture = Record(paragraph, Origin);
             using var direct = Play(picture, null);
-            Check(Count(direct, color => color.Red > color.Green + 60) > 0, $"{name} is drawn");
+            static bool Reddish(SKColor color) => color.Red > color.Green + 20;
+            Check(Count(direct, Reddish) > 0, $"{name} is drawn");
             var bounds = Rect.fromLTWH(Origin.dx, Origin.dy, paragraph.maxIntrinsicWidth, paragraph.height);
             var below = Rect.fromLTRB(0, bounds.bottom + 1, Width, Height);
             using var directBelow = Play(picture, null, below);
-            Check(name == "one line" || Count(directBelow, color => color.Red > color.Green + 60) > 0, $"{name} reaches beyond its text");
+            Check(name is "one line" or "a gradient" || Count(directBelow, Reddish) > 0, $"{name} reaches beyond its text");
             for (var frame = 0; frame < 3; frame++)
             {
                 using var retained = Play(picture, bounds);
@@ -378,6 +515,12 @@ internal sealed class ParagraphDecorationRegression : IDisposable
             }
         }
     }
+
+    private static ImageShader Tiled(UiImage image) => new(image, TileMode.repeated, TileMode.repeated, Matrix4.identity());
+
+    private static TextStyle Painted(Paint foreground, double? spacing = null, Color? background = null) =>
+        new(foreground: foreground, fontFamily: Roboto, fontSize: Size, letterSpacing: spacing,
+            background: background is null ? null : new Paint { color = background });
 
     private static ParagraphTextRun Run(string text, TextStyle style) => new(text, style);
 
@@ -451,6 +594,16 @@ internal sealed class ParagraphDecorationRegression : IDisposable
     private static bool IsYellow(SKColor color) => color is { Red: > 200, Green: > 200, Blue: < 128 };
     private static bool IsBlack(SKColor color) => color is { Red: < 20, Green: < 20, Blue: < 20 };
     private static bool Same(SKBitmap a, SKBitmap b) => a.GetPixelSpan().SequenceEqual(b.GetPixelSpan());
+
+    // The largest difference of a channel. A gradient is dithered, so it is not exactly its color.
+    private static int Difference(SKBitmap a, SKBitmap b)
+    {
+        var left = a.GetPixelSpan();
+        var right = b.GetPixelSpan();
+        var largest = 0;
+        for (var i = 0; i < left.Length; i++) largest = Math.Max(largest, Math.Abs(left[i] - right[i]));
+        return largest;
+    }
 
     private static SKColor Pixel(ReadOnlySpan<byte> pixels, int index) => new(pixels[4 * index], pixels[4 * index + 1], pixels[4 * index + 2]);
 

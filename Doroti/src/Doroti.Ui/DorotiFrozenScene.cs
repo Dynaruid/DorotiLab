@@ -231,6 +231,12 @@ public sealed class DorotiFrozenScene : IDisposable
             paint.Shader is null or GradientShaderSnapshot { HasClosedLists: true }
             && paint.ColorFilter?.Matrix is null;
 
+        private static bool AreClosedPaints(IReadOnlyList<PaintSnapshot?>? paints) =>
+            paints is null || paints.All(static paint => paint is null || IsClosedPaint(paint));
+
+        private IReadOnlyList<PaintSnapshot?>? Paints(IReadOnlyList<PaintSnapshot?>? paints) =>
+            AreClosedPaints(paints) ? paints : Copy(paints!.Select(paint => paint is null ? null : Paint(paint)));
+
         private PaintSnapshot Paint(PaintSnapshot paint) => IsClosedPaint(paint) ? paint : paint with
         { Shader = Shader(paint.Shader), ColorFilter = ColorFilter(paint.ColorFilter) };
 
@@ -274,7 +280,7 @@ public sealed class DorotiFrozenScene : IDisposable
             CanvasClipPathPayload clip when clip.Path.IsPaintingSnapshot => clip,
             CanvasShadowPayload draw when draw.Path.IsPaintingSnapshot => draw,
             CanvasParagraphPayload draw when draw.Paragraph.IsPaintingSnapshot
-                && (draw.Backgrounds is null || draw.Backgrounds.All(paint => paint is null || IsClosedPaint(paint))) => draw,
+                && AreClosedPaints(draw.Backgrounds) && AreClosedPaints(draw.Foregrounds) => draw,
             CanvasRectPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasRRectPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasRSuperellipsePayload draw when IsClosedPaint(draw.Paint) => draw,
@@ -304,8 +310,8 @@ public sealed class DorotiFrozenScene : IDisposable
             CanvasParagraphPayload paragraph => paragraph with
             {
                 Paragraph = paragraph.Paragraph.SnapshotForPainting(),
-                Backgrounds = paragraph.Backgrounds is null ? null
-                    : Copy(paragraph.Backgrounds.Select(paint => paint is null ? null : Paint(paint))),
+                Backgrounds = Paints(paragraph.Backgrounds),
+                Foregrounds = Paints(paragraph.Foregrounds),
             },
             CanvasShadowPayload shadow => shadow with { Path = shadow.Path.SnapshotForPainting() },
             CanvasCirclePayload circle => circle with { Paint = Paint(circle.Paint) },

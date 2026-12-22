@@ -307,7 +307,7 @@ public sealed partial class SkiaSceneRenderer
         }
         if (builder is not null)
         {
-            RecordGlyphs(cells, order, positions, (float)line.Baseline, builder, paint!);
+            RecordGlyphs(cells, order, positions, (float)line.Baseline, builder, paint!, decorated);
             if (decorated is not null) RecordPieces(line, order, positions, builder, decorated, pieces!);
             return;
         }
@@ -343,7 +343,7 @@ public sealed partial class SkiaSceneRenderer
         for (var start = 0; start < order.Length; )
         {
             var textRun = cells[order[start]].TextRun;
-            var parts = decorated[textRun].Style.PaintParts;
+            var parts = decorated[textRun].Style.PaintParts & ~TextPaintParts.foreground;
             if (order[start] >= line.VisibleEnd || parts == TextPaintParts.none)
             {
                 start++;
@@ -365,7 +365,7 @@ public sealed partial class SkiaSceneRenderer
             }
             var shadowGlyphs = new List<ShapedPaintRun>();
             if ((parts & TextPaintParts.shadows) != 0 && !placeholder)
-                RecordGlyphs(cells, order[start..end], positions, baseline, builder, shadowGlyphs);
+                RecordGlyphs(cells, order[start..end], positions, baseline, builder, shadowGlyphs, null);
             pieces.Add(new(textRun, decorated[textRun], new((float)positions[order[start]], baseline - (float)ascent,
                 (float)right, baseline + (float)descent), baseline, shadowGlyphs));
             start = end;
@@ -373,9 +373,10 @@ public sealed partial class SkiaSceneRenderer
     }
 
     private static void RecordGlyphs(ReadOnlySpan<ShapedCell> cells, ReadOnlySpan<int> order,
-        ReadOnlySpan<double> positions, float baseline, SKTextBlobBuilder builder, List<ShapedPaintRun> paint)
+        ReadOnlySpan<double> positions, float baseline, SKTextBlobBuilder builder, List<ShapedPaintRun> paint,
+        DecoratedTextRun[]? decorated)
     {
-        SKColor? color = null;
+        (SKColor Color, int? ForegroundRun)? look = null;
         for (var start = 0; start < order.Length; )
         {
             var run = cells[order[start]].Run;
@@ -392,9 +393,12 @@ public sealed partial class SkiaSceneRenderer
                 count += cells[order[end]].GlyphCount;
                 end++;
             }
-            if (color is { } previousColor && previousColor != run.Color)
-                FinishBlob(previousColor);
-            color = run.Color;
+            var textRun = cells[order[start]].TextRun;
+            var foreground = decorated is not null
+                && (decorated[textRun].Style.PaintParts & TextPaintParts.foreground) != 0 ? textRun : (int?)null;
+            if (look is { } previous && previous != (run.Color, foreground))
+                FinishBlob(previous);
+            look = (run.Color, foreground);
             var buffer = builder.AllocateRawPositionedRun(run.Font, count);
             var glyphs = buffer.Glyphs;
             var points = buffer.Positions;
@@ -413,13 +417,13 @@ public sealed partial class SkiaSceneRenderer
             }
             start = end;
         }
-        if (color is { } finalColor)
-            FinishBlob(finalColor);
+        if (look is { } last)
+            FinishBlob(last);
 
-        void FinishBlob(SKColor value)
+        void FinishBlob((SKColor Color, int? ForegroundRun) value)
         {
             var blob = builder.Build() ?? throw new InvalidOperationException("Skia could not record a shaped glyph run.");
-            paint.Add(new(blob, value));
+            paint.Add(new(blob, value.Color, value.ForegroundRun));
         }
     }
 

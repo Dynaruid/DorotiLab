@@ -20,7 +20,7 @@ if (args is ["--unicode-corpus", var directory])
 const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 var resourcesType = typeof(SkiaSceneRenderer).GetNestedType("TextRenderResources", BindingFlags.NonPublic)!;
 var keyType = typeof(SkiaSceneRenderer).GetNestedType("TextRenderKey", BindingFlags.NonPublic)!;
-var drawMethod = resourcesType.GetMethod("DrawText", Members)!;
+var drawMethod = resourcesType.GetMethod("DrawText", Members, [typeof(SKCanvas), typeof(string), typeof(float), typeof(float)])!;
 var resolve = resourcesType.GetMethod("ResolveFont", Members)!;
 var cacheField = resourcesType.GetField("_spacedText", Members)!;
 var unitsField = resourcesType.GetField("_spacedTextCodeUnits", Members)!;

@@ -48,5 +48,10 @@ blur, a picture recorded before its paint changed or its image was disposed, and
 what lies beyond the bounds of a retained picture. All failures are listed at once.
 Run them against the shaped layout too; it adds the ellipsis.
 
+The same checks cover the foreground paint. Text with a gradient that is red
+everywhere must match red text wherever the layout puts it, and an outline is
+measured on a letter that is a rectangle. Blur, color filter, blend mode and image
+are checked as well, and that shadows stay filled and the size does not change.
+
 This uses native Skia CPU surfaces. It does not establish browser GPU appearance,
 Android input latency, or physical display frame pacing.

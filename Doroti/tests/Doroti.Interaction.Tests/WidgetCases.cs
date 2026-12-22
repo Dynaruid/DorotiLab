@@ -45,6 +45,8 @@ internal static class WidgetCases
         ("widgets: the inspector shows its exit button", InspectorButton),
         ("widgets: a focus node with children moves to another scope", FocusMove),
         ("widgets: a submenu opens", Submenu),
+        ("widgets: an app closes while a text field has the focus", CloseFocused),
+        ("widgets: microtasks wait until a closing app is unmounted", CloseMicrotasks),
     ];
 
     private sealed class Counter(ValueNotifier<long> notifier, Widget child)
@@ -540,5 +542,45 @@ internal static class WidgetCases
         App.CheckNoErrors("moving the field into a scope");
         Check.That(!ReferenceEquals(before, app.Run(() => inner.enclosingScope)), "the field is in the new scope");
         Check.That(app.Run(() => !before!.focusedChild?.Equals(inner) ?? true), "the old scope has forgotten the field");
+    }
+
+    // In Debug the field's caret reported that it was used after its disposal.
+    private static void CloseFocused()
+    {
+        foreach (var multiline in new[] { false, true })
+        {
+            var node = new FocusNode();
+            var text = new TextEditingController(text: "text");
+            using (var app = App.Material(new M.TextField(controller: text, focusNode: node, maxLines: multiline ? null : 1)))
+            {
+                app.Tap(app.Bounds(app.One<M.TextField>()).center);
+                app.Settle();
+                Check.That(app.Run(() => node.hasPrimaryFocus), "the field has the focus");
+            }
+            App.CheckNoErrors($"closing the app, multiline {multiline}");
+        }
+    }
+
+    private sealed class Closing(List<string> log) : StatefulWidget
+    {
+        public override IState createState() => new ClosingState(log);
+    }
+
+    private sealed class ClosingState(List<string> log) : State<Closing>
+    {
+        public override Widget build(BuildContext context) => new SizedBox();
+        public override void dispose()
+        {
+            DartAsyncRuntime.scheduleMicrotask(() => log.Add("microtask"));
+            log.Add("disposed");
+            base.dispose();
+        }
+    }
+
+    private static void CloseMicrotasks()
+    {
+        var log = new List<string>();
+        using (App.Material(new Column(children: [new Closing(log), new Closing(log)]))) { }
+        Check.Sequence(["disposed", "disposed", "microtask", "microtask"], log, "the order");
     }
 }

@@ -801,6 +801,31 @@ public sealed class PlatformDispatcher : IDisposable
         }
     }
 
+    /// <summary>
+    /// Runs framework work that no host event started, such as unmounting a view, as one event: its
+    /// microtasks wait until it is over. An error in one of them is reported and stops nothing else.
+    /// </summary>
+    internal void RunAsEvent(Action callback)
+    {
+        lock (_dispatchGate)
+        {
+            _dispatchDepth++;
+            try { callback(); }
+            finally
+            {
+                try
+                {
+                    while (_dispatchDepth == 1 && _microtasks.count != 0)
+                    {
+                        try { _microtasks.drain(); }
+                        catch (Exception error) { UnhandledOwnerCallback?.Invoke(error); }
+                    }
+                }
+                finally { _dispatchDepth--; }
+            }
+        }
+    }
+
     internal IDisposable EnterViewScope(DorotiView view)
     {
         ObjectDisposedException.ThrowIf(view.CallbackLifetime.IsCancellationRequested, view);

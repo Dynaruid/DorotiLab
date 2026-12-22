@@ -1037,7 +1037,7 @@ public sealed record TextDecoration(long mask)
     public bool contains(TextDecoration other) => (mask & other.mask) == other.mask;
 }
 
-// What a style paints besides the glyphs.
+// What a style paints besides glyphs in one color.
 [Flags]
 internal enum TextPaintParts
 {
@@ -1045,6 +1045,9 @@ internal enum TextPaintParts
     background = 1,
     shadows = 2,
     decoration = 4,
+
+    // The glyphs need the whole foreground paint: a gradient, an outline, a blur, a blend mode.
+    foreground = 8,
 }
 
 public sealed class TextStyle
@@ -1121,7 +1124,8 @@ public sealed class TextStyle
     internal TextPaintParts PaintParts =>
         (background is null ? TextPaintParts.none : TextPaintParts.background)
         | (shadows is { Count: > 0 } ? TextPaintParts.shadows : TextPaintParts.none)
-        | (decoration is { mask: not 0 } ? TextPaintParts.decoration : TextPaintParts.none);
+        | (decoration is { mask: not 0 } ? TextPaintParts.decoration : TextPaintParts.none)
+        | (foreground is null or { IsSolidFill: true } ? TextPaintParts.none : TextPaintParts.foreground);
 
     internal TextStyle SnapshotForPainting() =>
         new(

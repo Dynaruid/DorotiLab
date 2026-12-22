@@ -97,10 +97,14 @@ public sealed class DorotiWidgetEntrypoint : IDorotiViewEntrypoint
         ArgumentNullException.ThrowIfNull(view);
         _applicationViews.Detach(view);
         // Unmount the removed branch while its capabilities still exist, before native drain/disposal.
+        // What a disposed State schedules, such as a focus change, must find the whole branch unmounted.
         if (_binding?.rootElement is { } root)
         {
-            _binding.buildOwner!.buildScope(root);
-            _binding.buildOwner.finalizeTree();
+            _binding.platformDispatcher.RunAsEvent(() =>
+            {
+                _binding.buildOwner!.buildScope(root);
+                _binding.buildOwner.finalizeTree();
+            });
         }
         _binding?.ReleaseViewImageCache(view);
     }

@@ -36,13 +36,16 @@ public sealed partial class SkiaSceneRenderer
         }
     }
 
-    // One thin line under or through the letters stays inside the box of the text, and so does a
-    // background. Shadows and the other lines can reach beyond it.
+    // One thin line under or through the letters stays inside the box of the text, and so do a
+    // background and filled glyphs. Shadows, outlines and the other lines can reach beyond it.
     private static bool PaintsOutsideBox(CanvasParagraphPayload text)
     {
         if (text.Backgrounds is { } backgrounds && backgrounds.Any(static paint => paint?.MaskFilter is { sigma: > 0 }))
             return true;
-        if ((text.Paragraph.PaintParts & ~TextPaintParts.background) == 0) return false;
+        if (text.Foregrounds is { } foregrounds && foregrounds.Any(static paint =>
+                paint is { Style: PaintingStyle.stroke } or { MaskFilter.sigma: > 0 }))
+            return true;
+        if ((text.Paragraph.PaintParts & (TextPaintParts.shadows | TextPaintParts.decoration)) == 0) return false;
         foreach (var run in text.Paragraph.TextRuns)
         {
             var style = run.Style;
