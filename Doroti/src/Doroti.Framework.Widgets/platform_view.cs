@@ -112,10 +112,7 @@ public class UiKitView : _DarwinView__platform_view
             viewType: viewType,
             onPlatformViewCreated: onPlatformViewCreated,
             hitTestBehavior: hitTestBehavior,
-            layoutDirection: (
-                layoutDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            layoutDirection: layoutDirection,
             creationParams: creationParams,
             creationParamsCodec: creationParamsCodec,
             gestureRecognizers: gestureRecognizers
@@ -148,10 +145,7 @@ public class AppKitView : _DarwinView__platform_view
             viewType: viewType,
             onPlatformViewCreated: onPlatformViewCreated,
             hitTestBehavior: hitTestBehavior,
-            layoutDirection: (
-                layoutDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            layoutDirection: layoutDirection,
             creationParams: creationParams,
             creationParamsCodec: creationParamsCodec,
             gestureRecognizers: gestureRecognizers

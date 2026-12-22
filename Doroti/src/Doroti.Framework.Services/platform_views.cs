@@ -1223,11 +1223,25 @@ internal interface _AndroidViewControllerInternals
             ["id"] = viewId,
             ["viewType"] = viewType,
             ["direction"] = AndroidViewController._getAndroidDirection(layoutDirection),
-            ["width"] = size?.width,
-            ["height"] = size?.height,
-            ["left"] = position?.dx,
-            ["top"] = position?.dy,
         };
+        if (hybrid)
+        {
+            args["hybrid"] = true;
+        }
+        if (size is Size createSize)
+        {
+            args["width"] = createSize.width;
+            args["height"] = createSize.height;
+        }
+        if (hybridFallback)
+        {
+            args["hybridFallback"] = true;
+        }
+        if (position is Offset createPosition)
+        {
+            args["left"] = createPosition.dx;
+            args["top"] = createPosition.dy;
+        }
         if (creationParams is not null)
         {
             ByteData paramsByteData = creationParams.codec.encodeMessage(creationParams.data)!;

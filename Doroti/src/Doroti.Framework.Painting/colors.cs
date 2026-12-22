@@ -97,13 +97,13 @@ public class HSVColor
 
     public static HSVColor CreateFromColor(Color color)
     {
-        double redLocal = color.red / 255L;
-        double greenLocal = color.green / 255L;
-        double blueLocal = color.blue / 255L;
+        double redLocal = color.red / 255.0;
+        double greenLocal = color.green / 255.0;
+        double blueLocal = color.blue / 255.0;
         double max = Math.Max(redLocal, Math.Max(greenLocal, blueLocal));
         double min = Math.Min(redLocal, Math.Min(greenLocal, blueLocal));
         double delta = max - min;
-        double alphaLocal = color.alpha / 255L;
+        double alphaLocal = color.alpha / 255.0;
         double hue = ColorsLibrary._getHue(redLocal, greenLocal, blueLocal, max, delta);
         double saturation = (max == 0.0) ? 0.0 : (delta / max);
         return new HSVColor(alphaLocal, hue, saturation, max);
@@ -251,13 +251,13 @@ public class HSLColor
 
     public static HSLColor CreateFromColor(Color color)
     {
-        double redLocal = color.red / 255L;
-        double greenLocal = color.green / 255L;
-        double blueLocal = color.blue / 255L;
+        double redLocal = color.red / 255.0;
+        double greenLocal = color.green / 255.0;
+        double blueLocal = color.blue / 255.0;
         double max = Math.Max(redLocal, Math.Max(greenLocal, blueLocal));
         double min = Math.Min(redLocal, Math.Min(greenLocal, blueLocal));
         double delta = max - min;
-        double alphaLocal = color.alpha / 255L;
+        double alphaLocal = color.alpha / 255.0;
         double hue = ColorsLibrary._getHue(redLocal, greenLocal, blueLocal, max, delta);
         double lightness = (max + min) / 2.0;
         double saturation =

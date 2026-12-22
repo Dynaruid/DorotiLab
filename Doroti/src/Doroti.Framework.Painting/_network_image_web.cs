@@ -409,6 +409,32 @@ internal class _ForwardingImageStreamCompleter___network_image_web : ImageStream
     )
     {
         this.task = task;
+        this.debugLabel = debugLabel;
+        DartRuntimePrimitives.Ignore(
+            task.then(
+                (value) =>
+                {
+                    resolved = true;
+                    if (_disposed)
+                    {
+                        value.maybeDispose();
+                        return;
+                    }
+                    completer = value;
+                    completer.addListener(listener);
+                },
+                onError: (Exception error, System.Diagnostics.StackTrace stack) =>
+                {
+                    reportError(
+                        context: new ErrorDescription("resolving an image stream completer"),
+                        exception: error,
+                        stack: stack,
+                        informationCollector: informationCollector,
+                        silent: true
+                    );
+                }
+            )
+        );
     }
 
     public override void onDisposed()

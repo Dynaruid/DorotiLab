@@ -32,7 +32,13 @@ mode of the same name without allocating.
 Web hosts opt in to deferring new raster cache surfaces during active scrolling
 and the final quiet interval. A virtual clock checks settled resumption and the
 unchanged default policy for other hosts. Empty font variation keys/normalization
-must avoid query-pipeline allocations while preserving nonempty axis semantics.
+must avoid query-pipeline allocations while preserving nonempty axis semantics. A
+list of axes makes its key once, because every icon asks for it on each draw.
+
+Placeholder checks lay out paragraphs with inline boxes: the six alignments, a box
+without text, wrapping, a line limit, right alignment, and a literal U+FFFC that is
+not a box. Build with `-p:DorotiShapedParagraphs=true` and a separate
+`--artifacts-path` to run them against the shaped layout as well.
 
 This uses native Skia CPU surfaces. It does not establish browser GPU appearance,
 Android input latency, or physical display frame pacing.

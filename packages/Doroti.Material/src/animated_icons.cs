@@ -134,8 +134,7 @@ internal class _AnimatedIconPainter__animated_icons : CustomPainter
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    public override bool? hitTest(Offset position) =>
-        DartRuntimePrimitives.ConvertValue<bool>(null);
+    public override bool? hitTest(Offset position) => null;
 
     public override bool shouldRebuildSemantics(CustomPainter oldDelegate) => false;
 

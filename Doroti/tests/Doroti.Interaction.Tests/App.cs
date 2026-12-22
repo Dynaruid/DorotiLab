@@ -30,8 +30,9 @@ internal sealed class App : IDisposable
     private readonly DorotiView _view;
     private TimeSpan _clock;
 
-    internal App(Func<Widget> root)
+    internal App(Func<Widget> root, HostOperatingSystem system = HostOperatingSystem.windows)
     {
+        Host = new Host(system);
         SynchronizationContext.SetSynchronizationContext(_context);
         DartRuntimePrimitives.FutureDiagnosticSink = diagnostic => _errors.Enqueue(diagnostic.Exception);
         _session = new DorotiHostSession(new DorotiWidgetEntrypoint(root), applicationDispatcher: new AppDispatcher(_context));
@@ -50,7 +51,8 @@ internal sealed class App : IDisposable
             .Register<IPlatformMessageHostCapability>(DorotiCapabilityIds.PlatformMessaging, Host)
             .Register<IPlatformServicesHostCapability>(DorotiCapabilityIds.PlatformServices, Host)
             .Register<IPlatformFeedbackHostCapability>(DorotiCapabilityIds.PlatformFeedback, Host)
-            .Register<IPlatformViewHostCapability>(DorotiCapabilityIds.PlatformViews, new PlatformViewHost());
+            .Register<IPlatformViewHostCapability>(DorotiCapabilityIds.PlatformViews, new PlatformViewHost())
+            .Register<ITextInputHostCapability>(DorotiCapabilityIds.TextInput, Input);
         _session.Start(deferFrameworkBootstrap: true);
         using (_session.dispatcher.EnterScope())
         {
@@ -71,14 +73,15 @@ internal sealed class App : IDisposable
             theme: platform is { } value ? M.ThemeData.Create(platform: value) : null,
             home: new M.Scaffold(key: scaffold, drawer: drawer, body: body)));
 
-    internal Host Host { get; } = new();
+    internal Host Host { get; }
+    internal TextInputHost Input { get; } = new();
 
-    /// <summary>Runs framework code as an event of this view.</summary>
+    /// <summary>Runs framework code as an event of this view: microtasks wait until it is over.</summary>
     internal T Run<T>(Func<T> callback)
     {
-        using var application = _session.dispatcher.EnterScope();
-        using var view = _view.EnterInvocationScope();
-        return callback();
+        T result = default!;
+        _view.DispatchPlatformEventAsync(() => result = callback()).AsTask().GetAwaiter().GetResult();
+        return result;
     }
 
     internal void Run(Action callback) => Run<object?>(() => { callback(); return null; });
@@ -203,6 +206,14 @@ internal sealed class App : IDisposable
         if (_errors.TryDequeue(out var error)) throw new InvalidOperationException($"{message}: {error.Message}", error);
     }
 
+    /// <summary>The messages of the errors reported since the case began, which then count as expected.</summary>
+    internal static List<string> TakeErrors()
+    {
+        var messages = new List<string>();
+        while (_errors.TryDequeue(out var error)) messages.Add(error.Message);
+        return messages;
+    }
+
     /// <summary>Drops the errors whose message has this text, or all of them.</summary>
     internal static void ForgetErrors(string text = "")
     {
@@ -265,20 +276,23 @@ internal sealed class App : IDisposable
     }
 }
 
-internal sealed class Host : IViewHostCapability, IFrameHostCapability, IInputHostCapability,
+internal sealed class Host(HostOperatingSystem system) : IViewHostCapability, IFrameHostCapability, IInputHostCapability,
     IPlatformEnvironmentHostCapability, ISkiaSceneRendererHost, IPlatformMessageHostCapability,
     IPlatformServicesHostCapability, IPlatformFeedbackHostCapability, IViewFocusRequestCapability
 {
     private Action<TimeSpan>? _frame;
     private long _input;
     private Offset? _pointer;
-    private ulong _touch;
 
     internal string? Clipboard { get; set; }
 
+    /// <summary>What the framework sent to the platform, and what the platform answers.</summary>
+    internal List<(string Channel, byte[] Data)> Messages { get; } = [];
+    internal Func<string, ReadOnlyMemory<byte>?>? Reply { get; set; }
+
     public ViewMetrics Metrics { get; } = new(new Size(App.Width, App.Height), 1, ViewPadding.zero, ViewPadding.zero,
         ViewPadding.zero, AppLifecycleState.resumed, 1, 1);
-    public PlatformConfiguration Configuration { get; } = new([], Brightness.light, false, false, HostOperatingSystem.windows);
+    public PlatformConfiguration Configuration { get; } = new([], Brightness.light, false, false, system);
     public long InputSequence => _input;
     public long SurfaceGeneration => Metrics.surfaceGeneration;
     public DorotiResizeEpoch ResizeTarget => new(1, App.Width, App.Height, (int)App.Width, (int)App.Height, 1, 1, 0);
@@ -300,7 +314,12 @@ internal sealed class Host : IViewHostCapability, IFrameHostCapability, IInputHo
     internal Action<TimeSpan>? TakeFrame() => Interlocked.Exchange(ref _frame, null);
     public void RequestInvalidate() { }
     public ValueTask<ReadOnlyMemory<byte>?> SendAsync(string channel, ReadOnlyMemory<byte>? data,
-        CancellationToken cancellationToken = default) => ValueTask.FromResult<ReadOnlyMemory<byte>?>(null);
+        CancellationToken cancellationToken = default)
+    {
+        Messages.Add((channel, data?.ToArray() ?? []));
+        return ValueTask.FromResult(Reply?.Invoke(channel));
+    }
+
     public void SetMessageHandler(string channel, PlatformMessageHandler? handler) { }
     public ValueTask<string?> GetClipboardTextAsync(CancellationToken cancellationToken = default) => ValueTask.FromResult(Clipboard);
     public ValueTask SetClipboardTextAsync(string text, CancellationToken cancellationToken = default)
@@ -323,12 +342,18 @@ internal sealed class Host : IViewHostCapability, IFrameHostCapability, IInputHo
 
     internal void Pointer(TimeSpan time, PointerChange change, Offset at, long buttons, PointerDeviceKind kind)
     {
-        if (change == PointerChange.add) _touch++; // As the hosts do: each touch has its own number.
         var delta = at - (_pointer ?? at);
         _pointer = change == PointerChange.remove ? null : at;
         InputReceived?.Invoke(++_input, time);
+        // A browser and Android number the mouse or the first finger the same way every time.
         PointerData?.Invoke(new PointerDataPacket(
-            [new(1, time, change, kind, 1, at.dx, at.dy, delta.dx, delta.dy, buttons, pointerIdentifier: _touch)]));
+            [new(1, time, change, kind, 1, at.dx, at.dy, delta.dx, delta.dy, buttons, pointerIdentifier: 1)]));
+    }
+
+    internal void Pointers(params PointerData[] data)
+    {
+        InputReceived?.Invoke(++_input, data[^1].timeStamp);
+        PointerData?.Invoke(new PointerDataPacket(data));
     }
 
     internal void Key(TimeSpan time, KeyEventType type, long physical, long logical)
@@ -336,6 +361,18 @@ internal sealed class Host : IViewHostCapability, IFrameHostCapability, IInputHo
         InputReceived?.Invoke(++_input, time);
         KeyData?.Invoke(new(1, time, type, physical, logical, false));
     }
+}
+
+/// <summary>An on-screen keyboard that shows nothing and can press its action key.</summary>
+internal sealed class TextInputHost : ITextInputHostCapability
+{
+    public event Action<DorotiTextEditingState>? EditingStateChanged { add { } remove { } }
+    public event Action<DorotiTextInputAction>? ActionPerformed;
+    public void SetClient(DorotiTextInputConfiguration configuration, DorotiTextEditingState initialState) { }
+    public void UpdateState(DorotiTextEditingState state) { }
+    public void SetCaretRect(Rect logicalRect) { }
+    public void ClearClient() { }
+    internal void Press(DorotiTextInputAction action) => ActionPerformed?.Invoke(action);
 }
 
 /// <summary>Knows every platform view by its number, so a scene can hold one. It shows nothing.</summary>
@@ -363,6 +400,42 @@ internal static class Internal
     {
         var target = sibling.Assembly.GetType($"{sibling.Namespace}.{type}", throwOnError: true)!;
         return target.GetConstructors(Any).Single().Invoke(args);
+    }
+
+    private const BindingFlags AnyStatic = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+    /// <summary>Calls a static method of a class that is found by its name next to another one.</summary>
+    internal static object? Call(Type sibling, string type, string method, params object?[] args)
+    {
+        var target = sibling.Assembly.GetType($"{sibling.Namespace}.{type}", throwOnError: true)!;
+        try
+        {
+            return (target.GetMethod(method, AnyStatic) ?? throw new MissingMethodException(type, method)).Invoke(null, args);
+        }
+        catch (TargetInvocationException error) when (error.InnerException is { } inner)
+        {
+            throw inner;
+        }
+    }
+
+    /// <summary>Calls a method that is not public.</summary>
+    internal static object? Invoke(object instance, string method, params object?[] args)
+    {
+        for (var type = instance.GetType(); type is not null; type = type.BaseType)
+        {
+            if (type.GetMethod(method, Any | BindingFlags.DeclaredOnly) is not { } found) continue;
+            try { return found.Invoke(instance, args); }
+            catch (TargetInvocationException error) when (error.InnerException is { } inner) { throw inner; }
+        }
+        throw new MissingMethodException(instance.GetType().Name, method);
+    }
+
+    /// <summary>A static field or property of a class that is found by its name next to another one.</summary>
+    internal static object? Static(Type sibling, string type, string member)
+    {
+        var target = sibling.Assembly.GetType($"{sibling.Namespace}.{type}", throwOnError: true)!;
+        if (target.GetField(member, AnyStatic) is { } field) return field.GetValue(null);
+        return (target.GetProperty(member, AnyStatic) ?? throw new MissingMemberException(type, member)).GetValue(null);
     }
 
     internal static object? Get(object instance, string property)

@@ -98,8 +98,7 @@ internal class _AssetManifestBin : AssetManifest
 
     public virtual List<string> listAssets()
     {
-        return new List<string>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return [.. _data.Keys.Cast<string>(), .. _typeCastedData.Keys];
     }
 }
 

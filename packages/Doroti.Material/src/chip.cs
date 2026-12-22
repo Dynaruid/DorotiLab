@@ -507,13 +507,13 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
         );
         double checkmarkPercentage =
             ChipLibrary._kCheckmarkDuration.inMilliseconds
-            / ChipLibrary._kSelectDuration.inMilliseconds;
+            / (double)ChipLibrary._kSelectDuration.inMilliseconds;
         double checkmarkReversePercentage =
             ChipLibrary._kCheckmarkReverseDuration.inMilliseconds
-            / ChipLibrary._kSelectDuration.inMilliseconds;
+            / (double)ChipLibrary._kSelectDuration.inMilliseconds;
         double avatarDrawerReversePercentage =
             ChipLibrary._kReverseDrawerDuration.inMilliseconds
-            / ChipLibrary._kSelectDuration.inMilliseconds;
+            / (double)ChipLibrary._kSelectDuration.inMilliseconds;
         checkmarkAnimation = new CurvedAnimation(
             parent: selectController,
             curve: new Interval(1.0 - checkmarkPercentage, 1.0, curve: Curves.fastOutSlowIn),

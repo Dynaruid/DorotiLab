@@ -594,14 +594,7 @@ public class FocusNode : ChangeNotifier, DiagnosticableTree
                             );
                         }
                     )
-                    .forEach(
-                        (__arg0) =>
-                        {
-                            _ = nodeScope._focusedChildren.Remove(
-                                DartRuntimePrimitives.ConvertValue<FocusScopeNode>(__arg0)
-                            );
-                        }
-                    );
+                    .forEach((descendant) => nodeScope._focusedChildren.Remove(descendant));
             }
         }
         node._parent = null;

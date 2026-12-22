@@ -390,8 +390,8 @@ public class RefreshIndicatorState
         {
             AxisDirection.down => true,
             AxisDirection.up => true,
-            AxisDirection.left => DartRuntimePrimitives.ConvertValue<bool>(null),
-            AxisDirection.right => DartRuntimePrimitives.ConvertValue<bool>(null),
+            AxisDirection.left => null,
+            AxisDirection.right => null,
             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                 throw new InvalidOperationException(
                     "Switch expression did not handle the supplied value."

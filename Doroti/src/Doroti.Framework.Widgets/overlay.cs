@@ -396,18 +396,44 @@ public class Overlay : StatefulWidget
             {
                 bool hiddenByBoundary =
                     LookupBoundary.debugIsHidingAncestorStateOfType<OverlayState>(context);
-                var information = new List<DiagnosticsNode>
-                {
+                List<DiagnosticsNode> information =
+                [
                     new ErrorSummary(
                         $"No Overlay widget found{(hiddenByBoundary ? " within the closest LookupBoundary" : "")}."
                     ),
+                    .. hiddenByBoundary
+                        ? new DiagnosticsNode[]
+                        {
+                            new ErrorDescription(
+                                "There is an ancestor Overlay widget, but it is hidden by a LookupBoundary."
+                            ),
+                        }
+                        : [],
                     new ErrorDescription(
                         $"{(object?)DartRuntimePrimitives.RuntimeType(debugRequiredFor) ?? (object?)"Some"} widgets require an Overlay widget ancestor for correct operation."
                     ),
                     new ErrorHint(
                         "The most common way to add an Overlay to an application is to include a MaterialApp, CupertinoApp or Navigator widget in the runApp() call."
                     ),
-                };
+                ];
+                if (debugRequiredFor is not null)
+                {
+                    information.Add(
+                        new DiagnosticsProperty<Widget>(
+                            "The specific widget that failed to find an overlay was",
+                            debugRequiredFor,
+                            style: DiagnosticsTreeStyle.errorProperty
+                        )
+                    );
+                }
+                if (!Equals(context.widget, debugRequiredFor))
+                {
+                    information.Add(
+                        context.describeElement(
+                            "The context from which that widget was searching for an overlay was"
+                        )
+                    );
+                }
                 throw DartRuntimePrimitives.AsException(new FlutterError(information));
             }
             return true;
@@ -475,12 +501,12 @@ public class OverlayState : State<Overlay>, TickerProviderStateMixin<Overlay>
         {
             throw DartRuntimePrimitives.AsException(
                 new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary(
                             "Attempted to insert an OverlayEntry to an already disposed Overlay."
                         ),
-                    }
+                        .. operandsInformation,
+                    ]
                 )
             );
         }
@@ -491,12 +517,28 @@ public class OverlayState : State<Overlay>, TickerProviderStateMixin<Overlay>
             bool inconsistentOverlayState = !DartRuntimePrimitives.Identical(currentOverlay, this);
             throw DartRuntimePrimitives.AsException(
                 new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary(
                             "The specified entry is already present in the target Overlay."
                         ),
-                    }
+                        .. operandsInformation,
+                        new ErrorHint(
+                            inconsistentOverlayState
+                                ? "This could be an error in the Flutter framework."
+                                : "Consider calling remove on the OverlayEntry before inserting it to a different Overlay, "
+                                    + "or switching to the OverlayPortal API to avoid manual OverlayEntry management."
+                        ),
+                        .. inconsistentOverlayState
+                            ? new DiagnosticsNode[]
+                            {
+                                new DiagnosticsProperty<OverlayState>(
+                                    "The OverlayEntry's current Overlay was",
+                                    currentOverlay,
+                                    style: DiagnosticsTreeStyle.errorProperty
+                                ),
+                            }
+                            : [],
+                    ]
                 )
             );
         }
@@ -506,11 +548,11 @@ public class OverlayState : State<Overlay>, TickerProviderStateMixin<Overlay>
         }
         throw DartRuntimePrimitives.AsException(
             new FlutterError(
-                new List<DiagnosticsNode>
-                {
+                [
                     new ErrorSummary(
                         "The specified entry is already present in a different Overlay."
                     ),
+                    .. operandsInformation,
                     new DiagnosticsProperty<OverlayState>(
                         "The OverlayEntry's current Overlay was",
                         currentOverlay,
@@ -520,7 +562,7 @@ public class OverlayState : State<Overlay>, TickerProviderStateMixin<Overlay>
                         "Consider calling remove on the OverlayEntry before inserting it to a different Overlay, "
                             + "or switching to the OverlayPortal API to avoid manual OverlayEntry management."
                     ),
-                }
+                ]
             )
         );
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1704,8 +1746,19 @@ public class _RenderTheater__overlay
             child = childParentData.nextSibling;
             count += 1L;
         }
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return
+        [
+            .. onstageChildren,
+            .. checked((long)offstageChildren.Count) != 0
+                ? offstageChildren
+                :
+                [
+                    new DiagnosticsNode(
+                        "no offstage children",
+                        style: DiagnosticsTreeStyle.offstage
+                    ),
+                ],
+        ];
     }
 
     public virtual bool _debugUltimatePreviousSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -2574,8 +2627,7 @@ internal class _RenderTheaterMarker__overlay : InheritedWidget
         }
         throw DartRuntimePrimitives.AsException(
             new FlutterError(
-                new List<DiagnosticsNode>
-                {
+                [
                     new ErrorSummary("No Overlay widget found."),
                     new ErrorDescription(
                         $"{DartRuntimePrimitives.RuntimeType(context.widget)} widgets require an Overlay widget ancestor.\n"
@@ -2586,7 +2638,8 @@ internal class _RenderTheaterMarker__overlay : InheritedWidget
                             + "include one, or use a widget that contains an Overlay itself, "
                             + "such as a Navigator, WidgetApp, MaterialApp, or CupertinoApp."
                     ),
-                }
+                    .. context.describeMissingAncestor(typeof(Overlay)),
+                ]
             )
         );
         throw new InvalidOperationException("Control flow completed without returning a value.");

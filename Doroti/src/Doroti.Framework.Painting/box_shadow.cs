@@ -120,8 +120,16 @@ public class BoxShadow : Shadow
         a ??= new List<BoxShadow>();
         b ??= new List<BoxShadow>();
         long commonLength = Math.Min(checked(a.Count), checked((long)b.Count));
-        return new List<BoxShadow>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var result = new List<BoxShadow>();
+        for (var i = 0; i < Math.Max(a.Count, b.Count); i += 1)
+        {
+            result.Add(
+                i >= commonLength
+                    ? (i < a.Count ? a[i].scale(1.0 - t) : b[i].scale(t))
+                    : lerp(a[i], b[i], t)!
+            );
+        }
+        return result;
     }
 
     public override bool Equals(object? other)

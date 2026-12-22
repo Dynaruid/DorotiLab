@@ -25,24 +25,24 @@ public static partial class Search_anchorLibrary
 
 public static partial class Search_anchorLibrary
 {
-    internal static Curve _kViewFadeOnInterval = new Interval(0.0, 1L / 2L);
+    internal static Curve _kViewFadeOnInterval = new Interval(0.0, 1.0 / 2.0);
 }
 
 public static partial class Search_anchorLibrary
 {
-    internal static Curve _kViewIconsFadeOnInterval = new Interval(1L / 6L, 2L / 6L);
+    internal static Curve _kViewIconsFadeOnInterval = new Interval(1.0 / 6.0, 2.0 / 6.0);
 }
 
 public static partial class Search_anchorLibrary
 {
-    internal static Curve _kViewDividerFadeOnInterval = new Interval(0.0, 1L / 6L);
+    internal static Curve _kViewDividerFadeOnInterval = new Interval(0.0, 1.0 / 6.0);
 }
 
 public static partial class Search_anchorLibrary
 {
     internal static Curve _kViewListFadeOnInterval = new Interval(
-        133L / _kOpenViewMilliseconds,
-        233L / _kOpenViewMilliseconds
+        133.0 / _kOpenViewMilliseconds,
+        233.0 / _kOpenViewMilliseconds
     );
 }
 

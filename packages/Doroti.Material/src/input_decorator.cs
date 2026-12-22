@@ -2883,7 +2883,7 @@ internal class _InputDecoratorState__input_decorator
     public virtual InputDecoration decoration =>
         _effectiveDecoration ??= widget.decoration.applyDefaults(InputDecorationTheme.of(context));
     public virtual TextAlign? textAlign =>
-        DartRuntimePrimitives.ConvertValue<TextAlign>(widget.textAlign);
+        DartRuntimePrimitives.ConvertValue<TextAlign?>(widget.textAlign);
     public virtual bool isFocused => widget.isFocused;
     internal virtual bool _hasError =>
         DartRuntimePrimitives.ConvertValue<bool>(

@@ -1091,6 +1091,8 @@ public sealed partial class SkiaSceneRenderer
                 : naturalWidth;
             var ascent = 0.0;
             var descent = 0.0;
+            var placeholders = textRuns.Any(run => run.Placeholder is not null);
+            if (placeholders) textRuns = MeasurePlaceholders(request, textRuns);
             var metricRuns =
                 textRuns.Count == 0
                     ? new[]
@@ -1104,6 +1106,9 @@ public sealed partial class SkiaSceneRenderer
                         ),
                     }
                     : textRuns;
+            // A placeholder makes only its own line higher. Lines of text share the text's height.
+            if (placeholders && textRuns.Any(run => run.Placeholder is null))
+                metricRuns = textRuns.Where(run => run.Placeholder is null).ToArray();
             foreach (var run in metricRuns)
             {
                 var style = run.Style;
@@ -2792,6 +2797,19 @@ public sealed partial class SkiaSceneRenderer
         return runs;
     }
 
+    private ParagraphTextRun[] MeasurePlaceholders(ParagraphRequest request, IReadOnlyList<ParagraphTextRun> runs)
+    {
+        var result = runs.ToArray();
+        for (var i = 0; i < result.Length; i++)
+        {
+            if (result[i] is not { Placeholder: { } placeholder, Style: var style }) continue;
+            var (ascent, descent) = GetTextRenderResources(style.fontFamily ?? request.FontFamily,
+                (float)(style.fontSize ?? request.FontSize), SKColors.Black, style).Metrics("");
+            result[i] = result[i] with { Placeholder = placeholder.Measure(ascent, descent) };
+        }
+        return result;
+    }
+
     private double[] MeasureTextRuns(ParagraphRequest request, IReadOnlyList<ParagraphTextRun> runs)
     {
         if (runs.Count == 0)
@@ -2808,6 +2826,12 @@ public sealed partial class SkiaSceneRenderer
         var offset = 0;
         foreach (var run in runs)
         {
+            if (run.Placeholder is { } placeholder)
+            {
+                advances[offset] = placeholder.Width;
+                offset += run.Text.Length;
+                continue;
+            }
             var style = run.Style;
             var resources = GetTextRenderResources(
                 style.fontFamily ?? request.FontFamily,
@@ -2858,7 +2882,11 @@ public sealed partial class SkiaSceneRenderer
             {
                 var start = Math.Max(line.Start, runStart);
                 var end = Math.Min(line.End, runStart + run.Text.Length);
-                if (end > start)
+                if (end > start && run.Placeholder is not null)
+                {
+                    x += (float)paragraph.TextAdvance(start, end);
+                }
+                else if (end > start)
                 {
                     var style = run.Style;
                     GetTextRenderResources(

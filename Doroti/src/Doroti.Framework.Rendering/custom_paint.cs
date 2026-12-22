@@ -428,7 +428,12 @@ public class RenderCustomPaint : RenderProxyBox
         bool hasForegroundSemantics =
             (_foregroundSemanticsNodes is not null)
             && (checked((long)_foregroundSemanticsNodes!.Count) != 0);
-        var finalChildren = new List<SemanticsNode>();
+        List<SemanticsNode> finalChildren =
+        [
+            .. hasBackgroundSemantics ? _backgroundSemanticsNodes! : [],
+            .. children,
+            .. hasForegroundSemantics ? _foregroundSemanticsNodes! : [],
+        ];
         base.assembleSemanticsNode(node, config, finalChildren);
     }
 

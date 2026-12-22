@@ -210,10 +210,26 @@ public class TextSpan : InlineSpan, HitTestTarget
         if (text is not null)
         {
             long textLength = semanticsLabel?.Length ?? text!.Length;
+            var attributes = new List<StringAttribute>();
+            if (effectiveSpellOut && textLength > 0L)
+            {
+                attributes.Add(
+                    new SpellOutStringAttribute(new TextRange(start: 0L, end: textLength))
+                );
+            }
+            if (effectiveLocale is not null && textLength > 0L)
+            {
+                attributes.Add(
+                    new LocaleStringAttribute(
+                        new TextRange(start: 0L, end: textLength),
+                        effectiveLocale.Value
+                    )
+                );
+            }
             collector.Add(
                 new InlineSpanSemanticsInformation(
                     text!,
-                    stringAttributes: new List<StringAttribute>(),
+                    stringAttributes: attributes,
                     semanticsLabel: semanticsLabel,
                     semanticsIdentifier: semanticsIdentifier,
                     recognizer: recognizer
@@ -420,7 +436,7 @@ public class TextSpan : InlineSpan, HitTestTarget
         }
     }
 
-    public virtual List<DiagnosticsNode> debugDescribeChildren()
+    public override List<DiagnosticsNode> debugDescribeChildren()
     {
         return children
                 ?.map(

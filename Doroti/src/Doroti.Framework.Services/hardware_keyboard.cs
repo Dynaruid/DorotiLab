@@ -264,7 +264,7 @@ public class HardwareKeyboard
     {
         if (_duringDispatch)
         {
-            _modifiedHandlers ??= new List<Func<KeyEvent, bool>>();
+            _modifiedHandlers ??= [.. _handlers];
             _modifiedHandlers!.Add(handler);
         }
         else
@@ -277,7 +277,7 @@ public class HardwareKeyboard
     {
         if (_duringDispatch)
         {
-            _modifiedHandlers ??= new List<Func<KeyEvent, bool>>();
+            _modifiedHandlers ??= [.. _handlers];
             _modifiedHandlers!.Remove(handler);
         }
         else
@@ -351,8 +351,9 @@ public class HardwareKeyboard
 
     internal virtual List<string> _debugPressedKeysDetails()
     {
-        return new List<string>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return checked((long)_pressedKeys.Count) == 0
+            ? ["Empty"]
+            : _pressedKeys.Select((entry) => $"{entry.Key}: {entry.Value}").ToList();
     }
 
     public virtual bool handleKeyEvent(KeyEvent @event)

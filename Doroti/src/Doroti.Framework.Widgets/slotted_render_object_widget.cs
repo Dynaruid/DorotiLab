@@ -216,18 +216,20 @@ public class SlottedRenderObjectElement<SlotType, ChildType> : RenderObjectEleme
         {
             throw DartRuntimePrimitives.AsException(
                 new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary(
                             $"Multiple widgets used the same key in {DartRuntimePrimitives.RuntimeType(widget)}."
                         ),
                         new ErrorDescription(
                             $"The key {duplicateKey.key} was used by multiple widgets. The offending widgets were:\n"
                         ),
+                        .. duplicateKey.value.Select((element) =>
+                            new ErrorDescription($"  - {element}\n")
+                        ),
                         new ErrorDescription(
                             "A key can only be specified on one widget at a time in the same parent widget."
                         ),
-                    }
+                    ]
                 )
             );
         }

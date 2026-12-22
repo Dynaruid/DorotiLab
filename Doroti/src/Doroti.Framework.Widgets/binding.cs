@@ -661,8 +661,7 @@ public class WidgetsFlutterBinding
         _semanticsActionListeners.remove(listener);
     }
 
-    public virtual Rect? getRectOfSemanticsNodeInViewCoordinates(long viewId, long nodeId) =>
-        DartRuntimePrimitives.ConvertValue<Rect>(null);
+    public virtual Rect? getRectOfSemanticsNodeInViewCoordinates(long viewId, long nodeId) => null;
 
     public virtual long debugOutstandingSemanticsHandles => _outstandingHandles;
 

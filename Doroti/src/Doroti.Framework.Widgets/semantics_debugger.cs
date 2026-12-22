@@ -364,7 +364,11 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
         bool shouldIgnoreDuplicatedLabel =
             PlatformLibrary.defaultTargetPlatform == TargetPlatform.android
             && (data.attributedLabel.@string == data.tooltip);
-        string tooltipAndLabel = string.Join("\n", new List<string>());
+        string label = shouldIgnoreDuplicatedLabel ? "" : data.attributedLabel.@string;
+        string tooltipAndLabel = string.Join(
+            "\n",
+            new[] { data.tooltip, label }.Where((text) => text.Length != 0)
+        );
         if (tooltipAndLabel.Length == 0)
         {
             message = string.Join("; ", annotations);

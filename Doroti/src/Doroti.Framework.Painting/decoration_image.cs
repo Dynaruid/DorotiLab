@@ -118,14 +118,43 @@ public class DecorationImage
 
     public override string ToString()
     {
-        var properties = new List<string>
+        var properties = new List<string> { $"{image}" };
+        if (colorFilter is not null)
         {
-            $"{image}",
-            $"{alignment}",
-            $"scale {scale.toStringAsFixed(1L)}",
-            $"opacity {opacity.toStringAsFixed(1L)}",
-            $"{filterQuality}",
-        };
+            properties.Add($"{colorFilter}");
+        }
+        if (
+            fit is not null
+            && !(fit == BoxFit.fill && centerSlice is not null)
+            && !(fit == BoxFit.scaleDown && centerSlice is null)
+        )
+        {
+            properties.Add($"{fit}");
+        }
+        properties.Add($"{alignment}");
+        if (centerSlice is not null)
+        {
+            properties.Add($"centerSlice: {centerSlice}");
+        }
+        if (repeat != ImageRepeat.noRepeat)
+        {
+            properties.Add($"{repeat}");
+        }
+        if (matchTextDirection)
+        {
+            properties.Add("match text direction");
+        }
+        properties.Add($"scale {scale.toStringAsFixed(1L)}");
+        properties.Add($"opacity {opacity.toStringAsFixed(1L)}");
+        properties.Add($"{filterQuality}");
+        if (invertColors)
+        {
+            properties.Add("invert colors");
+        }
+        if (isAntiAlias)
+        {
+            properties.Add("use anti-aliasing");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "DecorationImage")}({string.Join(", ", properties)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -560,10 +589,12 @@ public static partial class Decoration_imageLibrary
                         {
                             return;
                         }
-                        Dart_developerLibrary.postEvent(
-                            "Flutter.ImageSizesForFrame",
-                            new DartMap<string, object>()
-                        );
+                        var sizes = new DartMap<string, object>();
+                        foreach (ImageSizeInfo info in _pendingImageSizeInfo.Values)
+                        {
+                            sizes[info.source!] = info.toJson();
+                        }
+                        Dart_developerLibrary.postEvent("Flutter.ImageSizesForFrame", sizes);
                         _pendingImageSizeInfo = new DartMap<string, ImageSizeInfo>();
                     },
                     debugLabel: "paintImage.recordImageSizes"
@@ -684,8 +715,15 @@ public static partial class Decoration_imageLibrary
             startY = ((outputRect.top - fundamentalRect.top) / strideY).floor();
             stopY = ((outputRect.bottom - fundamentalRect.bottom) / strideY).ceil();
         }
-        return new List<Rect>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var tiles = new List<Rect>();
+        for (long i = startX; i <= stopX; ++i)
+        {
+            for (long j = startY; j <= stopY; ++j)
+            {
+                tiles.Add(fundamentalRect.shift(new Offset(i * strideX, j * strideY)));
+            }
+        }
+        return tiles;
     }
 }
 

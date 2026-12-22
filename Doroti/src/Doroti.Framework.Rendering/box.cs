@@ -496,15 +496,15 @@ public class BoxConstraints : Constraints
             void throwError(DiagnosticsNode message)
             {
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         message,
+                        .. informationCollector?.Invoke() ?? [],
                         new DiagnosticsProperty<BoxConstraints>(
                             "The offending constraints were",
                             this,
                             style: DiagnosticsTreeStyle.errorProperty
                         ),
-                    }
+                    ]
                 );
             }
             if (
@@ -515,6 +515,17 @@ public class BoxConstraints : Constraints
             )
             {
                 var affectedFieldsList = new List<string>();
+                void AddIfNaN(string name, double value)
+                {
+                    if (double.IsNaN(value))
+                    {
+                        affectedFieldsList.Add(name);
+                    }
+                }
+                AddIfNaN("minWidth", minWidth);
+                AddIfNaN("maxWidth", maxWidth);
+                AddIfNaN("minHeight", minHeight);
+                AddIfNaN("maxHeight", maxHeight);
                 DartRuntimePrimitives.Assert(() => checked((long)affectedFieldsList.Count) != 0);
                 if (checked(affectedFieldsList.Count) > 1L)
                 {
@@ -1501,6 +1512,7 @@ public abstract class RenderBox : RenderObject
                             new ErrorSummary(
                                 $"The {objectRuntimeTypeFunctions.objectRuntimeType(this, "RenderBox")} class does not support dry layout."
                             ),
+                            new ErrorDescription(reason),
                         }
                     );
                 }
@@ -1881,8 +1893,8 @@ public abstract class RenderBox : RenderObject
                     );
                 }
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
+                        .. information,
                         new DiagnosticsProperty<BoxConstraints>(
                             $"The constraints that applied to the {GetType()} were",
                             constraints,
@@ -1896,7 +1908,7 @@ public abstract class RenderBox : RenderObject
                         new ErrorHint(
                             "See https://flutter.dev/to/unbounded-constraints for more information."
                         ),
-                    }
+                    ]
                 );
             }
             if (
@@ -2018,19 +2030,19 @@ public abstract class RenderBox : RenderObject
                 if (checked((long)failures.Count) != 0)
                 {
                     throw new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 $"The intrinsic dimension methods of the {GetType()} class returned values that violate the intrinsic protocol contract."
                             ),
                             new ErrorDescription(
                                 $"The following {((checked(failures.Count) > 1L) ? "failures" : "failure")} was detected:"
                             ),
+                            .. failures,
                             new ErrorHint(
                                 "If you are not writing your own RenderBox subclass, then this is not\n"
                                     + "your fault. Contact support: https://github.com/flutter/flutter/issues/new?template=02_bug.yml"
                             ),
-                        }
+                        ]
                     );
                 }
                 _debugDryLayoutCalculationValid = true;
@@ -2115,8 +2127,7 @@ public abstract class RenderBox : RenderObject
                                     ("computeDistanceToActualBaseline", "computeDryBaseline")
                             );
                     throw new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 $"The {baseline} location returned by {objectRuntimeTypeFunctions.objectRuntimeType(this, "RenderBox")}.computeDistanceToActualBaseline "
                                     + "differs from the baseline location computed by computeDryBaseline."
@@ -2125,14 +2136,14 @@ public abstract class RenderBox : RenderObject
                                 $"The {methodReturnedNull} method returned null while the {methodReturnedNonNull} returned a non-null {baseline} of {dryBaseline ?? realBaseline}. "
                                     + $"Did you forget to implement {methodReturnedNull} for {objectRuntimeTypeFunctions.objectRuntimeType(this, "RenderBox")}?"
                             ),
-                        }
+                            .. messages,
+                        ]
                     );
                 }
                 else
                 {
                     throw new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 $"The {baseline} location returned by {objectRuntimeTypeFunctions.objectRuntimeType(this, "RenderBox")}.computeDistanceToActualBaseline "
                                     + "differs from the baseline location computed by computeDryBaseline."
@@ -2146,7 +2157,8 @@ public abstract class RenderBox : RenderObject
                                     + " * computeDryBaseline\n"
                                     + " * performLayout\n"
                             ),
-                        }
+                            .. messages,
+                        ]
                     );
                 }
             }

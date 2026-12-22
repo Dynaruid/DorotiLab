@@ -93,29 +93,29 @@ public static partial class Menu_anchorLibrary
 
 public static partial class Menu_anchorLibrary
 {
-    internal static Curve _kMenuPanelOpacityForwardCurve = new Interval(0, 50L / 500L);
+    internal static Curve _kMenuPanelOpacityForwardCurve = new Interval(0, 50.0 / 500.0);
 }
 
 public static partial class Menu_anchorLibrary
 {
     internal static Curve _kMenuPanelOpacityReverseCurve = new FlippedCurve(
-        new Interval(100L / 150L, 150L / 150L)
+        new Interval(100.0 / 150.0, 150.0 / 150.0)
     );
 }
 
 public static partial class Menu_anchorLibrary
 {
-    internal static double _kMenuItemRelativeFadeInDuration = 1L / 2L;
+    internal static double _kMenuItemRelativeFadeInDuration = 1.0 / 2.0;
 }
 
 public static partial class Menu_anchorLibrary
 {
-    internal static double _kMenuItemRelativeFadeOutDuration = 1L / 3L;
+    internal static double _kMenuItemRelativeFadeOutDuration = 1.0 / 3.0;
 }
 
 public static partial class Menu_anchorLibrary
 {
-    internal static double _kMenuItemRelativeFadeOutDelay = 1L / 3L;
+    internal static double _kMenuItemRelativeFadeOutDelay = 1.0 / 3.0;
 }
 
 public delegate Widget MenuAnchorChildBuilder(

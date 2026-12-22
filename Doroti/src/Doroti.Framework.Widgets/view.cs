@@ -52,13 +52,26 @@ public class View : StatefulWidget
                     LookupBoundary.debugIsHidingAncestorWidgetOfExactType<_ViewScope__view>(
                         context
                     );
-                var information = new List<DiagnosticsNode>
-                {
+                List<DiagnosticsNode> information =
+                [
+                    new ErrorSummary(
+                        "View.of() was called with a context that does not "
+                            + (
+                                hiddenByBoundary
+                                    ? "have access to a View widget."
+                                    : "contain a View widget."
+                            )
+                    ),
+                    new ErrorDescription(
+                        hiddenByBoundary
+                            ? "The context provided to View.of() does have a View widget ancestor, but it is hidden by a LookupBoundary."
+                            : "No View widget ancestor could be found starting from the context that was passed to View.of()."
+                    ),
                     new ErrorDescription("The context used was:\n" + $"  {context}"),
                     new ErrorHint(
                         "This usually means that the provided context is not associated with a View."
                     ),
-                };
+                ];
                 throw DartRuntimePrimitives.AsException(new FlutterError(information));
             }
             return true;
@@ -613,7 +626,10 @@ public class ViewAnchor : StatelessWidget
 
     public override Widget build(BuildContext context)
     {
-        return new _MultiChildComponentWidget__view(views: new List<Widget>(), child: child);
+        return new _MultiChildComponentWidget__view(
+            views: view is null ? [] : [new LookupBoundary(child: view)],
+            child: child
+        );
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -798,8 +814,20 @@ internal class _MultiChildComponentElement__view : Element
 
     public override List<DiagnosticsNode> debugDescribeChildren()
     {
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var children = new List<DiagnosticsNode>();
+        if (_childElement is not null)
+        {
+            children.Add(((Diagnosticable)_childElement).toDiagnosticsNode());
+        }
+        children.AddRange(
+            _viewElements.Select((view, index) =>
+                ((Diagnosticable)view).toDiagnosticsNode(
+                    name: $"view {index + 1}",
+                    style: DiagnosticsTreeStyle.offstage
+                )
+            )
+        );
+        return children;
     }
 }
 

@@ -41,7 +41,7 @@ public class ImageSizeInfo
 
     internal virtual long _sizeToBytes(Size size)
     {
-        return (size.width * size.height * 4L * (4L / 3L)).toInt();
+        return (size.width * size.height * 4L * (4.0 / 3.0)).toInt();
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 

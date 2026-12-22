@@ -4635,6 +4635,22 @@ public class RenderSemanticsGestureHandler : RenderProxyBoxWithHitTestBehavior
     {
         DiagnosticableDefaults.debugFillProperties(properties);
         var gestures = new List<string>();
+        if (onTap is not null)
+        {
+            gestures.Add("tap");
+        }
+        if (onLongPress is not null)
+        {
+            gestures.Add("long press");
+        }
+        if (onHorizontalDragUpdate is not null)
+        {
+            gestures.Add("horizontal scroll");
+        }
+        if (onVerticalDragUpdate is not null)
+        {
+            gestures.Add("vertical scroll");
+        }
         if (checked((long)gestures.Count) == 0)
         {
             gestures.Add("<none>");

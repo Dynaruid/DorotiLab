@@ -1215,8 +1215,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 "The Scrollbar's ScrollController has no ScrollPosition attached."
                             ),
@@ -1228,7 +1227,27 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                                     + "ScrollController should be associated with the ScrollView that "
                                     + "the Scrollbar is being applied to."
                             ),
-                        }
+                            .. tryPrimary
+                                ? new DiagnosticsNode[]
+                                {
+                                    new ErrorHint(
+                                        "If a ScrollController has not been provided, the "
+                                            + "PrimaryScrollController is used by default on mobile platforms "
+                                            + "for ScrollViews with an Axis.vertical scroll direction."
+                                    ),
+                                    new ErrorHint(
+                                        "To use the PrimaryScrollController explicitly, "
+                                            + "set ScrollView.primary to true on the Scrollable widget."
+                                    ),
+                                }
+                                : new DiagnosticsNode[]
+                                {
+                                    new ErrorHint(
+                                        "When providing your own ScrollController, ensure both the "
+                                            + "Scrollbar and the Scrollable widget use the same one."
+                                    ),
+                                },
+                        ]
                     )
                 );
             }
@@ -1249,8 +1268,7 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 }
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 $"The {controllerForError} is attached to more than one ScrollPosition."
                             ),
@@ -1261,7 +1279,28 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                                 $"When {@when}, the associated ScrollController must only have one "
                                     + "ScrollPosition attached."
                             ),
-                        }
+                            .. tryPrimary
+                                ? new DiagnosticsNode[]
+                                {
+                                    new ErrorHint(
+                                        "If a ScrollController has not been provided, the "
+                                            + "PrimaryScrollController is used by default on mobile platforms "
+                                            + "for ScrollViews with an Axis.vertical scroll direction."
+                                    ),
+                                    new ErrorHint(
+                                        "More than one ScrollView may have tried to use the "
+                                            + "PrimaryScrollController of the current context. "
+                                            + "ScrollView.primary can override this behavior."
+                                    ),
+                                }
+                                : new DiagnosticsNode[]
+                                {
+                                    new ErrorHint(
+                                        "The provided ScrollController cannot be shared by multiple "
+                                            + "ScrollView widgets."
+                                    ),
+                                },
+                        ]
                     )
                 );
             }

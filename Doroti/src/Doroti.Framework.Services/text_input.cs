@@ -377,6 +377,25 @@ public class TextInputConfiguration
             $"allowedMimeTypes: {allowedMimeTypes}",
             $"enableDeltaModel: {enableDeltaModel}",
         };
+        if (viewId is not null)
+        {
+            description.Insert(0, $"viewId: {viewId}");
+        }
+        if (actionLabel is not null)
+        {
+            description.Insert(
+                description.IndexOf($"inputAction: {inputAction}"),
+                $"actionLabel: {actionLabel}"
+            );
+        }
+        if (hintLocales is not null)
+        {
+            description.Add($"hintLocales: [{string.Join(", ", hintLocales)}]");
+        }
+        if (enableInlinePrediction is not null)
+        {
+            description.Add($"enableInlinePrediction: {enableInlinePrediction}");
+        }
         return $"TextInputConfiguration({string.Join(", ", description)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -1330,7 +1349,14 @@ public class TextInput
                             Rect boundsLocal = _scribbleClients
                                 .GetValueOrDefault(elementIdentifier)!
                                 .bounds;
-                            return new List<object> { elementIdentifier };
+                            return new List<object>
+                            {
+                                elementIdentifier,
+                                boundsLocal.left,
+                                boundsLocal.top,
+                                boundsLocal.width,
+                                boundsLocal.height,
+                            };
                         }
                     )
                     .ToList();
@@ -1441,6 +1467,17 @@ public class TextInput
                     (System.Collections.IDictionary)args[(int)1L]
                 );
                 var deltas = new List<TextEditingDelta>();
+                foreach (
+                    System.Collections.IDictionary encodedDelta in (System.Collections.IEnumerable)
+                        encoded.GetValueOrDefault("deltas")!
+                )
+                {
+                    deltas.Add(
+                        TextEditingDelta.CreateFromJSON(
+                            DartRuntimePrimitives.ConvertMap<string, object>(encodedDelta)
+                        )
+                    );
+                }
                 ((DeltaTextInputClient?)_currentConnection!._client)!.updateEditingValueWithDeltas(
                     deltas
                 );
@@ -1534,7 +1571,7 @@ public class TextInput
                 throw new MissingPluginException();
             }
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null!;
     }
 
     internal virtual void _scheduleHide()

@@ -188,22 +188,35 @@ public abstract class Widget : DiagnosticableTree
     public virtual string toStringShallow(
         string joiner = ", ",
         DiagnosticLevel minLevel = DiagnosticLevel.debug
-    ) => throw new NotSupportedException();
+    )
+    {
+        if (!Foundation.ConstantsLibrary.kDebugMode)
+        {
+            return ToString();
+        }
+        var builder = new DiagnosticPropertiesBuilder();
+        debugFillProperties(builder);
+        return ToString()
+            + joiner
+            + string.Join(joiner, builder.properties.Where((node) => !node.isFiltered(minLevel)));
+    }
 
     public virtual string toStringDeep(
         string prefixLineOne = "",
         string? prefixOtherLines = null,
         DiagnosticLevel minLevel = DiagnosticLevel.debug,
         long wrapWidth = 65
-    ) => throw new NotSupportedException();
+    ) => toDiagnosticsNode().toStringDeep(prefixLineOne, prefixOtherLines, minLevel, wrapWidth);
 
     public virtual DiagnosticsNode toDiagnosticsNode(
         string? name = null,
         DiagnosticsTreeStyle? style = null
-    ) => throw new NotSupportedException();
+    ) => new DiagnosticableTreeNode<DiagnosticableTree>(name, this, style);
 
-    public virtual List<DiagnosticsNode> debugDescribeChildren() =>
-        throw new NotSupportedException();
+    public virtual List<DiagnosticsNode> debugDescribeChildren() => [];
+
+    IEnumerable<DiagnosticsNode> DiagnosticableTree.debugDescribeChildren() =>
+        debugDescribeChildren();
 
     public override string ToString() => ToString(DiagnosticLevel.info);
 
@@ -559,13 +572,33 @@ public abstract class ParentDataWidget<T> : ProxyWidget
         DartRuntimePrimitives.Assert(() => !Equals(typeof(T), typeof(ParentData)));
         var description =
             $"The ParentDataWidget {this} wants to apply ParentData of type {typeof(T)} to a RenderObject";
-        return new List<DiagnosticsNode>
-        {
+        return [
+            new ErrorDescription(
+                parentData is null
+                    ? $"{description}, which has not been set up to receive any ParentData."
+                    : $"{description}, which has been set up to accept ParentData of incompatible type {parentData.GetType()}."
+            ),
             new ErrorHint(
                 $"Usually, this means that the {GetType()} widget has the wrong ancestor RenderObjectWidget. "
                     + $"Typically, {GetType()} widgets are placed directly inside {debugTypicalAncestorWidgetDescription} widgets."
             ),
-        };
+            .. parentDataCreator is not null
+                ? new DiagnosticsNode[]
+                {
+                    new ErrorHint(
+                        $"The offending {GetType()} is currently placed inside a {parentDataCreator.GetType()} widget."
+                    ),
+                }
+                : [],
+            .. ownershipChain is not null
+                ? new DiagnosticsNode[]
+                {
+                    new ErrorDescription(
+                        $"The ownership chain for the RenderObject that received the incompatible parent data was:\n  {ownershipChain}"
+                    ),
+                }
+                : [],
+        ];
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -929,10 +962,15 @@ public class BuildScope
                 e,
                 stack,
                 informationCollector: () =>
-                    new List<DiagnosticsNode>
-                    {
+                    [
+                        .. Foundation.ConstantsLibrary.kDebugMode
+                            ? new DiagnosticsNode[]
+                            {
+                                new DiagnosticsDebugCreator(new DebugCreator(element)),
+                            }
+                            : [],
                         element.describeElement("The element being rebuilt at the time was"),
-                    }
+                    ]
             );
         }
         if (isTimelineTracked)
@@ -1677,7 +1715,13 @@ public class BuildOwner
                                     keyStringCount[keyLocal] = 1L;
                                 }
                             }
-                            var keyLabels = new List<string>();
+                            List<string> keyLabels = keyStringCount
+                                .Select((entry) =>
+                                    entry.Value == 1L
+                                        ? $"{entry.Key}"
+                                        : $"{entry.Key} ({entry.Value} different affected keys had this toString representation)"
+                                )
+                                .ToList();
                             IEnumerable<Element> elements =
                                 _debugElementsThatWillNeedToBeRebuiltDueToGlobalKeyShenanigans!.Keys;
                             DartMap<string, long> elementStringCount = new DartMap<string, long>();
@@ -1699,7 +1743,13 @@ public class BuildOwner
                                     elementStringCount[elementAlternate] = 1L;
                                 }
                             }
-                            var elementLabels = new List<string>();
+                            List<string> elementLabels = elementStringCount
+                                .Select((entry) =>
+                                    entry.Value == 1L
+                                        ? $"{entry.Key}"
+                                        : $"{entry.Key} ({entry.Value} different affected elements had this toString representation)"
+                                )
+                                .ToList();
                             DartRuntimePrimitives.Assert(() => Enumerable.Any(keyLabels));
                             var the = (checked(keys.Count) == 1L) ? " the" : "";
                             var s = (checked(keys.Count) == 1L) ? "" : "s";
@@ -1855,14 +1905,25 @@ public abstract class Element : DiagnosticableTree, BuildContext
     public virtual string toStringShallow(
         string joiner = ", ",
         DiagnosticLevel minLevel = DiagnosticLevel.debug
-    ) => throw new NotSupportedException();
+    )
+    {
+        if (!Foundation.ConstantsLibrary.kDebugMode)
+        {
+            return ToString();
+        }
+        var builder = new DiagnosticPropertiesBuilder();
+        debugFillProperties(builder);
+        return ToString()
+            + joiner
+            + string.Join(joiner, builder.properties.Where((node) => !node.isFiltered(minLevel)));
+    }
 
     public virtual string toStringDeep(
         string prefixLineOne = "",
         string? prefixOtherLines = null,
         DiagnosticLevel minLevel = DiagnosticLevel.debug,
         long wrapWidth = 65
-    ) => throw new NotSupportedException();
+    ) => toDiagnosticsNode().toStringDeep(prefixLineOne, prefixOtherLines, minLevel, wrapWidth);
 
     public override string ToString() => ToString(DiagnosticLevel.info);
 
@@ -3586,8 +3647,10 @@ public abstract class Element : DiagnosticableTree, BuildContext
             }
         );
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
+
+    IEnumerable<DiagnosticsNode> DiagnosticableTree.debugDescribeChildren() =>
+        debugDescribeChildren();
 
     public virtual bool dirty => _dirty;
 
@@ -3923,7 +3986,10 @@ public abstract class ComponentElement : Element
                     new ErrorDescription($"building {this}"),
                     e,
                     stack,
-                    informationCollector: () => new List<DiagnosticsNode>()
+                    informationCollector: () =>
+                        Foundation.ConstantsLibrary.kDebugMode
+                            ? [new DiagnosticsDebugCreator(new DebugCreator(this))]
+                            : []
                 )
             );
         }
@@ -3940,7 +4006,10 @@ public abstract class ComponentElement : Element
                     new ErrorDescription($"building {this}"),
                     eLocal,
                     stackLocal,
-                    informationCollector: () => new List<DiagnosticsNode>()
+                    informationCollector: () =>
+                        Foundation.ConstantsLibrary.kDebugMode
+                            ? [new DiagnosticsDebugCreator(new DebugCreator(this))]
+                            : []
                 )
             );
             try
@@ -4290,6 +4359,7 @@ public abstract class ProxyElement : ComponentElement
 internal interface IParentDataElement
 {
     Type debugParentDataType { get; }
+    string debugDescribeCompetitor();
     void applyParentDataTo(RenderObjectElement child);
 }
 
@@ -4297,6 +4367,10 @@ public class ParentDataElement<T> : ProxyElement, IParentDataElement
 {
     public ParentDataElement(ParentDataWidget<T> widget)
         : base(widget) { }
+
+    string IParentDataElement.debugDescribeCompetitor() =>
+        $"- {widget}, which writes ParentData of type {debugParentDataType}, (typically placed directly "
+        + $"inside a {((ParentDataWidget<T>)widget).debugTypicalAncestorWidgetClass} widget)";
 
     public virtual Type debugParentDataType
     {
@@ -4532,13 +4606,15 @@ public abstract class RenderObjectElement : Element
                 {
                     throw DartRuntimePrimitives.AsException(
                         new FlutterError(
-                            new List<DiagnosticsNode>
-                            {
+                            [
                                 new ErrorSummary("Incorrect use of ParentDataWidget."),
                                 new ErrorDescription(
                                     "Competing ParentDataWidgets are providing parent data to the "
                                         + "same RenderObject:"
                                 ),
+                                .. result
+                                    .Where((ancestor) => debugAncestorCulprits.Contains(ancestor.GetType()))
+                                    .Select((ancestor) => new ErrorDescription(ancestor.debugDescribeCompetitor())),
                                 new ErrorDescription(
                                     "A RenderObject can receive parent data from multiple "
                                         + "ParentDataWidgets, but the Type of ParentData must be unique to "
@@ -4560,7 +4636,7 @@ public abstract class RenderObjectElement : Element
                                     "The ownership chain for the RenderObject that received the "
                                         + $"parent data was:\n  {debugGetCreatorChain(10L)}"
                                 ),
-                            }
+                            ]
                         )
                     );
                 }
@@ -4756,10 +4832,14 @@ public abstract class RenderObjectElement : Element
                     applyParentDataLocal = false;
                     throw DartRuntimePrimitives.AsException(
                         new FlutterError(
-                            new List<DiagnosticsNode>
-                            {
+                            [
                                 new ErrorSummary("Incorrect use of ParentDataWidget."),
-                            }
+                                .. parentDataWidget._debugDescribeIncorrectParentDataType(
+                                    parentData: renderObject.parentData,
+                                    parentDataCreator: _ancestorRenderObjectElement?.widget as RenderObjectWidget,
+                                    ownershipChain: new ErrorDescription(debugGetCreatorChain(10L))
+                                ),
+                            ]
                         )
                     );
                 }

@@ -72,6 +72,14 @@ public class SliverPersistentHeader : StatelessWidget
             new DiagnosticsProperty<SliverPersistentHeaderDelegate>("delegate", @delegate)
         );
         var flags = new List<string>();
+        if (pinned)
+        {
+            flags.Add("pinned");
+        }
+        if (floating)
+        {
+            flags.Add("floating");
+        }
         if (!Enumerable.Any(flags))
         {
             flags.Add("normal");

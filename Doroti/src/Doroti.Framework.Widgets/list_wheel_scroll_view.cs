@@ -59,7 +59,7 @@ public class ListWheelChildLoopingListDelegate : ListWheelChildDelegate
         this.children = children;
     }
 
-    public override long? estimatedChildCount => DartRuntimePrimitives.ConvertValue<long>(null);
+    public override long? estimatedChildCount => null;
 
     public override long trueIndexOf(long index) =>
         DartRuntimePrimitives.ConvertValue<long>(
@@ -190,7 +190,18 @@ public class FixedExtentScrollController : ScrollController
         {
             return;
         }
-        await DartAsyncRuntime.wait<object?>(new List<Future>());
+        await DartAsyncRuntime.wait<object?>(
+            positions
+                .cast<_FixedExtentScrollPosition__list_wheel_scroll_view>()
+                .Select((position) =>
+                    position.animateTo(
+                        itemIndex * position.itemExtent,
+                        duration: duration,
+                        curve: curve
+                    )
+                )
+                .ToList()
+        );
     }
 
     public virtual void jumpToItem(long itemIndex)
@@ -238,22 +249,10 @@ public class FixedExtentMetrics : FixedScrollMetrics
         double devicePixelRatio
     )
         : base(
-            minScrollExtent: (
-                minScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            maxScrollExtent: (
-                maxScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            pixels: (
-                pixels
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            viewportDimension: (
-                viewportDimension
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            minScrollExtent: minScrollExtent,
+            maxScrollExtent: maxScrollExtent,
+            pixels: pixels,
+            viewportDimension: viewportDimension,
             axisDirection: axisDirection,
             devicePixelRatio: devicePixelRatio
         )

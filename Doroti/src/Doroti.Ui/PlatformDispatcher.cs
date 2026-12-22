@@ -68,6 +68,7 @@ public sealed class PlatformDispatcher : IDisposable
 
     public Guid ApplicationId { get; }
     private long _nextViewGeneration;
+    private long _nextPointer;
     public DorotiFrameTrace frameTrace => _frameTrace;
     public long CurrentFrameNumber => Volatile.Read(ref _frameNumber);
 
@@ -587,6 +588,9 @@ public sealed class PlatformDispatcher : IDisposable
             }
         );
 
+    /// <summary>One gesture arena serves all views, so no two of them may use the same number.</summary>
+    internal ulong NextPointerIdentifier() => (ulong)Interlocked.Increment(ref _nextPointer);
+
     internal void DispatchPointer(DorotiView view, PointerDataPacket packet) =>
         DispatchWithEnvironment(view, () => onPointerDataPacket?.Invoke(view, packet));
 
@@ -926,6 +930,7 @@ public sealed class DorotiView : IDisposable
     private readonly AsyncLocal<DorotiSceneBuildToken?> _activeBuildToken = new();
     private readonly AsyncLocal<DorotiFrameTransaction?> _activeFrameTransaction = new();
     private readonly CancellationTokenSource _callbackLifetime = new();
+    private readonly PointerContacts _pointerContacts = new();
     private bool _disposed;
     private ViewMetrics _metrics;
     private PlatformConfiguration? _environmentConfiguration;
@@ -1563,7 +1568,10 @@ public sealed class DorotiView : IDisposable
     }
 
     private void HandlePointerData(PointerDataPacket packet) =>
-        _dispatcher.DispatchPointer(this, packet);
+        _dispatcher.DispatchPointer(
+            this,
+            _pointerContacts.Identify(packet, _dispatcher.NextPointerIdentifier)
+        );
 
     private void HandleKeyData(KeyData data) => _dispatcher.DispatchKey(this, data);
 

@@ -83,6 +83,7 @@ ShadowPictureRegression.Run();
 ClipPictureRegression.Run();
 DrawingCommandRegression.Run();
 ParagraphWrapRegression.Run();
+ParagraphPlaceholderRegression.Run();
 ImageRasterRegression.Run();
 SkiaFontVariations.Key(null); SkiaFontVariations.Normalize(null);
 var emptyBytes = GC.GetAllocatedBytesForCurrentThread();
@@ -94,7 +95,12 @@ for (var i = 0; i < 20; i++)
 Check(GC.GetAllocatedBytesForCurrentThread() == emptyBytes, "empty font variations allocate no query pipelines");
 Check(SkiaFontVariations.Key([new("wght", 400), new("bad", 1), new("wdth", 90), new("wght", 600), new("slnt", double.NaN)])
     == "wdth=90;wght=600", "nonempty axes retain validation, last-value priority and ordinal ordering");
-Console.WriteLine("PASS: allocation-free empty font variation keys and normalization");
+IReadOnlyList<Doroti.Ui.FontVariation> iconAxes = [new("FILL", 0), new("wght", 400), new("GRAD", 0), new("opsz", 48)];
+var iconKey = SkiaFontVariations.Key(iconAxes);
+var iconBytes = GC.GetAllocatedBytesForCurrentThread();
+for (var i = 0; i < 20; i++) Check(ReferenceEquals(iconKey, SkiaFontVariations.Key(iconAxes)), "a list of axes keeps its key");
+Check(GC.GetAllocatedBytesForCurrentThread() == iconBytes, "the key of an icon's axes is made once");
+Console.WriteLine("PASS: allocation-free empty font variation keys and normalization, one key per list of axes");
 var blendModes = Enum.GetValues<Doroti.Ui.BlendMode>();
 foreach (var mode in blendModes)
     Check(string.Equals(SkiaSceneRenderer.ToBlend(mode).ToString(), mode.ToString(), StringComparison.OrdinalIgnoreCase),

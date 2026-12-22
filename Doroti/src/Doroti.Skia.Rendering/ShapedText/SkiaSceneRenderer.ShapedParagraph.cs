@@ -29,7 +29,7 @@ public sealed partial class SkiaSceneRenderer
         for (var i = 0; i < runs.Length; i++)
         {
             var run = originalRuns[i];
-            runs[i] = new(run.Text, run.Style.SnapshotForPainting());
+            runs[i] = run with { Style = run.Style.SnapshotForPainting() };
         }
         var direction = request.TextDirection ?? UiDirection.ltr;
         var layout = new ShapedParagraphLayout(this, request, runs, direction);
@@ -165,6 +165,14 @@ public sealed partial class SkiaSceneRenderer
                 {
                     cells.Add(new(first.Start, first.End, first.Level, true, true, false, 0,
                         MeasureHeight(resources.PrimaryFont.Font, style, request.Height), null, 0, 0, 0));
+                    clusterIndex++;
+                    continue;
+                }
+
+                if (run.Placeholder is { } placeholder)
+                {
+                    cells.Add(new(first.Start, first.End, first.Level, false, false, false, placeholder.Width,
+                        MeasurePlaceholder(resources.PrimaryFont.Font, placeholder), null, 0, 0, 0, IsPlaceholder: true));
                     clusterIndex++;
                     continue;
                 }
@@ -322,6 +330,13 @@ public sealed partial class SkiaSceneRenderer
         return new(effectiveAscent, requested - effectiveAscent);
     }
 
+    private static VerticalMetrics MeasurePlaceholder(SKFont font, ParagraphPlaceholder placeholder)
+    {
+        var metrics = font.Metrics;
+        var measured = placeholder.Measure(-metrics.Ascent, metrics.Descent);
+        return new(measured.Ascent, measured.Descent);
+    }
+
     private readonly record struct VerticalMetrics(double Ascent, double Descent)
     {
         internal double Height => Ascent + Descent;
@@ -362,6 +377,7 @@ public sealed partial class SkiaSceneRenderer
         internal static SharedParagraphKey? Create(ParagraphRequest request, ParagraphTextRun[] runs, UiDirection direction)
         {
             if (runs.Length > 1 || request.Text.Length > MaxPreparedParagraphWeight) return null;
+            if (runs is [{ Placeholder: not null }]) return null;
             var style = runs.Length == 0 ? null : runs[0].Style;
             if (style is { fontFamilyFallback.Count: > 0 } or { fontFeatures.Count: > 0 } or { fontVariations.Count: > 0 })
                 return null;
@@ -395,7 +411,8 @@ public sealed partial class SkiaSceneRenderer
     private sealed record ShapedRun(SKFont Font, SKColor Color, ushort[] Glyphs, SKPoint[] Positions);
 
     private readonly record struct ShapedCell(int Start, int End, sbyte Level, bool HardBreak, bool ResetLevel,
-        bool IsSpace, double Advance, VerticalMetrics Metrics, ShapedRun? Run, int GlyphStart, int GlyphCount, float Origin);
+        bool IsSpace, double Advance, VerticalMetrics Metrics, ShapedRun? Run, int GlyphStart, int GlyphCount, float Origin,
+        bool IsPlaceholder = false);
 
     private sealed class ShapedParagraphPaint(PlacedLine[] placements)
     {

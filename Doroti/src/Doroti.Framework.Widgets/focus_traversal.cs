@@ -1639,7 +1639,7 @@ internal class _ReadingOrderDirectionalGroupData__focus_traversal : Diagnosticab
     }
 
     public virtual TextDirection? directionality =>
-        DartRuntimePrimitives.ConvertValue<TextDirection>(members.First().directionality);
+        DartRuntimePrimitives.ConvertValue<TextDirection?>(members.First().directionality);
     public virtual Rect rect
     {
         get

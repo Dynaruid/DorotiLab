@@ -3851,7 +3851,7 @@ internal class _MonthItemState__date_picker : State<_MonthItem__date_picker>
         long month = widget.displayedMonth.Month;
         long daysInMonth = widget.calendarDelegate.getDaysInMonth(year, month);
         long dayOffset = widget.calendarDelegate.firstDayOffset(year, month, localizations);
-        long weeks = ((daysInMonth + dayOffset) / 7L).ceil();
+        long weeks = ((daysInMonth + dayOffset) / 7.0).ceil();
         double gridHeight =
             (weeks * Date_pickerLibrary._monthItemRowHeight)
             + ((weeks - 1L) * Date_pickerLibrary._monthItemSpaceBetweenRows);

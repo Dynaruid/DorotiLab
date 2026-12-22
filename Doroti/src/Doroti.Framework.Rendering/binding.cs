@@ -65,8 +65,10 @@ public static partial class BindingLibrary
         {
             return "No render tree root was added to the binding.";
         }
-        return string.Join("\n\n", new List<string>());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return string.Join(
+            "\n\n",
+            RendererBinding.instance.renderViews.Select((renderView) => renderView.toStringDeep())
+        );
     }
 }
 
@@ -86,8 +88,14 @@ public static partial class BindingLibrary
         {
             return "No render tree root was added to the binding.";
         }
-        return string.Join("\n\n", new List<string>());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return string.Join(
+            "\n\n",
+            RendererBinding.instance.renderViews.Select(
+                (renderView) =>
+                    renderView.debugLayer?.toStringDeep()
+                    ?? $"Layer tree unavailable for {renderView}."
+            )
+        );
     }
 }
 

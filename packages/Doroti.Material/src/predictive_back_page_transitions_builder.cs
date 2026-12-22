@@ -320,7 +320,7 @@ internal class _PredictiveBackSharedElementPageTransitionState__predictive_back_
     internal static Curve _kCurve = Curves.easeInOutCubicEmphasized;
     internal static Interval _kCommitInterval = new Interval(
         0.0,
-        _kCommitMilliseconds / FadeForwardsPageTransitionsBuilder.kTransitionMilliseconds,
+        (double)_kCommitMilliseconds / FadeForwardsPageTransitionsBuilder.kTransitionMilliseconds,
         curve: _kCurve
     );
     internal const double _kDeviceBorderRadius = 32.0;

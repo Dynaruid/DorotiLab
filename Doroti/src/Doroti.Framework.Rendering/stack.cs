@@ -278,6 +278,19 @@ public class StackParentData : ContainerBoxParentData<RenderBox>
     public override string ToString()
     {
         var values = new List<string>();
+        void Add(string name, double? value)
+        {
+            if (value is not null)
+            {
+                values.Add($"{name}={Foundation.DebugLibrary.debugFormatDouble(value)}");
+            }
+        }
+        Add("top", top);
+        Add("right", right);
+        Add("bottom", bottom);
+        Add("left", left);
+        Add("width", width);
+        Add("height", height);
         if (checked((long)values.Count) == 0)
         {
             values.Add("not positioned");
@@ -1015,7 +1028,7 @@ public class RenderStack
             while (true)
             {
                 children.Add(
-                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child__183606 {count}")
+                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child {count}")
                 );
                 if (Equals(child, lastChild))
                 {

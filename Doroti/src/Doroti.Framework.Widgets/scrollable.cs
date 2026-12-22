@@ -120,8 +120,7 @@ public class Scrollable : StatefulWidget
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 "Scrollable.of() was called with a context that does not contain a "
                                     + "Scrollable widget."
@@ -135,7 +134,16 @@ public class Scrollable : StatefulWidget
                                     + "The context used was:\n"
                                     + $"  {context}"
                             ),
-                        }
+                            .. axis is not null
+                                ? new DiagnosticsNode[]
+                                {
+                                    new ErrorHint(
+                                        "When specifying an axis, this method will only look for a Scrollable "
+                                            + "that matches the given Axis."
+                                    ),
+                                }
+                                : [],
+                        ]
                     )
                 );
             }

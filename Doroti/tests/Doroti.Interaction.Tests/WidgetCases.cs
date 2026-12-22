@@ -1,3 +1,4 @@
+using Doroti.Framework.Animation;
 using Doroti.Framework.Foundation;
 using Doroti.Framework.Gestures;
 using Doroti.Framework.Painting;
@@ -6,7 +7,10 @@ using Doroti.Framework.Services;
 using Doroti.Framework.Widgets;
 using Doroti.Runtime;
 using Doroti.Ui;
+using C = Doroti.Cupertino;
 using M = Doroti.Material;
+using Size = Doroti.Ui.Size;
+using TextStyle = Doroti.Framework.Painting.TextStyle;
 
 /// <summary>Widgets that need what their parts' constructors left out, driven by input.</summary>
 internal static class WidgetCases
@@ -25,6 +29,22 @@ internal static class WidgetCases
         ("widgets: a long press starts a drag", LongPressDrag),
         ("widgets: a double tap is recognized", DoubleTap),
         ("widgets: a multi tap recognizer sees taps and long taps", MultiTap),
+        ("widgets: each contact has its own pointer number", PointerNumbers),
+        ("widgets: a Material page moves in and out", MaterialPage),
+        ("widgets: a Cupertino menu item can be built and chosen", CupertinoMenu),
+        ("widgets: a disabled radio button is painted as disabled", RadioStates),
+        ("widgets: a text field of one line drops line breaks and keeps its formatters", SingleLine),
+        ("widgets: arrow keys choose an option of an autocomplete field", AutocompleteKeys),
+        ("widgets: a wheel animates to an item", WheelAnimation),
+        ("widgets: a looping wheel turns past its first item", LoopingWheel),
+        ("widgets: a resizing header shrinks to its smallest size", ResizingHeader),
+        ("widgets: a widget in a text has a place and a size", WidgetInText),
+        ("widgets: a widget in an editable text has a place and a size", WidgetInEditableText),
+        ("widgets: an animated icon can be tapped", AnimatedIconTap),
+        ("widgets: the last week of a month is in the range picker", RangePickerWeeks),
+        ("widgets: the inspector shows its exit button", InspectorButton),
+        ("widgets: a focus node with children moves to another scope", FocusMove),
+        ("widgets: a submenu opens", Submenu),
     ];
 
     private sealed class Counter(ValueNotifier<long> notifier, Widget child)
@@ -98,8 +118,7 @@ internal static class WidgetCases
         var key = GlobalKey<NestedScrollViewState>.Create();
         var page = new ValueNotifier<string>("a");
         using var app = App.Material(Nested(key, new ValueListenableBuilder<string>(valueListenable: page,
-            // Page storage does not see a PageStorageKey<string>.
-            builder: (_, value, _) => Rows(value, new PageStorageKey<object>(value)))));
+            builder: (_, value, _) => Rows(value, new PageStorageKey<string>(value)))));
         double Inner() => app.State(key).innerController.offset;
         app.Drag(new Offset(400, 500), new Offset(0, -450), hold: 10);
         app.Settle();
@@ -167,7 +186,6 @@ internal static class WidgetCases
     private static void HeroFlight()
     {
         using var app = App.Material(new Align(alignment: Alignment.topLeft, child: new Hero(tag: "hero", child: new Flyer())));
-        // Without the transition of a Material page, whose scrim still ends in an error (work3.md).
         app.Run(() => Navigator.of(app.One<Hero>()).push(new PageRouteBuilder<object>(pageBuilder: (_, _, _) => new Destination())));
         app.Pump(8);
         Check.Equal(0, app.All<Flyer>(app.One<Destination>()).Count(), "the destination is empty during the flight");
@@ -271,5 +289,256 @@ internal static class WidgetCases
         app.Up(at);
         App.CheckNoErrors("tapping");
         app.Run(recognizer.dispose);
+    }
+
+    private static void PointerNumbers()
+    {
+        var log = new List<(string, long)>();
+        using var app = App.Material(new Listener(behavior: HitTestBehavior.opaque,
+            onPointerDown: e => log.Add(("down", e.pointer)), onPointerMove: e => log.Add(("move", e.pointer)),
+            onPointerUp: e => log.Add(("up", e.pointer)), onPointerCancel: e => log.Add(("cancel", e.pointer)),
+            child: new SizedBox(width: 400, height: 400)));
+        PointerData Touch(PointerChange change, ulong finger, double x) => new(1, TimeSpan.Zero, change, PointerDeviceKind.touch,
+            finger, x, 100, 0, 0, change is PointerChange.down or PointerChange.move ? 1 : 0, pointerIdentifier: finger);
+        app.Host.Pointers(Touch(PointerChange.add, 1, 50), Touch(PointerChange.down, 1, 50));
+        app.Host.Pointers(Touch(PointerChange.add, 2, 90), Touch(PointerChange.down, 2, 90));
+        app.Host.Pointers(Touch(PointerChange.move, 1, 60), Touch(PointerChange.move, 2, 100));
+        app.Host.Pointers(Touch(PointerChange.up, 1, 60), Touch(PointerChange.remove, 1, 60));
+        // The first finger comes back while the second one is still down.
+        app.Host.Pointers(Touch(PointerChange.add, 1, 50), Touch(PointerChange.down, 1, 50));
+        app.Host.Pointers(Touch(PointerChange.cancel, 1, 50), Touch(PointerChange.remove, 1, 50));
+        app.Host.Pointers(Touch(PointerChange.up, 2, 100), Touch(PointerChange.remove, 2, 100));
+        Check.Sequence(["down", "down", "move", "move", "up", "down", "cancel", "up"], log.Select(entry => entry.Item1), "events");
+        long[] numbers = [.. log.Where(entry => entry.Item1 == "down").Select(entry => entry.Item2)];
+        Check.Equal(3, numbers.Distinct().Count(), "numbers of three contacts");
+        Check.Sequence([numbers[0], numbers[1], numbers[0], numbers[2], numbers[1]],
+            log.Where(entry => entry.Item1 != "down").Select(entry => entry.Item2), "numbers of what follows each contact");
+        App.CheckNoErrors("touching");
+    }
+
+    private static void MaterialPage()
+    {
+        foreach (var platform in new[] { TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.windows })
+        {
+            using var app = App.Material(new Text("first"), platform: platform);
+            app.Run(() => Navigator.of(app.Text("first")).push(new M.MaterialPageRoute<object>(builder: _ => new M.Scaffold(body: new Text("second")))));
+            app.Pump(8);
+            App.CheckNoErrors($"in the middle of the way in on {platform}");
+            app.Settle();
+            Check.Near(0, app.Bounds(app.Text("second")).left, $"left edge of the new page on {platform}");
+            app.Run(() => Navigator.of(app.Text("second")).pop<object>());
+            app.Pump(8);
+            App.CheckNoErrors($"in the middle of the way out on {platform}");
+            app.Settle();
+            Check.Equal(0, app.All<Text>().Count(element => ((Text)element.widget).data == "second"), "second pages after the way back");
+            App.CheckNoErrors($"changing pages on {platform}");
+        }
+    }
+
+    private static void CupertinoMenu()
+    {
+        var chosen = 0;
+        var controller = new MenuController();
+        using var app = new App(() => new C.CupertinoApp(home: new Center(child: new C.CupertinoMenuAnchor(controller: controller,
+            menuChildren: [new C.CupertinoMenuItem(child: new Text("open"), subtitle: new Text("a file"), onPressed: () => chosen++)],
+            child: new SizedBox(width: 100, height: 40)))));
+        app.Run(() => controller.open());
+        app.Settle();
+        App.CheckNoErrors("opening the menu");
+        var item = app.Bounds(app.Text("open"));
+        Check.That(item.width > 0 && item.height > 0, $"the label has a size: {item}");
+        Check.That(app.Bounds(app.Text("a file")).top >= item.bottom, "the subtitle is under the label");
+        app.Tap(item.center);
+        app.Settle();
+        Check.Equal(1, chosen, "times the item was chosen");
+        App.CheckNoErrors("choosing the item");
+    }
+
+    private static void RadioStates()
+    {
+        var seen = new List<HashSet<WidgetState>>();
+        using var app = App.Material(new M.Radio<string>(value: "a", groupValue: "a", onChanged: null,
+            fillColor: WidgetStateProperty.resolveWith<Color?>(states => { seen.Add([.. states]); return new Color(0xff000000); })));
+        Check.That(seen.Any(states => states.SetEquals([WidgetState.disabled, WidgetState.selected])), "the fill color is asked for a disabled, selected button");
+        App.CheckNoErrors("building the button");
+    }
+
+    private static void SingleLine()
+    {
+        var controller = new TextEditingController();
+        using var app = App.Material(new M.TextField(controller: controller, inputFormatters: [FilteringTextInputFormatter.digitsOnly]));
+        app.Run(() => ((EditableTextState)((StatefulElement)app.One<EditableText>()).state)
+            .userUpdateTextEditingValue(new TextEditingValue(text: "1a2\n3"), SelectionChangedCause.keyboard));
+        Check.Equal("123", controller.text, "text after digits, a letter and a line break were entered");
+        App.CheckNoErrors("entering text");
+    }
+
+    private static void AutocompleteKeys()
+    {
+        var selected = new List<string>();
+        using var app = App.Material(new M.Autocomplete<string>(onSelected: selected.Add, displayStringForOption: option => option,
+            optionsBuilder: _ => new[] { "one", "two", "three" }));
+        app.Tap(app.Bounds(app.One<EditableText>()).center);
+        app.Settle();
+        var state = (EditableTextState)((StatefulElement)app.One<EditableText>()).state;
+        app.Run(() => state.userUpdateTextEditingValue(new TextEditingValue(text: "o"), SelectionChangedCause.keyboard));
+        app.Settle();
+        app.Key(PhysicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowDown);
+        app.Key(PhysicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowDown);
+        app.Settle();
+        app.Input.Press(DorotiTextInputAction.done);
+        app.Settle();
+        Check.Sequence(["three"], selected, "options chosen after two steps down");
+        App.CheckNoErrors("choosing an option");
+    }
+
+    private static List<Widget> Boxes(int count) =>
+        [.. Enumerable.Range(0, count).Select(i => new SizedBox(height: 50, child: new Text($"box {i}")))];
+
+    private static void WheelAnimation()
+    {
+        var controller = new FixedExtentScrollController();
+        using var app = App.Material(new ListWheelScrollView(controller: controller, physics: new FixedExtentScrollPhysics(),
+            itemExtent: 50, children: Boxes(20)));
+        app.Run(() => DartRuntimePrimitives.Ignore(controller.animateToItem(3, duration: Duration.Create(milliseconds: 200), curve: Curves.linear)));
+        app.Settle();
+        Check.Equal(3L, controller.selectedItem, "selected item");
+        App.CheckNoErrors("animating");
+    }
+
+    private static void LoopingWheel()
+    {
+        var controller = new FixedExtentScrollController();
+        using var app = App.Material(ListWheelScrollView.CreateUseDelegate(controller: controller, itemExtent: 50,
+            childDelegate: new ListWheelChildLoopingListDelegate(children: Boxes(5))));
+        app.Drag(new Offset(400, 300), new Offset(0, 170), hold: 10);
+        app.Settle();
+        Check.That(controller.offset < -100, $"the wheel turned back past its first item: {controller.offset}");
+        Check.That(app.All<Text>().Any(element => ((Text)element.widget).data == "box 4"), "the last item is before the first");
+        App.CheckNoErrors("turning");
+    }
+
+    private static void ResizingHeader()
+    {
+        using var app = App.Material(new CustomScrollView(slivers: [
+            new SliverResizingHeader(minExtentPrototype: new SizedBox(height: 50), maxExtentPrototype: new SizedBox(height: 200),
+                child: new ColoredBox(color: new Color(0xff00ff00), child: SizedBox.CreateExpand(child: new Text("header")))),
+            new SliverToBoxAdapter(child: new SizedBox(height: 2000))]));
+        App.CheckNoErrors("building the header");
+        var parts = 0;
+        app.Run(() => app.One<SliverResizingHeader>().findRenderObject()!.visitChildren(_ => parts++));
+        Check.Equal(3, parts, "children of the header: itself and its two prototypes");
+        Check.Near(200, app.Bounds(app.One<ColoredBox>(app.One<SliverResizingHeader>())).height, "height at first");
+        app.Drag(new Offset(400, 500), new Offset(0, -400), hold: 10);
+        app.Settle();
+        Check.Near(50, app.Bounds(app.One<ColoredBox>(app.One<SliverResizingHeader>())).height, "height after scrolling");
+        App.CheckNoErrors("scrolling");
+    }
+
+    private static void WidgetInText()
+    {
+        foreach (var scale in new[] { 1.0, 2.0 })
+        {
+            using var app = App.Material(new Align(alignment: Alignment.topLeft, child: Text.CreateRich(new TextSpan(children:
+                [new TextSpan(text: "before"), new WidgetSpan(child: new Flyer()), new TextSpan(text: "after")]),
+                textScaler: TextScaler.CreateLinear(scale))));
+            var bounds = app.Bounds(app.One<Flyer>());
+            Check.That(bounds.left > 20, $"it stands after the first word: {bounds.left}");
+            var paragraph = app.Run(() => (RenderParagraph)app.Elements().Single(element => element.widget is RichText
+                && app.All<Flyer>(element).Any()).findRenderObject()!);
+            var child = app.Run(() => (RenderBox)app.One<Flyer>().findRenderObject()!);
+            var corner = app.Run(() => child.localToGlobal(new Offset(50, 50)));
+            Check.Near(50 * scale, corner.dx - bounds.left, $"painted width at text scale {scale}");
+            Check.That(paragraph.size.height >= 50 * scale, $"the line is as high as the widget: {paragraph.size.height}");
+            App.CheckNoErrors($"laying out at text scale {scale}");
+        }
+    }
+
+    private sealed class FlyerController() : TextEditingController(text: "ab")
+    {
+        public override TextSpan buildTextSpan(BuildContext context, TextStyle? style = null, bool withComposing = default!) =>
+            new(style: style, children: [new TextSpan(text: "a"), new WidgetSpan(child: new Flyer())]);
+    }
+
+    private static void WidgetInEditableText()
+    {
+        using var app = App.Material(new M.TextField(controller: new FlyerController()));
+        App.CheckNoErrors("laying out");
+        var bounds = app.Bounds(app.One<Flyer>());
+        Check.Equal(new Size(50, 50), bounds.size, "size");
+        Check.That(bounds.left > 0, $"it stands after the letter: {bounds.left}");
+    }
+
+    private static void AnimatedIconTap()
+    {
+        var taps = 0;
+        using var app = App.Material(new Center(child: new GestureDetector(onTap: () => taps++,
+            child: new M.AnimatedIcon(icon: M.AnimatedIcons.menu_arrow, progress: AnimationsLibrary.kAlwaysDismissedAnimation, size: 100))));
+        app.Tap(app.Bounds(app.One<M.AnimatedIcon>()).center);
+        app.Settle();
+        Check.Equal(1, taps, "taps");
+        App.CheckNoErrors("tapping");
+    }
+
+    private static void RangePickerWeeks()
+    {
+        using var app = App.Material(new Text("home"));
+        // August 2026 starts on a Saturday, so its last two days are in a sixth week.
+        app.Run(() => DartRuntimePrimitives.Ignore(M.Date_pickerLibrary.showDateRangePicker(context: app.Text("home"),
+            firstDate: new DateTime(2026, 8, 1), lastDate: new DateTime(2026, 8, 31), currentDate: new DateTime(2026, 8, 3))));
+        app.Settle();
+        string[] days = [.. app.All<Text>().Select(element => ((Text)element.widget).data ?? "")];
+        foreach (var day in new[] { "1", "29", "30", "31" }) Check.Equal(1, days.Count(text => text == day), $"times the day {day} is shown");
+        App.CheckNoErrors("opening the picker");
+    }
+
+    private static void InspectorButton()
+    {
+        using var app = App.Material(new WidgetInspector(child: new Text("content"), tapBehaviorButtonBuilder: null,
+            moveExitWidgetSelectionButtonBuilder: null,
+            exitWidgetSelectionButtonBuilder: (_, key, onPressed, _) => new GestureDetector(key: key, onTap: onPressed, child: new Text("exit"))));
+        app.Run(() => WidgetsBinding.instance.debugShowWidgetInspectorOverride = true);
+        app.Settle();
+        try
+        {
+            Check.Equal(1, app.All<Text>().Count(element => ((Text)element.widget).data == "exit"), "exit buttons");
+        }
+        finally
+        {
+            app.Run(() => WidgetsBinding.instance.debugShowWidgetInspectorOverride = false);
+        }
+        App.CheckNoErrors("showing the inspector");
+    }
+
+    private static void Submenu()
+    {
+        using var app = App.Material(new M.MenuBar(children: [new M.SubmenuButton(child: new Text("File"), menuChildren:
+            [new M.SubmenuButton(child: new Text("Recent"), menuChildren: [new M.MenuItemButton(child: new Text("a.txt"), onPressed: () => { })])])]));
+        app.Tap(app.Bounds(app.Text("File")).center);
+        app.Settle();
+        app.Tap(app.Bounds(app.Text("Recent")).center);
+        app.Settle();
+        app.Text("a.txt");
+        App.CheckNoErrors("opening the menus");
+    }
+
+    private static void FocusMove()
+    {
+        var scoped = new ValueNotifier<bool>(false);
+        FocusNode inner = new(debugLabel: "inner"), outer = new(debugLabel: "outer");
+        var key = new GlobalKey<IState>();
+        using var app = App.Material(new ValueListenableBuilder<bool>(valueListenable: scoped, builder: (_, inScope, _) =>
+        {
+            var field = new Focus(key: key, focusNode: outer, child: new Focus(focusNode: inner, child: new Text("field")));
+            return inScope ? new FocusScope(child: field) : field;
+        }));
+        app.Run(() => inner.requestFocus());
+        app.Settle();
+        var before = app.Run(() => inner.enclosingScope);
+        app.Run(() => scoped.value = true);
+        app.Settle();
+        App.CheckNoErrors("moving the field into a scope");
+        Check.That(!ReferenceEquals(before, app.Run(() => inner.enclosingScope)), "the field is in the new scope");
+        Check.That(app.Run(() => !before!.focusedChild?.Equals(inner) ?? true), "the old scope has forgotten the field");
     }
 }

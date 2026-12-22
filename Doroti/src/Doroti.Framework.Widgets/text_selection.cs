@@ -611,7 +611,7 @@ public class TextSelectionOverlay
         Offset localPosition = DartRuntimePrimitives.ConvertValue<Offset>(
             renderObject.globalToLocal(details.globalPosition)
         );
-        double? nextEndHandleDragPositionLocal = DartRuntimePrimitives.ConvertValue<double>(
+        double? nextEndHandleDragPositionLocal = DartRuntimePrimitives.ConvertValue<double?>(
             _getHandleDy(
                 localPosition.dy,
                 renderObject.globalToLocal(new Offset(0.0, _endHandleDragPosition)).dy
@@ -755,7 +755,7 @@ public class TextSelectionOverlay
         Offset localPosition = DartRuntimePrimitives.ConvertValue<Offset>(
             renderObject.globalToLocal(details.globalPosition)
         );
-        double? nextStartHandleDragPositionLocal = DartRuntimePrimitives.ConvertValue<double>(
+        double? nextStartHandleDragPositionLocal = DartRuntimePrimitives.ConvertValue<double?>(
             _getHandleDy(
                 localPosition.dy,
                 renderObject.globalToLocal(new Offset(0.0, _startHandleDragPosition)).dy

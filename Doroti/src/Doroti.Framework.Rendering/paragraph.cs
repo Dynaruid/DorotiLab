@@ -1815,8 +1815,19 @@ public class RenderParagraph
     )
     {
         var constraints = new BoxConstraints(maxWidth: maxWidth);
-        return new List<PlaceholderDimensions>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var dimensions = new List<PlaceholderDimensions>();
+        for (RenderBox? child = firstChild; child is not null; child = childAfter(child))
+        {
+            dimensions.Add(
+                RenderInlineChildrenContainerDefaults._layoutChild(
+                    child,
+                    constraints,
+                    layoutChild,
+                    getChildBaseline
+                )
+            );
+        }
+        return dimensions;
     }
 
     public virtual void positionInlineChildren(List<TextBox> boxes)

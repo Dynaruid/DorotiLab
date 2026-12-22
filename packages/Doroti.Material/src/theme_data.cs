@@ -6,22 +6,49 @@ using Doroti.Ui;
 
 namespace Doroti.Material;
 
-public class Adaptation<T>
+/// <summary>
+/// The common base of every <see cref="Adaptation{T}"/>. Dart keeps them as
+/// <c>Adaptation&lt;Object&gt;</c>; a C# class cannot be converted that way.
+/// </summary>
+public abstract class Adaptation
+{
+    private protected Adaptation() { }
+
+    public abstract Type type { get; }
+}
+
+public class Adaptation<T> : Adaptation
 {
     public Adaptation() { }
 
-    public virtual Type type => typeof(T);
+    public override Type type => typeof(T);
 
     public virtual T adapt(ThemeData theme, T defaultValue) => defaultValue;
 }
 
-public abstract class ThemeExtension<T>
+/// <summary>
+/// The common base of every <see cref="ThemeExtension{T}"/>. Dart keeps them as
+/// <c>ThemeExtension&lt;dynamic&gt;</c>; a C# class cannot be converted that way.
+/// </summary>
+public abstract class ThemeExtension
+{
+    private protected ThemeExtension() { }
+
+    public abstract object type { get; }
+
+    internal abstract ThemeExtension _lerp(ThemeExtension? other, double t);
+}
+
+public abstract class ThemeExtension<T> : ThemeExtension
 {
     protected ThemeExtension() { }
 
-    public virtual object type => typeof(T);
+    public override object type => typeof(T);
     public abstract ThemeExtension<T> copyWith();
     public abstract ThemeExtension<T> lerp(ThemeExtension<T>? other, double t);
+
+    internal override ThemeExtension _lerp(ThemeExtension? other, double t) =>
+        lerp((ThemeExtension<T>?)other, t);
 }
 
 public enum MaterialTapTargetSize
@@ -34,9 +61,9 @@ public class ThemeData : Diagnosticable
 {
     public virtual bool applyElevationOverlayColor { get; private set; } = default!;
     public virtual NoDefaultCupertinoThemeData? cupertinoOverrideTheme { get; private set; }
-    public virtual DartMap<object, ThemeExtension<object>> extensions { get; private set; } =
+    public virtual DartMap<object, ThemeExtension> extensions { get; private set; } =
         default!;
-    public virtual DartMap<Type, Adaptation<object>> adaptationMap { get; private set; } = default!;
+    public virtual DartMap<Type, Adaptation> adaptationMap { get; private set; } = default!;
     public virtual InputDecorationThemeData inputDecorationTheme { get; private set; } = default!;
     public virtual MaterialTapTargetSize materialTapTargetSize { get; private set; } = default!;
     public virtual PageTransitionsTheme pageTransitionsTheme { get; private set; } = default!;
@@ -128,10 +155,10 @@ public class ThemeData : Diagnosticable
     >(_localizedThemeDataCacheSize);
 
     public static ThemeData Create(
-        IEnumerable<Adaptation<object>>? adaptations = null,
+        IEnumerable<Adaptation>? adaptations = null,
         bool? applyElevationOverlayColor = null,
         NoDefaultCupertinoThemeData? cupertinoOverrideTheme = null,
-        IEnumerable<ThemeExtension<object>>? extensions = null,
+        IEnumerable<ThemeExtension>? extensions = null,
         object? inputDecorationTheme = null,
         MaterialTapTargetSize? materialTapTargetSize = null,
         PageTransitionsTheme? pageTransitionsTheme = null,
@@ -220,8 +247,8 @@ public class ThemeData : Diagnosticable
     )
     {
         cupertinoOverrideTheme = cupertinoOverrideTheme?.noDefault();
-        extensions ??= new List<ThemeExtension<object>>();
-        adaptations ??= new List<Adaptation<object>>();
+        extensions ??= new List<ThemeExtension>();
+        adaptations ??= new List<Adaptation>();
         if (inputDecorationTheme is not null)
         {
             if (inputDecorationTheme is InputDecorationTheme)
@@ -476,7 +503,7 @@ public class ThemeData : Diagnosticable
             Equals(colorScheme.secondary, primaryColor) ? Colors.white : colorScheme.secondary
         );
         var theme = new ThemeData(
-            adaptationMap: _createAdaptationMap(adaptations.Cast<Adaptation<object>>()),
+            adaptationMap: _createAdaptationMap(adaptations),
             applyElevationOverlayColor: (
                 (
                     applyElevationOverlayColor
@@ -587,10 +614,10 @@ public class ThemeData : Diagnosticable
     }
 
     public ThemeData(
-        DartMap<Type, Adaptation<object>> adaptationMap,
+        DartMap<Type, Adaptation> adaptationMap,
         bool applyElevationOverlayColor,
         NoDefaultCupertinoThemeData? cupertinoOverrideTheme,
-        DartMap<object, ThemeExtension<object>> extensions,
+        DartMap<object, ThemeExtension> extensions,
         InputDecorationThemeData inputDecorationTheme,
         MaterialTapTargetSize materialTapTargetSize,
         PageTransitionsTheme pageTransitionsTheme,
@@ -785,11 +812,15 @@ public class ThemeData : Diagnosticable
     public virtual Adaptation<T>? getAdaptation<T>() =>
         ((Adaptation<T>?)(object?)adaptationMap.GetValueOrDefault(typeof(T)))!;
 
-    internal static DartMap<Type, Adaptation<object>> _createAdaptationMap(
-        IEnumerable<Adaptation<object>> adaptations
+    internal static DartMap<Type, Adaptation> _createAdaptationMap(
+        IEnumerable<Adaptation> adaptations
     )
     {
-        var adaptationMap = new DartMap<Type, Adaptation<object>>();
+        var adaptationMap = new DartMap<Type, Adaptation>();
+        foreach (Adaptation adaptation in adaptations)
+        {
+            adaptationMap[adaptation.type] = adaptation;
+        }
         return adaptationMap;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -803,10 +834,10 @@ public class ThemeData : Diagnosticable
         DartRuntimePrimitives.ConvertValue<ButtonBarThemeData>(_buttonBarTheme!);
 
     public virtual ThemeData copyWith(
-        IEnumerable<Adaptation<object>>? adaptations = null,
+        IEnumerable<Adaptation>? adaptations = null,
         bool? applyElevationOverlayColor = null,
         NoDefaultCupertinoThemeData? cupertinoOverrideTheme = null,
-        IEnumerable<ThemeExtension<object>>? extensions = null,
+        IEnumerable<ThemeExtension>? extensions = null,
         object? inputDecorationTheme = null,
         MaterialTapTargetSize? materialTapTargetSize = null,
         PageTransitionsTheme? pageTransitionsTheme = null,
@@ -909,7 +940,7 @@ public class ThemeData : Diagnosticable
         }
         return new ThemeData(
             adaptationMap: (adaptations is not null)
-                ? _createAdaptationMap(adaptations.Cast<Adaptation<object>>())
+                ? _createAdaptationMap(adaptations)
                 : adaptationMap,
             applyElevationOverlayColor: applyElevationOverlayColor
                 ?? this.applyElevationOverlayColor,
@@ -1058,19 +1089,19 @@ public class ThemeData : Diagnosticable
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    internal static DartMap<object, ThemeExtension<object>> _lerpThemeExtensions(
+    internal static DartMap<object, ThemeExtension> _lerpThemeExtensions(
         ThemeData a,
         ThemeData b,
         double t
     )
     {
-        DartMap<object, ThemeExtension<object>> newExtensions = a.extensions.map(
+        DartMap<object, ThemeExtension> newExtensions = a.extensions.map(
             (id, extensionA) =>
             {
-                ThemeExtension<object>? extensionB = b.extensions.GetValueOrDefault(id);
-                return new MapEntry<object, ThemeExtension<object>>(
+                ThemeExtension? extensionB = b.extensions.GetValueOrDefault(id);
+                return new MapEntry<object, ThemeExtension>(
                     id,
-                    extensionA.lerp(extensionB, t)
+                    extensionA._lerp(extensionB, t)
                 );
                 throw new InvalidOperationException(
                     "Callback completed without returning a value."
@@ -1079,19 +1110,22 @@ public class ThemeData : Diagnosticable
         );
         newExtensions.addEntries(
             b.extensions.entries.where((entry) => !a.extensions.ContainsKey(entry.key))
-                .Cast<MapEntry<object, ThemeExtension<object>>>()
+                .Cast<MapEntry<object, ThemeExtension>>()
         );
         return newExtensions;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    internal static DartMap<object, ThemeExtension<object>> _themeExtensionIterableToMap(
-        IEnumerable<ThemeExtension<object>> extensionsIterable
+    internal static DartMap<object, ThemeExtension> _themeExtensionIterableToMap(
+        IEnumerable<ThemeExtension> extensionsIterable
     )
     {
-        return new DartMap<object, ThemeExtension<object>>(
-            new DartMap<object, ThemeExtension<object>>()
-        );
+        var extensions = new DartMap<object, ThemeExtension>();
+        foreach (ThemeExtension extension in extensionsIterable)
+        {
+            extensions[extension.type] = extension;
+        }
+        return extensions;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -1574,9 +1608,9 @@ public class ThemeData : Diagnosticable
     {
         var defaultData = CreateFallback();
         properties.add(
-            new IterableProperty<Adaptation<object>>(
+            new IterableProperty<Adaptation>(
                 "adaptations",
-                adaptationMap.Values.Cast<Adaptation<object>>(),
+                adaptationMap.Values,
                 defaultValue: defaultData.adaptationMap.Values,
                 level: DiagnosticLevel.debug
             )
@@ -1597,9 +1631,9 @@ public class ThemeData : Diagnosticable
             )
         );
         properties.add(
-            new IterableProperty<ThemeExtension<object>>(
+            new IterableProperty<ThemeExtension>(
                 "extensions",
-                extensions.Values.Cast<ThemeExtension<object>>(),
+                extensions.Values,
                 defaultValue: defaultData.extensions.Values,
                 level: DiagnosticLevel.debug
             )

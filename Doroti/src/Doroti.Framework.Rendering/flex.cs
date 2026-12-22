@@ -1174,8 +1174,7 @@ public class RenderFlex
                         return true;
                     }
                     result = new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             error,
                             message,
                             new ErrorDescription(
@@ -1203,11 +1202,12 @@ public class RenderFlex
                                 debugCreator,
                                 style: DiagnosticsTreeStyle.errorProperty
                             ),
+                            .. addendum,
                             new ErrorDescription(
                                 "If none of the above helps enough to fix this problem, please don't hesitate to file a bug:\n"
                                     + "  https://github.com/flutter/flutter/issues/new?template=02_bug.yml"
                             ),
-                        }
+                        ]
                     );
                     return true;
                 }
@@ -1908,7 +1908,7 @@ public class RenderFlex
             while (true)
             {
                 children.Add(
-                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child__183606 {count}")
+                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child {count}")
                 );
                 if (Equals(child, lastChild))
                 {
@@ -2147,6 +2147,17 @@ public class RenderFlex
             );
         }
         var overflows = new List<string>();
+        void AddOverflow(double pixels, string side)
+        {
+            if (pixels > 0.0)
+            {
+                overflows.Add($"{_formatPixels(pixels)} pixels on the {side}");
+            }
+        }
+        AddOverflow(overflow.left, "left");
+        AddOverflow(overflow.top, "top");
+        AddOverflow(overflow.bottom, "bottom");
+        AddOverflow(overflow.right, "right");
         var overflowText = "";
         DartRuntimePrimitives.Assert(() => checked((long)overflows.Count) != 0);
         switch (checked((long)overflows.Count))
@@ -2175,14 +2186,17 @@ public class RenderFlex
                 library: "rendering library",
                 context: new ErrorDescription("during layout"),
                 informationCollector: () =>
-                    new List<DiagnosticsNode>
-                    {
+                    [
+                        .. debugCreator is null
+                            ? (DiagnosticsNode[])[]
+                            : [new DiagnosticsDebugCreator(debugCreator)],
+                        .. overflowHints,
                         describeForError($"The specific {GetType()} in question is"),
                         new DiagnosticsNode(
                             DartCoreExtensions.repeat("◢◤", checked(FlutterError.wrapWidth / 2L)),
                             allowWrap: false
                         ),
-                    }
+                    ]
             )
         );
     }

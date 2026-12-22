@@ -517,8 +517,8 @@ internal class _AppBarState__app_bar : State<AppBar>
                             or TargetPlatform.fuchsia
                             or TargetPlatform.linux => true,
                             TargetPlatform.windows => true,
-                            TargetPlatform.iOS => DartRuntimePrimitives.ConvertValue<bool>(null),
-                            TargetPlatform.macOS => DartRuntimePrimitives.ConvertValue<bool>(null),
+                            TargetPlatform.iOS => null,
+                            TargetPlatform.macOS => null,
                             _ when DartRuntimePrimitives.NonExhaustiveSwitchGuard =>
                                 throw new InvalidOperationException(
                                     "Switch expression did not handle the supplied value."

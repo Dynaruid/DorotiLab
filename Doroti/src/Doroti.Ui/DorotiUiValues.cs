@@ -87,6 +87,12 @@ public class TextRange
     public string textInside(string text) => text[checked((int)start)..checked((int)end)];
 
     public string textAfter(string text) => text[checked((int)end)..];
+
+    public override bool Equals(object? other) =>
+        ReferenceEquals(this, other)
+        || (other is TextRange range && range.start == start && range.end == end);
+
+    public override int GetHashCode() => HashCode.Combine(start, end);
 }
 
 public sealed record TextPosition(long offset, TextAffinity affinity = TextAffinity.downstream);

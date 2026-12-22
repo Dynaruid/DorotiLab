@@ -347,15 +347,15 @@ public class SliverConstraints : Constraints
             if (hasErrors)
             {
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary($"{GetType()} is not valid: {errorMessage}"),
+                        .. informationCollector?.Invoke() ?? [],
                         new DiagnosticsProperty<SliverConstraints>(
                             "The offending constraints were",
                             this,
                             style: DiagnosticsTreeStyle.errorProperty
                         ),
-                    }
+                    ]
                 );
             }
             return true;
@@ -427,6 +427,10 @@ public class SliverConstraints : Constraints
             $"remainingCacheExtent: {remainingCacheExtent.toStringAsFixed(1L)}",
             $"cacheOrigin: {cacheOrigin.toStringAsFixed(1L)}",
         };
+        if (overlap != 0.0)
+        {
+            properties.Insert(6, $"overlap: {overlap.toStringAsFixed(1L)}");
+        }
         return $"SliverConstraints({string.Join(", ", properties)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -520,12 +524,13 @@ public class SliverGeometry : Diagnosticable
                     return;
                 }
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary(
                             $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "SliverGeometry")} is not valid: {summary}"
                         ),
-                    }
+                        .. details ?? [],
+                        .. informationCollector?.Invoke() ?? [],
+                    ]
                 );
             }
             verify(scrollExtent >= 0.0, "The \"scrollExtent\" is negative.");
@@ -772,8 +777,20 @@ public static partial class SliverLibrary
         double valueB
     )
     {
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        string shortA = valueA.toStringAsFixed(1L);
+        string shortB = valueB.toStringAsFixed(1L);
+        if (shortA != shortB)
+        {
+            return [new ErrorDescription($"The {labelA} is {shortA}, but the {labelB} is {shortB}.")];
+        }
+        return
+        [
+            new ErrorDescription($"The {labelA} is {valueA}, but the {labelB} is {valueB}."),
+            new ErrorHint(
+                "Maybe you have fallen prey to floating point rounding errors, and should explicitly "
+                    + $"apply the min() or max() functions, or the clamp() method, to the {labelB}?"
+            ),
+        ];
     }
 }
 
@@ -845,6 +862,10 @@ public abstract class RenderSliver : RenderObject
                     contract,
                     describeForError("The RenderSliver in question is"),
                 };
+                if (hint is not null)
+                {
+                    information.Insert(2, hint);
+                }
                 throw new FlutterError(information);
             });
             _geometry = __value;
@@ -897,19 +918,24 @@ public abstract class RenderSliver : RenderObject
             if ((geometry!.paintOrigin + geometry!.paintExtent) > constraints.remainingPaintExtent)
             {
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         new ErrorSummary(
                             "SliverGeometry has a paintOffset that exceeds the remainingPaintExtent from the constraints."
                         ),
                         describeForError(
                             "The render object whose geometry violates the constraints is the following"
                         ),
+                        .. SliverLibrary._debugCompareFloats(
+                            "remainingPaintExtent",
+                            constraints.remainingPaintExtent,
+                            "paintOrigin + paintExtent",
+                            geometry!.paintOrigin + geometry!.paintExtent
+                        ),
                         new ErrorDescription(
                             "The paintOrigin and paintExtent must cause the child sliver to paint "
                                 + "within the viewport, and so cannot exceed the remainingPaintExtent."
                         ),
-                    }
+                    ]
                 );
             }
             return true;

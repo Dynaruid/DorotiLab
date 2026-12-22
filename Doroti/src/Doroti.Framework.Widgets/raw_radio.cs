@@ -442,7 +442,30 @@ public class _RawRadioState__raw_radio<T>
         }
     }
 
-    public virtual HashSet<WidgetState> states => new HashSet<WidgetState>();
+    public virtual HashSet<WidgetState> states
+    {
+        get
+        {
+            var states = new HashSet<WidgetState>();
+            if (!isInteractive)
+            {
+                states.Add(WidgetState.disabled);
+            }
+            if (_hovering)
+            {
+                states.Add(WidgetState.hovered);
+            }
+            if (_focused)
+            {
+                states.Add(WidgetState.focused);
+            }
+            if (value ?? true)
+            {
+                states.Add(WidgetState.selected);
+            }
+            return states;
+        }
+    }
 
     public virtual Widget buildToggleable(
         FocusNode? focusNode = null,

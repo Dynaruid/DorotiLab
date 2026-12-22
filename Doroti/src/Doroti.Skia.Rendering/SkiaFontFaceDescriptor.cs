@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Doroti.Ui;
 using SkiaSharp;
 
@@ -19,9 +20,13 @@ public sealed record SkiaFontFaceDescriptor
 /// <summary>Normalized axes are shared by measuring and drawing. Last explicit axis wins.</summary>
 public static class SkiaFontVariations
 {
+    // Text asks for its key each time it is drawn, and every Icon has four axes. The list of a style
+    // does not change, so its key is made once.
+    private static readonly ConditionalWeakTable<IReadOnlyList<FontVariation>, string> Keys = [];
+
     public static string Key(IReadOnlyList<FontVariation>? variations) => variations is not { Count: > 0 }
-        ? string.Empty : string.Join(";", Normalize(variations)
-        .Select(v => v.axis + "=" + v.value.ToString("R", CultureInfo.InvariantCulture)));
+        ? string.Empty : Keys.GetValue(variations, static list => string.Join(";", Normalize(list)
+        .Select(v => v.axis + "=" + v.value.ToString("R", CultureInfo.InvariantCulture))));
 
     public static FontVariation[] Normalize(IReadOnlyList<FontVariation>? variations) => variations is not { Count: > 0 }
         ? [] : variations

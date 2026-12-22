@@ -135,8 +135,15 @@ public class TableBorder
 
     internal virtual HashSet<Color> _distinctVisibleOuterColors()
     {
-        return new HashSet<Color>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var colors = new HashSet<Color>();
+        foreach (BorderSide side in (ReadOnlySpan<BorderSide>)[top, right, bottom, left])
+        {
+            if (side.style != BorderStyle.none)
+            {
+                colors.Add(side.color);
+            }
+        }
+        return colors;
     }
 
     internal virtual void _paintTableBorder(Canvas canvas, Rect rect)

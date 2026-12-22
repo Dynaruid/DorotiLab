@@ -145,8 +145,8 @@ internal class _PlatformChannelStats
         _downBytes += bytes;
     }
 
-    public virtual double averageUpPayload => _upBytes / _upCount;
-    public virtual double averageDownPayload => _downBytes / _downCount;
+    public virtual double averageUpPayload => (double)_upBytes / _upCount;
+    public virtual double averageDownPayload => (double)_downBytes / _downCount;
 }
 
 public static partial class Platform_channelLibrary

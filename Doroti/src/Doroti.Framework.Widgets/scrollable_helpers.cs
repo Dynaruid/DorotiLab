@@ -69,7 +69,7 @@ public class ScrollableDetails
     }
 
     public virtual Clip? clipBehavior =>
-        DartRuntimePrimitives.ConvertValue<Clip>(decorationClipBehavior);
+        DartRuntimePrimitives.ConvertValue<Clip?>(decorationClipBehavior);
 
     public virtual ScrollableDetails copyWith(
         AxisDirection? direction = null,

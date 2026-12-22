@@ -1,7 +1,8 @@
 // Runs every case, or those whose name contains the argument. Each case is independent, so one
 // failure does not hide another.
 (string Name, Action Run)[] cases = [.. PopupMenuCases.All, .. ActionCases.All, .. ConstructorCases.All, .. WidgetCases.All,
-    .. DivisionCases.All];
+    .. DivisionCases.All, .. ElementCases.All, .. ArgumentCases.All,
+    .. ThemeCases.All];
 var selected = cases.Where(item => args.Length == 0 || args.Any(arg => item.Name.Contains(arg, StringComparison.OrdinalIgnoreCase))).ToArray();
 if (selected.Length == 0) throw new ArgumentException("No case has that name.");
 var failed = 0;

@@ -1639,7 +1639,7 @@ internal class _RefreshProgressIndicatorState__progress_indicator
             _lastValue = (value__54874__value54914);
             _controller.value =
                 _convertTween.transform(((value__54874__value54914)))
-                * (1333L / 2L / Progress_indicatorLibrary._kIndeterminateCircularDuration);
+                * (1333.0 / 2.0 / Progress_indicatorLibrary._kIndeterminateCircularDuration);
         }
         return _buildAnimation();
         throw new InvalidOperationException("Control flow completed without returning a value.");

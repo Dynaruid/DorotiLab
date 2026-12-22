@@ -256,7 +256,7 @@ public class StarBorder : OutlinedBorder
             BorderSide lerpedSideLocal = BorderSide.lerp(a__as9704.side, side, t);
             return _twoPhaseLerp(
                 t,
-                1L / 3L,
+                1.0 / 3.0,
                 (t) =>
                 {
                     return new StadiumBorder(side: lerpedSideLocal).lerpFrom(a__as9704, t);
@@ -418,7 +418,7 @@ public class StarBorder : OutlinedBorder
             BorderSide lerpedSideLocal = BorderSide.lerp(side, b__as12677.side, t);
             return _twoPhaseLerp(
                 t,
-                2L / 3L,
+                2.0 / 3.0,
                 (t) =>
                 {
                     return _twoPhaseLerp(

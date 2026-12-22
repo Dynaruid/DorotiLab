@@ -141,8 +141,20 @@ public class Icon : StatelessWidget
             )();
             iconColor = null;
         }
+        var fontVariations = new List<FontVariation>();
+        void AddVariation(string axis, double? value)
+        {
+            if (value is double variation)
+            {
+                fontVariations.Add(new FontVariation(axis, variation));
+            }
+        }
+        AddVariation("FILL", iconFill);
+        AddVariation("wght", iconWeight);
+        AddVariation("GRAD", iconGrade);
+        AddVariation("opsz", iconOpticalSize);
         var fontStyle = new TextStyle(
-            fontVariations: new List<FontVariation>(),
+            fontVariations: fontVariations,
             inherit: false,
             color: iconColor,
             fontSize: iconSize,

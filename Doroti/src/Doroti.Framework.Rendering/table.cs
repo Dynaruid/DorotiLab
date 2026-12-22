@@ -1789,8 +1789,25 @@ public class RenderTable : RenderBox
         {
             return new List<DiagnosticsNode> { new DiagnosticsNode("table is empty") };
         }
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var description = new List<DiagnosticsNode>();
+        for (var y = 0L; y < rows; y += 1L)
+        {
+            for (var x = 0L; x < columns; x += 1L)
+            {
+                RenderBox? child = _children[(int)(x + (y * columns))];
+                description.Add(
+                    child is not null
+                        ? ((Diagnosticable)child).toDiagnosticsNode(name: $"child ({x}, {y})")
+                        : new DiagnosticsProperty<object>(
+                            $"child ({x}, {y})",
+                            null,
+                            ifNull: "is null",
+                            showSeparator: false
+                        )
+                );
+            }
+        }
+        return description;
     }
 }
 

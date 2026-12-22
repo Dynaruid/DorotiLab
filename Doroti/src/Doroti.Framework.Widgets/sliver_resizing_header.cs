@@ -110,7 +110,7 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
         childForSlot(_Slot__sliver_resizing_header.maxExtent);
     public virtual RenderBox? child => childForSlot((_Slot__sliver_resizing_header.child));
     public virtual IEnumerable<RenderBox> children =>
-        DartRuntimePrimitives.ConvertValue<IEnumerable<RenderBox>>(new List<RenderBox>());
+        new[] { minExtentPrototype, maxExtentPrototype, child }.OfType<RenderBox>();
 
     public virtual double boxExtent(RenderBox box)
     {

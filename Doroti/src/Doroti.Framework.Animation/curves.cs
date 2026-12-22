@@ -506,17 +506,7 @@ public class CatmullRomSpline : Curve2D
         endHandle ??= (
             (controlPoints.Last() * 2.0) - controlPoints[(int)(checked(controlPoints.Count) - 2L)]
         );
-        var allPoints = new List<Offset>
-        {
-            (
-                startHandle
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            (
-                endHandle
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-        };
+        List<Offset> allPoints = [startHandle.Value, .. controlPoints, endHandle.Value];
         var alpha = 0.5;
         double reverseTension = 1.0 - tension;
         var result = new List<List<Offset>>();
@@ -673,7 +663,7 @@ public class CatmullRomCurve : Curve
     {
         return CatmullRomSpline
             .CreatePrecompute(
-                new List<Offset> { Offset.zero, new Offset(1.0, 1.0) },
+                [Offset.zero, .. controlPoints, new Offset(1.0, 1.0)],
                 tension: tension
             )
             .generateSamples(tolerance: 1e-12)
@@ -705,11 +695,11 @@ public class CatmullRomCurve : Curve
             });
             return false;
         }
-        controlPoints = new List<Offset> { Offset.zero, new Offset(1.0, 1.0) };
+        controlPoints = [Offset.zero, .. controlPoints, new Offset(1.0, 1.0)];
         Offset startHandle = (controlPoints[(int)0L] * 2.0) - controlPoints[(int)1L];
         Offset endHandle =
             (controlPoints.Last() * 2.0) - controlPoints[(int)(checked(controlPoints.Count) - 2L)];
-        controlPoints = new List<Offset> { startHandle, endHandle };
+        controlPoints = [startHandle, .. controlPoints, endHandle];
         double lastX = -double.PositiveInfinity;
         for (var i = 0L; i < checked(controlPoints.Count); ++i)
         {

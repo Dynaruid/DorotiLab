@@ -169,22 +169,10 @@ public class PageMetrics : FixedScrollMetrics
         double devicePixelRatio
     )
         : base(
-            minScrollExtent: (
-                minScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            maxScrollExtent: (
-                maxScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            pixels: (
-                pixels
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            viewportDimension: (
-                viewportDimension
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            minScrollExtent: minScrollExtent,
+            maxScrollExtent: maxScrollExtent,
+            pixels: pixels,
+            viewportDimension: viewportDimension,
             axisDirection: axisDirection,
             devicePixelRatio: devicePixelRatio
         )

@@ -446,12 +446,17 @@ internal class _CompoundBorder__borders : ShapeBorder
                 ours.add(other, reversed: reversed) ?? other.add(ours, reversed: !reversed);
             if (merged is not null)
             {
-                var result = new List<ShapeBorder>();
+                List<ShapeBorder> result = [.. borders];
                 result[(int)(reversed ? (checked(result.Count) - 1L) : 0L)] = merged;
                 return new _CompoundBorder__borders(result);
             }
         }
-        var mergedBorders = new List<ShapeBorder>();
+        List<ShapeBorder> added = other is _CompoundBorder__borders compound
+            ? compound.borders
+            : [other];
+        List<ShapeBorder> mergedBorders = reversed
+            ? [.. borders, .. added]
+            : [.. added, .. borders];
         return new _CompoundBorder__borders(mergedBorders);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

@@ -111,10 +111,7 @@ public static partial class AboutLibrary
                     );
                 },
                 routeSettings: routeSettings,
-                anchorPoint: (
-                    anchorPoint
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                )
+                anchorPoint: anchorPoint
             )
         );
     }

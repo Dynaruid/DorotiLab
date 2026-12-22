@@ -2897,7 +2897,7 @@ internal class _SwitchConfigCupertino__switch : _SwitchConfig__switch
     public virtual double trackWidth => 51.0;
     public virtual Size transitionalThumbSize => new Size(28.0, 28.0);
     public virtual long toggleDuration => 140L;
-    public virtual double? thumbOffset => DartRuntimePrimitives.ConvertValue<double>(null);
+    public virtual double? thumbOffset => null;
     public virtual Size switchMinSize =>
         new Size(Widgets.ConstantsLibrary.kMinInteractiveDimension - 8.0);
 }
@@ -3195,7 +3195,7 @@ internal class _SwitchConfigM3__switch : _SwitchConfig__switch
     public virtual double trackWidth => 52.0;
     public virtual Size transitionalThumbSize => new Size(34, 22);
     public virtual long toggleDuration => 300L;
-    public virtual double? thumbOffset => DartRuntimePrimitives.ConvertValue<double>(null);
+    public virtual double? thumbOffset => null;
     public virtual Size switchMinSize =>
         new Size(
             Widgets.ConstantsLibrary.kMinInteractiveDimension,

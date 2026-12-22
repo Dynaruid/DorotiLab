@@ -755,7 +755,7 @@ public class WidgetStatePropertyAll<T> : WidgetStateProperty<T>
 public class WidgetStatesController : ValueNotifier<HashSet<WidgetState>>
 {
     public WidgetStatesController(HashSet<WidgetState>? value = null)
-        : base(new HashSet<WidgetState>()) { }
+        : base(value is null ? [] : [.. value]) { }
 
     public virtual void update(WidgetState state, bool add)
     {

@@ -206,6 +206,14 @@ public class SliverFillRemaining : StatelessWidget
         DiagnosticableDefaults.debugFillProperties(properties);
         properties.add(new DiagnosticsProperty<Widget>("child", child));
         var flags = new List<string>();
+        if (hasScrollBody)
+        {
+            flags.Add("scrollable");
+        }
+        if (fillOverscroll)
+        {
+            flags.Add("fillOverscroll");
+        }
         if (!Enumerable.Any(flags))
         {
             flags.Add("nonscrollable");

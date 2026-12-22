@@ -205,7 +205,8 @@ public class SystemUiOverlayStyle : Diagnosticable
 
 public static partial class System_chromeLibrary
 {
-    internal static List<string> _stringify<T>(List<T> list) => new List<string>();
+    internal static List<string> _stringify<T>(List<T> list) =>
+        list.Select((item) => item?.ToString() ?? "null").ToList();
 }
 
 public abstract class SystemChrome

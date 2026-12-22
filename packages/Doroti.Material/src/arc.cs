@@ -21,13 +21,9 @@ public class MaterialPointArcTween : Tween<Offset>
 
     public MaterialPointArcTween(Offset? begin = null, Offset? end = null)
         : base(
-            begin: (
-                begin
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            end: (
-                end ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            // An omitted end point is the default value, as in Tween<Offset>.
+            begin: begin ?? default,
+            end: end ?? default
         ) { }
 
     internal virtual void _initialize()
@@ -329,15 +325,7 @@ public class MaterialRectArcTween : RectTween
     internal virtual MaterialPointArcTween _endArc { get; set; } = default!;
 
     public MaterialRectArcTween(Rect? begin = null, Rect? end = null)
-        : base(
-            begin: (
-                begin
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            end: (
-                end ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
-        ) { }
+        : base(begin: begin, end: end) { }
 
     internal virtual void _initialize()
     {
@@ -517,15 +505,7 @@ public class MaterialRectCenterArcTween : RectTween
     internal virtual MaterialPointArcTween _centerArc { get; set; } = default!;
 
     public MaterialRectCenterArcTween(Rect? begin = null, Rect? end = null)
-        : base(
-            begin: (
-                begin
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            end: (
-                end ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
-        ) { }
+        : base(begin: begin, end: end) { }
 
     internal virtual void _initialize()
     {
@@ -545,6 +525,11 @@ public class MaterialRectCenterArcTween : RectTween
     {
         get
         {
+            if (begin is null || end is null)
+            {
+                return null;
+            }
+
             if (_dirty)
             {
                 _initialize();

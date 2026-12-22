@@ -888,8 +888,13 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
             name: name,
             callback: async (parameters) =>
             {
-                long index = default!;
+                long index = 0L;
                 var args = new List<string>();
+                while (parameters.GetValueOrDefault($"arg{index}") is { } argument)
+                {
+                    args.Add(argument);
+                    index += 1L;
+                }
                 DartRuntimePrimitives.Assert(() =>
                     (index == checked(parameters.Count))
                     || (
@@ -2366,6 +2371,12 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
                             expandPropertyValues: false
                         );
                     var additionalJson = new DartMap<string, object?>();
+                    if (valueLocal is not RenderObject && @delegate.expandPropertyValues)
+                    {
+                        additionalJson["renderObject"] = renderObject
+                            .toDiagnosticsNode()
+                            .toJsonMap(renderObjectSerializationDelegate);
+                    }
                     RenderObject? renderParent = renderObject.parent;
                     if (
                         (renderParent is not null)
@@ -3352,8 +3363,7 @@ internal class _WidgetInspectorState__widget_inspector
             );
         }
         regularHits.sort((a, b) => area(a).CompareTo(area(b)));
-        var hits = new HashSet<RenderObject>();
-        return hits.ToList();
+        return edgeHits.Concat(regularHits).Distinct().ToList();
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -3433,27 +3443,36 @@ internal class _WidgetInspectorState__widget_inspector
 
     public override Widget build(BuildContext context)
     {
-        return new Stack(
-            children: new List<Widget>
-            {
-                new GestureDetector(
-                    onTap: () => _handleTap(),
-                    onPanDown: _handlePanDown,
-                    onPanEnd: _handlePanEnd,
-                    onPanUpdate: _handlePanUpdate,
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    child: new IgnorePointer(
-                        ignoring: _isSelectModeWithSelectionOnTapEnabled,
-                        key: _ignorePointerKey,
-                        child: widget.child
-                    )
-                ),
-                Positioned.CreateFill(
-                    child: new _InspectorOverlay__widget_inspector(selection: selection)
-                ),
-            }
-        );
+        var children = new List<Widget>
+        {
+            new GestureDetector(
+                onTap: () => _handleTap(),
+                onPanDown: _handlePanDown,
+                onPanEnd: _handlePanEnd,
+                onPanUpdate: _handlePanUpdate,
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                child: new IgnorePointer(
+                    ignoring: _isSelectModeWithSelectionOnTapEnabled,
+                    key: _ignorePointerKey,
+                    child: widget.child
+                )
+            ),
+            Positioned.CreateFill(
+                child: new _InspectorOverlay__widget_inspector(selection: selection)
+            ),
+        };
+        if (isSelectMode && widget.exitWidgetSelectionButtonBuilder is { } exitButtonBuilder)
+        {
+            children.Add(
+                new _WidgetInspectorButtonGroup__widget_inspector(
+                    tapBehaviorButtonBuilder: widget.tapBehaviorButtonBuilder,
+                    exitWidgetSelectionButtonBuilder: exitButtonBuilder,
+                    moveExitWidgetSelectionButtonBuilder: widget.moveExitWidgetSelectionButtonBuilder
+                )
+            );
+        }
+        return new Stack(children: children);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
@@ -4466,7 +4485,9 @@ internal class _WidgetInspectorButtonGroupState__widget_inspector
             MediaQuery.viewPaddingOf(context).bottom
         );
         Widget selectionModeButtons = new Column(
-            children: new List<Widget> { _exitWidgetSelectionButton }
+            children: new[] { _tapBehaviorButton, _exitWidgetSelectionButton }
+                .OfType<Widget>()
+                .ToList()
         );
         Widget buttonGroup = new Stack(
             alignment: AlignmentDirectional.topCenter,
@@ -4482,7 +4503,14 @@ internal class _WidgetInspectorButtonGroupState__widget_inspector
                 new Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: new List<Widget>()
+                    children: new[]
+                    {
+                        _usesDefaultAlignment ? selectionModeButtons : null,
+                        _moveExitWidgetSelectionButton,
+                        _usesDefaultAlignment ? null : selectionModeButtons,
+                    }
+                        .OfType<Widget>()
+                        .ToList()
                 ),
             }
         );
@@ -4929,6 +4957,11 @@ public static partial class Widget_inspectorLibrary
                         new ErrorSpacer(),
                     }.Cast<DiagnosticsNode>()
                 );
+                if (devToolsDiagnostic is not null)
+                {
+                    nodes.Add(devToolsDiagnostic);
+                    nodes.Add(new ErrorSpacer());
+                }
                 return false;
             }
             return true;

@@ -329,7 +329,9 @@ internal class _PlatformMenuBarState__platform_menu_bar : State<PlatformMenuBar>
     public override void didUpdateWidget(PlatformMenuBar oldWidget)
     {
         base.didUpdateWidget(oldWidget);
-        var newDescendants = widget.menus;
+        List<PlatformMenuItem> newDescendants = widget
+            .menus.SelectMany((item) => item.descendants.Prepend(item))
+            .ToList();
         if (!CollectionsLibrary.listEquals(newDescendants, descendants))
         {
             descendants = newDescendants;
@@ -349,7 +351,7 @@ internal class _PlatformMenuBarState__platform_menu_bar : State<PlatformMenuBar>
     }
 }
 
-public class PlatformMenu : PlatformMenuItem
+public class PlatformMenu : PlatformMenuItem, DiagnosticableTree
 {
     private Action? __field_onOpen = default!;
     public override Action? onOpen
@@ -381,8 +383,7 @@ public class PlatformMenu : PlatformMenuItem
 
     public static List<PlatformMenuItem> getDescendants(PlatformMenu item)
     {
-        return new List<PlatformMenuItem>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return item.menus.SelectMany((child) => child.descendants.Prepend(child)).ToList();
     }
 
     public override IEnumerable<DartMap<string, object?>> toChannelRepresentation(
@@ -445,15 +446,26 @@ public class PlatformMenu : PlatformMenuItem
         {
             result.removeLast();
         }
-        return new DartMap<string, object?>
+        var menu = new DartMap<string, object?>
         {
             [Platform_menu_barLibrary._kIdKey] = getId(item),
             [Platform_menu_barLibrary._kLabelKey] = item.label,
             [Platform_menu_barLibrary._kEnabledKey] = Enumerable.Any(item.menus),
             [Platform_menu_barLibrary._kChildrenKey] = result,
         };
+        if (item.tooltip is not null)
+        {
+            menu[Platform_menu_barLibrary._kTooltipKey] = item.tooltip;
+        }
+        return menu;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
+
+    DiagnosticsNode Diagnosticable.toDiagnosticsNode(string? name, DiagnosticsTreeStyle? style) =>
+        new DiagnosticableTreeNode<DiagnosticableTree>(name, this, style);
+
+    IEnumerable<DiagnosticsNode> DiagnosticableTree.debugDescribeChildren() =>
+        debugDescribeChildren();
 
     public virtual List<DiagnosticsNode> debugDescribeChildren()
     {
@@ -503,19 +515,22 @@ public class PlatformMenuItemGroup : PlatformMenuItem
         Func<PlatformMenuItem, long> getId
     )
     {
-        return new List<DartMap<string, object?>>
-        {
+        return (List<DartMap<string, object?>>)
+        [
             new DartMap<string, object?>
             {
                 [Platform_menu_barLibrary._kIdKey] = getId(group),
                 [Platform_menu_barLibrary._kIsDividerKey] = true,
             },
+            .. group.members.SelectMany((item) =>
+                item.toChannelRepresentation(@delegate, getId)
+            ),
             new DartMap<string, object?>
             {
                 [Platform_menu_barLibrary._kIdKey] = getId(group),
                 [Platform_menu_barLibrary._kIsDividerKey] = true,
             },
-        };
+        ];
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -573,13 +588,22 @@ public class PlatformMenuItem : Diagnosticable
     )
     {
         MenuSerializableShortcut? shortcutLocal = item.shortcut;
-        return new DartMap<string, object?>
+        var entry = new DartMap<string, object?>
         {
             [Platform_menu_barLibrary._kIdKey] = getId(item),
             [Platform_menu_barLibrary._kLabelKey] = item.label,
             [Platform_menu_barLibrary._kEnabledKey] =
                 (item.onSelected is not null) || (item.onSelectedIntent is not null),
         };
+        if (item.tooltip is not null)
+        {
+            entry[Platform_menu_barLibrary._kTooltipKey] = item.tooltip;
+        }
+        if (shortcutLocal is not null)
+        {
+            entry.AddRange(shortcutLocal.serializeForMenu().toChannelRepresentation());
+        }
+        return entry;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 

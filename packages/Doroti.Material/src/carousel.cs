@@ -961,7 +961,7 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
                 extent = extentUnit * currWeight;
                 double progress = _firstVisibleItemOffscreenExtent / firstChildExtent;
                 long prevWeight = weights[(int)(currIndexOnWeightList - 1L)];
-                double finalIncrease = (prevWeight - currWeight) / weights.max();
+                double finalIncrease = (double)(prevWeight - currWeight) / weights.max();
                 extent = extent + (finalIncrease * progress * maxChildExtent);
             }
             else
@@ -1459,7 +1459,7 @@ public class CarouselScrollPhysics : ScrollPhysics
         else
         {
             DartRuntimePrimitives.Assert(() => position.flexWeights is not null);
-            fraction = position.flexWeights!.First() / position.flexWeights!.sum();
+            fraction = (double)position.flexWeights!.First() / position.flexWeights!.sum();
         }
         double itemWidth = position.viewportDimension * fraction;
         double actual = Math.Max(0.0, position.pixels) / itemWidth;
@@ -1831,7 +1831,7 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
         else
         {
             DartRuntimePrimitives.Assert(() => flexWeights is not null);
-            fraction = flexWeights!.First() / flexWeights!.sum();
+            fraction = (double)flexWeights!.First() / flexWeights!.sum();
         }
         double actual = Math.Max(0.0, (pixels)) / ((viewportDimension) * fraction);
         double round = actual.roundToDouble();
@@ -1870,7 +1870,7 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
                 ?? throw new InvalidOperationException(
                     "A weighted carousel requires flex weights."
                 );
-            fraction = weights.First() / weights.sum();
+            fraction = (double)weights.First() / weights.sum();
         }
         return item * viewportDimension * fraction;
         throw new InvalidOperationException("Control flow completed without returning a value.");
@@ -1969,7 +1969,7 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
         {
             if (flexWeights is not null)
             {
-                fraction = flexWeights!.First() / flexWeights!.sum();
+                fraction = (double)flexWeights!.First() / flexWeights!.sum();
             }
             else
             {
@@ -2216,7 +2216,7 @@ public class CarouselController : ScrollController
             long itemCountAlternate = checked(carouselState.widget.children.Count);
             leadingIndex = leadingIndex.clamp(0L, itemCountAlternate - 1L);
         }
-        double targetInFirstCycleLocal = dimension * (weights.First() / totalWeight) * leadingIndex;
+        double targetInFirstCycleLocal = dimension * ((double)weights.First() / totalWeight) * leadingIndex;
         if (!carouselState.widget.infinite)
         {
             return targetInFirstCycleLocal;

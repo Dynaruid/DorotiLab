@@ -2120,6 +2120,7 @@ public sealed class Paragraph : IDisposable
     private double _lineHeight;
     private readonly long? _maxLines;
     private readonly int[] _graphemeStarts;
+    private readonly (int Start, ParagraphPlaceholder Value)[] _placeholders;
     private double[] _codeUnitAdvances;
     private IReadOnlyList<ParagraphHostLineSnapshot> _lines = [];
     private Lazy<ReadOnlyMemory<ParagraphHostGraphemeSnapshot>>? _hostGraphemes;
@@ -2169,7 +2170,7 @@ public sealed class Paragraph : IDisposable
         snapshot._lines = new List<ParagraphHostLineSnapshot>(_lines);
         snapshot.TextRuns = Array.AsReadOnly(
             TextRuns
-                .Select(run => new ParagraphTextRun(run.Text, run.Style.SnapshotForPainting()))
+                .Select(run => run with { Style = run.Style.SnapshotForPainting() })
                 .ToArray()
         );
         return snapshot;
@@ -2203,6 +2204,7 @@ public sealed class Paragraph : IDisposable
         this.color = color ?? new Color(0xFF000000);
         _hostLayout = layout;
         TextRuns = layout is null ? (textRuns ?? []).ToArray() : textRuns!;
+        _placeholders = PlaceholdersOf(TextRuns);
         _graphemeStarts = layout is null ? System.Globalization.StringInfo.ParseCombiningCharacters(text) : [];
         _lineHeight = height > 0 ? height : this.fontSize * 1.2;
         _codeUnitAdvances =
@@ -2210,6 +2212,8 @@ public sealed class Paragraph : IDisposable
             codeUnitAdvances is { Count: var count } && count == text.Length
                 ? codeUnitAdvances.Select(value => Math.Max(0, value)).ToArray()
                 : CreateFallbackAdvances(text, this.fontSize);
+        if (layout is null)
+            foreach (var (start, placeholder) in _placeholders) _codeUnitAdvances[start] = placeholder.Width;
         _naturalWidth = layout is null ? ComputeNaturalWidth(text, _codeUnitAdvances) : 0;
         _maxLines = maxLines;
         this.width = width;
@@ -2287,6 +2291,12 @@ public sealed class Paragraph : IDisposable
         // A zero height collapses RenderEditable and clamps handle leaders to
         // the top of the caret when an empty field is long-pressed or cleared.
         height = (text.Length == 0 ? 1 : numberOfLines) * _lineHeight;
+        if (_placeholders.Length != 0 && lines.Count != 0)
+        {
+            height = lines[^1].Top + lines[^1].Height;
+            _hostAlphabeticBaseline = lines[0].Baseline;
+            _hostIdeographicBaseline = lines[0].Height;
+        }
     }
 
     public List<TextBox> getBoxesForRange(
@@ -2349,7 +2359,63 @@ public sealed class Paragraph : IDisposable
         return boxes;
     }
 
-    public List<TextBox> getBoxesForPlaceholders() => [];
+    // One box for each placeholder, in the order they were added. A placeholder cut off
+    // by the line limit or the ellipsis has none.
+    public List<TextBox> getBoxesForPlaceholders()
+    {
+        var boxes = new List<TextBox>(_placeholders.Length);
+        if (_placeholders.Length == 0) return boxes;
+        var graphemes = HostGraphemes;
+        foreach (var (start, placeholder) in _placeholders)
+        {
+            if (graphemes is { Span: var values })
+            {
+                var index = FirstHostGraphemeEndingAfter(values, start);
+                if (index == values.Length || values[index].Start > start) break;
+                var value = values[index];
+                boxes.Add(new(value.Left, value.Top, value.Right, value.Bottom, value.Direction));
+                continue;
+            }
+            var lineIndex = FindLineIndex(start);
+            if (lineIndex < 0) break;
+            var line = _lines[lineIndex];
+            var left = line.Left + AdvanceBetween(line.Start, start);
+            boxes.Add(new(left, line.Baseline - placeholder.Ascent, left + placeholder.Width,
+                line.Baseline + placeholder.Descent, LayoutTextDirection));
+        }
+        return boxes;
+    }
+
+    private static (int Start, ParagraphPlaceholder Value)[] PlaceholdersOf(IReadOnlyList<ParagraphTextRun> runs)
+    {
+        List<(int, ParagraphPlaceholder)>? placeholders = null;
+        var start = 0;
+        for (var i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Placeholder is { } placeholder) (placeholders ??= []).Add((start, placeholder));
+            start += runs[i].Text.Length;
+        }
+        return placeholders?.ToArray() ?? [];
+    }
+
+    private bool IsPlaceholder(int index)
+    {
+        if (_placeholders.Length == 0 || text[index] != '\uFFFC') return false;
+        foreach (var (start, _) in _placeholders)
+            if (start == index) return true;
+        return false;
+    }
+
+    // A line can break on both sides of a placeholder, but punctuation and a non-breaking
+    // space stay with it.
+    private bool CanBreakBesidePlaceholder(int index)
+    {
+        if (_placeholders.Length == 0 || index == 0) return false;
+        return (IsPlaceholder(index - 1) && !Joins(text[index])) || (IsPlaceholder(index) && !Joins(text[index - 1]));
+
+        static bool Joins(char value) =>
+            char.IsPunctuation(value) || value is '\u00a0' or '\u2007' or '\u202f' or '\u2060';
+    }
 
     public TextPosition getPositionForOffset(Offset offset)
     {
@@ -2739,6 +2805,11 @@ public sealed class Paragraph : IDisposable
             }
             else
             {
+                if (CanBreakBesidePlaceholder(index))
+                {
+                    longest = Math.Max(longest, current);
+                    current = 0;
+                }
                 current += _codeUnitAdvances[index];
             }
         }
@@ -2768,7 +2839,7 @@ public sealed class Paragraph : IDisposable
             var end = cluster + 1 < _graphemeStarts.Length ? _graphemeStarts[cluster + 1] : text.Length;
             if (text[end - 1] == '\n')
             {
-                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, true, lines.Count));
+                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, true, lines));
                 lineStart = end;
                 lineWidth = visibleWidth = wordWidth = 0;
                 continue;
@@ -2785,16 +2856,22 @@ public sealed class Paragraph : IDisposable
                 wordWidth = 0;
                 continue;
             }
+            if (CanBreakBesidePlaceholder(index))
+            {
+                lastBreak = index;
+                widthAtBreak = visibleWidth;
+                wordWidth = 0;
+            }
             if (lastBreak > lineStart && lineWidth + advance > availableWidth)
             {
-                lines.Add(CreateFallbackLine(lineStart, lastBreak, widthAtBreak, false, lines.Count));
+                lines.Add(CreateFallbackLine(lineStart, lastBreak, widthAtBreak, false, lines));
                 lineStart = lastBreak;
                 lineWidth = visibleWidth = wordWidth;
             }
             // A word wider than the entire line can still break between graphemes.
             if (index > lineStart && lineWidth + advance > availableWidth)
             {
-                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, false, lines.Count));
+                lines.Add(CreateFallbackLine(lineStart, index, visibleWidth, false, lines));
                 lineStart = index;
                 lineWidth = wordWidth = 0;
             }
@@ -2802,7 +2879,7 @@ public sealed class Paragraph : IDisposable
             lineWidth += advance;
             visibleWidth = lineWidth;
         }
-        lines.Add(CreateFallbackLine(lineStart, text.Length, visibleWidth, false, lines.Count));
+        lines.Add(CreateFallbackLine(lineStart, text.Length, visibleWidth, false, lines));
         return lines;
     }
 
@@ -2811,10 +2888,19 @@ public sealed class Paragraph : IDisposable
         int end,
         double lineWidth,
         bool hardBreak,
-        int lineNumber
+        List<ParagraphHostLineSnapshot> previous
     )
     {
         var ascent = NativeAlphabeticBaseline ?? (_lineHeight * 0.8);
+        var descent = _lineHeight - ascent;
+        var lineHeight = _lineHeight;
+        var top = previous.Count * _lineHeight;
+        if (_placeholders.Length != 0)
+        {
+            MeasureLineWithPlaceholders(start, end, ref ascent, ref descent);
+            lineHeight = ascent + descent;
+            top = previous.Count == 0 ? 0 : previous[^1].Top + previous[^1].Height;
+        }
         var align = LayoutTextAlign switch
         {
             TextAlign.start => LayoutTextDirection == TextDirection.rtl
@@ -2834,12 +2920,24 @@ public sealed class Paragraph : IDisposable
             end,
             hardBreak,
             ascent,
-            _lineHeight - ascent,
-            _lineHeight,
+            descent,
+            lineHeight,
             lineWidth,
             left,
-            (lineNumber * _lineHeight) + ascent
+            top + ascent
         );
+    }
+
+    // A line of placeholders alone is as high as they are. Text adds its own height.
+    private void MeasureLineWithPlaceholders(int start, int end, ref double ascent, ref double descent)
+    {
+        var inside = _placeholders.Where(placeholder => placeholder.Start >= start && placeholder.Start < end).ToArray();
+        if (inside.Length != 0 && inside.Length == end - start) ascent = descent = 0;
+        foreach (var (_, placeholder) in inside)
+        {
+            ascent = Math.Max(ascent, placeholder.Ascent);
+            descent = Math.Max(descent, placeholder.Descent);
+        }
     }
 
     private double AdvanceBetween(int start, int end)

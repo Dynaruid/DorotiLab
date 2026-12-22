@@ -1632,8 +1632,10 @@ public abstract class RenderObject : DiagnosticableTreeMixin, HitTestTarget
                 library: "rendering library",
                 context: new ErrorDescription($"during {method}()"),
                 informationCollector: () =>
-                    new List<DiagnosticsNode>
-                    {
+                    [
+                        .. debugCreator is null
+                            ? (DiagnosticsNode[])[]
+                            : [new DiagnosticsDebugCreator(debugCreator)],
                         describeForError(
                             "The following RenderObject was being processed when the exception was fired"
                         ),
@@ -1641,7 +1643,7 @@ public abstract class RenderObject : DiagnosticableTreeMixin, HitTestTarget
                             "RenderObject",
                             style: DiagnosticsTreeStyle.truncateChildren
                         ),
-                    }
+                    ]
             )
         );
     }
@@ -1793,8 +1795,7 @@ public abstract class RenderObject : DiagnosticableTreeMixin, HitTestTarget
                     : "A RenderObject must not mutate another RenderObject from a different render subtree "
                         + $"in its {culpritMethodName} method.";
                 throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
+                    [
                         summary,
                         new ErrorDescription(description),
                         new DiagnosticsProperty<RenderObject>(
@@ -1807,11 +1808,21 @@ public abstract class RenderObject : DiagnosticableTreeMixin, HitTestTarget
                             debugActiveLayoutLocal,
                             style: DiagnosticsTreeStyle.errorProperty
                         ),
+                        .. isMutatedByAncestor
+                            ? (DiagnosticsNode[])[]
+                            :
+                            [
+                                new DiagnosticsProperty<RenderObject>(
+                                    "Their common ancestor was",
+                                    activeLayoutRoot,
+                                    style: DiagnosticsTreeStyle.errorProperty
+                                ),
+                            ],
                         new ErrorHint(
                             "Mutating the layout of another RenderObject may cause some RenderObjects in its subtree to be laid out more than once. "
                                 + "Consider using the LayoutBuilder widget to dynamically mutate a subtree during layout."
                         ),
-                    }
+                    ]
                 );
             });
             return isMutationAllowed;
@@ -4726,6 +4737,9 @@ public class _RenderObjectSemantics__object : _SemanticsFragment__object, Diagno
         configProvider.clear();
     }
 
+    IEnumerable<DiagnosticsNode> DiagnosticableTree.debugDescribeChildren() =>
+        debugDescribeChildren();
+
     public virtual List<DiagnosticsNode> debugDescribeChildren()
     {
         return _children.map((child) => ((Diagnosticable)child).toDiagnosticsNode()).ToList();
@@ -4816,7 +4830,14 @@ public static partial class ObjectLibrary
             PrintLibrary.debugPrint("No render tree root was added to the binding.");
             return;
         }
-        PrintLibrary.debugPrint(string.Join("\n\n", new List<string>()));
+        PrintLibrary.debugPrint(
+            string.Join(
+                "\n\n",
+                RendererBinding.instance.renderViews.Select(
+                    _debugCollectRenderObjectSemanticsTrees
+                )
+            )
+        );
     }
 }
 

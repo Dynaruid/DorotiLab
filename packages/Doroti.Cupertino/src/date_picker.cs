@@ -48,7 +48,7 @@ public static partial class Date_pickerLibrary
 
 public static partial class Date_pickerLibrary
 {
-    internal static double _kTimerPickerMagnification = 34L / 32L;
+    internal static double _kTimerPickerMagnification = 34.0 / 32.0;
 }
 
 public static partial class Date_pickerLibrary
@@ -1236,7 +1236,7 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                 }
                 if (fromDate.Minute != newDate.Minute)
                 {
-                    double positionDouble = newDate.Minute / widget.minuteInterval;
+                    double positionDouble = (double)newDate.Minute / widget.minuteInterval;
                     long position = minCheck ? positionDouble.ceil() : positionDouble.floor();
                     Date_pickerLibrary._animateColumnControllerToItem(minuteController, position);
                 }

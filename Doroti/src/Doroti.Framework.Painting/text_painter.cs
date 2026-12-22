@@ -755,7 +755,16 @@ public class TextPainter
             if (_layoutCache is null)
             {
                 throw new FlutterError(
-                    new List<DiagnosticsNode> { new ErrorSummary("Text layout not available") }
+                    new List<DiagnosticsNode>
+                    {
+                        new ErrorSummary("Text layout not available"),
+                        _debugMarkNeedsLayoutCallStack is not null
+                            ? new DiagnosticsStackTrace(
+                                "The calls that first invalidated the text layout were",
+                                _debugMarkNeedsLayoutCallStack
+                            )
+                            : new ErrorDescription("The TextPainter has never been laid out."),
+                    }
                 );
             }
             return true;

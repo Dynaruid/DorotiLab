@@ -285,8 +285,31 @@ internal class _RawAutocompleteState__autocomplete<T> : State<RawAutocomplete<T>
                 );
         }
     }
-    internal static DartMap<ShortcutActivator, Intent> _shortcuts =>
-        new DartMap<ShortcutActivator, Intent>();
+    internal static DartMap<ShortcutActivator, Intent> _shortcuts
+    {
+        get
+        {
+            // The first and last options are reached with Command on Apple platforms, with Control
+            // on the others.
+            bool apple =
+                PlatformLibrary.defaultTargetPlatform is TargetPlatform.iOS or TargetPlatform.macOS;
+            return new DartMap<ShortcutActivator, Intent>
+            {
+                [new SingleActivator(LogicalKeyboardKey.arrowUp)] =
+                    new AutocompletePreviousOptionIntent(),
+                [new SingleActivator(LogicalKeyboardKey.arrowDown)] =
+                    new AutocompleteNextOptionIntent(),
+                [new SingleActivator(LogicalKeyboardKey.pageUp)] =
+                    new AutocompletePreviousPageOptionIntent(),
+                [new SingleActivator(LogicalKeyboardKey.pageDown)] =
+                    new AutocompleteNextPageOptionIntent(),
+                [new SingleActivator(LogicalKeyboardKey.arrowUp, meta: apple, control: !apple)] =
+                    new AutocompleteFirstOptionIntent(),
+                [new SingleActivator(LogicalKeyboardKey.arrowDown, meta: apple, control: !apple)] =
+                    new AutocompleteLastOptionIntent(),
+            };
+        }
+    }
     internal virtual bool _canShowOptionsView =>
         DartRuntimePrimitives.ConvertValue<bool>(_focusNode.hasFocus && Enumerable.Any(_options));
 

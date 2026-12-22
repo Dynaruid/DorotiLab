@@ -301,7 +301,9 @@ public sealed partial class SkiaSceneRenderer
             var advance = cell.Advance + (i < line.VisibleEnd && cell.IsSpace ? line.Expansion : 0);
             var left = positions[i];
             var direction = (levels[i] & 1) == 0 ? UiDirection.ltr : UiDirection.rtl;
-            geometry[i] = new(cell.Start, cell.End, left, line.Top, left + advance, line.Bottom,
+            var top = cell.IsPlaceholder ? line.Baseline - cell.Metrics.Ascent : line.Top;
+            var bottom = cell.IsPlaceholder ? line.Baseline + cell.Metrics.Descent : line.Bottom;
+            geometry[i] = new(cell.Start, cell.End, left, top, left + advance, bottom,
                 line.Top, line.Bottom, direction, index);
         }
     }

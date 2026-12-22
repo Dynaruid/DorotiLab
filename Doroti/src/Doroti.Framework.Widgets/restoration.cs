@@ -241,8 +241,7 @@ internal class _RestorationScopeState__restoration
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 "Previously registered RestorableProperties must be re-registered in \"restoreState\"."
                             ),
@@ -250,7 +249,10 @@ internal class _RestorationScopeState__restoration
                                 $"The RestorableProperties with the following IDs were not re-registered to {this} when "
                                     + "\"restoreState\" was called:"
                             ),
-                        }
+                            .. _debugPropertiesWaitingForReregistration!.Select((property) =>
+                                new ErrorDescription($" * {property._restorationId}")
+                            ),
+                        ]
                     )
                 );
             }

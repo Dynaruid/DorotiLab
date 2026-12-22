@@ -3061,8 +3061,15 @@ public class RenderEditable
 
     public override List<DiagnosticsNode> debugDescribeChildren()
     {
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return text is null
+            ? []
+            :
+            [
+                ((Diagnosticable)text).toDiagnosticsNode(
+                    name: "text",
+                    style: DiagnosticsTreeStyle.transition
+                ),
+            ];
     }
 
     public virtual void _scheduleSystemFontsUpdate()
@@ -3341,8 +3348,19 @@ public class RenderEditable
     )
     {
         var constraints = new BoxConstraints(maxWidth: maxWidth);
-        return new List<PlaceholderDimensions>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var dimensions = new List<PlaceholderDimensions>();
+        for (RenderBox? child = firstChild; child is not null; child = childAfter(child))
+        {
+            dimensions.Add(
+                RenderInlineChildrenContainerDefaults._layoutChild(
+                    child,
+                    constraints,
+                    layoutChild,
+                    getChildBaseline
+                )
+            );
+        }
+        return dimensions;
     }
 
     public virtual void positionInlineChildren(List<TextBox> boxes)

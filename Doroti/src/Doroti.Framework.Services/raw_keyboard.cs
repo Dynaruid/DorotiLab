@@ -431,7 +431,7 @@ public class RawKeyboard
     internal static DartMap<PhysicalKeyboardKey, LogicalKeyboardKey> _allModifiers = new DartMap<
         PhysicalKeyboardKey,
         LogicalKeyboardKey
-    >
+    >(_allModifiersExceptFn)
     {
         [PhysicalKeyboardKey.fn] = LogicalKeyboardKey.fn,
     };
@@ -564,7 +564,11 @@ public class RawKeyboard
         >();
         var modifierKeys = new DartMap<PhysicalKeyboardKey, LogicalKeyboardKey>();
         var anySideKeys = new HashSet<PhysicalKeyboardKey>();
-        var keysPressedAfterEvent = new HashSet<PhysicalKeyboardKey>();
+        HashSet<PhysicalKeyboardKey> keysPressedAfterEvent = [.. _keysPressed.Keys];
+        if (@event is RawKeyDownEvent)
+        {
+            keysPressedAfterEvent.Add(@event.physicalKey);
+        }
         ModifierKey? thisKeyModifier = default!;
         foreach (ModifierKey key in Enum.GetValues<ModifierKey>().ToList())
         {

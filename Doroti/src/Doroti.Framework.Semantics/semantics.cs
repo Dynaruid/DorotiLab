@@ -1183,7 +1183,10 @@ public class SemanticsData : Diagnosticable
         properties.add(
             new TransformProperty("transform", transform, showName: false, defaultValue: null)
         );
-        var actionSummary = new List<string>();
+        List<string> actionSummary = Enum.GetValues<SemanticsAction>()
+            .Where((action) => hasAction(action))
+            .Select((action) => action.ToString())
+            .ToList();
         List<string?> customSemanticsActionSummary = customSemanticsActionIds!
             .map((actionId) => CustomSemanticsAction.getAction(actionId)!.label)
             .ToList();
@@ -1396,10 +1399,7 @@ internal class _SemanticsDiagnosticableNode__semantics : DiagnosticableNode<Sema
         : base(
             name: name,
             value: value,
-            style: (
-                style
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            style: style ?? DiagnosticsTreeStyle.sparse
         )
     {
         this.childOrder = childOrder;
@@ -2731,7 +2731,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
                     {
                         if (node._controlsNodes is not null)
                         {
-                            controlsNodesLocal = new HashSet<string>();
+                            controlsNodesLocal = [.. controlsNodesLocal, .. node._controlsNodes];
                         }
                     }
                     minValueLocal ??= node._minValue;
@@ -5588,7 +5588,7 @@ public class SemanticsConfiguration
         {
             if (child._controlsNodes is not null)
             {
-                _controlsNodes = new HashSet<string>();
+                _controlsNodes = [.. _controlsNodes, .. child._controlsNodes];
             }
         }
         if (child._validationResult != _validationResult)

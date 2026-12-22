@@ -213,13 +213,9 @@ public class IntTween : Tween<long>
 {
     public IntTween(long? begin = null, long? end = null)
         : base(
-            begin: (
-                begin
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            end: (
-                end ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            // An omitted end point is the default value, as in Tween<long>.
+            begin: begin ?? default,
+            end: end ?? default
         ) { }
 
     public override long lerp(double t) => ((begin) + (((end) - (begin)) * t)).round();
@@ -229,13 +225,9 @@ public class StepTween : Tween<long>
 {
     public StepTween(long? begin = null, long? end = null)
         : base(
-            begin: (
-                begin
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            end: (
-                end ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            // An omitted end point is the default value, as in Tween<long>.
+            begin: begin ?? default,
+            end: end ?? default
         ) { }
 
     public override long lerp(double t) => ((begin) + (((end) - (begin)) * t)).floor();

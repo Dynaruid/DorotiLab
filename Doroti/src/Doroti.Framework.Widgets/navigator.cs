@@ -1416,9 +1416,7 @@ public class _RouteEntry__navigator : RouteTransitionRecord
                                         break;
                                     }
                                 }
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
+                                return null;
                             }
                         )
                     )

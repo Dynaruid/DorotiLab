@@ -441,8 +441,15 @@ public class Border : BoxBorder
 
     internal virtual HashSet<Color> _distinctVisibleColors()
     {
-        return new HashSet<Color>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var colors = new HashSet<Color>();
+        foreach (BorderSide side in (ReadOnlySpan<BorderSide>)[top, right, bottom, left])
+        {
+            if (side.style != BorderStyle.none)
+            {
+                colors.Add(side.color);
+            }
+        }
+        return colors;
     }
 
     internal virtual bool _hasHairlineBorder =>
@@ -607,15 +614,18 @@ public class Border : BoxBorder
             }
             if ((borderRadius is not null) && (!Equals(borderRadius, BorderRadius.zero)))
             {
-                throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
-                        new ErrorSummary(
-                            "A borderRadius can only be given on borders with uniform colors."
-                        ),
-                        new ErrorDescription("The following is not uniform:"),
-                    }
-                );
+                var details = new List<DiagnosticsNode>
+                {
+                    new ErrorSummary(
+                        "A borderRadius can only be given on borders with uniform colors."
+                    ),
+                    new ErrorDescription("The following is not uniform:"),
+                };
+                if (!_colorIsUniform)
+                {
+                    details.Add(new ErrorDescription("BorderSide.color"));
+                }
+                throw new FlutterError(details);
             }
             return true;
         });
@@ -623,15 +633,18 @@ public class Border : BoxBorder
         {
             if (shape != BoxShape.rectangle)
             {
-                throw new FlutterError(
-                    new List<DiagnosticsNode>
-                    {
-                        new ErrorSummary(
-                            "A Border can only be drawn as a circle on borders with uniform colors."
-                        ),
-                        new ErrorDescription("The following is not uniform:"),
-                    }
-                );
+                var details = new List<DiagnosticsNode>
+                {
+                    new ErrorSummary(
+                        "A Border can only be drawn as a circle on borders with uniform colors."
+                    ),
+                    new ErrorDescription("The following is not uniform:"),
+                };
+                if (!_colorIsUniform)
+                {
+                    details.Add(new ErrorDescription("BorderSide.color"));
+                }
+                throw new FlutterError(details);
             }
             return true;
         });
@@ -693,6 +706,22 @@ public class Border : BoxBorder
             return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "Border")}.all({top})";
         }
         var arguments = new List<string>();
+        if (!Equals(top, BorderSide.none))
+        {
+            arguments.Add($"top: {top}");
+        }
+        if (!Equals(right, BorderSide.none))
+        {
+            arguments.Add($"right: {right}");
+        }
+        if (!Equals(bottom, BorderSide.none))
+        {
+            arguments.Add($"bottom: {bottom}");
+        }
+        if (!Equals(left, BorderSide.none))
+        {
+            arguments.Add($"left: {left}");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "Border")}({string.Join(", ", arguments)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -800,8 +829,15 @@ public class BorderDirectional : BoxBorder
 
     internal virtual HashSet<Color> _distinctVisibleColors()
     {
-        return new HashSet<Color>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var colors = new HashSet<Color>();
+        foreach (BorderSide side in (ReadOnlySpan<BorderSide>)[top, end, bottom, start])
+        {
+            if (side.style != BorderStyle.none)
+            {
+                colors.Add(side.color);
+            }
+        }
+        return colors;
     }
 
     internal virtual bool _hasHairlineBorder =>
@@ -1062,6 +1098,22 @@ public class BorderDirectional : BoxBorder
     public override string ToString()
     {
         var arguments = new List<string>();
+        if (!Equals(top, BorderSide.none))
+        {
+            arguments.Add($"top: {top}");
+        }
+        if (!Equals(start, BorderSide.none))
+        {
+            arguments.Add($"start: {start}");
+        }
+        if (!Equals(end, BorderSide.none))
+        {
+            arguments.Add($"end: {end}");
+        }
+        if (!Equals(bottom, BorderSide.none))
+        {
+            arguments.Add($"bottom: {bottom}");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "BorderDirectional")}({string.Join(", ", arguments)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

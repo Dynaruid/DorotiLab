@@ -266,6 +266,8 @@ public abstract class InlineSpan : DiagnosticableTree
 
     public override int GetHashCode() => style?.GetHashCode() ?? 0;
 
+    public virtual IEnumerable<DiagnosticsNode> debugDescribeChildren() => [];
+
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)
     {
         DiagnosticableDefaults.debugFillProperties(properties);

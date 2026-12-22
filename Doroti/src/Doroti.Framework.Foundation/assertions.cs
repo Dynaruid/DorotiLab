@@ -299,6 +299,13 @@ public class FlutterError : Exception
     public static FlutterExceptionHandler presentError { get; set; } = reportError;
 
     public DiagnosticsNode diagnostics { get; }
+
+    /// <summary>An error made of parts has no message of its own: it is the text of the parts.</summary>
+    public override string Message =>
+        diagnostics is DiagnosticsBlock parts
+            ? string.Join('\n', parts.getChildren().Select((part) => part.toStringDeep().TrimEnd()))
+            : base.Message;
+
     public StackTrace stackTrace => new(this, true);
 
     private static readonly Doroti.Ui.DispatcherLocal<FlutterExceptionHandler?> _contextLocalonError = new(() => default);

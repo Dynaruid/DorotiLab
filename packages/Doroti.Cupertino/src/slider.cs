@@ -621,7 +621,7 @@ public class _RenderCupertinoSlider__slider : RenderConstrainedBox
                             )
                         )
                     ).round()
-                    / (
+                    / (double)(
                         divisions
                         ?? throw new global::System.NullReferenceException(
                             "A required value was null."

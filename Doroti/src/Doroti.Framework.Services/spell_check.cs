@@ -149,12 +149,12 @@ public class DefaultSpellCheckService : SpellCheckService
         string text
     )
     {
-        List<object> rawResults = default!;
+        System.Collections.IList rawResults = default!;
         string languageTag = locale.toLanguageTag();
         try
         {
             rawResults = (
-                (List<object>?)
+                (System.Collections.IList?)
                     await spellCheckChannel.invokeMethod<object>(
                         "SpellCheck.initiateSpellCheck",
                         new List<string> { languageTag, text }
@@ -166,6 +166,20 @@ public class DefaultSpellCheckService : SpellCheckService
             return null;
         }
         var suggestionSpans = new List<SuggestionSpan>();
+        foreach (System.Collections.IDictionary result in rawResults)
+        {
+            suggestionSpans.Add(
+                new SuggestionSpan(
+                    new TextRange(
+                        start: Convert.ToInt64(result["startIndex"]),
+                        end: Convert.ToInt64(result["endIndex"])
+                    ),
+                    ((System.Collections.IEnumerable)result["suggestions"]!)
+                        .Cast<string>()
+                        .ToList()
+                )
+            );
+        }
         if (lastSavedResults is not null)
         {
             var textHasNotChanged = lastSavedResults!.spellCheckedText == text;

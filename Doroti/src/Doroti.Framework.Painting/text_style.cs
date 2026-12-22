@@ -518,6 +518,31 @@ public class TextStyle : Diagnosticable
                 return true;
             }
             var nullFields = new List<string>();
+            void AddIfNull(string name, params ReadOnlySpan<object?> values)
+            {
+                foreach (object? value in values)
+                {
+                    if (value is not null)
+                    {
+                        return;
+                    }
+                }
+                nullFields.Add(name);
+            }
+            AddIfNull("color", a.foreground, b.foreground, a.color, b.color);
+            AddIfNull(
+                "backgroundColor",
+                a.background,
+                b.background,
+                a.backgroundColor,
+                b.backgroundColor
+            );
+            AddIfNull("fontSize", a.fontSize, b.fontSize);
+            AddIfNull("letterSpacing", a.letterSpacing, b.letterSpacing);
+            AddIfNull("wordSpacing", a.wordSpacing, b.wordSpacing);
+            AddIfNull("height", a.height, b.height);
+            AddIfNull("decorationColor", a.decorationColor, b.decorationColor);
+            AddIfNull("decorationThickness", a.decorationThickness, b.decorationThickness);
             if (checked((long)nullFields.Count) == 0)
             {
                 return true;

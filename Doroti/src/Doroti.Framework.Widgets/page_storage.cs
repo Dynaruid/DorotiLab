@@ -4,7 +4,13 @@ using Doroti.Runtime;
 
 namespace Doroti.Framework.Widgets;
 
-public class PageStorageKey<T> : ValueKey<T>
+/// <summary>
+/// Tells every <see cref="PageStorageKey{T}"/> from other keys. Dart tests <c>is PageStorageKey</c>,
+/// whatever T is; a CLR class is not covariant, so <c>is PageStorageKey&lt;object&gt;</c> misses them.
+/// </summary>
+internal interface IPageStorageKey { }
+
+public class PageStorageKey<T> : ValueKey<T>, IPageStorageKey
 {
     public PageStorageKey(T value)
         : base(value) { }
@@ -12,9 +18,9 @@ public class PageStorageKey<T> : ValueKey<T>
 
 internal class _StorageEntryIdentifier__page_storage
 {
-    public virtual List<PageStorageKey<object>> keys { get; private set; } = default!;
+    public virtual List<IPageStorageKey> keys { get; private set; } = default!;
 
-    internal _StorageEntryIdentifier__page_storage(List<PageStorageKey<object>> keys)
+    internal _StorageEntryIdentifier__page_storage(List<IPageStorageKey> keys)
     {
         this.keys = keys;
     }
@@ -51,22 +57,20 @@ public class PageStorageBucket
 {
     internal virtual DartMap<object, object?>? _storage { get; set; } = default;
 
-    internal static bool _maybeAddKey(BuildContext context, List<PageStorageKey<object>> keys)
+    internal static bool _maybeAddKey(BuildContext context, List<IPageStorageKey> keys)
     {
         Widget widgetLocal = context.widget;
-        Key? keyLocal = widgetLocal.key;
-        if (keyLocal is PageStorageKey<object>)
+        if (widgetLocal.key is IPageStorageKey key)
         {
-            PageStorageKey<object> key__2231__as2257 = (PageStorageKey<object>)keyLocal;
-            keys.Add(key__2231__as2257);
+            keys.Add(key);
         }
         return widgetLocal is not PageStorage;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    internal virtual List<PageStorageKey<object>> _allKeys(BuildContext context)
+    internal virtual List<IPageStorageKey> _allKeys(BuildContext context)
     {
-        var keys = new List<PageStorageKey<object>>();
+        var keys = new List<IPageStorageKey>();
         if (_maybeAddKey(context, keys))
         {
             context.visitAncestorElements(

@@ -17,10 +17,7 @@ public class WidgetSpan : PlaceholderSpan
     )
         : base(
             alignment: alignment,
-            baseline: (
-                baseline
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            baseline: baseline,
             style: style
         )
     {
@@ -48,7 +45,7 @@ public class WidgetSpan : PlaceholderSpan
             double? fontSizeToPush = span.style?.fontSize switch
             {
                 double size when size != fontSizeStack.Last() => size,
-                _ => DartRuntimePrimitives.ConvertValue<double>(null),
+                _ => null,
             };
             if (fontSizeToPush is not null)
             {

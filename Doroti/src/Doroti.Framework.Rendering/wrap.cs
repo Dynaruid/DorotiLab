@@ -1264,7 +1264,7 @@ public class RenderWrap
             while (true)
             {
                 children.Add(
-                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child__183606 {count}")
+                    ((Diagnosticable)child).toDiagnosticsNode(name: $"child {count}")
                 );
                 if (Equals(child, lastChild))
                 {

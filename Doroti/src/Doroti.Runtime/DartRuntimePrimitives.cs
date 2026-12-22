@@ -261,7 +261,8 @@ public static class DartRuntimePrimitives
         {
             return typedBegin.LerpTo(end, t);
         }
-        if (typeof(T) == typeof(double))
+        // Dart's Tween<double?> interpolates like Tween<double>; a nullable value boxes as its value.
+        if (typeof(T) == typeof(double) || typeof(T) == typeof(double?))
         {
             var result =
                 (double)(object)begin! + (((double)(object)end! - (double)(object)begin!) * t);

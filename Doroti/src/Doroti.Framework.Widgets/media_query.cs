@@ -959,7 +959,7 @@ public class MediaQuery : InheritedModel<_MediaQueryAspect__media_query>
         );
 
     public static Brightness? maybePlatformBrightnessOf(BuildContext context) =>
-        DartRuntimePrimitives.ConvertValue<Brightness>(
+        DartRuntimePrimitives.ConvertValue<Brightness?>(
             _maybeOf(context, _MediaQueryAspect__media_query.platformBrightness)?.platformBrightness
         );
 

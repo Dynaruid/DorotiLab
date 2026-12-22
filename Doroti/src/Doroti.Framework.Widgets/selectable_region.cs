@@ -84,8 +84,35 @@ public class SelectableRegion : StatefulWidget
         bool canShare = (onShare is not null) && platformCanShare;
         var showShareBeforeSelectAll =
             PlatformLibrary.defaultTargetPlatform == TargetPlatform.android;
-        return new List<ContextMenuButtonItem>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var items = new List<ContextMenuButtonItem>();
+        if (canCopy)
+        {
+            items.Add(
+                new ContextMenuButtonItem(onPressed: onCopy, type: ContextMenuButtonType.copy)
+            );
+        }
+        if (canShare && showShareBeforeSelectAll)
+        {
+            items.Add(
+                new ContextMenuButtonItem(onPressed: onShare, type: ContextMenuButtonType.share)
+            );
+        }
+        if (canSelectAll)
+        {
+            items.Add(
+                new ContextMenuButtonItem(
+                    onPressed: onSelectAll,
+                    type: ContextMenuButtonType.selectAll
+                )
+            );
+        }
+        if (canShare && !showShareBeforeSelectAll)
+        {
+            items.Add(
+                new ContextMenuButtonItem(onPressed: onShare, type: ContextMenuButtonType.share)
+            );
+        }
+        return items;
     }
 
     public override IState createState() =>

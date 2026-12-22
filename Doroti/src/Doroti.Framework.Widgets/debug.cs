@@ -225,12 +225,14 @@ public static partial class DebugLibrary
                 why = (why is null) ? "" : $" {why}";
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary("No Directionality widget found."),
                             new ErrorDescription(
                                 $"{DartRuntimePrimitives.RuntimeType(context.widget)} widgets require a Directionality widget ancestor{why}.\n"
                             ),
+                            .. hint is not null
+                                ? new DiagnosticsNode[] { new ErrorHint(hint) }
+                                : [],
                             context.describeWidget(
                                 "The specific widget that could not find a Directionality ancestor was"
                             ),
@@ -245,7 +247,10 @@ public static partial class DebugLibrary
                                     + "values, and to resolve EdgeInsetsDirectional, "
                                     + "AlignmentDirectional, and other *Directional objects."
                             ),
-                        }
+                            .. alternative is not null
+                                ? new DiagnosticsNode[] { new ErrorHint(alternative) }
+                                : [],
+                        ]
                     )
                 );
             }
@@ -323,8 +328,7 @@ public static partial class DebugLibrary
             {
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary("No WidgetsLocalizations found."),
                             new ErrorDescription(
                                 $"{DartRuntimePrimitives.RuntimeType(context.widget)} widgets require WidgetsLocalizations "
@@ -340,7 +344,8 @@ public static partial class DebugLibrary
                                     + "automatically, or add a Localization widget with a "
                                     + "WidgetsLocalizations delegate."
                             ),
-                        }
+                            .. context.describeMissingAncestor(typeof(WidgetsLocalizations)),
+                        ]
                     )
                 );
             }
@@ -364,13 +369,17 @@ public static partial class DebugLibrary
                     LookupBoundary.debugIsHidingAncestorWidgetOfExactType<Overlay>(context);
                 throw DartRuntimePrimitives.AsException(
                     new FlutterError(
-                        new List<DiagnosticsNode>
-                        {
+                        [
                             new ErrorSummary(
                                 $"No Overlay widget found{(hiddenByBoundary ? " within the closest LookupBoundary" : "")}."
                             ),
                             new ErrorDescription(
-                                $"{DartRuntimePrimitives.RuntimeType(context.widget)} widgets require an Overlay "
+                                (
+                                    hiddenByBoundary
+                                        ? "There is an ancestor Overlay widget, but it is hidden by a LookupBoundary.\n"
+                                        : ""
+                                )
+                                    + $"{DartRuntimePrimitives.RuntimeType(context.widget)} widgets require an Overlay "
                                     + "widget ancestor within the closest LookupBoundary.\n"
                                     + "An overlay lets widgets float on top of other widget children."
                             ),
@@ -379,7 +388,8 @@ public static partial class DebugLibrary
                                     + "include one, or use a widget that contains an Overlay itself, "
                                     + "such as a Navigator, WidgetApp, MaterialApp, or CupertinoApp."
                             ),
-                        }
+                            .. context.describeMissingAncestor(typeof(Overlay)),
+                        ]
                     )
                 );
             }

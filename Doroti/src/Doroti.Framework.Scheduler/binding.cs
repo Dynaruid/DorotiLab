@@ -470,7 +470,23 @@ public abstract class SchedulerBinding : BindingBase
                     new FlutterErrorDetails(
                         exception: reason,
                         library: "scheduler library",
-                        informationCollector: () => new List<DiagnosticsNode>()
+                        informationCollector: () =>
+                            [
+                                new ErrorDescription(
+                                    count == 1L
+                                        ? "There was one transient callback left. "
+                                            + "The stack trace for when it was registered is as follows:"
+                                        : $"There were {count} transient callbacks left. "
+                                            + "The stack traces for when they were registered are as follows:"
+                                ),
+                                .. callbacks.Select((entry) =>
+                                    new DiagnosticsStackTrace(
+                                        $"── callback {entry.Key} ──",
+                                        entry.Value.debugStack,
+                                        showSeparator: false
+                                    )
+                                ),
+                            ]
                     )
                 );
             }

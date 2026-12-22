@@ -720,7 +720,7 @@ public class EditableText : StatefulWidget
             keyboardType ?? _inferKeyboardType(autofillHints: autofillHints, maxLines: maxLines);
         this.inputFormatters =
             (maxLines == 1L)
-                ? new List<TextInputFormatter> { FilteringTextInputFormatter.singleLineFormatter }
+                ? [FilteringTextInputFormatter.singleLineFormatter, .. inputFormatters ?? []]
                 : inputFormatters;
         this.showCursor = showCursor ?? !readOnly;
         this.selectionHeightStyle = selectionHeightStyle ?? defaultSelectionHeightStyle;
@@ -5659,11 +5659,11 @@ public class EditableTextState
             }
             return new TextSpan(
                 style: _style,
-                children: new List<InlineSpan>
-                {
+                children: [
                     new TextSpan(text: _value.text.substring(0L, placeholderLocation)),
+                    .. placeholders,
                     new TextSpan(text: _value.text.substring(placeholderLocation)),
-                }
+                ]
             );
         }
         bool withComposingLocal = !widget.readOnly && _hasFocus;

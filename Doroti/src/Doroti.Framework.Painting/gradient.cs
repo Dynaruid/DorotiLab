@@ -402,13 +402,19 @@ public class LinearGradient : Gradient
 
     public override string ToString()
     {
-        var description = new List<string>
+        var description = new List<string>();
+        description.Add($"begin: {begin}");
+        description.Add($"end: {end}");
+        description.Add($"colors: [{string.Join(", ", colors)}]");
+        if (stops is not null)
         {
-            $"begin: {begin}",
-            $"end: {end}",
-            $"colors: {colors}",
-            $"tileMode: {tileMode}",
-        };
+            description.Add($"stops: [{string.Join(", ", stops)}]");
+        }
+        description.Add($"tileMode: {tileMode}");
+        if (transform is not null)
+        {
+            description.Add($"transform: {transform}");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "LinearGradient")}({string.Join(", ", description)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -418,7 +424,7 @@ public class LinearGradient : Gradient
         return new LinearGradient(
             begin: begin,
             end: end,
-            colors: new List<Color>(),
+            colors: colors.Select((color) => color.withOpacity(opacity)).ToList(),
             stops: stops,
             tileMode: tileMode,
             transform: transform
@@ -611,14 +617,24 @@ public class RadialGradient : Gradient
 
     public override string ToString()
     {
-        var description = new List<string>
+        var description = new List<string>();
+        description.Add($"center: {center}");
+        description.Add($"radius: {Foundation.DebugLibrary.debugFormatDouble(radius)}");
+        description.Add($"colors: [{string.Join(", ", colors)}]");
+        if (stops is not null)
         {
-            $"center: {center}",
-            $"radius: {Foundation.DebugLibrary.debugFormatDouble(radius)}",
-            $"colors: {colors}",
-            $"tileMode: {tileMode}",
-            $"focalRadius: {Foundation.DebugLibrary.debugFormatDouble(focalRadius)}",
-        };
+            description.Add($"stops: [{string.Join(", ", stops)}]");
+        }
+        description.Add($"tileMode: {tileMode}");
+        if (focal is not null)
+        {
+            description.Add($"focal: {focal}");
+        }
+        description.Add($"focalRadius: {Foundation.DebugLibrary.debugFormatDouble(focalRadius)}");
+        if (transform is not null)
+        {
+            description.Add($"transform: {transform}");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "RadialGradient")}({string.Join(", ", description)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -628,7 +644,7 @@ public class RadialGradient : Gradient
         return new RadialGradient(
             center: center,
             radius: radius,
-            colors: new List<Color>(),
+            colors: colors.Select((color) => color.withOpacity(opacity)).ToList(),
             stops: stops,
             tileMode: tileMode,
             focal: focal,
@@ -815,14 +831,20 @@ public class SweepGradient : Gradient
 
     public override string ToString()
     {
-        var description = new List<string>
+        var description = new List<string>();
+        description.Add($"center: {center}");
+        description.Add($"startAngle: {Foundation.DebugLibrary.debugFormatDouble(startAngle)}");
+        description.Add($"endAngle: {Foundation.DebugLibrary.debugFormatDouble((endAngle))}");
+        description.Add($"colors: [{string.Join(", ", colors)}]");
+        if (stops is not null)
         {
-            $"center: {center}",
-            $"startAngle: {Foundation.DebugLibrary.debugFormatDouble(startAngle)}",
-            $"endAngle: {Foundation.DebugLibrary.debugFormatDouble((endAngle))}",
-            $"colors: {colors}",
-            $"tileMode: {tileMode}",
-        };
+            description.Add($"stops: [{string.Join(", ", stops)}]");
+        }
+        description.Add($"tileMode: {tileMode}");
+        if (transform is not null)
+        {
+            description.Add($"transform: {transform}");
+        }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "SweepGradient")}({string.Join(", ", description)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -833,7 +855,7 @@ public class SweepGradient : Gradient
             center: center,
             startAngle: startAngle,
             endAngle: (endAngle),
-            colors: new List<Color>(),
+            colors: colors.Select((color) => color.withOpacity(opacity)).ToList(),
             stops: stops,
             tileMode: tileMode,
             transform: transform

@@ -716,6 +716,33 @@ public class DefaultTextEditingShortcuts : StatelessWidget
         }
 
         _androidShortcuts.AddRange(_commonShortcuts);
+        foreach (var pressShift in new[] { true, false })
+        {
+            foreach (var key in new[] { LogicalKeyboardKey.backspace, LogicalKeyboardKey.delete })
+            {
+                foreach (
+                    var activator in new[]
+                    {
+                        new SingleActivator(key, shift: pressShift),
+                        new SingleActivator(key, alt: true, shift: pressShift),
+                        new SingleActivator(key, control: true, shift: pressShift),
+                        new SingleActivator(key, meta: true, shift: pressShift),
+                    }
+                )
+                {
+                    _webDisablingTextShortcuts[activator] =
+                        new DoNothingAndStopPropagationTextIntent();
+                }
+            }
+        }
+        _webDisablingTextShortcuts.AddRange(_commonDisablingTextShortcuts);
+        foreach (ShortcutActivator activator in _clipboardShortcuts.Keys)
+        {
+            _webDisablingTextShortcuts[activator] = new DoNothingAndStopPropagationTextIntent();
+        }
+        _macDisablingTextShortcuts.AddRange(_commonDisablingTextShortcuts);
+        _macDisablingTextShortcuts.AddRange(_iOSDisablingTextShortcuts);
+
         _androidShortcuts.AddRange(_clipboardShortcuts);
         _linuxShortcuts.AddRange(_commonShortcuts);
         _linuxShortcuts.AddRange(_clipboardShortcuts);
@@ -757,7 +784,14 @@ public class DefaultTextEditingShortcuts : StatelessWidget
             {
                 case TargetPlatform.linux:
                 {
-                    return new DartMap<ShortcutActivator, Intent>();
+                    var disabling = new DartMap<ShortcutActivator, Intent>(
+                        _webDisablingTextShortcuts
+                    );
+                    foreach (ShortcutActivator activator in _linuxNumpadShortcuts.Keys)
+                    {
+                        disabling[activator] = new DoNothingAndStopPropagationTextIntent();
+                    }
+                    return disabling;
                 }
                 case TargetPlatform.android:
                 case TargetPlatform.fuchsia:

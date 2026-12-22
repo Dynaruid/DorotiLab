@@ -175,6 +175,10 @@ public class AutofillConfiguration
             $"autofillHints: {autofillHints}",
             $"currentEditingValue: {currentEditingValue}",
         };
+        if (hintText is not null)
+        {
+            description.Add($"hintText: {hintText}");
+        }
         return $"AutofillConfiguration({string.Join(", ", description)})";
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

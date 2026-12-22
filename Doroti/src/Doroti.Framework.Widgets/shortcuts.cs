@@ -468,10 +468,14 @@ public class SingleActivator : ShortcutActivator, Diagnosticable, MenuSerializab
         var result = "";
         DartRuntimePrimitives.Assert(() =>
         {
-            var keys = new List<string>
-            {
+            List<string> keys =
+            [
+                .. control ? new[] { "Control" } : [],
+                .. alt ? new[] { "Alt" } : [],
+                .. meta ? new[] { "Meta" } : [],
+                .. shift ? new[] { "Shift" } : [],
                 trigger.debugName ?? ((Diagnosticable)trigger).toStringShort(),
-            };
+            ];
             result = string.Join(" + ", keys);
             return true;
             throw new InvalidOperationException("Callback completed without returning a value.");
@@ -563,7 +567,13 @@ public class CharacterActivator : ShortcutActivator, Diagnosticable, MenuSeriali
         var result = "";
         DartRuntimePrimitives.Assert(() =>
         {
-            var keys = new List<string> { $"'{character}'" };
+            List<string> keys =
+            [
+                .. alt ? new[] { "Alt" } : [],
+                .. control ? new[] { "Control" } : [],
+                .. meta ? new[] { "Meta" } : [],
+                $"'{character}'",
+            ];
             result = string.Join(" + ", keys);
             return true;
             throw new InvalidOperationException("Callback completed without returning a value.");
@@ -1064,7 +1074,12 @@ public class ShortcutRegistry : ChangeNotifier
         get
         {
             DartRuntimePrimitives.Assert(() => debugAssertNotDisposed(this));
-            return new DartMap<ShortcutActivator, Intent>();
+            var shortcuts = new DartMap<ShortcutActivator, Intent>();
+            foreach (DartMap<ShortcutActivator, Intent> registered in _registeredShortcuts.Values)
+            {
+                shortcuts.AddRange(registered);
+            }
+            return shortcuts;
         }
     }
 

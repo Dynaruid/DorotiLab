@@ -156,8 +156,20 @@ public abstract class ServicesBinding : SchedulerBinding
     internal static List<LicenseEntry> _parseLicenses(string rawLicenses)
     {
         var licenseSeparator = $"\n{DartCoreExtensions.repeat("-", 80L)}\n";
-        return new List<LicenseEntry>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        var licenses = new List<LicenseEntry>();
+        foreach (string license in rawLicenses.Split(licenseSeparator))
+        {
+            int split = license.IndexOf("\n\n", StringComparison.Ordinal);
+            licenses.Add(
+                split >= 0
+                    ? new LicenseEntryWithLineBreaks(
+                        license[..split].Split('\n'),
+                        license[(split + 2)..]
+                    )
+                    : new LicenseEntryWithLineBreaks([], license)
+            );
+        }
+        return licenses;
     }
 
     protected override void initServiceExtensions()
@@ -411,7 +423,7 @@ public abstract class ServicesBinding : SchedulerBinding
                 throw new AssertionError($"Method \"{method}\" not handled.");
             }
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null!;
     }
 
     internal static AppLifecycleState? _parseAppLifecycleMessage(string message)

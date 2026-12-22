@@ -499,10 +499,7 @@ public class RenderPositionedBox : RenderAligningShiftedBox
         : base(
             child: child,
             alignment: alignment ?? Alignment.center,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            textDirection: textDirection
         )
     {
         _widthFactor = widthFactor;
@@ -808,10 +805,7 @@ public class RenderConstrainedOverflowBox : RenderAligningShiftedBox
         : base(
             child: child,
             alignment: alignment ?? Alignment.center,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            textDirection: textDirection
         )
     {
         _minWidth = minWidth;
@@ -1045,10 +1039,7 @@ public class RenderConstraintsTransformBox : RenderAligningShiftedBox, DebugOver
     )
         : base(
             alignment: alignment,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            textDirection: textDirection,
             child: child
         )
     {
@@ -1412,6 +1403,17 @@ public class RenderConstraintsTransformBox : RenderAligningShiftedBox, DebugOver
             );
         }
         var overflows = new List<string>();
+        void AddOverflow(double pixels, string side)
+        {
+            if (pixels > 0.0)
+            {
+                overflows.Add($"{_formatPixels(pixels)} pixels on the {side}");
+            }
+        }
+        AddOverflow(overflow.left, "left");
+        AddOverflow(overflow.top, "top");
+        AddOverflow(overflow.bottom, "bottom");
+        AddOverflow(overflow.right, "right");
         var overflowText = "";
         DartRuntimePrimitives.Assert(() => checked((long)overflows.Count) != 0);
         switch (checked((long)overflows.Count))
@@ -1440,14 +1442,17 @@ public class RenderConstraintsTransformBox : RenderAligningShiftedBox, DebugOver
                 library: "rendering library",
                 context: new ErrorDescription("during layout"),
                 informationCollector: () =>
-                    new List<DiagnosticsNode>
-                    {
+                    [
+                        .. debugCreator is null
+                            ? (DiagnosticsNode[])[]
+                            : [new DiagnosticsDebugCreator(debugCreator)],
+                        .. overflowHints,
                         describeForError($"The specific {GetType()} in question is"),
                         new DiagnosticsNode(
                             DartCoreExtensions.repeat("◢◤", checked(FlutterError.wrapWidth / 2L)),
                             allowWrap: false
                         ),
-                    }
+                    ]
             )
         );
     }
@@ -1542,10 +1547,7 @@ public class RenderSizedOverflowBox : RenderAligningShiftedBox
         : base(
             child: child,
             alignment: alignment ?? Alignment.center,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            textDirection: textDirection
         )
     {
         _requestedSize = requestedSize;
@@ -1663,10 +1665,7 @@ public class RenderFractionallySizedOverflowBox : RenderAligningShiftedBox
         : base(
             child: child,
             alignment: alignment ?? Alignment.center,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            )
+            textDirection: textDirection
         )
     {
         _widthFactor = widthFactor;

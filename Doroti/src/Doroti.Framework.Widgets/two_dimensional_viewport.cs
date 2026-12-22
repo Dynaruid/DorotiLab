@@ -160,8 +160,11 @@ internal class _TwoDimensionalViewportElement__two_dimensional_viewport
                 }
             )
         )().ToList();
-        return new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return children
+            .Select((child) =>
+                ((Diagnosticable)child).toDiagnosticsNode(name: child.slot?.ToString())
+            )
+            .ToList();
     }
 
     internal static long _compareChildren(Element a, Element b)
@@ -839,7 +842,11 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
 
     public override List<DiagnosticsNode> debugDescribeChildren()
     {
-        var debugChildren = new List<DiagnosticsNode>();
+        List<DiagnosticsNode> debugChildren = _children
+            .Select((entry) =>
+                ((Diagnosticable)entry.Value).toDiagnosticsNode(name: entry.Key.ToString())
+            )
+            .ToList();
         return debugChildren;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

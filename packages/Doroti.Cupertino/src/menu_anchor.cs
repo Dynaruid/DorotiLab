@@ -166,41 +166,54 @@ internal static class _DynamicTypeStyle__menu_anchorMembers
         30,
         36,
     };
-    private static readonly double[] _bodySizes =
-    {
-        14,
-        15,
-        16,
-        17,
-        19,
-        21,
-        23,
-        28,
-        33,
-        40,
-        47,
-        53,
-    };
-    private static readonly double[] _subheadSizes =
-    {
-        12,
-        13,
-        14,
-        15,
-        17,
-        19,
-        21,
-        26,
-        31,
-        38,
-        45,
-        51,
-    };
+    // Point sizes and line heights of the iOS Dynamic Type table, as in Flutter.
+    private static readonly List<TextStyle> _bodyStyles =
+    [
+        Style(14, 19.0 / 14.0, -0.15, Menu_anchorLibrary._kBodyFont),
+        Style(15, 20.0 / 15.0, -0.23, Menu_anchorLibrary._kBodyFont),
+        Style(16, 21.0 / 16.0, -0.31, Menu_anchorLibrary._kBodyFont),
+        Style(17, 22.0 / 17.0, -0.43, Menu_anchorLibrary._kBodyFont),
+        Style(19, 24.0 / 19.0, -0.44, Menu_anchorLibrary._kBodyFont),
+        Style(21, 26.0 / 21.0, -0.36, Menu_anchorLibrary._kBodyFont),
+        Style(23, 29.0 / 23.0, -0.10, Menu_anchorLibrary._kDisplayFont),
+        Style(28, 34.0 / 28.0, 0.38, Menu_anchorLibrary._kDisplayFont),
+        Style(33, 40.0 / 33.0, 0.40, Menu_anchorLibrary._kDisplayFont),
+        Style(40, 48.0 / 40.0, 0.37, Menu_anchorLibrary._kDisplayFont),
+        Style(47, 56.0 / 47.0, 0.37, Menu_anchorLibrary._kDisplayFont),
+        Style(53, 62.0 / 53.0, 0.31, Menu_anchorLibrary._kDisplayFont),
+    ];
+
+    private static readonly List<TextStyle> _subheadStyles =
+    [
+        Style(12, 16.0 / 12.0, 0, Menu_anchorLibrary._kBodyFont),
+        Style(13, 18.0 / 13.0, -0.08, Menu_anchorLibrary._kBodyFont),
+        Style(14, 19.0 / 14.0, -0.15, Menu_anchorLibrary._kBodyFont),
+        Style(15, 20.0 / 15.0, -0.23, Menu_anchorLibrary._kBodyFont),
+        Style(17, 22.0 / 17.0, -0.43, Menu_anchorLibrary._kBodyFont),
+        Style(19, 24.0 / 19.0, -0.45, Menu_anchorLibrary._kBodyFont),
+        Style(21, 28.0 / 21.0, -0.36, Menu_anchorLibrary._kBodyFont),
+        Style(25, 31.0 / 25.0, 0.15, Menu_anchorLibrary._kDisplayFont),
+        Style(30, 37.0 / 30.0, 0.40, Menu_anchorLibrary._kDisplayFont),
+        Style(36, 43.0 / 36.0, 0.37, Menu_anchorLibrary._kDisplayFont),
+        Style(42, 50.0 / 42.0, 0.37, Menu_anchorLibrary._kDisplayFont),
+        Style(49, 58.0 / 49.0, 0.33, Menu_anchorLibrary._kDisplayFont),
+    ];
+
+    private static TextStyle Style(
+        double fontSize,
+        double height,
+        double letterSpacing,
+        string fontFamily
+    ) =>
+        new TextStyle(
+            fontSize: fontSize,
+            height: height,
+            letterSpacing: letterSpacing,
+            fontFamily: fontFamily
+        );
 
     private static List<TextStyle> styles(this _DynamicTypeStyle__menu_anchor value) =>
-        (value == _DynamicTypeStyle__menu_anchor.body ? _bodySizes : _subheadSizes)
-            .Select(size => new TextStyle(fontSize: size))
-            .ToList();
+        value == _DynamicTypeStyle__menu_anchor.body ? _bodyStyles : _subheadStyles;
 
     private static double _interpolateUnits(double value, double min, double max) =>
         (value - min) / (max - min);
@@ -2334,14 +2347,14 @@ public class CupertinoMenuItem : StatelessWidget, CupertinoMenuEntry
 internal class _CupertinoMenuItemLabel__menu_anchor : StatelessWidget
 {
     internal const double _kDefaultHorizontalWidth = 16;
-    internal static double _kLeadingWidthSlope = -311L / 1000L;
+    internal static double _kLeadingWidthSlope = -311.0 / 1000.0;
     internal const double _kLeadingWidthYIntercept = 10;
-    internal static double _kLeadingMidpointSlope = 118L / 1000000L;
-    internal static double _kLeadingMidpointYIntercept = 73L / 125L;
-    internal static double _kTrailingWidthSlope = 1L / 10L;
+    internal static double _kLeadingMidpointSlope = 118.0 / 1000000.0;
+    internal static double _kLeadingMidpointYIntercept = 73.0 / 125.0;
+    internal static double _kTrailingWidthSlope = 1.0 / 10.0;
     internal const double _kTrailingWidthYIntercept = 22;
-    internal static double _kFirstBaselineToTopSlope = 14L / 11L;
-    internal static double _kLastBaselineToBottomSlope = 71L / 100L;
+    internal static double _kFirstBaselineToTopSlope = 14.0 / 11.0;
+    internal static double _kLastBaselineToBottomSlope = 71.0 / 100.0;
     public virtual Widget? leading { get; private set; }
     public virtual double? leadingWidth { get; private set; }
     internal virtual AlignmentGeometry? _leadingAlignment { get; private set; }

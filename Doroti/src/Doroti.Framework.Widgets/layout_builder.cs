@@ -194,7 +194,10 @@ internal class _LayoutBuilderElement__layout_builder<LayoutInfoType> : RenderObj
                         new ErrorDescription($"building {widget}"),
                         e,
                         stack,
-                        informationCollector: () => new List<DiagnosticsNode>()
+                        informationCollector: () =>
+                            Foundation.ConstantsLibrary.kDebugMode
+                                ? [new DiagnosticsDebugCreator(new DebugCreator(this))]
+                                : []
                     )
                 );
             }
@@ -211,7 +214,10 @@ internal class _LayoutBuilderElement__layout_builder<LayoutInfoType> : RenderObj
                         new ErrorDescription($"building {widget}"),
                         eLocal,
                         stackLocal,
-                        informationCollector: () => new List<DiagnosticsNode>()
+                        informationCollector: () =>
+                            Foundation.ConstantsLibrary.kDebugMode
+                                ? [new DiagnosticsDebugCreator(new DebugCreator(this))]
+                                : []
                     )
                 );
                 _child = updateChild(null, built, slot);

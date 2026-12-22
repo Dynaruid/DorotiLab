@@ -4190,6 +4190,42 @@ public class Listener : SingleChildRenderObjectWidget
     {
         DiagnosticableDefaults.debugFillProperties(properties);
         var listeners = new List<string>();
+        if (onPointerDown is not null)
+        {
+            listeners.Add("down");
+        }
+        if (onPointerMove is not null)
+        {
+            listeners.Add("move");
+        }
+        if (onPointerUp is not null)
+        {
+            listeners.Add("up");
+        }
+        if (onPointerHover is not null)
+        {
+            listeners.Add("hover");
+        }
+        if (onPointerCancel is not null)
+        {
+            listeners.Add("cancel");
+        }
+        if (onPointerPanZoomStart is not null)
+        {
+            listeners.Add("panZoomStart");
+        }
+        if (onPointerPanZoomUpdate is not null)
+        {
+            listeners.Add("panZoomUpdate");
+        }
+        if (onPointerPanZoomEnd is not null)
+        {
+            listeners.Add("panZoomEnd");
+        }
+        if (onPointerSignal is not null)
+        {
+            listeners.Add("signal");
+        }
         properties.add(
             new IterableProperty<string>("listeners", listeners.Cast<string>(), ifEmpty: "<none>")
         );
@@ -4266,6 +4302,18 @@ public class MouseRegion : SingleChildRenderObjectWidget
     {
         DiagnosticableDefaults.debugFillProperties(properties);
         var listeners = new List<string>();
+        if (onEnter is not null)
+        {
+            listeners.Add("enter");
+        }
+        if (onExit is not null)
+        {
+            listeners.Add("exit");
+        }
+        if (onHover is not null)
+        {
+            listeners.Add("hover");
+        }
         properties.add(
             new IterableProperty<string>("listeners", listeners.Cast<string>(), ifEmpty: "<none>")
         );
@@ -4285,7 +4333,7 @@ public class RepaintBoundary : SingleChildRenderObjectWidget
     }
 
     public static List<RepaintBoundary> wrapAll(List<Widget> widgets) =>
-        new List<RepaintBoundary>();
+        widgets.Select((widget, index) => CreateWrap(widget, index)).ToList();
 
     public override RenderObject createRenderObject(BuildContext context) =>
         DartRuntimePrimitives.ConvertValue<RenderObject>(new RenderRepaintBoundary());
@@ -4818,9 +4866,7 @@ public class KeyedSubtree : StatelessWidget
 
     public static KeyedSubtree CreateWrap(Widget child, long childIndex)
     {
-        var __instance = new KeyedSubtree(default!, child);
-        __instance.child = child;
-        return __instance;
+        return new KeyedSubtree(new ValueKey<object>(child.key ?? (object)childIndex), child);
     }
 
     public static List<Widget> ensureUniqueKeysForList(List<Widget> items, long baseIndex = 0)
@@ -4829,7 +4875,9 @@ public class KeyedSubtree : StatelessWidget
         {
             return items;
         }
-        var itemsWithUniqueKeys = new List<Widget>();
+        List<Widget> itemsWithUniqueKeys = items
+            .Select((item, index) => (Widget)CreateWrap(item, baseIndex + index))
+            .ToList();
         DartRuntimePrimitives.Assert(() =>
             !DebugLibrary.debugItemsHaveDuplicateKeys(itemsWithUniqueKeys.Cast<Widget>())
         );

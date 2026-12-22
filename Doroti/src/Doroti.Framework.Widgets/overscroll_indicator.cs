@@ -1158,8 +1158,8 @@ internal class _StretchController__overscroll_indicator : Listenable
     internal const double _stretchIntensity = 0.016;
     public static double minOverscroll = -1.0;
     public const double maxOverscroll = 1.0;
-    internal static double _flingVelocityFriction = 1L / 6000L;
-    internal static double _absorbImpactVelocityFriction = 1L / 3000L;
+    internal static double _flingVelocityFriction = 1.0 / 6000.0;
+    internal static double _absorbImpactVelocityFriction = 1.0 / 3000.0;
     internal const double _maxFlingVelocity = 0.5;
     internal const double _maxAbsorbImpactVelocity = 1.25;
     public const double kNaturalFrequency = 24.657;

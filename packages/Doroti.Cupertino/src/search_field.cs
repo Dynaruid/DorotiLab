@@ -8,7 +8,7 @@ namespace Doroti.Cupertino;
 
 public static partial class Search_fieldLibrary
 {
-    internal static double _kMinHeightBeforeTotalTransparency = 4L / 5L;
+    internal static double _kMinHeightBeforeTotalTransparency = 4.0 / 5.0;
 }
 
 public static partial class Search_fieldLibrary

@@ -851,6 +851,17 @@ public class Shadow(Color color, Offset offset, double blurRadius)
     public double blurSigma => (blurRadius * 0.57735) + 0.5;
 
     public Paint toPaint() => new() { color = color };
+
+    public override bool Equals(object? other) =>
+        ReferenceEquals(this, other)
+        || (
+            other is Shadow shadow
+            && shadow.color.Equals(color)
+            && shadow.offset.Equals(offset)
+            && shadow.blurRadius == blurRadius
+        );
+
+    public override int GetHashCode() => HashCode.Combine(color, offset, blurRadius);
 }
 
 public sealed class Picture : IDisposable
@@ -1129,7 +1140,41 @@ public sealed class TextStyle
         );
 }
 
-public sealed record ParagraphTextRun(string Text, TextStyle Style);
+public sealed record ParagraphTextRun(string Text, TextStyle Style)
+{
+    // Set on the U+FFFC run of a placeholder, which takes this space instead of a glyph.
+    internal ParagraphPlaceholder? Placeholder { get; init; }
+}
+
+internal sealed record ParagraphPlaceholder(
+    double Width,
+    double Height,
+    PlaceholderAlignment Alignment,
+    double BaselineOffset,
+    TextBaseline Baseline
+)
+{
+    // The extent above and below the line's baseline. Either can be negative, for a
+    // placeholder that lies completely on the other side.
+    internal double Ascent { get; private init; }
+    internal double Descent { get; private init; }
+
+    /// <summary>Aligns the placeholder with the font of the text around it.</summary>
+    internal ParagraphPlaceholder Measure(double fontAscent, double fontDescent)
+    {
+        var ideographic = Baseline == TextBaseline.ideographic ? fontDescent / 2 : 0;
+        var ascent = Alignment switch
+        {
+            PlaceholderAlignment.baseline => BaselineOffset - ideographic,
+            PlaceholderAlignment.aboveBaseline => Height - ideographic,
+            PlaceholderAlignment.belowBaseline => -ideographic,
+            PlaceholderAlignment.top => fontAscent,
+            PlaceholderAlignment.bottom => Height - fontDescent,
+            _ => (Height + fontAscent - fontDescent) / 2,
+        };
+        return this with { Ascent = ascent, Descent = Height - ascent };
+    }
+}
 
 public sealed class ParagraphStyle
 {
@@ -1213,7 +1258,7 @@ public sealed class ParagraphBuilder
         );
     }
 
-    public long placeholderCount => _text.LongCount(value => value == "\uFFFC");
+    public long placeholderCount { get; private set; }
 
     public void pushStyle(TextStyle style)
     {
@@ -1229,7 +1274,9 @@ public sealed class ParagraphBuilder
         }
     }
 
-    public void addText(string text)
+    public void addText(string text) => AddRun(text, null);
+
+    private void AddRun(string text, ParagraphPlaceholder? placeholder)
     {
         ArgumentNullException.ThrowIfNull(text);
         _text.Add(text);
@@ -1240,6 +1287,9 @@ public sealed class ParagraphBuilder
                     text,
                     _styles.Count == 0 ? _paragraphTextStyle : _styles.Peek()
                 )
+                {
+                    Placeholder = placeholder,
+                }
             );
         }
     }
@@ -1251,7 +1301,21 @@ public sealed class ParagraphBuilder
         double scale = 1,
         double? baselineOffset = null,
         TextBaseline? baseline = null
-    ) => addText("\uFFFC");
+    )
+    {
+        // Without an offset the placeholder sits on the baseline, as in dart:ui.
+        AddRun(
+            "\uFFFC",
+            new ParagraphPlaceholder(
+                width * scale,
+                height * scale,
+                alignment,
+                (baselineOffset ?? height) * scale,
+                baseline ?? TextBaseline.alphabetic
+            )
+        );
+        placeholderCount++;
+    }
 
     public Paragraph build()
     {
@@ -1298,15 +1362,18 @@ public sealed class ParagraphBuilder
         }
 
         // Unit-level Doroti UI use can intentionally run without a host view.
+        var estimate = lineHeight ?? (fontSize * 1.2);
         return new(
             text,
             0,
-            lineHeight ?? (fontSize * 1.2),
+            estimate,
             fontSize,
             _style.maxLines,
             fontFamily,
             color,
-            textRuns: _runs.ToArray()
+            textRuns: _runs
+                .Select(run => run with { Placeholder = run.Placeholder?.Measure(estimate * 0.8, estimate * 0.2) })
+                .ToArray()
         );
     }
 }

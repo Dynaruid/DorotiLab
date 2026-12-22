@@ -124,7 +124,7 @@ public class DialogTheme : InheritedTheme, Diagnosticable
     public virtual EdgeInsets? insetPadding =>
         (_data is not null) ? _data.insetPadding : _insetPadding;
     public virtual Clip? clipBehavior =>
-        DartRuntimePrimitives.ConvertValue<Clip>(
+        DartRuntimePrimitives.ConvertValue<Clip?>(
             (_data is not null) ? _data.clipBehavior : _clipBehavior
         );
     public virtual DialogThemeData data

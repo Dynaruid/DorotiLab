@@ -791,9 +791,25 @@ public class LocalizationsResolver : ChangeNotifier, WidgetsBindingObserver
                     library: "widgets",
                     informationCollector: (InformationCollector)(
                         () =>
-                            new List<DiagnosticsNode>
-                            {
+                            [
+                                .. unsupportedTypes.Select((unsupportedType) =>
+                                    new ErrorDescription(
+                                        $"• A {unsupportedType} delegate that supports the {locale} locale was not found."
+                                    )
+                                ),
                                 new ErrorSpacer(),
+                                .. unsupportedTypes.Count == 1
+                                        && unsupportedTypes.Single().Name == "CupertinoLocalizations"
+                                    ? new DiagnosticsNode[]
+                                    {
+                                        new ErrorHint(
+                                            "If the application is built using GlobalMaterialLocalizations.delegate, consider using "
+                                                + "GlobalMaterialLocalizations.delegates (plural) instead, as that will automatically declare "
+                                                + "the appropriate Cupertino localizations."
+                                        ),
+                                        new ErrorSpacer(),
+                                    }
+                                    : [],
                                 new ErrorHint(
                                     $"The declared supported locales for this app are: {string.Join(", ", supportedLocales)}"
                                 ),
@@ -803,7 +819,7 @@ public class LocalizationsResolver : ChangeNotifier, WidgetsBindingObserver
                                         + "information about configuring an app's locale, supportedLocales, "
                                         + "and localizationsDelegates parameters."
                                 ),
-                            }
+                            ]
                     )
                 )
             );

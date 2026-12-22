@@ -83,12 +83,17 @@ public class AnnounceSemanticsEvent : SemanticsEvent
 
     public override DartMap<string, object> getDataMap()
     {
-        return new DartMap<string, object>
+        var data = new DartMap<string, object>
         {
             ["viewId"] = viewId,
             ["message"] = message,
             ["textDirection"] = FoundationRuntimePorts.EnumIndex(textDirection),
         };
+        if (assertiveness != Assertiveness.polite)
+        {
+            data["assertiveness"] = FoundationRuntimePorts.EnumIndex(assertiveness);
+        }
+        return data;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
