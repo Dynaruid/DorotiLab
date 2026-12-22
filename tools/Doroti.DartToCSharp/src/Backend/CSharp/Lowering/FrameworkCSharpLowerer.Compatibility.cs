@@ -237,7 +237,10 @@ internal sealed partial class FrameworkCSharpLowerer
             // dispatch then has no target delegate type for the lambda. Keep
             // the analyzer-resolved callback signature explicit in both cases.
             LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
-            builder.Append(".then((").Append(callbackType).Append(')');
+            builder
+                .Append(node.Text(CoreProperty.@operator) == "?." ? "?.then((" : ".then((")
+                .Append(callbackType)
+                .Append(')');
             var previousFunctionReturnType = _session.ActiveFunctionReturnType;
             _session.ActiveFunctionReturnType =
                 callbackType.StartsWith("Action", StringComparison.Ordinal) ? "void"
@@ -1807,6 +1810,8 @@ internal sealed partial class FrameworkCSharpLowerer
             );
         var dynamicInvocationResultType =
             usesDynamicDispatch
+            // C# does not accept a cast as a statement.
+            && !ReferenceEquals(node, _session.DiscardedInvocation)
             && node.StaticType is { } invocationStaticType
             && invocationStaticType.TrimEnd('?')
                 is not ("void" or "dynamic" or "Object" or "object")
@@ -1946,70 +1951,6 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             builder.Append(')');
         }
-    }
-
-    private void EmitSetRange(
-        CsSyntaxBuilder builder,
-        CoreAstNode node,
-        int indent,
-        CoreResolvedDeclaration declaration,
-        string package,
-        string library,
-        string inputPath,
-        List<ConverterDiagnostic> diagnostics
-    )
-    {
-        var target = node.Child(CoreChildRole.targetOffset);
-        var arguments = node.Child(CoreChildRole.argumentsOffset);
-        var argumentList =
-            arguments?.Children.Where(item => item.Category == "expression").ToArray() ?? [];
-        if (target is null || argumentList.Length < 4)
-        {
-            AddUnsupportedDiagnostic(
-                diagnostics,
-                package,
-                library,
-                inputPath,
-                declaration,
-                node,
-                "setrange-shape",
-                "setRange requires a target, start, end, source and sourceOffset."
-            );
-            builder.Append("throw new NotSupportedException(\"DOTF0001\")");
-            return;
-        }
-        var prefix = new string(' ', indent * 4);
-        var start = argumentList[0];
-        var end = argumentList[1];
-        var source = argumentList[2];
-        var sourceOffset = argumentList[3];
-        builder.AppendLine("{");
-        builder.Append(prefix).Append("    var __e = ");
-        LowerExpression(builder, source, declaration, package, library, inputPath, diagnostics);
-        builder.AppendLine(".GetEnumerator();");
-        builder.Append(prefix).Append("    for (var __i = 0; __i < ");
-        LowerExpression(
-            builder,
-            sourceOffset,
-            declaration,
-            package,
-            library,
-            inputPath,
-            diagnostics
-        );
-        builder.AppendLine("; __i++) __e.MoveNext();");
-        builder.Append(prefix).Append("    for (var __i = ");
-        LowerExpression(builder, start, declaration, package, library, inputPath, diagnostics);
-        builder.Append("; __i < ");
-        LowerExpression(builder, end, declaration, package, library, inputPath, diagnostics);
-        builder.AppendLine("; __i++)");
-        builder.Append(prefix).AppendLine("    {");
-        builder.Append(prefix).AppendLine("        __e.MoveNext();");
-        builder.Append(prefix).Append("        ");
-        LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
-        builder.AppendLine("[__i] = __e.Current;");
-        builder.Append(prefix).AppendLine("    }");
-        builder.Append(prefix).Append("}");
     }
 
     private string MapMethodInvocationName(string name, string? targetType)
@@ -4930,7 +4871,8 @@ internal sealed partial class FrameworkCSharpLowerer
         var mappedTargetType = MapType(contractTargetType).TrimEnd('?');
         if (name == "path" && mappedTargetType == "global::System.IO.FileInfo")
         {
-            return "FullName";
+            // The path as given; FullName would make it absolute.
+            return "ToString()";
         }
         if (
             name == "name"

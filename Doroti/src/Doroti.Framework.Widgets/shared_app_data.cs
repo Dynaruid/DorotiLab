@@ -122,7 +122,7 @@ internal class _SharedAppDataState__shared_app_data : State<SharedAppData>
     public virtual void setValue<K, V>(K key, V value)
         where K : notnull
     {
-        if (!Equals(data.GetValueOrDefault(key), value))
+        if (!DartRuntimePrimitives.StoredValueEquals(data.GetValueOrDefault(key), value))
         {
             setState(() =>
             {

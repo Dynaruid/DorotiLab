@@ -8,15 +8,22 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 // Run from the repository root: dotnet run --project tools/Doroti.DartToCSharp.Tests -c Release
 var root = Directory.GetCurrentDirectory();
 var fixtures = Path.Combine(root, "tools", "Doroti.DartToCSharp.Tests", "fixtures");
-var output = Path.Combine(root, "Doroti", "artifacts", "dart-to-csharp-tests", "equality");
 Require(Directory.Exists(fixtures), "Run this from the repository root.");
-
-var report = new DartCompiler().Compile(Path.Combine(fixtures, "equality.json"), output);
 var parseOptions = new CSharpParseOptions(LanguageVersion.CSharp14);
-var trees = Directory
-    .GetFiles(Path.Combine(output, "projects"), "*.g.cs", SearchOption.AllDirectories)
-    .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), parseOptions, path))
-    .ToArray();
+
+// Each translation starts a Dart analyzer, so only some of them run at a time.
+using var slots = new SemaphoreSlim(Math.Clamp(Environment.ProcessorCount / 2, 1, 6));
+var equality = Translate("equality");
+var controlFlow = Translate("control_flow");
+var coreCalls = Translate("core_calls");
+var valueTypes = Translate("value_types");
+var nullSemantics = Translate("null_semantics");
+var modulo = Translate("modulo");
+var interop = Translate("interop");
+var dispatch = Translate("dispatch");
+var missingBase = Translate("dispatch_missing_base");
+var semantics = Translate("semantics");
+var (report, trees) = await equality;
 
 // Each comparison is written in the cheapest form that keeps Dart's answer.
 var expected = new Dictionary<string, string>();
@@ -87,39 +94,202 @@ Require(
 );
 Console.WriteLine("PASS a comparison of unrelated types is reported and nothing else is");
 
-using var checks = new StreamReader(
-    Assembly.GetExecutingAssembly().GetManifestResourceStream("EqualityChecks.cs")!
-);
-var compilation = CSharpCompilation.Create(
-    "EqualityFixture",
-    [.. trees, CSharpSyntaxTree.ParseText(checks.ReadToEnd(), parseOptions)],
-    ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-        .Split(Path.PathSeparator)
-        .Select(path => MetadataReference.CreateFromFile(path)),
-    new CSharpCompilationOptions(
-        OutputKind.DynamicallyLinkedLibrary,
-        optimizationLevel: OptimizationLevel.Release,
-        nullableContextOptions: NullableContextOptions.Enable
-    )
-);
-using var image = new MemoryStream();
-var emitted = compilation.Emit(image);
-Require(
-    emitted.Success,
-    "The generated code does not compile:\n  "
-        + string.Join(
-            "\n  ",
-            emitted.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error)
-        )
-);
-image.Position = 0;
-var run = AssemblyLoadContext
-    .Default.LoadFromStream(image)
-    .GetType("CompilerEqualityFixture.Framework.EqualityChecks", throwOnError: true)!
-    .GetMethod("Run")!
-    .CreateDelegate<Action<Action<bool, string>>>();
-run(Require);
+RunChecks("EqualityFixture", "EqualityChecks", trees);
 Console.WriteLine("PASS the generated comparisons give Dart's answers and do not box values");
+
+RunChecks("ControlFlowFixture", "ControlFlowChecks", Clean(await controlFlow));
+Console.WriteLine("PASS null assertions compile and a switch without a match continues as in Dart");
+
+RunChecks("CoreCallsFixture", "CoreCallsChecks", Clean(await coreCalls));
+Console.WriteLine("PASS setRange, null-aware futures and discarded results behave as in Dart");
+
+RunChecks("ValueTypesFixture", "ValueTypesChecks", Clean(await valueTypes));
+Console.WriteLine("PASS classes, structs and enums are told apart, also those of other libraries");
+
+RunChecks("NullSemanticsFixture", "NullSemanticsChecks", Clean(await nullSemantics));
+Console.WriteLine("PASS null assertions and default arguments give Dart's answers");
+
+var moduloTrees = Clean(await modulo);
+Require(
+    !moduloTrees
+        .SelectMany(tree => tree.GetRoot().DescendantNodes())
+        .Any(node =>
+            node.IsKind(SyntaxKind.ModuloExpression)
+            || node.IsKind(SyntaxKind.ModuloAssignmentExpression)
+        ),
+    "C#'s % has the sign of the dividend and must not be generated."
+);
+RunChecks("ModuloFixture", "ModuloChecks", moduloTrees);
+Console.WriteLine("PASS modulo gives Dart's answers and evaluates each operand once");
+
+RunChecks("InteropFixture", "InteropChecks", Clean(await interop));
+Console.WriteLine("PASS dart:math and dart:io calls run on .NET");
+
+// This file has to compile without the suppressed warnings at its top.
+var dispatchTrees = Clean(await dispatch)
+    .Select(tree =>
+        tree.FilePath.EndsWith("widget_inspector.g.cs", StringComparison.Ordinal)
+            ? CSharpSyntaxTree.ParseText(
+                string.Join(
+                    '\n',
+                    tree.ToString()
+                        .Split('\n')
+                        .Where(line =>
+                            !line.StartsWith("#pragma warning disable", StringComparison.Ordinal)
+                        )
+                ),
+                parseOptions,
+                tree.FilePath
+            )
+            : tree
+    )
+    .ToArray();
+RunChecks(
+    "DispatchFixture",
+    "DispatchChecks",
+    dispatchTrees,
+    "CS0693",
+    "CS8600",
+    "CS8601",
+    "CS8603",
+    "CS8604",
+    "CS8981"
+);
+Require(
+    !dispatchTrees
+        .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
+        .Any(type => type.Identifier.Text == "Action"),
+    "Flutter's Action<T> must not hide System.Action<T>."
+);
+Console.WriteLine("PASS overrides are reached through base classes, mixins and external bases");
+
+var (missingBaseReport, _) = await missingBase;
+Require(
+    !missingBaseReport.Success
+        && missingBaseReport.Diagnostics.Any(item => item.Code == "DOTCONV902"),
+    "An override whose base is not selected must be reported."
+);
+Clean(await Translate("dispatch", serial: true));
+var parallelOutput = OutputOf("dispatch");
+var serialOutput = OutputOf("dispatch", serial: true);
+var compared = Directory
+    .GetFiles(Path.Combine(parallelOutput, "projects"), "*.g.cs", SearchOption.AllDirectories)
+    .Append(Path.Combine(parallelOutput, "source-map.json"))
+    .Select(path => Path.GetRelativePath(parallelOutput, path));
+foreach (var path in compared)
+{
+    Require(
+        File.ReadAllText(Path.Combine(parallelOutput, path))
+            == File.ReadAllText(Path.Combine(serialOutput, path)),
+        $"Serial and parallel translation differ: {path}"
+    );
+}
+Console.WriteLine("PASS a missing base is reported and the output does not depend on parallelism");
+
+// The mixin's name is qualified because foundation is translated together with semantics.
+var (_, semanticsTrees) = await semantics;
+Require(
+    semanticsTrees
+        .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
+        .Single(type => type.Identifier.Text == "SemanticsNode")
+        .BaseList!.Types.Single()
+        .ToString() == "global::Doroti.Framework.Foundation.DiagnosticableTreeMixin",
+    "SemanticsNode must keep the qualified mixin."
+);
+Console.WriteLine("PASS SemanticsNode translates together with foundation");
+
+string OutputOf(string name, bool serial = false) =>
+    Path.Combine(
+        root,
+        "Doroti",
+        "artifacts",
+        "dart-to-csharp-tests",
+        serial ? name + "-serial" : name
+    );
+
+async Task<(ConverterReport Report, SyntaxTree[] Trees)> Translate(string name, bool serial = false)
+{
+    await slots.WaitAsync();
+    try
+    {
+        return await Task.Run(() =>
+        {
+            var output = OutputOf(name, serial);
+            var report = new DartCompiler().Compile(
+                Path.Combine(fixtures, name + ".json"),
+                output,
+                // Keyed by the analyzer and the sources; only the C# side runs again.
+                cacheDirectory: OutputOf("analysis-cache"),
+                maxDegreeOfParallelism: serial ? 1 : null
+            );
+            var trees = Directory
+                .GetFiles(Path.Combine(output, "projects"), "*.g.cs", SearchOption.AllDirectories)
+                .Select(path =>
+                    CSharpSyntaxTree.ParseText(File.ReadAllText(path), parseOptions, path)
+                )
+                .ToArray();
+            return (report, trees);
+        });
+    }
+    finally
+    {
+        slots.Release();
+    }
+}
+
+static SyntaxTree[] Clean((ConverterReport Report, SyntaxTree[] Trees) translation)
+{
+    Require(
+        translation.Report.Success && translation.Report.Diagnostics.Length == 0,
+        "A fixture must translate without a diagnostic:\n  "
+            + string.Join("\n  ", translation.Report.Diagnostics.Select(item => item.Message))
+    );
+    return translation.Trees;
+}
+
+// Compiles a translation together with fixtures/<checks>.cs and runs the checks.
+void RunChecks(
+    string assemblyName,
+    string checks,
+    SyntaxTree[] trees,
+    params string[] warningsAsErrors
+)
+{
+    using var source = new StreamReader(
+        Assembly.GetExecutingAssembly().GetManifestResourceStream(checks + ".cs")!
+    );
+    var compilation = CSharpCompilation.Create(
+        assemblyName,
+        [.. trees, CSharpSyntaxTree.ParseText(source.ReadToEnd(), parseOptions)],
+        ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
+            .Split(Path.PathSeparator)
+            .Select(path => MetadataReference.CreateFromFile(path)),
+        new CSharpCompilationOptions(
+            OutputKind.DynamicallyLinkedLibrary,
+            optimizationLevel: OptimizationLevel.Release,
+            specificDiagnosticOptions: warningsAsErrors.Select(code =>
+                KeyValuePair.Create(code, ReportDiagnostic.Error)
+            ),
+            nullableContextOptions: NullableContextOptions.Enable
+        )
+    );
+    using var image = new MemoryStream();
+    var emitted = compilation.Emit(image);
+    Require(
+        emitted.Success,
+        "The generated code does not compile:\n  "
+            + string.Join(
+                "\n  ",
+                emitted.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error)
+            )
+    );
+    image.Position = 0;
+    AssemblyLoadContext
+        .Default.LoadFromStream(image)
+        .GetType($"Compiler{assemblyName}.Framework.{checks}", throwOnError: true)!
+        .GetMethod("Run")!
+        .CreateDelegate<Action<Action<bool, string>>>()(Require);
+}
 
 void Expect(string form, params string[] methods)
 {

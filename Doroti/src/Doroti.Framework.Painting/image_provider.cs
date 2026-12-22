@@ -451,6 +451,7 @@ public abstract class ImageProvider<T> : IImageProvider
         ImageConfiguration configuration = default!
     )
     {
+        configuration ??= ImageConfiguration.empty;
         cache ??= BindingLibrary.imageCache;
         T key = await obtainKey(configuration);
         return cache.evict(key);

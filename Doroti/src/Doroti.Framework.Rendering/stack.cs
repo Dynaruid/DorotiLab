@@ -325,6 +325,7 @@ public class RenderStack
         _textDirection = textDirection;
         _fit = fit;
         _clipBehavior = clipBehavior;
+        addAll(children);
     }
 
     public override void setupParentData(RenderObject child)
@@ -1137,10 +1138,7 @@ public class RenderIndexedStack : RenderStack
         : base(
             children: children,
             alignment: alignment ?? AlignmentDirectional.topStart,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            textDirection: textDirection,
             fit: fit,
             clipBehavior: clipBehavior
         )

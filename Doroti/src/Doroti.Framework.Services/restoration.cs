@@ -336,7 +336,10 @@ public class RestorationBucket
             RestorationLibrary.debugIsSerializableForRestoration(value)
         );
         if (
-            (!Equals(_rawValues.GetValueOrDefault(restorationId), value))
+            !DartRuntimePrimitives.StoredValueEquals(
+                _rawValues.GetValueOrDefault(restorationId),
+                value
+            )
             || !_rawValues.ContainsKey(restorationId)
         )
         {

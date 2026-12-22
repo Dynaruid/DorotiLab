@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerValueTypesFixture",
+  "outputAssemblyName": "CompilerValueTypesFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "value-types",
+  "inputs": [
+    {
+      "path": "flutter/lib/value_types.dart",
+      "library": "package:flutter/value_types.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

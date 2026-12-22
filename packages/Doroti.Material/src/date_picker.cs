@@ -1529,6 +1529,7 @@ public static partial class Date_pickerLibrary
         CalendarDelegate<DateTime> calendarDelegate = default!
     )
     {
+        calendarDelegate ??= new GregorianCalendarDelegate();
         initialDateRange =
             (initialDateRange is null) ? null : calendarDelegate.datesOnly(initialDateRange);
         firstDate = calendarDelegate.dateOnly(firstDate);
@@ -3875,7 +3876,7 @@ internal class _MonthItemState__date_picker : State<_MonthItem__date_picker>
         {
             long start = i * 7L;
             long end = Math.Min(start + 7L, checked(dayItems.Count));
-            List<Widget> weekList = dayItems.GetRange(start, end).ToList();
+            List<Widget> weekList = dayItems.GetRange(start, end - start).ToList();
             DateTime dateAfterLeadingPadding = widget.calendarDelegate.getDay(
                 year,
                 month,

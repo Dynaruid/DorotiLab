@@ -327,6 +327,7 @@ public class RenderFlex
         _clipBehavior = clipBehavior;
         _spacing = spacing;
         System.Diagnostics.Debug.Assert(spacing >= 0.0);
+        addAll(children);
     }
 
     public virtual Axis direction

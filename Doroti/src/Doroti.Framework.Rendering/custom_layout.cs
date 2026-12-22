@@ -203,6 +203,7 @@ public class RenderCustomMultiChildLayoutBox
     )
     {
         _delegate = @delegate;
+        addAll(children);
     }
 
     public override void setupParentData(RenderObject child)

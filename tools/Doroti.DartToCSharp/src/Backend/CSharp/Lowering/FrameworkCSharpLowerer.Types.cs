@@ -291,7 +291,9 @@ internal sealed partial class FrameworkCSharpLowerer
             if (owner is not null)
             {
                 var ownerLibrary = LibraryUriFromElementId(owner.Element.CanonicalId);
-                return LibraryStaticClassName(ownerLibrary) + "." + SafeIdentifier(expression);
+                return QualifiedLibraryStaticClassName(ownerLibrary, library ?? ownerLibrary)
+                    + "."
+                    + SafeIdentifier(expression);
             }
         }
         return expression.Replace('\'', '"');
@@ -549,11 +551,9 @@ internal sealed partial class FrameworkCSharpLowerer
 
     private bool IsValueType(string type)
     {
-        var baseType = type.TrimEnd('?');
-        var simpleType = baseType[(baseType.LastIndexOf('.') + 1)..];
-        return (baseType.StartsWith('(') && baseType.EndsWith(')'))
-            || baseType.StartsWith("MapEntry<", StringComparison.Ordinal)
-            || baseType
+        var mappedType = type.TrimEnd('?');
+        return mappedType.StartsWith('(') && mappedType.EndsWith(')')
+            || mappedType
                 is "int"
                     or "long"
                     or "short"
@@ -570,69 +570,10 @@ internal sealed partial class FrameworkCSharpLowerer
                     or "DateTime"
                     or "TimeSpan"
                     or "Guid"
-                    or "Enum"
                     or "IntPtr"
                     or "UIntPtr"
-                    or "Duration"
-                    or "Offset"
-                    or "Size"
-                    or "Rect"
-                    or "Radius"
-                    or "FrameTiming"
-            || simpleType
-                is "Brightness"
-                    or "Locale"
-                    or "TextAffinity"
-                    or "TextDirection"
-                    or "KeyEventDeviceType"
-                    or "PointerDeviceKind"
-                    or "PointerChange"
-                    or "PointerSignalKind"
-            || IsEnumType(baseType)
-            || FindGlobalDeclaration(simpleType)?.Ast.Kind == CoreNodeKind.EnumDeclaration;
-    }
-
-    private bool IsEnumType(string type)
-    {
-        var baseType = type.TrimEnd('?');
-        var simpleType = baseType[(baseType.LastIndexOf('.') + 1)..];
-        return simpleType
-                is "Brightness"
-                    or "TextAffinity"
-                    or "TextDirection"
-                    or "TextAlign"
-                    or "FontWeight"
-                    or "KeyEventDeviceType"
-                    or "PointerDeviceKind"
-                    or "PointerChange"
-                    or "PointerSignalKind"
-                    or "BlendMode"
-                    or "BlurStyle"
-                    or "BoxHeightStyle"
-                    or "BoxWidthStyle"
-                    or "Clip"
-                    or "FilterQuality"
-                    or "FontStyle"
-                    or "PlaceholderAlignment"
-                    or "TextBaseline"
-                    or "TextLeadingDistribution"
-                    or "TileMode"
-                    or "PathFillType"
-                    or "PathOperation"
-                    or "TextDecorationStyle"
-                    or "PaintingStyle"
-                    or "SemanticsAction"
-                    or "SemanticsFlag"
-                    or "SemanticsRole"
-                    or "SemanticsInputType"
-                    or "SemanticsValidationResult"
-                    or "SemanticsHitTestBehavior"
-                    or "CheckedState"
-                    or "Tristate"
-                    or "DiagnosticsTreeStyle"
-                    or "DiagnosticLevel"
-                    or "AppExitType"
-            || FindGlobalDeclaration(simpleType)?.Ast.Kind == CoreNodeKind.EnumDeclaration;
+            || FindRuntimeType(mappedType)?.IsValueType == true
+            || IsEnumType(mappedType);
     }
 
     private static bool IsExternalStaticFactoryType(string typeName)

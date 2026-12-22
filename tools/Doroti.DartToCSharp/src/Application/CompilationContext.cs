@@ -14,7 +14,8 @@ internal sealed record CompilationContext(
 
     public static CompilationContext Create(
         IEnumerable<CoreResolvedDeclaration> declarations,
-        IEnumerable<CoreResolvedDeclaration>? generatedDeclarations = null
+        IEnumerable<CoreResolvedDeclaration>? generatedDeclarations = null,
+        IEnumerable<string>? enums = null
     )
     {
         var materialized = declarations as CoreResolvedDeclaration[] ?? declarations.ToArray();
@@ -34,7 +35,7 @@ internal sealed record CompilationContext(
             );
         return new(
             new ReadOnlyDictionary<string, CoreResolvedDeclaration[]>(index),
-            new FrameworkSemanticIndex(materialized),
+            new FrameworkSemanticIndex(materialized, enums ?? []),
             new FrameworkAstIndex(materialized),
             generatedIds
         );

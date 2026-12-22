@@ -108,6 +108,11 @@ public class RenderView : RenderObject, RenderObjectWithChildMixin<RenderBox>
     )
     {
         _view = view;
+        if (configuration is not null)
+        {
+            this.configuration = configuration;
+        }
+        this.child = child;
     }
 
     public virtual Size size => _size;

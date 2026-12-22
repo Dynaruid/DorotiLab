@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerSemanticsFixture",
+  "outputAssemblyName": "CompilerSemanticsFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "semantics-node",
+  "inputs": [
+    {
+      "path": "flutter/lib/src/foundation/diagnostics.dart",
+      "library": "package:flutter/src/foundation/diagnostics.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/src/semantics/semantics.dart",
+      "library": "package:flutter/src/semantics/semantics.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

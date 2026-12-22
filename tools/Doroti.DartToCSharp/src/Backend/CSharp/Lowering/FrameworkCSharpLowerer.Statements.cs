@@ -718,24 +718,6 @@ internal sealed partial class FrameworkCSharpLowerer
                         }
                         return;
                     }
-                    if (
-                        expression.Kind == CoreNodeKind.MethodInvocation
-                        && expression.Text(CoreProperty.name) == "setRange"
-                    )
-                    {
-                        builder.Append(prefix);
-                        EmitSetRange(
-                            builder,
-                            expression,
-                            indent,
-                            declaration,
-                            package,
-                            library,
-                            inputPath,
-                            diagnostics
-                        );
-                        return;
-                    }
                     var statementExpression = expression;
                     while (
                         statementExpression.Kind == CoreNodeKind.ParenthesizedExpression
@@ -764,8 +746,13 @@ internal sealed partial class FrameworkCSharpLowerer
                     if (ExpressionProducesFuture(expression))
                     {
                         // Dart deliberately permits an unawaited Future expression. Preserve
-                        // that behavior while making completion failures observable.
-                        builder.Append("DartRuntimePrimitives.Observe(");
+                        // that behavior while making completion failures observable. Ignore
+                        // observes too, and accepts the null of a null-aware call.
+                        builder.Append(
+                            expression.StaticType!.EndsWith('?')
+                                ? "DartRuntimePrimitives.Ignore("
+                                : "DartRuntimePrimitives.Observe("
+                        );
                         wrapsDiscard = true;
                     }
                     else if (
@@ -786,6 +773,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         builder.Append("DartRuntimePrimitives.Ignore(");
                         wrapsDiscard = true;
                     }
+                    _session.DiscardedInvocation = wrapsDiscard ? null : expression;
                     LowerExpression(
                         builder,
                         expression,
@@ -1866,16 +1854,18 @@ internal sealed partial class FrameworkCSharpLowerer
                     );
                 }
             }
-            if (
-                member.Kind == CoreNodeKind.SwitchDefault
-                || (pattern is not null && IsCatchAllPattern(pattern))
-            )
+            if (IsDefaultCase(member))
             {
                 builder.AppendLine($"{casePrefix}default:");
             }
             else
             {
                 builder.Append(casePrefix).Append("case ");
+                if (IsUntypedWildcard(pattern))
+                {
+                    // C# reads a lone _ in a case label as a name.
+                    builder.Append("var ");
+                }
                 EmitPatternForSwitch(
                     builder,
                     pattern,
@@ -1948,16 +1938,15 @@ internal sealed partial class FrameworkCSharpLowerer
             }
             builder.AppendLine($"{new string(' ', (indent + 2) * 4)}}}");
         }
-        var hasDefault = switchMembers.Any(member =>
-            member.Kind == CoreNodeKind.SwitchDefault
-            || member.Children.Any(item => item.Category == "pattern" && IsCatchAllPattern(item))
-        );
         var nonEmptyCaseStatements = switchMembers
             .Select(member => member.Children.Where(item => item.Category == "statement").ToArray())
             .Where(statements => statements.Length > 0)
             .ToArray();
+        // C# enums admit unnamed values, so a switch that is exhaustive in Dart still needs this
+        // arm. Any other switch without a default continues after it when nothing matches.
         if (
-            !hasDefault
+            !switchMembers.Any(IsDefaultCase)
+            && node.Text(CoreProperty.isExhaustive) != "false"
             && nonEmptyCaseStatements.Length > 0
             && nonEmptyCaseStatements.All(statements => IsTerminatingStatement(statements[^1]))
         )
@@ -1968,6 +1957,19 @@ internal sealed partial class FrameworkCSharpLowerer
             );
         }
         builder.AppendLine($"{prefix}}}");
+    }
+
+    private bool IsDefaultCase(CoreAstNode member) =>
+        member.Kind == CoreNodeKind.SwitchDefault || IsCatchAllSwitchCase(member);
+
+    private static bool IsUntypedWildcard(CoreAstNode? pattern)
+    {
+        while (pattern?.Kind is CoreNodeKind.GuardedPattern or CoreNodeKind.ParenthesizedPattern)
+        {
+            pattern = pattern.Children.FirstOrDefault(item => item.Category == "pattern");
+        }
+        return pattern?.Kind == CoreNodeKind.WildcardPattern
+            && !pattern.Children.Any(item => item.Kind == CoreNodeKind.NamedType);
     }
 
     private bool IsTerminatingStatement(CoreAstNode statement) =>

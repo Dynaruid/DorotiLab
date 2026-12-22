@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/src/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/src/dart/element/type_system.dart';
 
 import 'local_storage.dart';
 
@@ -275,10 +277,56 @@ Future<Map<String, Object?>> extractAnalyzerOutput(
     'imports': imports,
     'directives': unit.directives.map((item) => item.toSource()).toList(),
     'declarations': declarations,
+    'enums': _enumNames(unit),
     'diagnostics': diagnostics,
   };
 
   return output;
+}
+
+/// The enums among the types used in [unit]. The compiler receives types as text and cannot
+/// otherwise tell an enum whose library is not selected.
+List<String> _enumNames(CompilationUnit unit) {
+  final collector = _EnumCollector();
+  unit.accept(collector);
+  return collector.names.toList()..sort();
+}
+
+class _EnumCollector extends GeneralizingAstVisitor<void> {
+  final names = <String>{};
+
+  void _add(DartType? type) {
+    switch (type) {
+      case InterfaceType(:final element, :final typeArguments):
+        if (element is EnumElement) {
+          names.add(element.displayName);
+        }
+        typeArguments.forEach(_add);
+      case FunctionType(:final returnType, :final formalParameters):
+        _add(returnType);
+        for (final parameter in formalParameters) {
+          _add(parameter.type);
+        }
+      case RecordType(:final positionalFields, :final namedFields):
+        for (final field in [...positionalFields, ...namedFields]) {
+          _add(field.type);
+        }
+      default:
+        break;
+    }
+  }
+
+  @override
+  void visitExpression(Expression node) {
+    _add(node.staticType);
+    super.visitExpression(node);
+  }
+
+  @override
+  void visitTypeAnnotation(TypeAnnotation node) {
+    _add(node.type);
+    super.visitTypeAnnotation(node);
+  }
 }
 
 Iterable<Map<String, Object?>> _members(
@@ -605,6 +653,7 @@ Map<String, String?> _nodeProperties(AstNode node) {
       properties['expressionOffset'] = expression.offset.toString();
     case SwitchStatement(:final expression):
       properties['expressionOffset'] = expression.offset.toString();
+      properties['isExhaustive'] = _isExhaustive(node)?.toString();
     case SwitchExpression(:final expression):
       properties['expressionOffset'] = expression.offset.toString();
     case SwitchExpressionCase(:final expression):
@@ -629,6 +678,19 @@ Map<String, String?> _nodeProperties(AstNode node) {
       break;
   }
   return properties;
+}
+
+/// Whether some case always runs. Dart requires that only of a `default` and of types such as
+/// enums and sealed classes; any other switch may match nothing. Null without resolved types.
+bool? _isExhaustive(SwitchStatement node) {
+  if (node.members.any((member) => member is SwitchDefault)) {
+    return true;
+  }
+  final type = node.expression.staticType;
+  final library = (node.root as CompilationUnit).declaredFragment?.element;
+  return type == null || library == null
+      ? null
+      : (library.typeSystem as TypeSystemImpl).isAlwaysExhaustive(type);
 }
 
 List<Map<String, Object>> _statements(AstNode root, String content) {

@@ -169,6 +169,7 @@ internal enum CoreProperty
     fieldName,
     isGetter,
     isAsync,
+    isExhaustive,
     isFinal,
     isLate,
     isNot,

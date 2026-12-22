@@ -25,6 +25,16 @@ dependents. Twenty lookups must avoid a linear scan; aspect replacement,
 insertion order, callback-time mutation, deactivation and collection after
 removal retain their existing behavior.
 
+The default-argument and widget-inspector regressions omit arguments whose Dart
+defaults are not C# constants, and select the same object twice. Run only these
+with `--defaults`.
+
+The reveal regression checks that render objects keep the children passed to
+their constructors, and that `Scrollable.ensureVisible` and `showOnScreen`
+scroll to their target in box, sliver, nested, wheel, page and two-dimensional
+viewports. In a list it also moves the focus with the default traversal callback
+and with arrow-key intents. Run only this with `--reveal`.
+
 The frozen-recording regression checks that repeated scroll frames share closed
 path/text recordings, while later producer mutation or disposal cannot change an
 admitted frame. Commands are immutable and only a canvas or scene builder creates

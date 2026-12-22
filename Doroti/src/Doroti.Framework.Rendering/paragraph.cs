@@ -216,6 +216,7 @@ public class RenderParagraph
             DartRuntimePrimitives.Identical(__textScaler, new _UnspecifiedTextScaler__paragraph())
                 || (textScaleFactor == 1.0)
         );
+        addAll(children);
     }
 
     internal virtual TextPainter _textIntrinsics

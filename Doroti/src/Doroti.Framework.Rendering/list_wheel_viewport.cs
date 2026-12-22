@@ -23,7 +23,8 @@ public class ListWheelParentData : ContainerBoxParentData<RenderBox>
 
 public class RenderListWheelViewport
     : RenderBox,
-        ContainerRenderObjectMixin<RenderBox, ListWheelParentData>
+        ContainerRenderObjectMixin<RenderBox, ListWheelParentData>,
+        RenderAbstractViewport
 {
     public const double defaultDiameterRatio = 2.0;
     public const double defaultPerspective = 0.003;
@@ -100,6 +101,7 @@ public class RenderListWheelViewport
         System.Diagnostics.Debug.Assert(
             !renderChildrenOutsideViewport || clipBehavior == Clip.none
         );
+        addAll(children);
     }
 
     public virtual ViewportOffset offset
@@ -1028,6 +1030,7 @@ public class RenderListWheelViewport
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         if (descendant is not null)
         {
             RevealedOffset revealedOffset = getOffsetToReveal(descendant, 0.5, rect: rect);

@@ -8,7 +8,8 @@ public sealed record AnalyzerOutput(
     AnalyzerDeclaration[] Declarations,
     AnalyzerDiagnostic[] Diagnostics,
     string? AnalysisMode = null,
-    AnalyzerLibraryGraph? LibraryGraph = null
+    AnalyzerLibraryGraph? LibraryGraph = null,
+    string[]? Enums = null
 );
 
 public sealed record AnalyzerDeclaration(

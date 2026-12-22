@@ -205,6 +205,35 @@ public static class DartCoreExtensions
     public static List<T> toList<T>(this IEnumerable<T> values, bool growable = true) =>
         values.ToList();
 
+    /// <summary>
+    /// Copies <c>source[skipCount..]</c> over <c>values[start..end]</c>. As in Dart, the source
+    /// may be the same list and the two ranges may overlap.
+    /// </summary>
+    public static void SetRange<T>(
+        this IList<T> values,
+        long start,
+        long end,
+        IEnumerable<T> source,
+        long skipCount = 0
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(start);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(start, values.Count);
+        ArgumentOutOfRangeException.ThrowIfLessThan(end, start);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(end, values.Count);
+        ArgumentOutOfRangeException.ThrowIfNegative(skipCount);
+        var length = (int)(end - start);
+        var items = source.Skip(checked((int)skipCount)).Take(length).ToArray();
+        if (items.Length < length)
+        {
+            throw new InvalidOperationException("Too few elements");
+        }
+        for (var index = 0; index < length; index++)
+        {
+            values[(int)start + index] = items[index];
+        }
+    }
+
     public static T? weakTarget<T>(WeakReference<T>? reference)
         where T : class =>
         reference is not null && reference.TryGetTarget(out var target) ? target : null;
@@ -570,6 +599,12 @@ public static class DartCoreExtensions
 
     public static void removeAll<T>(this HashSet<T> values, IEnumerable<T> other) =>
         values.ExceptWith(other);
+
+    // Dart's Set.removeAll takes Iterable<Object?>: elements of another type are not in the set.
+    public static void removeAll<T>(
+        this HashSet<T> values,
+        global::System.Collections.IEnumerable other
+    ) => values.ExceptWith(other.OfType<T>().ToArray());
 
     private static bool InvokePredicate<T>(Delegate predicate, T value) =>
         predicate switch

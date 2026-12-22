@@ -602,6 +602,10 @@ public static partial class BordersLibrary
         BorderSide left = default!
     )
     {
+        top ??= BorderSide.none;
+        right ??= BorderSide.none;
+        bottom ??= BorderSide.none;
+        left ??= BorderSide.none;
         var paint = (
             (Func<Paint>)(
                 () =>

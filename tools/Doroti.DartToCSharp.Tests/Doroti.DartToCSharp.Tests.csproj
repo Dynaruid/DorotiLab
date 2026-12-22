@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="fixtures/**" />
-    <EmbeddedResource Include="fixtures/EqualityChecks.cs" LogicalName="EqualityChecks.cs" />
+    <EmbeddedResource Include="fixtures/*Checks.cs" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="../Doroti.DartToCSharp/Doroti.DartToCSharp.csproj" />
   </ItemGroup>
 </Project>

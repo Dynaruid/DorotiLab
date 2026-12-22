@@ -49,6 +49,7 @@
   </Folder>
   <Project Path="src/Doroti.App.Sdk/Doroti.App.Sdk.csproj" />
   <Project Path="../tools/Doroti.Localization.Generator/Doroti.Localization.Generator.csproj" />
+  <Project Path="../tools/Doroti.Analyzers/Doroti.Analyzers.csproj" />
   <Folder Name="/samples/">
     <Project Path="../samples/DorotiTestbedApp/DorotiTestbedApp.csproj" />
     <Project Path="../samples/DorotiCarouselApp/DorotiCarouselApp.csproj" />

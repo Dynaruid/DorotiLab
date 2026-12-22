@@ -36,6 +36,7 @@
   </Folder>
   <Project Path="../tools/Doroti.DartToCSharp/Doroti.DartToCSharp.csproj" />
   <Project Path="../tools/Doroti.Localization.Generator/Doroti.Localization.Generator.csproj" />
+  <Project Path="../tools/Doroti.Analyzers/Doroti.Analyzers.csproj" />
   <Folder Name="/tests/">
     <Project Path="tests/Doroti.Localization.Tests/Doroti.Localization.Tests.csproj" />
   </Folder>

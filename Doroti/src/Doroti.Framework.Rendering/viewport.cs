@@ -105,7 +105,12 @@ public enum SliverPaintOrder
     lastIsTop,
 }
 
-public abstract class RenderAbstractViewport : RenderObject
+/// <summary>
+/// A render object that shows a part of larger content and knows which scroll offset reveals a
+/// descendant. Implementations also derive from <see cref="RenderObject"/>. A C# interface cannot
+/// require that, so cast to use the viewport as a render object.
+/// </summary>
+public interface RenderAbstractViewport
 {
     public const double defaultCacheExtent = 250.0;
 
@@ -113,10 +118,9 @@ public abstract class RenderAbstractViewport : RenderObject
     {
         while (@object is not null)
         {
-            if (@object is RenderAbstractViewport)
+            if (@object is RenderAbstractViewport viewport)
             {
-                RenderAbstractViewport @object__as6686 = (RenderAbstractViewport)@object;
-                return @object__as6686;
+                return viewport;
             }
             @object = @object.parent;
         }
@@ -146,7 +150,7 @@ public abstract class RenderAbstractViewport : RenderObject
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    public abstract RevealedOffset getOffsetToReveal(
+    public RevealedOffset getOffsetToReveal(
         RenderObject target,
         double alignment,
         Rect? rect = null,
@@ -204,7 +208,8 @@ public class RevealedOffset
 
 public abstract class RenderViewportBase<ParentDataClass>
     : RenderBox,
-        ContainerRenderObjectMixin<RenderSliver, ParentDataClass>
+        ContainerRenderObjectMixin<RenderSliver, ParentDataClass>,
+        RenderAbstractViewport
     where ParentDataClass : ContainerParentDataMixin<RenderSliver>
 {
     internal virtual AxisDirection _axisDirection { get; set; } = default!;
@@ -1266,6 +1271,7 @@ public abstract class RenderViewportBase<ParentDataClass>
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         if (!offset.allowImplicitScrolling)
         {
             base.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
@@ -1285,12 +1291,13 @@ public abstract class RenderViewportBase<ParentDataClass>
     public static Rect? showInViewport(
         RenderObject? descendant = null,
         Rect? rect = null,
-        RenderViewportBase<ParentDataClass> viewport = default!,
+        RenderAbstractViewport viewport = default!,
         ViewportOffset offset = default!,
         Duration duration = default,
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         if (descendant is null)
         {
             return rect;
@@ -1313,8 +1320,9 @@ public abstract class RenderViewportBase<ParentDataClass>
         );
         if (targetOffset is null)
         {
-            DartRuntimePrimitives.Assert(() => viewport.parent is not null);
-            Matrix4 transform = descendant.getTransformTo(viewport.parent);
+            RenderObject? viewportParent = ((RenderObject)viewport).parent;
+            DartRuntimePrimitives.Assert(() => viewportParent is not null);
+            Matrix4 transform = descendant.getTransformTo(viewportParent);
             return MatrixUtils.transformRect(transform, rect ?? descendant.paintBounds);
         }
         _ = offset.moveTo(targetOffset.offset, duration: duration, curve: curve);
@@ -1631,6 +1639,11 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
         System.Diagnostics.Debug.Assert(
             (cacheExtentStyle != CacheExtentStyle.viewport) || (cacheExtent is not null)
         );
+        addAll(children);
+        if ((center is null) && (firstChild is not null))
+        {
+            _center = firstChild;
+        }
     }
 
     public override void setupParentData(RenderObject child)
@@ -2079,7 +2092,10 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             paintOrder: paintOrder,
             clipBehavior: clipBehavior,
             scrollCacheExtent: scrollCacheExtent
-        ) { }
+        )
+    {
+        addAll(children);
+    }
 
     public override void setupParentData(RenderObject child)
     {

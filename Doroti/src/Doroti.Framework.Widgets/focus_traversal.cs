@@ -3899,7 +3899,7 @@ public class DirectionalFocusAction : IntentAction<DirectionalFocusIntent>
         {
             Focus_managerLibrary.primaryFocus!.focusInDirection(intent.direction);
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 

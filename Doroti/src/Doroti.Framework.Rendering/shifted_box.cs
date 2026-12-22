@@ -11,7 +11,10 @@ public abstract class RenderShiftedBox : RenderBox, RenderObjectWithChildMixin<R
 {
     public virtual RenderBox? _child { get; set; } = default;
 
-    protected RenderShiftedBox(RenderBox? child) { }
+    protected RenderShiftedBox(RenderBox? child)
+    {
+        this.child = child;
+    }
 
     public override double computeMinIntrinsicWidth(double height)
     {

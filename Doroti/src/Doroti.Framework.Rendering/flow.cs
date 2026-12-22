@@ -69,6 +69,7 @@ public class RenderFlow
     {
         _delegate = @delegate;
         _clipBehavior = clipBehavior;
+        addAll(children);
     }
 
     public override void setupParentData(RenderObject child)

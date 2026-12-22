@@ -2298,15 +2298,57 @@ internal sealed partial class FrameworkCSharpLowerer
             return;
         }
 
+        // C# accepts only constants as defaults: the others arrive as null and are put back here.
+        var restoredParameters = parameters.Where(NeedsRuntimeDefaultRestore).ToArray();
+        string ParameterValue(string name) =>
+            restoredParameters.FirstOrDefault(item => SafeIdentifier(item.Name) == name)
+                is { } restored
+                ? $"({name} ?? {MapParameterRuntimeDefault(restored, library)})"
+                : name;
+        var restoredLocals = restoredParameters
+            .Where(parameter =>
+            {
+                var source = renamedOverrideParameters
+                    .FirstOrDefault(item => item.Contract == SafeIdentifier(parameter.Name))
+                    .Source;
+                var name = source ?? SafeIdentifier(parameter.Name);
+                return narrowedOverrideParameters.All(item => item.Name != name)
+                    && promotedOverrideParameters.All(item => item.Name != name);
+            })
+            .ToArray();
+        void EmitRestoredLocals()
+        {
+            foreach (var parameter in restoredLocals)
+            {
+                builder.AppendLine(
+                    $"        {MapType(parameter.Type)} {SyntheticIdentifier(parameter.Name)} = {SafeIdentifier(parameter.Name)} ?? {MapParameterRuntimeDefault(parameter, library)};"
+                );
+            }
+        }
+        CsSyntaxDocument RenameRestoredLocals(CsSyntaxDocument source) =>
+            restoredLocals.Aggregate(
+                source,
+                (current, parameter) =>
+                    current.RenameIdentifier(
+                        SafeIdentifier(parameter.Name),
+                        SyntheticIdentifier(parameter.Name)
+                    )
+            );
+
         if (
             expression is not null
-            && (narrowedOverrideParameters.Length > 0 || promotedOverrideParameters.Length > 0)
+            && (
+                narrowedOverrideParameters.Length > 0
+                || promotedOverrideParameters.Length > 0
+                || restoredLocals.Length > 0
+            )
         )
         {
             builder.AppendLine(
                 $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints}"
             );
             builder.AppendLine("    {");
+            EmitRestoredLocals();
             foreach (var narrowed in narrowedOverrideParameters)
             {
                 var renamed = renamedOverrideParameters.FirstOrDefault(item =>
@@ -2316,7 +2358,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     ? narrowed.Name
                     : renamed.Contract;
                 builder.AppendLine(
-                    $"        var {narrowed.Local} = ({narrowed.SourceType})(object){parameterName};"
+                    $"        var {narrowed.Local} = ({narrowed.SourceType})(object){ParameterValue(parameterName)};"
                 );
             }
             foreach (var promoted in promotedOverrideParameters)
@@ -2328,7 +2370,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     ? promoted.Name
                     : renamed.Contract;
                 builder.AppendLine(
-                    $"        var {promoted.Local} = DartRuntimePrimitives.ConvertValue<{promoted.SourceType}>({parameterName});"
+                    $"        var {promoted.Local} = DartRuntimePrimitives.ConvertValue<{promoted.SourceType}>({ParameterValue(parameterName)});"
                 );
             }
             var expressionBuilder = new CsSyntaxBuilder();
@@ -2357,8 +2399,13 @@ internal sealed partial class FrameworkCSharpLowerer
             {
                 body = body.RenameIdentifier(renamed.Source, renamed.Contract);
             }
+            body = RenameRestoredLocals(body);
 
-            builder.Append(returnType == "void" ? "        " : "        return ");
+            builder.Append(
+                returnType == "void" || asyncModifier.Length > 0 && returnType == "Future"
+                    ? "        "
+                    : "        return "
+            );
             builder.Append(body);
             builder.AppendLine(";");
             builder.AppendLine("    }");
@@ -2415,6 +2462,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints}"
             );
             builder.AppendLine("    {");
+            EmitRestoredLocals();
             foreach (var promoted in promotedOverrideParameters)
             {
                 var renamed = renamedOverrideParameters.FirstOrDefault(item =>
@@ -2424,7 +2472,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     ? promoted.Name
                     : renamed.Contract;
                 builder.AppendLine(
-                    $"        {promoted.SourceType} {promoted.Local} = DartRuntimePrimitives.ConvertValue<{promoted.SourceType}>({parameterName});"
+                    $"        {promoted.SourceType} {promoted.Local} = DartRuntimePrimitives.ConvertValue<{promoted.SourceType}>({ParameterValue(parameterName)});"
                 );
             }
             foreach (var narrowed in narrowedOverrideParameters)
@@ -2461,7 +2509,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 else
                 {
                     builder.AppendLine(
-                        $"        var {narrowed.Local} = ({narrowed.SourceType})(object){parameterName};"
+                        $"        var {narrowed.Local} = ({narrowed.SourceType})(object){ParameterValue(parameterName)};"
                     );
                 }
             }
@@ -2469,6 +2517,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 promotedOverrideParameters.Length == 0
                 && narrowedOverrideParameters.Length == 0
                 && renamedOverrideParameters.Length == 0
+                && restoredLocals.Length == 0
             )
             {
                 EmitBlockBodyWithReturnContract(
@@ -2528,7 +2577,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 {
                     body = body.RenameIdentifier(renamed.Source, renamed.Contract);
                 }
-                body = body.RenameIdentifier("__contract_entry", "entry");
+                body = RenameRestoredLocals(body.RenameIdentifier("__contract_entry", "entry"));
                 builder.Append(body);
             }
             if (returnType != "void" && !(asyncModifier.Length > 0 && returnType == "Future"))
@@ -3319,7 +3368,7 @@ internal sealed partial class FrameworkCSharpLowerer
         var asyncModifier =
             IsDartAsync(functionExpression) && IsFutureType(returnType) ? "async " : string.Empty;
         var memberVisibility = IsDartPrivate(declaration) ? "internal" : "public";
-        var restoredValueParameters = parameters.Where(NeedsNonConstValueDefault).ToArray();
+        var restoredValueParameters = parameters.Where(NeedsRuntimeDefaultRestore).ToArray();
 
         builder.AppendLine($"public static partial class {className}");
         builder.AppendLine("{");

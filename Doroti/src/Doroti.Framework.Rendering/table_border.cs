@@ -68,6 +68,9 @@ public class TableBorder
         BorderRadius borderRadius = default!
     )
     {
+        inside ??= BorderSide.none;
+        outside ??= BorderSide.none;
+        borderRadius ??= BorderRadius.zero;
         var __instance = new TableBorder(
             default!,
             default!,

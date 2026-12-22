@@ -157,6 +157,7 @@ public class TabController : ChangeNotifier
 
     public virtual void animateTo(long value, Duration? duration = null, Curve curve = default!)
     {
+        curve ??= Curves.ease;
         _changeIndex(value, duration: duration ?? _animationDuration, curve: curve);
     }
 

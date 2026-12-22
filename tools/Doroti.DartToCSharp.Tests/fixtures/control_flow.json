@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerControlFlowFixture",
+  "outputAssemblyName": "CompilerControlFlowFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "control-flow",
+  "inputs": [
+    {
+      "path": "flutter/lib/control_flow.dart",
+      "library": "package:flutter/control_flow.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

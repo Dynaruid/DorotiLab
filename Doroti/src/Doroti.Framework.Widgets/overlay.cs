@@ -1177,6 +1177,7 @@ public class _RenderTheater__overlay
         _clipBehavior = clipBehavior;
         _alwaysSizeToContent = alwaysSizeToContent;
         System.Diagnostics.Debug.Assert(skipCount >= 0L);
+        addAll(children);
     }
 
     public virtual _RenderTheater__overlay theater => this;

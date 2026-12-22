@@ -71,6 +71,7 @@ public abstract class RenderSliverPersistentHeader
     )
     {
         this.stretchConfiguration = stretchConfiguration;
+        this.child = child;
     }
 
     public abstract double maxExtent { get; }
@@ -544,6 +545,7 @@ public abstract class RenderSliverPinnedPersistentHeader : RenderSliverPersisten
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         Rect? localBounds =
             (descendant is not null)
                 ? MatrixUtils.transformRect(
@@ -851,6 +853,7 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         PersistentHeaderShowOnScreenConfiguration? showOnScreenLocal = showOnScreenConfiguration;
         if (showOnScreenLocal is null)
         {

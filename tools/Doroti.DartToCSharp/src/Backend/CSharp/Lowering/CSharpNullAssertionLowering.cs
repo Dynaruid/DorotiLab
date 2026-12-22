@@ -8,6 +8,7 @@ namespace Doroti.DartToCSharp;
 /// Lowers the converter's temporary null-assertion form to a self-contained C#
 /// switch expression. The property pattern both rejects null and extracts the
 /// underlying value of nullable value types while evaluating the operand once.
+/// The parentheses let a member access, index or call follow it.
 /// </summary>
 internal static class CSharpNullAssertionLowering
 {
@@ -46,7 +47,7 @@ internal static class CSharpNullAssertionLowering
                 var operand = visited.ArgumentList.Arguments[0].Expression.WithoutTrivia();
                 return SyntaxFactory
                     .ParseExpression(
-                        $"({operand}) switch {{ {{ }} __requiredValue when global::Doroti.Runtime.DartRuntimePrimitives.NonExhaustiveSwitchGuard => __requiredValue, _ => throw new global::System.NullReferenceException(\"{NullMessage}\") }}"
+                        $"(({operand}) switch {{ {{ }} __requiredValue when global::Doroti.Runtime.DartRuntimePrimitives.NonExhaustiveSwitchGuard => __requiredValue, _ => throw new global::System.NullReferenceException(\"{NullMessage}\") }})"
                     )
                     .WithTriviaFrom(original);
             }

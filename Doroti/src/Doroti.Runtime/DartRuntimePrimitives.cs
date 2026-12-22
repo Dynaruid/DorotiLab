@@ -171,6 +171,14 @@ public static class DartRuntimePrimitives
         Comparer<T>.Default.Compare(left, right) >= 0 ? left : right;
 
     /// <summary>
+    /// Dart's == between a value stored as an object and a typed value, without boxing the latter.
+    /// </summary>
+    public static bool StoredValueEquals<T>(object? stored, T value) =>
+        stored is T typed
+            ? EqualityComparer<T>.Default.Equals(typed, value)
+            : stored is null && value is null;
+
+    /// <summary>
     /// Implements Dart's identity relation without boxing value types into a false
     /// <see cref="ReferenceEquals(object?, object?)"/> comparison. Floating-point
     /// identity preserves the sign of zero and the NaN payload.

@@ -48,7 +48,10 @@ public class CupertinoThumbPainter
         List<BoxShadow> shadows = default!
     )
     {
-        return new CupertinoThumbPainter(color: color, shadows: shadows);
+        return new CupertinoThumbPainter(
+            color: color,
+            shadows: shadows ?? Thumb_painterLibrary._kSwitchBoxShadows
+        );
     }
 
     public virtual void paint(Canvas canvas, Rect rect)

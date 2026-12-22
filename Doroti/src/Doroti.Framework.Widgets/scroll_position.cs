@@ -470,6 +470,7 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
         RenderObject? targetRenderObject = null
     )
     {
+        curve ??= Curves.ease;
         DartRuntimePrimitives.Assert(() => @object.attached);
         RenderAbstractViewport? viewport = RenderAbstractViewport.maybeOf(@object);
         if (viewport is null)

@@ -24,9 +24,9 @@ public abstract class BoxBorder : ShapeBorder
 
     public static BoxBorder CreateAll(
         Color color = default!,
-        double width = default!,
-        BorderStyle style = default!,
-        double strokeAlign = default!
+        double width = 1.0,
+        BorderStyle style = BorderStyle.solid,
+        double strokeAlign = BorderSide.strokeAlignInside
     ) => Border.CreateAll(color, width, style, strokeAlign);
 
     public static BoxBorder CreateFromBorderSide(BorderSide side) =>
@@ -233,6 +233,10 @@ public abstract class BoxBorder : ShapeBorder
         Color color = default!
     )
     {
+        top ??= BorderSide.none;
+        right ??= BorderSide.none;
+        bottom ??= BorderSide.none;
+        left ??= BorderSide.none;
         RRect borderRect = default!;
         switch (shape)
         {
@@ -339,6 +343,8 @@ public class Border : BoxBorder
         BorderSide horizontal = default!
     )
     {
+        vertical ??= BorderSide.none;
+        horizontal ??= BorderSide.none;
         var __instance = new Border(default!, default!, default!, default!);
         __instance.left = vertical;
         __instance.__field_top = horizontal;

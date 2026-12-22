@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Doroti.Tooling;
 
 namespace Doroti.DartToCSharp;
@@ -289,12 +290,16 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             var requiredFragments = new[]
             {
-                "public class SemanticsNode : DiagnosticableTreeMixin",
                 "debugDescribeChildren(DebugSemanticsDumpOrder childOrder = DebugSemanticsDumpOrder.traversalOrder)",
                 "this.traversalParent =",
             };
             if (
-                requiredFragments.Any(fragment =>
+                // The mixin is written with its namespace when foundation is translated as well.
+                !Regex.IsMatch(
+                    source,
+                    @"public class SemanticsNode : (global::[\w.]+\.)?DiagnosticableTreeMixin\b"
+                )
+                || requiredFragments.Any(fragment =>
                     !source.Contains(fragment, StringComparison.Ordinal)
                 )
                 || source.Contains(

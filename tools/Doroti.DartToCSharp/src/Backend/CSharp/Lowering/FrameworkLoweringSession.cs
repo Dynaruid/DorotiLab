@@ -18,6 +18,9 @@ internal sealed class FrameworkLoweringSession
     /// null inside a nested pattern, whose matched type is not tracked.
     /// </summary>
     public string? SwitchedType { get; set; }
+
+    /// <summary>The invocation that is a statement of its own, so its result is not used.</summary>
+    public CoreAstNode? DiscardedInvocation { get; set; }
     public IReadOnlyDictionary<string, string> TypeParameterSubstitutions { get; set; } =
         new Dictionary<string, string>(StringComparer.Ordinal);
     public IReadOnlyDictionary<string, string> ActiveMemberContractSubstitutions { get; set; } =

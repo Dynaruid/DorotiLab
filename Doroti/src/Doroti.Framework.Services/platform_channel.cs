@@ -447,7 +447,7 @@ public class EventChannel
     )
     {
         this.name = name;
-        this.codec = codec;
+        this.codec = codec ?? new StandardMethodCodec();
         _binaryMessenger = binaryMessenger;
     }
 

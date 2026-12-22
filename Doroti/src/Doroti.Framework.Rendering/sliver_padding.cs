@@ -461,6 +461,7 @@ public class RenderSliverPadding : RenderSliverEdgeInsetsPadding
         _padding = padding;
         _textDirection = textDirection;
         System.Diagnostics.Debug.Assert(padding.isNonNegative);
+        this.child = child;
     }
 
     public override EdgeInsets? resolvedPadding => _resolvedPadding;

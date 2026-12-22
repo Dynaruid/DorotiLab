@@ -895,17 +895,36 @@ internal sealed partial class FrameworkCSharpLowerer
                     );
                 builder
                     .Append(
-                        isExtensionRepresentationPattern ? "var"
-                        : declaredType is null ? "object"
-                        : MapTypeFromAst(declaredType).TrimEnd('?')
+                        // Without a type the pattern takes any value, null too.
+                        isExtensionRepresentationPattern || declaredType is null
+                            ? "var"
+                            : MapTypeFromAst(declaredType).TrimEnd('?')
                     )
                     .Append(' ')
                     .Append(EmittedLocalIdentifier(node, node.Text(CoreProperty.name) ?? "value"));
                 return;
             case CoreNodeKind.NullCheckPattern:
+                var checkedPattern = node.Children.FirstOrDefault(item =>
+                    item.Category == "pattern"
+                );
+                if (
+                    checkedPattern?.Kind == CoreNodeKind.DeclaredVariablePattern
+                    && checkedPattern.Children.All(item => item.Kind != CoreNodeKind.NamedType)
+                )
+                {
+                    builder
+                        .Append("{ } ")
+                        .Append(
+                            EmittedLocalIdentifier(
+                                checkedPattern,
+                                checkedPattern.Text(CoreProperty.name) ?? "value"
+                            )
+                        );
+                    return;
+                }
                 EmitPattern(
                     builder,
-                    node.Children.FirstOrDefault(item => item.Category == "pattern"),
+                    checkedPattern,
                     declaration,
                     package,
                     library,
@@ -1360,7 +1379,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return true;
         }
-        return IsEnumValue(MapType(expression.StaticType ?? string.Empty).TrimEnd('?'));
+        return IsEnumType(MapType(expression.StaticType ?? string.Empty));
     }
 
     private void EmitIfCaseCondition(

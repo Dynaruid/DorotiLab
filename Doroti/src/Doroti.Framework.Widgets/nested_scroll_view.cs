@@ -1602,6 +1602,7 @@ public class RenderSliverOverlapAbsorber : RenderSliver, RenderObjectWithChildMi
     )
     {
         _handle = handle;
+        child = sliver;
     }
 
     public virtual SliverOverlapAbsorberHandle handle
@@ -2085,12 +2086,15 @@ public class RenderNestedScrollViewViewport : RenderViewport
             crossAxisDirection: crossAxisDirection,
             offset: offset,
             anchor: anchor,
-            children: children,
             center: center,
             clipBehavior: clipBehavior
         )
     {
+        // Adding a child marks the layout dirty, which notifies the handle. The base constructor
+        // runs before the handle is set, so the children are added here instead.
         _handle = handle;
+        addAll(children);
+        this.center = center ?? firstChild;
     }
 
     public virtual SliverOverlapAbsorberHandle handle

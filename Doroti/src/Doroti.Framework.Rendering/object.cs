@@ -3146,6 +3146,7 @@ public abstract class RenderObject : DiagnosticableTreeMixin, HitTestTarget
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         parent?.showOnScreen(
             descendant: descendant ?? this,
             rect: rect,

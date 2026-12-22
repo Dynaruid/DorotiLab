@@ -3901,19 +3901,20 @@ public class EditableTextState
         RenderAbstractViewport? closestViewport = RenderAbstractViewport.maybeOf(renderEditable);
         while (closestViewport is not null)
         {
+            var viewportObject = (RenderObject)closestViewport;
             Rect selectionBoundsLocalToViewport = MatrixUtils.transformRect(
-                renderEditable.getTransformTo(closestViewport),
+                renderEditable.getTransformTo(viewportObject),
                 selectionBounds
             );
             if (
                 selectionBoundsLocalToViewport.hasNaN
-                || closestViewport.paintBounds.hasNaN
-                || !closestViewport.paintBounds.overlaps(selectionBoundsLocalToViewport)
+                || viewportObject.paintBounds.hasNaN
+                || !viewportObject.paintBounds.overlaps(selectionBoundsLocalToViewport)
             )
             {
                 return false;
             }
-            closestViewport = RenderAbstractViewport.maybeOf(closestViewport.parent);
+            closestViewport = RenderAbstractViewport.maybeOf(viewportObject.parent);
         }
         return true;
         throw new InvalidOperationException("Control flow completed without returning a value.");

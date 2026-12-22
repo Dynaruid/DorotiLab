@@ -386,7 +386,7 @@ public class TwoDimensionalViewportParentData : ParentData, KeepAliveParentDataM
     }
 }
 
-public abstract class RenderTwoDimensionalViewport : RenderBox
+public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractViewport
 {
     internal virtual ViewportOffset _horizontalOffset { get; set; } = default!;
     internal virtual AxisDirection _horizontalAxisDirection { get; set; } = default!;
@@ -406,7 +406,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
     } = new DartMap<ChildVicinity, RenderBox>();
     internal virtual DartMap<ChildVicinity, RenderBox> _keepAliveBucket { get; private set; } =
         new DartMap<ChildVicinity, RenderBox>();
-    internal virtual List<RenderBox> _debugDanglingKeepAlives { get; set; } = default!;
+    internal virtual List<RenderBox> _debugDanglingKeepAlives { get; set; } = new();
     internal virtual bool _hasVisualOverflow { get; set; } = false;
     internal virtual LayerHandle<ClipRectLayer> _clipRectLayer { get; private set; } =
         new LayerHandle<ClipRectLayer>();
@@ -1032,6 +1032,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         bool allowHorizontal = horizontalOffset.allowImplicitScrolling;
         bool allowVertical = verticalOffset.allowImplicitScrolling;
         AxisDirection? axisDirectionLocal = default!;
@@ -1082,6 +1083,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         AxisDirection? axisDirection = null
     )
     {
+        curve ??= Curves.ease;
         if (descendant is null)
         {
             return rect;
@@ -1160,6 +1162,7 @@ public abstract class RenderTwoDimensionalViewport : RenderBox
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         ViewportOffset offsetLocal = (axis) switch
         {
             Axis.vertical => viewport.verticalOffset,

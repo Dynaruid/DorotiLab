@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerDispatchFixture",
+  "outputAssemblyName": "CompilerDispatchFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "dispatch",
+  "inputs": [
+    {
+      "path": "flutter/lib/dispatch/contracts.dart",
+      "library": "package:flutter/dispatch/contracts.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

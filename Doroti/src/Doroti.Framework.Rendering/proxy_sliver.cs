@@ -9,7 +9,10 @@ public abstract class RenderProxySliver : RenderSliver, RenderObjectWithChildMix
 {
     public virtual RenderSliver? _child { get; set; } = default;
 
-    protected RenderProxySliver(RenderSliver? child = null) { }
+    protected RenderProxySliver(RenderSliver? child = null)
+    {
+        this.child = child;
+    }
 
     public override Rect semanticBounds
     {
@@ -191,6 +194,7 @@ public class RenderSliverOpacity : RenderProxySliver
         _alwaysIncludeSemantics = alwaysIncludeSemantics;
         _alpha = DorotiUiLibrary.Color.getAlphaFromOpacity(opacity);
         System.Diagnostics.Debug.Assert((opacity >= 0.0) && (opacity <= 1.0));
+        child = sliver;
     }
 
     public override bool alwaysNeedsCompositing => (child is not null) && _alpha > 0L;
@@ -294,6 +298,7 @@ public class RenderSliverIgnorePointer : RenderProxySliver
     {
         _ignoring = ignoring;
         _ignoringSemantics = ignoringSemantics;
+        child = sliver;
     }
 
     public virtual bool ignoring
@@ -379,6 +384,7 @@ public class RenderSliverOffstage : RenderProxySliver
     public RenderSliverOffstage(bool offstage = true, RenderSliver? sliver = null)
     {
         _offstage = offstage;
+        child = sliver;
     }
 
     public virtual bool offstage

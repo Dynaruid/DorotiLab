@@ -196,7 +196,7 @@ public class TextInputConfiguration
     )
     {
         this.viewId = viewId;
-        this.inputType = inputType;
+        this.inputType = inputType ?? TextInputType.text;
         this.readOnly = readOnly;
         this.obscureText = obscureText;
         this.autocorrect = autocorrect;
@@ -206,9 +206,9 @@ public class TextInputConfiguration
         this.inputAction = inputAction;
         this.keyboardAppearance = keyboardAppearance;
         this.textCapitalization = textCapitalization;
-        this.autofillConfiguration = autofillConfiguration;
+        this.autofillConfiguration = autofillConfiguration ?? AutofillConfiguration.disabled;
         this.enableIMEPersonalizedLearning = enableIMEPersonalizedLearning;
-        this.allowedMimeTypes = allowedMimeTypes;
+        this.allowedMimeTypes = allowedMimeTypes ?? new List<string>();
         this.enableDeltaModel = enableDeltaModel;
         this.hintLocales = hintLocales;
         this.enableInlinePrediction = enableInlinePrediction;

@@ -219,7 +219,8 @@ internal class _SingleChildViewportElement__single_child_scroll_view
 
 public class _RenderSingleChildViewport__single_child_scroll_view
     : RenderBox,
-        RenderObjectWithChildMixin<RenderBox>
+        RenderObjectWithChildMixin<RenderBox>,
+        RenderAbstractViewport
 {
     internal virtual AxisDirection _axisDirection { get; set; } = default!;
     internal virtual ViewportOffset _offset { get; set; } = default!;
@@ -238,6 +239,7 @@ public class _RenderSingleChildViewport__single_child_scroll_view
         _axisDirection = axisDirection;
         _offset = offset;
         _clipBehavior = clipBehavior;
+        this.child = child;
     }
 
     public virtual AxisDirection axisDirection
@@ -614,37 +616,21 @@ public class _RenderSingleChildViewport__single_child_scroll_view
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         if (!offset.allowImplicitScrolling)
         {
             base.showOnScreen(descendant: descendant, rect: rect, duration: duration, curve: curve);
             return;
         }
-        Rect? newRect = _showInViewport(descendant, rect, this, offset, duration, curve);
+        Rect? newRect = RenderViewportBase<SliverPhysicalContainerParentData>.showInViewport(
+            descendant: descendant,
+            viewport: this,
+            offset: offset,
+            rect: rect,
+            duration: duration,
+            curve: curve
+        );
         base.showOnScreen(rect: newRect, duration: duration, curve: curve);
-    }
-
-    private static Rect? _showInViewport(
-        RenderObject? descendant,
-        Rect? rect,
-        _RenderSingleChildViewport__single_child_scroll_view viewport,
-        ViewportOffset offset,
-        Duration duration,
-        Curve curve
-    )
-    {
-        if (descendant is null)
-        {
-            return rect;
-        }
-        var leading = viewport.getOffsetToReveal(descendant, 0.0, rect: rect);
-        var trailing = viewport.getOffsetToReveal(descendant, 1.0, rect: rect);
-        var target = RevealedOffset.clampOffset(leading, trailing, offset.pixels);
-        if (target is null)
-        {
-            return rect ?? descendant.paintBounds;
-        }
-        _ = offset.moveTo(target.offset, duration: duration, curve: curve);
-        return target.rect;
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

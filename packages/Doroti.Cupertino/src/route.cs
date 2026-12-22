@@ -1326,6 +1326,7 @@ public static partial class RouteLibrary
         bool? requestFocus = null
     )
     {
+        barrierColor ??= kCupertinoModalBarrierColor;
         return Navigator
             .of(context, rootNavigator: useRootNavigator)
             .push(

@@ -25,6 +25,7 @@ public class RenderListBody
     )
     {
         _axisDirection = axisDirection;
+        addAll(children);
     }
 
     public override void setupParentData(RenderObject child)

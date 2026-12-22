@@ -1428,7 +1428,7 @@ internal class _SwitchPainter__switch : ToggleablePainter
         set
         {
             var __value = value;
-            if (Equals(__value, _onOffLabelColors))
+            if (EqualityComparer<(Color, Color)?>.Default.Equals(__value, _onOffLabelColors))
             {
                 return;
             }

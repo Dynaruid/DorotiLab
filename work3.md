@@ -2,7 +2,7 @@
 
 2026-12-22 KST · 저장소 기준 **`c5da82d6`** · [근거](#0-근거) · [1 결함](#1-먼저-고칠-결함) · [2 작은 비용](#2-작은-변경으로-줄이는-비용) · [3 구조](#3-구조) · [하지 않을 것](#하지-않을-것) · [순서](#순서와-완료-기준)
 
-**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 다음 차례는 CI, 결함 3, 그리고 번역기에 남은 항목이다. raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
+**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 번역기 항목([3-2](#3-2-번역기))도 끝났다. 번역기를 고치다 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)도 고쳤다. 다음 차례는 CI와 결함 3이다. 그 과정에서 찾은 다른 결함은 [따로 적었다](#찾았지만-고치지-않은-것). raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
 
 이 문서는 Flutter와 같은지를 기준으로 삼지 않는다. Flutter 원본과 달라지는 항목에는 그렇게 적었다.
 
@@ -132,16 +132,84 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 
    이 출력만 따로 컴파일하면 손으로 쓴 부분이 없어 오류가 많이 난다. 그 수가 4,560 → 4,559로 늘지 않은 것만 확인했다. Material과 Cupertino는 번역해 보지 않았다.
 2. **[고침] 서로 무관한 형식의 비교는 경고한다.** `Offset?`와 `Size?`처럼 둘 다 null일 때만 같은 비교에 `DOTCONV903`을 낸다. 위 413개 파일에서 정확히 한 곳, `_hasVisualOverflow`의 비교에서 났다.
-3. **남은 형식 목록도 없앤다.** 비교와 `switch` 상수는 더 쓰지 않지만, [FrameworkCSharpLowerer.Types.cs:550](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Types.cs#L550)의 `IsValueType` · `IsEnumType`은 다른 곳에서 아직 쓰이고 제품과 어긋난다. `FontWeight`는 enum 목록에 있지만 [DorotiUiValues.cs:48](Doroti/src/Doroti.Ui/DorotiUiValues.cs#L48)에서 record struct이고, `Size`는 값 형식 목록에 있지만 [ViewContracts.cs:66](Doroti/src/Doroti.Ui/ViewContracts.cs#L66)에서 class다.
-   - `Size`의 분류가 바뀌면 null 처리 출력도 달라질 수 있다. 별도 커밋으로 하고 생성 결과를 비교한다.
-4. **검증을 되살린다.** [Doroti.DartToCSharp.Tests](tools/Doroti.DartToCSharp.Tests/Program.cs)를 새로 만들었다. 비교 32가지를 번역해 형태를 확인하고, 컴파일하고 실행해 Dart와 답이 같은지와 할당이 없는지를 본다. 고치기 전 번역기로는 실패한다. `validation/`의 `virtual-dispatch` · `null-semantics` · `modulo-semantics` · `runtime-dotnet`은 2026-10-24 커밋 `bb637ece`에서 지워진 채다. 지운 이유가 있었는지 확인한 뒤 복원한다.
-5. **제품 코드에도 검사를 둔다.** 번역기와 별개로, 값 형식이 박싱되는 `object.Equals`를 프레임워크 프로젝트에서 찾는 Roslyn 분석기를 만든다. 지난 작업에서 남긴 11곳만 예외로 둔다. 손으로 고친 코드에도 적용된다.
+3. **[고침] 남은 형식 목록도 없앴다.** `IsValueType` · `IsEnumType`이 이름 목록 대신 `Doroti.Ui` · `Doroti.Runtime` 어셈블리의 실제 형식을 읽는다. 선택하지 않은 라이브러리의 enum은 Dart 분석기가 이름을 넘겨준다. `Size`는 class로, `FontWeight`는 `index`가 있는 구조체로 다룬다. 구조체를 `object`로 바꿨다 되돌리는 불필요한 변환 약 400곳이 출력에서 사라졌고, `RenderCustomPaint`의 기본 크기 `Size.zero`처럼 빠져 있던 기본값이 돌아왔다.
+4. **[고침] 지워진 검증을 되살렸다.** `virtual-dispatch` · `null-semantics` · `modulo-semantics` · `runtime-dotnet`의 Dart 원본을 `bb637ece` 이전에서 가져와 [Doroti.DartToCSharp.Tests](tools/Doroti.DartToCSharp.Tests/Program.cs)의 픽스처로 옮겼다. 번역하고, 컴파일하고, 실행해 답을 비교한다. 병렬과 직렬 번역의 출력이 같은지도 본다. 전체가 약 10초(분석 캐시가 없으면 약 35초) 걸린다. 지운 이유는 커밋에 적혀 있지 않았다.
+   - 되살리지 않은 것: PowerShell 실행 스크립트, 프로젝트 그래프만 보던 `tolerance.dart`, Flutter checkout이 필요한 `--upstream` 부분. 나머지 연산의 기대값은 매번 Dart를 실행하는 대신, 실제 Dart SDK가 낸 값을 적어 두었다.
+5. **[고침] 제품 코드에도 검사를 뒀다.** [Doroti.Analyzers](tools/Doroti.Analyzers/BoxedEqualityAnalyzer.cs)의 `DORO001`이 값 형식이나 형식 매개변수를 박싱하는 `object.Equals`를 찾는다. `Doroti.Framework.*`, `Doroti.Material`, `Doroti.Cupertino`를 빌드할 때 돌고 위반은 빌드 오류다. 예외로 남기려던 11곳도 같은 답을 내는 박싱 없는 꼴로 바꿔, **예외가 하나도 없다**. NuGet 패키지에는 분석기가 들어가지 않는다.
 
-**작업 중에 찾은 번역기의 다른 결함.** 모두 전부터 있던 것이고 고치지 않았다.
+**[고침] 작업 중에 찾은 번역기의 다른 결함.** 모두 전부터 있던 것이다. 새 픽스처는 고치기 전 번역기로 실패하고, 기대값은 같은 Dart 코드를 실제로 실행해 확인했다.
 
-- `x!.member`가 C# 문법 오류가 된다. [CSharpNullAssertionLowering.cs:49](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/CSharpNullAssertionLowering.cs#L49)가 `(x) switch { … }`를 괄호로 감싸지 않아서다. 51개 파일에서 문법 오류 237개가 났다. 위 413개 파일의 수치는 전후 모두 괄호를 임시로 더한 번역기로 쟀다.
-- `default`가 없는 정수 · 문자열 `switch` 문에서 모든 case가 `return`으로 끝나면, 맞는 값이 없을 때 다음 문장으로 가지 않고 [예외를 던진다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Statements.cs#L1960). 제품에 있는 이 꼴은 대상 이름으로 보아 모두 enum이라 해당하지 않는다.
-- `semantics/semantics.dart`는 번역을 거부한다("Generated SemanticsNode must preserve promoted mixins…"). 원인은 보지 않았고, 위 비교에서 이 파일은 뺐다.
+- **`x!.member`가 C# 문법 오류가 됐다.** [CSharpNullAssertionLowering.cs:50](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/CSharpNullAssertionLowering.cs#L50)가 `(x) switch { … }`를 괄호로 감싸지 않아서였다. 이제 감싼다. 위 1번의 수치는 전후 모두 괄호를 임시로 더한 번역기로 쟀다.
+- **맞는 값이 없는 `switch` 문이 예외를 던졌다.** `default`가 없고 모든 case가 `return`이나 `break`로 끝나면 `default: throw`를 붙였다. 이제 Dart가 모든 값을 다루도록 강제하는 형식(enum, sealed, `bool`)에만 [붙인다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Statements.cs#L1949). 형식은 Dart 분석기가 판단한다.
+- **`switch` 문의 `case _`도 틀렸다**(이번에 찾음). `case _:`는 `default:`를 두 번 내서 컴파일되지 않았고, `case _ when 조건:`은 조건이 사라졌다.
+- **`semantics/semantics.dart`의 번역을 거부했다.** 출력은 맞았고 검사가 틀렸다. `foundation`을 함께 번역하면 mixin 이름에 네임스페이스가 붙는데, 검사는 짧은 이름만 [찾았다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.cs#L297).
+
+같은 파일(`semantics.dart` 제외 412개)을 고치기 전후의 번역기로 번역해 비교했다. `semantics.dart`를 더한 413개도 번역된다.
+
+| | 전 | 후 |
+| --- | --- | --- |
+| 문법 오류 | 4,334개(200개 파일) | 8개(6개 파일) |
+| 이 출력만 컴파일한 오류 | 10,655 | 3,675 |
+| 잘못 붙은 `default: throw` | 5곳 | 0 |
+
+- 괄호를 빼고 보면 달라진 곳은 100곳이다. 5곳은 위의 `default`이고, 95곳은 문법이 깨져 건너뛰던 지역 이름 정리가 제대로 된 것이다.
+- **[고침] 남아 있던 문법 오류 8개.** `setRange`, `?.then(…)`, 결과를 버리는 식, `localizations.dart`와 `routes.dart`의 텍스트 치환이 원인이었다.
+- **[고침] [`setSelection`](Doroti/src/Doroti.Framework.Widgets/widget_inspector.cs#L1556).** 이미 선택된 대상이나 `null`을 받으면 예외를 던지지 않고 `false`를 돌려준다.
+
+**[고침] 위 항목을 고치다 더 찾은 번역기 결함.**
+
+- **상수가 아닌 기본값이 사라졌다.** C#의 기본값은 상수여야 해서 `null`로 내고 본문에서 되돌려야 하는데, 생성자와 일부 함수에서만 되돌렸다. 이제 모든 메서드에서 되돌린다.
+- **매개변수가 같은 이름의 멤버와 섞였다.** `String cap()`이 있는 클래스에서 `StrokeCap cap` 매개변수의 형식을 `String`으로 보았다.
+- 그 밖: `File.path`가 절대 경로로 바뀌던 것, 형식을 적지 않은 패턴 변수가 `object`가 되던 것, 같은 목록 안에서 겹치는 `setRange`, `Set.removeAll`의 인자 형식.
+
+413개 파일을 같은 방법으로 번역해 비교했다. 위 표와는 오류를 세는 방법이 다르다.
+
+| | 이번 작업 전 | 후 |
+| --- | --- | --- |
+| 문법 오류 | 8 | 0 |
+| 이 출력만 컴파일한 오류 | 3,301 | 2,966 |
+
+텍스트 치환은 출력이 바뀌면 조용히 빗나갈 수 있어, 전후 번역기에서 어느 치환이 적용되는지도 세었다. 의도하지 않게 빗나간 것은 없다.
+
+**[고침] 제품에도 기본값이 빠져 있었다.** 제품은 옛 번역기의 출력에서 출발했기 때문이다. Dart 원본의 기본값 약 2,200개를 제품과 대조해, 결과가 달라질 수 있는 34개 메서드를 고쳤다. [DefaultArgumentRegression](Doroti/tests/Doroti.Scroll.Tests/DefaultArgumentRegression.cs)이 대표적인 경우를 확인하며, 고치기 전 제품에서는 실패한다.
+
+| 인자를 생략하면 | 고치기 전 |
+| --- | --- |
+| `showDateRangePicker` | 첫 줄에서 예외 |
+| `Wrap`의 dry layout, `paintBorder`, `paintNonUniformBorder` | 예외 |
+| `BoxBorder.CreateAll()` | 두께 0, 스타일 `none`이라 보이지 않는 테두리 |
+| `TextInputConfiguration()`, `EventChannel(name)` | 형식이나 codec이 `null` |
+| `TabController.animateTo`, `CarouselController.animateToItem` | `ease`가 아닌 직선 움직임 |
+| `hideCurrentMaterialBanner`, `removeCurrentMaterialBanner` | 이유가 `dismiss`로 보고됨 |
+| `showCupertinoModalPopup` | 다크 모드에서도 라이트 모드의 배경색 |
+| `CupertinoThumbPainter.CreateSwitchThumb` | 스위치가 아니라 슬라이더용 그림자 |
+
+#### 화면 밖 대상으로 스크롤하지 않던 것
+
+- **[고침] `Scrollable.ensureVisible`이 아무 일도 하지 않았다.** Dart의 뷰포트 네 가지는 `RenderAbstractViewport`를 `implements`하는데, C#에서는 이것이 추상 클래스라 관계가 빠졌고 `maybeOf`가 늘 `null`이었다. 이제 [인터페이스](Doroti/src/Doroti.Framework.Rendering/viewport.cs#L113)이고 뷰포트가 모두 구현한다. 렌더 객체로 쓰려면 `RenderObject`로 변환해야 한다(공개 형식 변경).
+- **[고침] 렌더 클래스의 생성자가 `children`을 버렸다.** `RenderFlex`, `RenderStack`, `RenderWrap`, `RenderViewport` 등 12개 파일이다. `child` 하나를 받는 `RenderShiftedBox`, `RenderProxySliver`, `RenderView` 등도 같은 결함이 있어 함께 고쳤다.
+- **[고침] 자동 스크롤을 막던 다른 결함 두 가지.** 방향키로 포커스를 옮길 때마다 [`DirectionalFocusAction`](Doroti/src/Doroti.Framework.Widgets/focus_traversal.cs#L3880)이 예외를 냈다. 기간 선택기의 달력은 [`GetRange`](packages/Doroti.Material/src/date_picker.cs#L3879)에 길이 대신 끝 위치를 넘겨 둘째 주부터 예외가 났다.
+
+| 확인 | 고치기 전 | 후 |
+| --- | --- | --- |
+| [RevealRegression](Doroti/tests/Doroti.Scroll.Tests/RevealRegression.cs): 생성자, 뷰포트 종류별 `ensureVisible`, `showOnScreen`, 포커스 이동 | 아홉 단계 모두 실패 | 통과 |
+| Testbed 앱(Windows), 방향키로 연 메뉴의 아래쪽 항목으로 이동 | 메뉴가 그대로라 선택 항목이 안 보임 | 따라서 스크롤됨 |
+| 같은 조작 전체에서 나온 방향키 예외 | 20 | 0 |
+| `DropdownMenu`의 40개 항목 중 30번을 선택한 채로 열기 | 스크롤 0 | 1,440 |
+| 기간 선택기 열기와 방향키 이동 | 예외 24, 스크롤 0 | 예외 0, 포커스를 따라 스크롤 |
+
+마지막 두 줄은 화면 없는 호스트에서 `MaterialApp`을 띄워 쟀다. 번역기는 아직 이런 `implements` 관계를 버릴 때 진단을 내지 않는다.
+
+#### 찾았지만 고치지 않은 것
+
+첫 항목과 마지막 항목은 실행하다가 찾았다. 나머지는 Dart 원본과 대조해 읽어서 찾았고, 실행해 확인하지 않았다.
+
+- **`PopupMenuButton<int>`에서 `initialValue`를 생략하면 값이 0인 항목이 선택된 것으로 처리된다.** C#의 `T?`는 `T`가 `int`나 enum이면 `null`이 될 수 없다. 강조와 메뉴 위치는 전부터 틀렸고, 이제는 열 때 그 항목으로 스크롤도 한다. Testbed의 색 메뉴가 8px 내려간 채 열린다. 아무것도 고르지 않고 닫아도 `onCanceled` 대신 `onSelected(0)`이 불릴 것이다. 고치려면 공개 인자를 바꿔야 한다. `PopupMenuButton<int?>`로 쓰면 피할 수 있다.
+- **`InheritedNotifier`가 처음 만들어질 때 알림을 구독하지 않는다**([inherited_notifier.cs](Doroti/src/Doroti.Framework.Widgets/inherited_notifier.cs#L37)). 자동 완성의 자동 스크롤은 이것 때문에 아직 동작하지 않을 수 있다.
+- **항상 예외로 끝나는 `invoke`가 더 있다.** [`DoNothingAction`](Doroti/src/Doroti.Framework.Widgets/actions.cs#L1180), 서랍을 닫는 [`DismissIntent`](packages/Doroti.Material/src/scaffold.cs#L3534), [`selectable_region.cs`](Doroti/src/Doroti.Framework.Widgets/selectable_region.cs#L2073)의 세 곳.
+- **본문이 빠진 생성자가 더 있다.** `RenderImage`(`Image(color:)`의 첫 색), `RenderParagraph`의 `registrar`(`SelectionArea`), `NestedScrollView`의 coordinator와 position, `reorderable_list.cs`의 `_DragInfo`, `draggable_scrollable_sheet.cs`의 `_SnappingSimulation`, `platform_view.cs`, `RenderErrorBox`.
+- **[`table.cs`](Doroti/src/Doroti.Framework.Rendering/table.cs#L1747)의 `GetRange`도 길이를 하나 크게 넘긴다.**
+- **`TwoDimensionalViewportRegression`은 Debug에서 실패한다.** 시험이 레이어가 없는 루트를 `debugAlsoPaintedParent` 없이 다시 그려 [`object.cs`](Doroti/src/Doroti.Framework.Rendering/object.cs#L69)의 검사에 걸린다. Release에서는 통과한다.
 
 ### 3-3. 시험을 CI에서 돌린다
 
@@ -193,9 +261,9 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 | 1 | 3-3의 CI job | 다섯 시험 프로젝트가 PR에서 돈다 |
 | 2 | 1-3 | 1절 표의 남은 항목 |
 | 3 | 2-2 · 2-3 | 2절 표. 전후 할당을 이 문서에 기록 |
-| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2의 1 · 2 | 각 절의 **[통과]** 항목 |
+| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것) | 각 절의 **[통과]** 항목과 확인 표 |
 | 4 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 다섯 시험 통과 |
-| 5 | 3-2의 3 · 4 · 5와 새로 찾은 결함 | 복원한 검증 통과, 분석기 위반 0(예외 11곳) |
+| 5 | 위 작업에서 찾은 [다른 결함](#찾았지만-고치지-않은-것) | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
 | 6 | 2-4 · 2-5 | 실제 장면의 래스터 시간과 할당으로 채택 여부 결정 |
 | 7 | 3-4 · 3-6 | 각 항목의 첫 측정 뒤 채택 · 기각과 수치를 기록 |
 

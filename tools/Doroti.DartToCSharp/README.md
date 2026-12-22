@@ -53,7 +53,7 @@ The command may also be entered on one line. The process exits with `0` on succe
 
 ## Tests
 
-[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/) translates a small Dart fixture, checks which C# form each `==` and `switch` constant gets, then compiles and runs the result. It checks that the answers match Dart's and that comparing values allocates nothing. It needs the Dart SDK but no Flutter checkout.
+[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/) translates small Dart fixtures, compiles and runs the result, and checks that the answers match Dart's. It also checks which C# form each `==` and `switch` constant gets and that comparing values allocates nothing. The fixtures cover null assertions, `switch` statements in which no case matches, default arguments, modulo, patterns, overrides reached through mixins and external bases, and `dart:math` and `dart:io` calls. The tests also check the diagnostic for a missing base class and that parallel and serial translation give the same output. Analysis results are cached in `Doroti/artifacts/dart-to-csharp-tests`. It needs the Dart SDK but no Flutter checkout.
 
 ```powershell
 python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project tools/Doroti.DartToCSharp.Tests -c Release

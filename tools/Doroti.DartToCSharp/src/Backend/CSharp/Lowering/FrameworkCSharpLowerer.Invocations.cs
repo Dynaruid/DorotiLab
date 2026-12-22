@@ -838,14 +838,12 @@ internal sealed partial class FrameworkCSharpLowerer
             declaration.Element.TypeParameters?.Any(item =>
                 string.Equals(item.Name, prefixType, StringComparison.Ordinal)
             ) == true;
-        var prefixDeclaration = FindGlobalDeclaration(prefixType);
         if (
             name == "index"
             && (
                 isTypeParameter
                 || prefixType is "dynamic" or "object" or "Object" or ""
-                || IsEnumType(prefixType)
-                || prefixDeclaration?.Ast.Kind == CoreNodeKind.EnumDeclaration
+                || HasEnumIndex(prefixType)
             )
         )
         {
@@ -2000,17 +1998,11 @@ internal sealed partial class FrameworkCSharpLowerer
                         StringComparison.Ordinal
                     )
                 ) == true;
-            var targetDeclaration =
-                FindGlobalDeclaration(targetType)
-                ?? FindGlobalDeclaration(
-                    StripLibraryPrefix((target.StaticType ?? string.Empty).TrimEnd('?'))
-                );
             if (
                 isTypeParameter
                 || targetType is "dynamic" or "object" or "Object"
-                || IsEnumType(targetType)
-                || IsEnumType(target.StaticType ?? string.Empty)
-                || targetDeclaration?.Ast.Kind == CoreNodeKind.EnumDeclaration
+                || HasEnumIndex(targetType)
+                || HasEnumIndex(target.StaticType ?? string.Empty)
             )
             {
                 var nullAware =

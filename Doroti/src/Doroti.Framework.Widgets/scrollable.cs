@@ -180,6 +180,7 @@ public class Scrollable : StatefulWidget
         ScrollPositionAlignmentPolicy alignmentPolicy = ScrollPositionAlignmentPolicy.@explicit
     )
     {
+        curve ??= Curves.ease;
         var futures = new List<Future>();
         RenderObject? targetRenderObjectLocal = default!;
         ScrollableState? scrollable = maybeOf(context);

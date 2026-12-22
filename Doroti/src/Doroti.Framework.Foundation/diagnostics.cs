@@ -395,7 +395,10 @@ public class DiagnosticsProperty<T> : DiagnosticsNode
 
     public override bool isFiltered(DiagnosticLevel minLevel) =>
         base.isFiltered(minLevel)
-        || (_defaultValue is not null && Equals(propertyValue, _defaultValue));
+        || (
+            _defaultValue is not null
+            && DartRuntimePrimitives.StoredValueEquals(_defaultValue, propertyValue)
+        );
 }
 
 public sealed class StringProperty : DiagnosticsProperty<string>

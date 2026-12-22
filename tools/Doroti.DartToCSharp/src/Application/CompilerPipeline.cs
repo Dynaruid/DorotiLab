@@ -27,6 +27,7 @@ internal static partial class ConverterEngine
         string[] DeclarationNames,
         DartResolvedDeclaration[] DartResolvedDeclarations,
         CoreResolvedDeclaration[] CoreResolvedDeclarations,
+        string[] Enums,
         bool GraphOnly
     );
 
@@ -198,7 +199,8 @@ internal static partial class ConverterEngine
                     results.SelectMany(result => result.CoreResolvedDeclarations),
                     results
                         .Where(result => !result.GraphOnly)
-                        .SelectMany(result => result.CoreResolvedDeclarations)
+                        .SelectMany(result => result.CoreResolvedDeclarations),
+                    results.SelectMany(result => result.Enums)
                 );
             }
             using (profiler.MeasureInvocation("csharp-lowering-printing"))
@@ -890,6 +892,7 @@ internal static partial class ConverterEngine
                 declarationsForLowering.Select(item => item.Name).ToArray(),
                 dartDeclarations,
                 coreDeclarations,
+                ir.Enums ?? [],
                 GraphOnly: true
             );
         }
@@ -939,6 +942,7 @@ internal static partial class ConverterEngine
                     declarations.Select(item => item.Name).ToArray(),
                     dartDeclarations,
                     coreDeclarations,
+                    ir.Enums ?? [],
                     GraphOnly: false
                 );
             }
@@ -946,7 +950,7 @@ internal static partial class ConverterEngine
                 compilationContext,
                 CompilationContext.Empty
             )
-                ? CompilationContext.Create(coreDeclarations)
+                ? CompilationContext.Create(coreDeclarations, enums: ir.Enums)
                 : compilationContext;
             generated = new FrameworkCSharpLowerer(
                 new(effectiveCompilationContext, library, coreDeclarations)
@@ -1076,6 +1080,7 @@ internal static partial class ConverterEngine
             declarations.Select(item => item.Name).ToArray(),
             dartDeclarations,
             coreDeclarations,
+            ir.Enums ?? [],
             GraphOnly: false
         );
     }

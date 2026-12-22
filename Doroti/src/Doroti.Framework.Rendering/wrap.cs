@@ -255,6 +255,7 @@ public class RenderWrap
         _textDirection = textDirection;
         _verticalDirection = verticalDirection;
         _clipBehavior = clipBehavior;
+        addAll(children);
     }
 
     public virtual Axis direction
@@ -696,6 +697,7 @@ public class RenderWrap
         Func<RenderBox, BoxConstraints, Size> layoutChild = default!
     )
     {
+        layoutChild ??= ChildLayoutHelper.dryLayoutChild;
         var (childConstraints, mainAxisLimit) = direction switch
         {
             Axis.horizontal => ((BoxConstraints, double))

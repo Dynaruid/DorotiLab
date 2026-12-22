@@ -2108,6 +2108,7 @@ public class CarouselController : ScrollController
         Curve curve = default!
     )
     {
+        curve ??= Curves.ease;
         if (!hasClients || (_carouselState is null))
         {
             return;

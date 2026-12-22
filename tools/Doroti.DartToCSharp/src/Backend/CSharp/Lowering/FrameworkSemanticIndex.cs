@@ -29,8 +29,12 @@ internal sealed class FrameworkSemanticIndex
     > _descendantsBySimpleName;
     private readonly HashSet<string> _enumGetterIds;
 
-    public FrameworkSemanticIndex(IEnumerable<CoreResolvedDeclaration> declarations)
+    public FrameworkSemanticIndex(
+        IEnumerable<CoreResolvedDeclaration> declarations,
+        IEnumerable<string> enums
+    )
     {
+        Enums = enums.ToHashSet(StringComparer.Ordinal);
         AllDeclarations = declarations
             .OrderBy(item => item.Element.CanonicalId, StringComparer.Ordinal)
             .ToArray();
@@ -170,6 +174,9 @@ internal sealed class FrameworkSemanticIndex
     public CoreResolvedDeclaration[] AllDeclarations { get; }
     public IReadOnlyDictionary<string, CoreResolvedDeclaration[]> DeclarationsBySimpleName { get; }
     public CoreResolvedDeclaration[] MixinDeclarations { get; }
+
+    /// <summary>The enums used by the inputs, those of libraries that are not selected too.</summary>
+    public IReadOnlySet<string> Enums { get; }
 
     public CoreResolvedDeclaration? FindDeclarationByCanonicalId(string? canonicalId) =>
         canonicalId is not null

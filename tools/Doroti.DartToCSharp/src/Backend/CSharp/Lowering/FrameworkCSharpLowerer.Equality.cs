@@ -55,14 +55,26 @@ internal sealed partial class FrameworkCSharpLowerer
 
     private bool HasValueOperator(string mappedType) =>
         mappedType is "bool" or "long" or "double" or "string" or "DateTime"
-        || IsEnumValue(mappedType)
+        || IsEnumType(mappedType)
         || FindRuntimeType(mappedType) is { IsValueType: true } type
             && type.GetMethod("op_Equality", [type, type]) is not null;
 
-    private bool IsEnumValue(string mappedType) =>
-        FindRuntimeType(mappedType) is { } type
-            ? type.IsEnum
-            : FindGlobalDeclaration(mappedType)?.Ast.Kind == CoreNodeKind.EnumDeclaration;
+    /// <summary>An enum, or a struct that answers Dart's <c>index</c> such as FontWeight.</summary>
+    private bool HasEnumIndex(string type) =>
+        IsEnumType(type)
+        || FindRuntimeType(type.TrimEnd('?'))?.IsAssignableTo(typeof(IDartEnumIndex)) == true;
+
+    private bool IsEnumType(string type)
+    {
+        var mappedType = type.TrimEnd('?');
+        if (FindRuntimeType(mappedType) is { } runtimeType)
+        {
+            return runtimeType.IsEnum;
+        }
+        return FindGlobalDeclaration(mappedType) is { } declaration
+            ? declaration.Ast.Kind == CoreNodeKind.EnumDeclaration
+            : _semanticIndex.Enums.Contains(mappedType[(mappedType.LastIndexOf('.') + 1)..]);
+    }
 
     /// <summary>
     /// Compares a switched value with a constant that C# does not accept as a pattern.
@@ -179,7 +191,11 @@ internal sealed partial class FrameworkCSharpLowerer
             : mappedType;
         if (name.Contains('<', StringComparison.Ordinal))
         {
-            return null;
+            if (!TryGetGenericTypeArguments(name, out var arguments))
+            {
+                return null;
+            }
+            name = $"{name[..name.IndexOf('<')]}`{arguments.Length}";
         }
         if (name.Contains('.', StringComparison.Ordinal))
         {
@@ -188,7 +204,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 .Select(item => item.Assembly.GetType(name))
                 .FirstOrDefault();
         }
-        return FindGlobalDeclaration(name) is not null
+        return FindGlobalDeclaration(mappedType) is not null
             ? null
             : RuntimeLibraries
                 .Select(item => item.Assembly.GetType(item.Namespace + name))

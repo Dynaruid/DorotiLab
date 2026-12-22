@@ -1,0 +1,1 @@
+enum Shade { light, dark }

@@ -80,7 +80,11 @@ internal class _MulticastCanvas__widget_inspector : Canvas
         _screenshot.clipRRect(rrect, doAntiAlias: doAntiAlias);
     }
 
-    public new virtual void clipRect(Rect rect, ClipOp clipOp = default!, bool doAntiAlias = true)
+    public new virtual void clipRect(
+        Rect rect,
+        ClipOp clipOp = ClipOp.intersect,
+        bool doAntiAlias = true
+    )
     {
         _main.clipRect(rect, clipOp: clipOp, doAntiAlias: doAntiAlias);
         _screenshot.clipRect(rect, clipOp: clipOp, doAntiAlias: doAntiAlias);
@@ -1567,12 +1571,8 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
                 _notifyToolsOfSelection(selection.current);
                 return true;
             }
-            default:
-                throw new InvalidOperationException(
-                    "Switch expression did not handle the supplied value."
-                );
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return false;
     }
 
     public virtual void _notifyToolsOfSelection(

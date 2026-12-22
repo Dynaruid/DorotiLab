@@ -147,7 +147,7 @@ public class CupertinoTextThemeData : Diagnosticable
                 CupertinoColors.label,
                 CupertinoColors.inactiveGray
             ),
-            primaryColor,
+            primaryColor ?? CupertinoColors.systemBlue,
             textStyle,
             actionTextStyle,
             actionSmallTextStyle,

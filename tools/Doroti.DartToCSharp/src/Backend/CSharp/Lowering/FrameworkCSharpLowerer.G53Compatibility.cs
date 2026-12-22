@@ -410,21 +410,6 @@ internal sealed partial class FrameworkCSharpLowerer
             );
         }
 
-        if (library.EndsWith("/gestures/hit_test.dart", StringComparison.Ordinal))
-        {
-            source = source
-                .ReplaceGeneratedLocalPattern(
-                    "double? epsilon = null)",
-                    "double epsilon = 1e-10)",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "component.abs() < __dorotiNullAssert(epsilon)",
-                    "component.abs() < epsilon",
-                    StringComparison.Ordinal
-                );
-        }
-
         if (library.EndsWith("/rendering/sliver_multi_box_adaptor.dart", StringComparison.Ordinal))
         {
             source = source.ReplaceGeneratedLocalPattern(
@@ -630,8 +615,9 @@ internal sealed partial class FrameworkCSharpLowerer
             );
             source = Regex.Replace(
                 source,
-                @"Future<object> (futureValue__\d+) = (inputValue__\d+)\.then\(\(global::System\.Func<object, dynamic>\)\(\(value\) => \{",
-                "Future<object> $1 = $2.then<object>((object? value) => {"
+                @"Future<object> (futureValue__\d+) = (inputValue__\d+)\.then\(\(global::System\.Func<object, dynamic>\)\(\(value\) => \{(.*?\n\})\)\);",
+                "Future<object> $1 = $2.then<object>((object? value) => {$3);",
+                RegexOptions.Singleline
             );
         }
 
@@ -3038,8 +3024,8 @@ internal static class MaterialDynamicColors
         if (library.EndsWith("/single_child_scroll_view.dart", StringComparison.Ordinal))
         {
             source = source.ReplaceGeneratedLocalPattern(
-                "RenderViewportBase<global::Doroti.Framework.Rendering.ContainerParentDataMixin<global::Doroti.Framework.Rendering.RenderSliver>>.showInViewport(descendant: descendant, viewport: this, offset: this.offset, rect: rect, duration: duration, curve: curve)",
-                "_showInViewport(descendant, rect, this, this.offset, duration, curve)",
+                "RenderViewportBase<global::Doroti.Framework.Rendering.ContainerParentDataMixin<global::Doroti.Framework.Rendering.RenderSliver>>.showInViewport(descendant: descendant, viewport: this, offset: this.offset, rect: rect, duration: duration, curve: __curve)",
+                "_showInViewport(descendant, rect, this, this.offset, duration, __curve)",
                 StringComparison.Ordinal
             );
             source = source.ReplaceGeneratedLocalPattern(
@@ -3204,22 +3190,11 @@ internal static class MaterialDynamicColors
 
         if (library.EndsWith("/widgets/routes.dart", StringComparison.Ordinal))
         {
-            source = source
-                .ReplaceGeneratedLocalPattern(
-                    "            return this.popDisposition;\n            return default!;",
-                    "            return base.popDisposition;\n            return default!;",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "        DartRuntimePrimitives.Ignore(disposed.then((global::System.Action<object>)((_) => {",
-                    "        if (disposed is not null)\n        {\n            DartRuntimePrimitives.Ignore(disposed.then((global::System.Action<object>)((_) => {",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "})));\n    }\n\n    public virtual bool canTransitionTo",
-                    "})));\n        }\n    }\n\n    public virtual bool canTransitionTo",
-                    StringComparison.Ordinal
-                );
+            source = source.ReplaceGeneratedLocalPattern(
+                "            return this.popDisposition;\n            return default!;",
+                "            return base.popDisposition;\n            return default!;",
+                StringComparison.Ordinal
+            );
         }
 
         if (library.EndsWith("/animation/animation_controller.dart", StringComparison.Ordinal))

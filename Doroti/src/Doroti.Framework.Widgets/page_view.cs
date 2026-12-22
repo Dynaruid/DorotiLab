@@ -271,6 +271,7 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
         RenderObject? targetRenderObject = null
     )
     {
+        curve ??= Curves.ease;
         return base.ensureVisible(
             @object,
             alignment: alignment,

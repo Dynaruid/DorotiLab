@@ -411,18 +411,16 @@ public class PlatformMenu : PlatformMenuItem
             {
                 if (
                     (previousItem is null)
-                    && Equals(item.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey), true)
+                    && item.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey) is true
                 )
                 {
                     return true;
                 }
                 if (
                     (previousItem is not null)
-                    && Equals(
-                        previousItem!.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey),
-                        true
-                    )
-                    && Equals(item.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey), true)
+                    && previousItem!.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey)
+                        is true
+                    && item.GetValueOrDefault(Platform_menu_barLibrary._kIsDividerKey) is true
                 )
                 {
                     return true;

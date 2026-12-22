@@ -3235,7 +3235,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 : member?.Element.ReturnType ?? member?.Element.Type;
         if (
             string.IsNullOrWhiteSpace(storageType)
-            && expression.ElementId?.Contains("@local", StringComparison.Ordinal) != true
+            && !IsVariableOfAMethod(expression.ElementId)
             && expression.Text(CoreProperty.name) is { } memberName
             && (_session.ActiveDonorDeclaration ?? _session.ActiveDeclaration) is { } activeOwner
         )
@@ -3248,6 +3248,17 @@ internal sealed partial class FrameworkCSharpLowerer
                 : storageType;
         return string.IsNullOrWhiteSpace(resolvedType) ? analyzerType : resolvedType;
     }
+
+    /// <summary>
+    /// Whether the element is a local variable or a parameter of a method, which may share its name
+    /// with a member of the class. A member is Class.name; a parameter is Class.method.name.
+    /// </summary>
+    private static bool IsVariableOfAMethod(string? elementId) =>
+        elementId is not null
+        && (
+            elementId.Contains("@local", StringComparison.Ordinal)
+            || elementId.AsSpan(elementId.IndexOf('#') + 1).Count('.') > 1
+        );
 
     private static string GetterValueType(string type)
     {

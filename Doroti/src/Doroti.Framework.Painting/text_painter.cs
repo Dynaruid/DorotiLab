@@ -653,6 +653,7 @@ public class TextPainter
         double maxWidth = double.PositiveInfinity
     )
     {
+        textScaler ??= TextScaler.noScaling;
         DartRuntimePrimitives.Assert(() =>
             (textScaleFactor == 1.0)
             || DartRuntimePrimitives.Identical(textScaler, TextScaler.noScaling)
@@ -707,6 +708,7 @@ public class TextPainter
         double maxWidth = double.PositiveInfinity
     )
     {
+        textScaler ??= TextScaler.noScaling;
         DartRuntimePrimitives.Assert(() =>
             (textScaleFactor == 1.0)
             || DartRuntimePrimitives.Identical(textScaler, TextScaler.noScaling)

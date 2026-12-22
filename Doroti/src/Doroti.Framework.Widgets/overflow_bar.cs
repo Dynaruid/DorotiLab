@@ -136,6 +136,7 @@ internal class _RenderOverflowBar__overflow_bar
         _overflowAlignment = overflowAlignment;
         _overflowDirection = overflowDirection;
         _textDirection = textDirection;
+        addAll(children);
     }
 
     public virtual double spacing

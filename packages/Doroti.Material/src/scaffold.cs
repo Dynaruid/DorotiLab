@@ -442,7 +442,9 @@ public class ScaffoldMessengerState
         }
     }
 
-    public virtual void removeCurrentMaterialBanner(MaterialBannerClosedReason reason = default!)
+    public virtual void removeCurrentMaterialBanner(
+        MaterialBannerClosedReason reason = MaterialBannerClosedReason.remove
+    )
     {
         if (!Enumerable.Any(_materialBanners))
         {
@@ -456,7 +458,9 @@ public class ScaffoldMessengerState
         _materialBannerController!.value = 0.0;
     }
 
-    public virtual void hideCurrentMaterialBanner(MaterialBannerClosedReason reason = default!)
+    public virtual void hideCurrentMaterialBanner(
+        MaterialBannerClosedReason reason = MaterialBannerClosedReason.hide
+    )
     {
         if (!Enumerable.Any(_materialBanners) || _materialBannerController!.isDismissed)
         {

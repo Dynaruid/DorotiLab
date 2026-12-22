@@ -1326,7 +1326,10 @@ public abstract class RenderSliverSingleBoxAdapter
 {
     public virtual RenderBox? _child { get; set; } = default;
 
-    protected RenderSliverSingleBoxAdapter(RenderBox? child = null) { }
+    protected RenderSliverSingleBoxAdapter(RenderBox? child = null)
+    {
+        this.child = child;
+    }
 
     public override void setupParentData(RenderObject child)
     {

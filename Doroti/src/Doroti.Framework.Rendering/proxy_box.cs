@@ -1761,7 +1761,7 @@ public class RenderClipRect : _RenderCustomClip__proxy_box<Rect>
         if (_clipper is not null)
         {
             _updateClip();
-            DartRuntimePrimitives.Assert(() => !Equals(_clip, null));
+            DartRuntimePrimitives.Assert(() => _clipIsValid);
             if (!(_clip).contains(position))
             {
                 return false;
@@ -2121,7 +2121,7 @@ public class RenderClipOval : _RenderCustomClip__proxy_box<Rect>
     public override bool hitTest(BoxHitTestResult result, Offset position)
     {
         _updateClip();
-        DartRuntimePrimitives.Assert(() => !Equals(_clip, null));
+        DartRuntimePrimitives.Assert(() => _clipIsValid);
         Offset centerLocal = (_clip).center;
         var offset = new Offset(
             (position.dx - centerLocal.dx) / (_clip).width,

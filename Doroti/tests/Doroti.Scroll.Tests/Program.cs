@@ -15,6 +15,19 @@ if (args is ["--cached-sections"])
     return;
 }
 
+if (args is ["--defaults"])
+{
+    WidgetInspectorSelectionRegression.Run();
+    await DefaultArgumentRegression.RunAsync();
+    return;
+}
+
+if (args is ["--reveal"])
+{
+    RevealRegression.Run();
+    return;
+}
+
 if (args is ["--webview"])
 {
     await WebViewRegression.RunAsync();
@@ -106,6 +119,9 @@ ScrollSemanticsRegression.Run();
 BrowserSemanticsRegression.Run();
 CachedSectionRegression.Run();
 TwoDimensionalViewportRegression.Run();
+RevealRegression.Run();
+WidgetInspectorSelectionRegression.Run();
+await DefaultArgumentRegression.RunAsync();
 await WebViewRegression.RunAsync();
 Console.WriteLine("PASS: release velocity, ballistic continuation, semantic changes, native inertia lifecycle");
 

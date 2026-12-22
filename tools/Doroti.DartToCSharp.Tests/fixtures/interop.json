@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerInteropFixture",
+  "outputAssemblyName": "CompilerInteropFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "interop",
+  "inputs": [
+    {
+      "path": "flutter/lib/interop.dart",
+      "library": "package:flutter/interop.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

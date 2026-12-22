@@ -1604,8 +1604,8 @@ public class SizedBox : SingleChildRenderObjectWidget
         string @type = (width, height) switch
         {
             (var __constant100107, var __constant100124)
-                when Equals(__constant100107, double.PositiveInfinity)
-                    && Equals(__constant100124, double.PositiveInfinity) =>
+                when __constant100107 == double.PositiveInfinity
+                    && __constant100124 == double.PositiveInfinity =>
                 $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "SizedBox")}.expand",
             (0.0, 0.0) =>
                 $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "SizedBox")}.shrink",

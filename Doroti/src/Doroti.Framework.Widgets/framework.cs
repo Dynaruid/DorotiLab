@@ -637,7 +637,7 @@ public abstract class MultiChildRenderObjectWidget : RenderObjectWidget
         new MultiChildRenderObjectElement(this);
 
     protected MultiChildRenderObjectWidget(Key? key = null, IEnumerable<Widget> children = default!)
-        : this(key, children.ToList()) { }
+        : this(key, children?.ToList()!) { }
 }
 
 internal enum _ElementLifecycle__framework

@@ -21,6 +21,7 @@ public class RenderRotatedBox : RenderBox, RenderObjectWithChildMixin<RenderBox>
     public RenderRotatedBox(long quarterTurns, RenderBox? child = null)
     {
         _quarterTurns = quarterTurns;
+        this.child = child;
     }
 
     public virtual long quarterTurns
