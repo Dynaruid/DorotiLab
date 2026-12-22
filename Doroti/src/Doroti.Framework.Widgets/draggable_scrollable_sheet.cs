@@ -468,7 +468,16 @@ internal class _DraggableScrollableSheetState__draggable_scrollable_sheet
         {
             return new List<double> { widget.minChildSize, widget.maxChildSize };
         }
-        return new List<double>();
+        var sizes = new List<double>(widget.snapSizes!);
+        if (sizes[0] != widget.minChildSize)
+        {
+            sizes.Insert(0, widget.minChildSize);
+        }
+        if (sizes[^1] != widget.maxChildSize)
+        {
+            sizes.Add(widget.maxChildSize);
+        }
+        return sizes;
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -734,17 +743,18 @@ public class _DraggableScrollableSheetScrollPosition__draggable_scrollable_sheet
 
     internal virtual double? _getCurrentSnapSize()
     {
-        return extent.snapSizes.firstWhereOrNull(
-            (snapSize) =>
+        // firstWhereOrNull would answer 0 instead of null for a list of double.
+        foreach (double snapSize in extent.snapSizes)
+        {
+            if (
+                (extent.currentSize - snapSize).abs()
+                <= extent.pixelsToSize(physics.toleranceFor(this).distance)
+            )
             {
-                return (extent.currentSize - snapSize).abs()
-                    <= extent.pixelsToSize(physics.toleranceFor(this).distance);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
+                return snapSize;
             }
-        );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        }
+        return null;
     }
 
     internal virtual bool _isAtSnapSize() =>
@@ -992,6 +1002,21 @@ internal class _SnappingSimulation__draggable_scrollable_sheet : Physics.Simulat
         : base(tolerance: tolerance ?? Physics.Tolerance.defaultTolerance)
     {
         this.position = position;
+        _pixelSnapSize = _getSnapSize(initialVelocity, pixelSnapSize);
+        if (snapAnimationDuration is { inMilliseconds: > 0L } duration)
+        {
+            velocity = (_pixelSnapSize - position) * 1000.0 / duration.inMilliseconds;
+        }
+        // Check the direction of the target instead of the sign of the velocity because
+        // we may snap in the opposite direction of velocity if velocity is very low.
+        else if (_pixelSnapSize < position)
+        {
+            velocity = Math.Min(-minimumSpeed, initialVelocity);
+        }
+        else
+        {
+            velocity = Math.Max(minimumSpeed, initialVelocity);
+        }
     }
 
     public override double dx(double time)

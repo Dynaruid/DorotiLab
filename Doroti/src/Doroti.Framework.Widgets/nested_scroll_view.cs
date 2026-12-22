@@ -80,8 +80,9 @@ public class NestedScrollView : StatefulWidget
         bool bodyIsScrolled
     )
     {
-        return new List<Widget>
-        {
+        return
+        [
+            .. headerSliverBuilder(context, bodyIsScrolled),
             new SliverFillRemaining(
                 child: new PrimaryScrollController(
                     automaticallyInheritForPlatforms: Enum.GetValues<TargetPlatform>()
@@ -91,7 +92,7 @@ public class NestedScrollView : StatefulWidget
                     child: body
                 )
             ),
-        };
+        ];
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
@@ -296,22 +297,10 @@ public class _NestedScrollMetrics__nested_scroll_view : FixedScrollMetrics
         double correctionOffset
     )
         : base(
-            minScrollExtent: (
-                minScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            maxScrollExtent: (
-                maxScrollExtent
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            pixels: (
-                pixels
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            viewportDimension: (
-                viewportDimension
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            minScrollExtent: minScrollExtent,
+            maxScrollExtent: maxScrollExtent,
+            pixels: pixels,
+            viewportDimension: viewportDimension,
             axisDirection: axisDirection,
             devicePixelRatio: devicePixelRatio
         )
@@ -383,6 +372,15 @@ public class _NestedScrollCoordinator__nested_scroll_view
         this._parent = _parent;
         this._onHasScrolledBodyChanged = _onHasScrolledBodyChanged;
         this._floatHeaderSlivers = _floatHeaderSlivers;
+        _outerController = new _NestedScrollController__nested_scroll_view(
+            this,
+            initialScrollOffset: _parent?.initialScrollOffset ?? 0.0,
+            debugLabel: "outer"
+        );
+        _innerController = new _NestedScrollController__nested_scroll_view(
+            this,
+            debugLabel: "inner"
+        );
     }
 
     public virtual bool outOfRange
@@ -1096,6 +1094,20 @@ public class _NestedScrollPosition__nested_scroll_view : ScrollPosition, ScrollA
         : base(physics: physics, context: context, oldPosition: oldPosition, debugLabel: debugLabel)
     {
         this.coordinator = coordinator;
+        // The base constructor asked for this before there was a coordinator.
+        restoreScrollOffset();
+        if (!hasPixels)
+        {
+            correctPixels(initialPixels);
+        }
+        if (activity is null)
+        {
+            goIdle();
+        }
+        DartRuntimePrimitives.Assert(() => activity is not null);
+        // In case the offset was not restored but could have been, so that it
+        // is not restored later.
+        saveScrollOffset();
     }
 
     public virtual Scheduler.TickerProvider vsync => context.vsync;
@@ -1117,7 +1129,9 @@ public class _NestedScrollPosition__nested_scroll_view : ScrollPosition, ScrollA
 
     public override void restoreScrollOffset()
     {
-        if (coordinator.canScrollBody)
+        // Dart sets the coordinator before the base constructor runs. C# cannot,
+        // so the constructor above asks again once it is set.
+        if (coordinator is not null && coordinator.canScrollBody)
         {
             base.restoreScrollOffset();
         }
@@ -2008,10 +2022,7 @@ public class NestedScrollViewViewport : Viewport
         : base(
             key: key,
             axisDirection: axisDirection,
-            crossAxisDirection: (
-                crossAxisDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            crossAxisDirection: crossAxisDirection,
             anchor: anchor,
             offset: offset,
             center: center,

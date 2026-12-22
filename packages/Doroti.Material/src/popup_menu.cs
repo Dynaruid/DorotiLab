@@ -661,7 +661,7 @@ internal class _PopupMenuState__popup_menu<T> : State<_PopupMenu__popup_menu<T>>
             CurvedAnimation opacityLocal = _opacities[(int)i];
             Widget item = widget.route.items[(int)i];
             if (
-                (widget.route.initialValue is not null)
+                widget.route.hasInitialValue
                 && widget.route.items[(int)i].represents(widget.route.initialValue)
             )
             {
@@ -896,7 +896,9 @@ internal class _PopupMenuRouteLayout__popup_menu : SingleChildLayoutDelegate
     }
 }
 
-public class _PopupMenuRoute__popup_menu<T> : PopupRoute<T>
+// The result is an object, not a T: null means that the menu was dismissed, and
+// for a value type such as int a T could not tell that apart from its default.
+public class _PopupMenuRoute__popup_menu<T> : PopupRoute<object>
 {
     public virtual RelativeRect? position { get; private set; }
     public virtual Func<BuildContext, BoxConstraints, RelativeRect>? positionBuilder
@@ -908,6 +910,7 @@ public class _PopupMenuRoute__popup_menu<T> : PopupRoute<T>
     public virtual List<GlobalKey<IState>> itemKeys { get; private set; } = default!;
     public virtual List<Size?> itemSizes { get; private set; } = default!;
     public virtual T? initialValue { get; private set; }
+    public virtual bool hasInitialValue { get; private set; }
     public virtual double? elevation { get; private set; }
     public virtual Color? surfaceTintColor { get; private set; }
     public virtual Color? shadowColor { get; private set; }
@@ -934,6 +937,7 @@ public class _PopupMenuRoute__popup_menu<T> : PopupRoute<T>
         List<PopupMenuEntry<T>> items = default!,
         List<GlobalKey<IState>> itemKeys = default!,
         T? initialValue = default,
+        bool hasInitialValue = false,
         double? elevation = null,
         Color? surfaceTintColor = null,
         Color? shadowColor = null,
@@ -960,6 +964,7 @@ public class _PopupMenuRoute__popup_menu<T> : PopupRoute<T>
         this.items = items;
         this.itemKeys = itemKeys;
         this.initialValue = initialValue;
+        this.hasInitialValue = hasInitialValue;
         this.elevation = elevation;
         this.surfaceTintColor = surfaceTintColor;
         this.shadowColor = shadowColor;
@@ -1022,7 +1027,7 @@ public class _PopupMenuRoute__popup_menu<T> : PopupRoute<T>
     )
     {
         long? selectedItemIndex = default!;
-        if (initialValue is not null)
+        if (hasInitialValue)
         {
             for (
                 var index = 0L;
@@ -1103,12 +1108,16 @@ public delegate RelativeRect PopupMenuPositionBuilder(
 
 public static partial class Popup_menuLibrary
 {
+    /// <summary>Shows a menu without an initial value.</summary>
+    /// <remarks>
+    /// For a value type such as int, use a nullable T to tell a dismissed menu
+    /// from the choice of the default value.
+    /// </remarks>
     public static Future<T?> showMenu<T>(
         BuildContext context,
         RelativeRect? position = null,
         Func<BuildContext, BoxConstraints, RelativeRect>? positionBuilder = null,
         List<PopupMenuEntry<T>> items = default!,
-        T? initialValue = default,
         double? elevation = null,
         Color? shadowColor = null,
         Color? surfaceTintColor = null,
@@ -1122,6 +1131,109 @@ public static partial class Popup_menuLibrary
         RouteSettings? routeSettings = null,
         AnimationStyle? popUpAnimationStyle = null,
         bool? requestFocus = null,
+        PlatformMenuPresentation presentation = PlatformMenuPresentation.Auto
+    )
+    {
+        return
+            _showMenu<T>(
+                context: context,
+                position: position,
+                positionBuilder: positionBuilder,
+                items: items,
+                elevation: elevation,
+                shadowColor: shadowColor,
+                surfaceTintColor: surfaceTintColor,
+                semanticLabel: semanticLabel,
+                shape: shape,
+                menuPadding: menuPadding,
+                color: color,
+                useRootNavigator: useRootNavigator,
+                constraints: constraints,
+                clipBehavior: clipBehavior,
+                routeSettings: routeSettings,
+                popUpAnimationStyle: popUpAnimationStyle,
+                requestFocus: requestFocus,
+                presentation: presentation,
+                initialValue: default,
+                hasInitialValue: false
+            )
+            .then<T?>((value) => value is null ? default : (T)value);
+    }
+
+    /// <summary>Shows a menu that highlights and scrolls to an initial value.</summary>
+    /// <remarks>
+    /// Flutter has one function with an optional initial value. In C# an omitted
+    /// int or enum is its default value, which would then look chosen.
+    /// </remarks>
+    public static Future<T?> showMenu<T>(
+        BuildContext context,
+        T? initialValue,
+        RelativeRect? position = null,
+        Func<BuildContext, BoxConstraints, RelativeRect>? positionBuilder = null,
+        List<PopupMenuEntry<T>> items = default!,
+        double? elevation = null,
+        Color? shadowColor = null,
+        Color? surfaceTintColor = null,
+        string? semanticLabel = null,
+        ShapeBorder? shape = null,
+        EdgeInsetsGeometry? menuPadding = null,
+        Color? color = null,
+        bool useRootNavigator = false,
+        BoxConstraints? constraints = null,
+        Clip clipBehavior = Clip.none,
+        RouteSettings? routeSettings = null,
+        AnimationStyle? popUpAnimationStyle = null,
+        bool? requestFocus = null,
+        PlatformMenuPresentation presentation = PlatformMenuPresentation.Auto
+    )
+    {
+        return
+            _showMenu<T>(
+                context: context,
+                position: position,
+                positionBuilder: positionBuilder,
+                items: items,
+                elevation: elevation,
+                shadowColor: shadowColor,
+                surfaceTintColor: surfaceTintColor,
+                semanticLabel: semanticLabel,
+                shape: shape,
+                menuPadding: menuPadding,
+                color: color,
+                useRootNavigator: useRootNavigator,
+                constraints: constraints,
+                clipBehavior: clipBehavior,
+                routeSettings: routeSettings,
+                popUpAnimationStyle: popUpAnimationStyle,
+                requestFocus: requestFocus,
+                presentation: presentation,
+                initialValue: initialValue,
+                hasInitialValue: initialValue is not null
+            )
+            .then<T?>((value) => value is null ? default : (T)value);
+    }
+
+    // Completes with null when the menu is dismissed, otherwise with the T chosen.
+    internal static Future<object?> _showMenu<T>(
+        BuildContext context,
+        RelativeRect? position,
+        Func<BuildContext, BoxConstraints, RelativeRect>? positionBuilder,
+        List<PopupMenuEntry<T>> items,
+        T? initialValue,
+        bool hasInitialValue,
+        double? elevation,
+        Color? shadowColor,
+        Color? surfaceTintColor,
+        ShapeBorder? shape,
+        EdgeInsetsGeometry? menuPadding,
+        Color? color,
+        bool useRootNavigator,
+        BoxConstraints? constraints,
+        Clip clipBehavior,
+        RouteSettings? routeSettings,
+        AnimationStyle? popUpAnimationStyle,
+        bool? requestFocus,
+        string? semanticLabel = null,
         PlatformMenuPresentation presentation = PlatformMenuPresentation.Auto
     )
     {
@@ -1144,9 +1256,9 @@ public static partial class Popup_menuLibrary
             var entries = simpleItems.Select((item, index) => new Doroti.Ui.PlatformMenuItem(index.ToString(System.Globalization.CultureInfo.InvariantCulture), ((Text)item.child!).data!, item.enabled,
                 item is CheckedPopupMenuItem<T> checkedItem && checkedItem.@checked)).ToArray();
             if (NativeMenuLibrary.TryShow(context, entries, Rect.fromLTWH(location.left, location.top, 0, 0), presentation, out var nativeResult))
-                return nativeResult!.then<T?>(selection =>
+                return nativeResult!.then<object?>(selection =>
                 {
-                    if (selection.Dismissal != PlatformMenuDismissal.Selected) return default;
+                    if (selection.Dismissal != PlatformMenuDismissal.Selected) return null;
                     var index = int.Parse(selection.ItemId!, System.Globalization.CultureInfo.InvariantCulture);
                     if ((uint)index >= (uint)simpleItems.Length || !simpleItems[index].enabled) throw new InvalidOperationException("Native menu returned an invalid item.");
                     simpleItems[index].onTap?.Invoke();
@@ -1183,6 +1295,7 @@ public static partial class Popup_menuLibrary
                 items: items,
                 itemKeys: menuItemKeys,
                 initialValue: initialValue,
+                hasInitialValue: hasInitialValue,
                 elevation: elevation,
                 shadowColor: shadowColor,
                 surfaceTintColor: surfaceTintColor,
@@ -1243,10 +1356,86 @@ public class PopupMenuButton<T> : StatefulWidget
     public virtual ButtonStyle? style { get; private set; }
     public virtual bool? requestFocus { get; private set; }
 
+    // Whether an initial value was given. A T such as int cannot be null, so an
+    // omitted value would look like a choice of 0.
+    internal bool _hasInitialValue { get; }
+
+    /// <summary>Creates a button whose menu highlights and scrolls to an initial
+    /// value.</summary>
+    public PopupMenuButton(
+        T? initialValue,
+        Key? key = null,
+        Func<BuildContext, List<PopupMenuEntry<T>>> itemBuilder = default!,
+        Action? onOpened = null,
+        Action<T>? onSelected = null,
+        Action? onCanceled = null,
+        string? tooltip = null,
+        double? elevation = null,
+        Color? shadowColor = null,
+        Color? surfaceTintColor = null,
+        EdgeInsetsGeometry padding = default!,
+        EdgeInsetsGeometry? menuPadding = null,
+        Widget? child = null,
+        BorderRadius? borderRadius = null,
+        double? splashRadius = null,
+        Widget? icon = null,
+        double? iconSize = null,
+        Offset offset = default,
+        bool enabled = true,
+        ShapeBorder? shape = null,
+        Color? color = null,
+        Color? iconColor = null,
+        bool? enableFeedback = null,
+        BoxConstraints? constraints = null,
+        PopupMenuPosition? position = null,
+        Clip clipBehavior = Clip.none,
+        bool useRootNavigator = false,
+        AnimationStyle? popUpAnimationStyle = null,
+        RouteSettings? routeSettings = null,
+        ButtonStyle? style = null,
+        bool? requestFocus = null
+    )
+        : this(
+            key: key,
+            itemBuilder: itemBuilder,
+            onOpened: onOpened,
+            onSelected: onSelected,
+            onCanceled: onCanceled,
+            tooltip: tooltip,
+            elevation: elevation,
+            shadowColor: shadowColor,
+            surfaceTintColor: surfaceTintColor,
+            padding: padding,
+            menuPadding: menuPadding,
+            child: child,
+            borderRadius: borderRadius,
+            splashRadius: splashRadius,
+            icon: icon,
+            iconSize: iconSize,
+            offset: offset,
+            enabled: enabled,
+            shape: shape,
+            color: color,
+            iconColor: iconColor,
+            enableFeedback: enableFeedback,
+            constraints: constraints,
+            position: position,
+            clipBehavior: clipBehavior,
+            useRootNavigator: useRootNavigator,
+            popUpAnimationStyle: popUpAnimationStyle,
+            routeSettings: routeSettings,
+            style: style,
+            requestFocus: requestFocus
+        )
+    {
+        this.initialValue = initialValue;
+        _hasInitialValue = initialValue is not null;
+    }
+
+    /// <summary>Creates a button whose menu starts without a chosen value.</summary>
     public PopupMenuButton(
         Key? key = null,
         Func<BuildContext, List<PopupMenuEntry<T>>> itemBuilder = default!,
-        T? initialValue = default,
         Action? onOpened = null,
         Action<T>? onSelected = null,
         Action? onCanceled = null,
@@ -1280,7 +1469,6 @@ public class PopupMenuButton<T> : StatefulWidget
     {
         EdgeInsetsGeometry __padding = padding ?? EdgeInsets.CreateAll(8.0);
         this.itemBuilder = itemBuilder;
-        this.initialValue = initialValue;
         this.onOpened = onOpened;
         this.onSelected = onSelected;
         this.onCanceled = onCanceled;
@@ -1431,13 +1619,15 @@ public class PopupMenuButtonState<T> : State<PopupMenuButton<T>>
             });
             DartRuntimePrimitives.Ignore(
                 Popup_menuLibrary
-                    .showMenu(
+                    ._showMenu(
                         context: context,
+                        position: null,
                         elevation: widget.elevation,
                         shadowColor: widget.shadowColor,
                         surfaceTintColor: widget.surfaceTintColor,
                         items: itemsLocal,
                         initialValue: widget.initialValue,
+                        hasInitialValue: widget._hasInitialValue,
                         positionBuilder: _positionBuilder,
                         shape: widget.shape,
                         menuPadding: widget.menuPadding,
@@ -1467,7 +1657,7 @@ public class PopupMenuButtonState<T> : State<PopupMenuButton<T>>
                                 _ = (object?)null;
                                 return;
                             }
-                            widget.onSelected?.Invoke(newValue);
+                            widget.onSelected?.Invoke((T)newValue);
                         }
                     )
             );

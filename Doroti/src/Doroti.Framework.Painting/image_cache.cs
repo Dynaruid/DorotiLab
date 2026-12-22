@@ -583,7 +583,15 @@ internal class _LiveImage__image_cache : _CachedImageBase__image_cache
     internal virtual Action _handleRemove { get; set; } = default!;
 
     internal _LiveImage__image_cache(ImageStreamCompleter completer, Action handleRemove)
-        : base(completer) { }
+        : base(completer)
+    {
+        _handleRemove = () =>
+        {
+            handleRemove();
+            dispose();
+        };
+        completer.addOnLastListenerRemovedCallback(_handleRemove);
+    }
 
     public override void dispose()
     {

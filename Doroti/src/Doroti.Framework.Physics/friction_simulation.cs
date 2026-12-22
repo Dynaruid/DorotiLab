@@ -48,6 +48,13 @@ public class FrictionSimulation : Simulation
         _x = position;
         _v = velocity;
         _constantDeceleration = constantDeceleration * Math.Sign(velocity);
+        _finalTime = Friction_simulationLibrary._newtonsMethod(
+            initialGuess: 0,
+            target: 0,
+            f: dx,
+            df: (time) => (_v * Math.Pow(_drag, time) * _dragLog) - _constantDeceleration,
+            iterations: 10
+        );
     }
 
     public static FrictionSimulation CreateThrough(

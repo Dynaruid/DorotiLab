@@ -212,17 +212,11 @@ public class LongPressDraggable<T> : Draggable<T>
             child: child,
             feedback: feedback,
             data: data,
-            axis: (
-                axis
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            axis: axis,
             childWhenDragging: childWhenDragging,
             feedbackOffset: feedbackOffset,
             dragAnchorStrategy: dragAnchorStrategy ?? Drag_targetLibrary.childDragAnchorStrategy,
-            maxSimultaneousDrags: (
-                maxSimultaneousDrags
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            maxSimultaneousDrags: maxSimultaneousDrags,
             onDragStarted: onDragStarted,
             onDragUpdate: onDragUpdate,
             onDraggableCanceled: onDraggableCanceled,

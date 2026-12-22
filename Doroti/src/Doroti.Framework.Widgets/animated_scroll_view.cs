@@ -28,10 +28,7 @@ public class AnimatedList : _AnimatedScrollView__animated_scroll_view
             scrollDirection: scrollDirection,
             reverse: reverse,
             controller: controller,
-            primary: (
-                primary
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            primary: primary,
             physics: physics,
             shrinkWrap: shrinkWrap,
             padding: padding,
@@ -176,10 +173,7 @@ public class AnimatedGrid : _AnimatedScrollView__animated_scroll_view
             scrollDirection: scrollDirection,
             reverse: reverse,
             controller: controller,
-            primary: (
-                primary
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            primary: primary,
             physics: physics,
             padding: padding,
             clipBehavior: clipBehavior,
@@ -313,12 +307,10 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         TickerProviderStateMixin<T>
     where T : _AnimatedScrollView__animated_scroll_view
 {
-    internal virtual GlobalKey<
-        _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<_SliverAnimatedMultiBoxAdaptor__animated_scroll_view>
-    > _sliverAnimatedMultiBoxKey { get; private set; } =
-        GlobalKey<
-            _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<_SliverAnimatedMultiBoxAdaptor__animated_scroll_view>
-        >.Create();
+    // Dart generics are covariant, so its key names the state of the base widget. In C# the state of
+    // a derived widget is no such state and currentState would always be null: name the interface.
+    internal virtual GlobalKey<_ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view> _sliverAnimatedMultiBoxKey { get; private set; } =
+        GlobalKey<_ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view>.Create();
     public virtual HashSet<Scheduler.Ticker>? _tickers { get; set; } = default;
     public virtual ValueListenable<TickerModeData>? _tickerModeNotifier { get; set; } = default;
 
@@ -328,14 +320,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         {
             _sliverAnimatedMultiBoxKey.currentState!.insertItem(
                 index,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
         else
@@ -343,27 +328,13 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             long itemIndex = _computeItemIndex(index);
             _sliverAnimatedMultiBoxKey.currentState!.insertItem(
                 itemIndex,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
             if (_itemsCount > 1L)
             {
                 _sliverAnimatedMultiBoxKey.currentState!.insertItem(
                     itemIndex,
-                    duration: (
-                        (
-                            duration
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        )
-                    )
+                    duration: duration
                 );
             }
         }
@@ -381,14 +352,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             _sliverAnimatedMultiBoxKey.currentState!.insertAllItems(
                 index,
                 length,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
         else
@@ -398,14 +362,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             _sliverAnimatedMultiBoxKey.currentState!.insertAllItems(
                 itemIndex,
                 lengthWithSeparators,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
     }
@@ -423,14 +380,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                 index,
                 builder,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
         else
@@ -440,14 +390,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                 itemIndex,
                 builder,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
             if (visibleItemsCount > 1L)
             {
@@ -456,14 +399,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                     _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                         itemIndex - 1L,
                         _toRemovedItemBuilder(removedSeparatorBuilderLocal, index - 1L),
-                        duration: (
-                            (
-                                duration
-                                ?? throw new global::System.NullReferenceException(
-                                    "A required value was null."
-                                )
-                            )
-                        )
+                        duration: duration
                     );
                 }
                 else
@@ -471,14 +407,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                     _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                         itemIndex,
                         _toRemovedItemBuilder(removedSeparatorBuilderLocal, index),
-                        duration: (
-                            (
-                                duration
-                                ?? throw new global::System.NullReferenceException(
-                                    "A required value was null."
-                                )
-                            )
-                        )
+                        duration: duration
                     );
                 }
             }
@@ -496,14 +425,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         {
             _sliverAnimatedMultiBoxKey.currentState!.removeAllItems(
                 builder,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
             return;
         }
@@ -514,14 +436,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                 _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                     index,
                     builder,
-                    duration: (
-                        (
-                            duration
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        )
-                    )
+                    duration: duration
                 );
             }
             else
@@ -530,14 +445,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                 _sliverAnimatedMultiBoxKey.currentState!.removeItem(
                     index,
                     _toRemovedItemBuilder(removedSeparatorBuilderLocal, itemIndex),
-                    duration: (
-                        (
-                            duration
-                            ?? throw new global::System.NullReferenceException(
-                                "A required value was null."
-                            )
-                        )
-                    )
+                    duration: duration
                 );
             }
         }
@@ -975,11 +883,30 @@ public abstract class _SliverAnimatedMultiBoxAdaptor__animated_scroll_view : Sta
     }
 }
 
+/// <summary>The sliver state as its scroll view uses it, whatever its widget type.</summary>
+internal interface _ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view : IState
+{
+    long _itemsCount { get; }
+    List<_ActiveItem__animated_scroll_view> _outgoingItems { get; }
+    void insertItem(long index, Duration? duration);
+    void insertAllItems(long index, long length, Duration? duration);
+    void removeItem(
+        long index,
+        Func<BuildContext, Animation<double>, Widget> builder,
+        Duration? duration
+    );
+    void removeAllItems(Func<BuildContext, Animation<double>, Widget> builder, Duration? duration);
+}
+
 public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<T>
     : State<T>,
-        TickerProviderStateMixin<T>
+        TickerProviderStateMixin<T>,
+        _ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view
     where T : _SliverAnimatedMultiBoxAdaptor__animated_scroll_view
 {
+    long _ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view._itemsCount => _itemsCount;
+    List<_ActiveItem__animated_scroll_view> _ISliverAnimatedMultiBoxAdaptorState__animated_scroll_view._outgoingItems =>
+        _outgoingItems;
     internal virtual List<_ActiveItem__animated_scroll_view> _incomingItems { get; private set; } =
         new List<_ActiveItem__animated_scroll_view>();
     internal virtual List<_ActiveItem__animated_scroll_view> _outgoingItems { get; private set; } =
@@ -1173,10 +1100,7 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             }
         }
         var controllerLocal = new AnimationController(
-            duration: (
-                duration
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            duration: duration ?? Animated_scroll_viewLibrary._kDuration,
             vsync: this
         );
         var incomingItem = new _ActiveItem__animated_scroll_view(controllerLocal, itemIndexLocal);
@@ -1205,9 +1129,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
                     {
                         _removeActiveItemAt(_incomingItems, incomingItem.itemIndex)!
                             .controller!.dispose();
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
         );
@@ -1219,14 +1140,7 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
         {
             insertItem(
                 index + i,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
     }
@@ -1250,10 +1164,7 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
         AnimationController controllerLocal =
             incomingItem?.controller
             ?? new AnimationController(
-                duration: (
-                    duration
-                    ?? throw new global::System.NullReferenceException("A required value was null.")
-                ),
+                duration: duration ?? Animated_scroll_viewLibrary._kDuration,
                 value: 1.0,
                 vsync: this
             );
@@ -1304,9 +1215,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
                         {
                             _ = _itemsCount -= 1L;
                         });
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
         );
@@ -1325,14 +1233,7 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             removeItem(
                 i,
                 builder,
-                duration: (
-                    (
-                        duration
-                        ?? throw new global::System.NullReferenceException(
-                            "A required value was null."
-                        )
-                    )
-                )
+                duration: duration
             );
         }
     }

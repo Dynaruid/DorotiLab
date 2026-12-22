@@ -19,7 +19,10 @@ internal class _CountdownZoned__multitap
 {
     internal virtual bool _timeout { get; set; } = false;
 
-    internal _CountdownZoned__multitap(Duration duration) { }
+    internal _CountdownZoned__multitap(Duration duration)
+    {
+        _ = new Timer(duration, _onTimeout);
+    }
 
     public virtual bool timeout => _timeout;
 
@@ -394,6 +397,18 @@ internal class _TapGesture__multitap : _TapTracker__multitap
     {
         this.gestureRecognizer = gestureRecognizer;
         _lastPosition = OffsetPair.CreateFromEventPosition(@event);
+        startTrackingPointer(handleEvent, @event.transform);
+        if (longTapDelay > Duration.zero)
+        {
+            _timer = new Timer(
+                longTapDelay,
+                () =>
+                {
+                    _timer = null;
+                    gestureRecognizer._dispatchLongTap(@event.pointer, _lastPosition);
+                }
+            );
+        }
     }
 
     public virtual void handleEvent(PointerEvent @event)

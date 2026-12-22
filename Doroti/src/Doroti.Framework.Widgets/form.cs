@@ -314,9 +314,6 @@ public class FormState : State<Form>
                                 )
                             );
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     })
                 );
             }

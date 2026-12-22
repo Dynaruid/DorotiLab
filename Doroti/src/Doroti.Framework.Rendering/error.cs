@@ -31,6 +31,23 @@ public class RenderErrorBox : RenderBox
     public RenderErrorBox(string message = "")
     {
         this.message = message;
+        if (message == "")
+        {
+            return;
+        }
+        try
+        {
+            // This uses the low-level primitives on purpose: the subsystems that
+            // TextPainter needs may be the ones that failed.
+            var builder = new ParagraphBuilder(paragraphStyle);
+            builder.pushStyle(textStyle);
+            builder.addText(message);
+            _paragraph = builder.build();
+        }
+        catch (Exception)
+        {
+            // The error this box stands for has already been reported.
+        }
     }
 
     public override double computeMaxIntrinsicWidth(double height)

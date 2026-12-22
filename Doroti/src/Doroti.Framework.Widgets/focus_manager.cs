@@ -237,6 +237,7 @@ public class FocusNode : ChangeNotifier, DiagnosticableTree
         _canRequestFocus = canRequestFocus;
         _descendantsAreFocusable = descendantsAreFocusable;
         _descendantsAreTraversable = descendantsAreTraversable;
+        this.debugLabel = debugLabel;
     }
 
     public virtual bool skipTraversal

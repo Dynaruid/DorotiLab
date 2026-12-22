@@ -4024,7 +4024,7 @@ public class RenderRepaintBoundary : RenderProxyBox
             }
             else
             {
-                double fraction = debugAsymmetricPaintCount / totalPaints;
+                double fraction = debugAsymmetricPaintCount / (double)totalPaints;
                 string diagnosis = fraction switch
                 {
                     _ when totalPaints < 5L =>

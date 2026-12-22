@@ -340,9 +340,6 @@ public class ScaffoldMessengerState
                             {
                                 completer.complete(reason);
                             }
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
             );
@@ -485,9 +482,6 @@ public class ScaffoldMessengerState
                             {
                                 completer.complete(reason);
                             }
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
             );
@@ -3539,7 +3533,7 @@ internal class _DismissDrawerAction__scaffold : DismissAction
             scaffold.closeDrawer();
             scaffold.closeEndDrawer();
         }
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 

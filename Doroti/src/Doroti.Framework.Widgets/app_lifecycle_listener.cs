@@ -46,6 +46,7 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
         this.onStateChange = onStateChange;
         this.binding = binding ?? WidgetsBinding.instance;
         _lifecycleState = (binding ?? WidgetsBinding.instance).lifecycleState;
+        this.binding.addObserver(this);
     }
 
     public virtual void dispose()

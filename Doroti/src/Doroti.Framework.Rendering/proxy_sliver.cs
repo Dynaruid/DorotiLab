@@ -708,7 +708,18 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
         Locale? localeForSubtree = null,
         TextDirection? textDirection = null
     )
-        : base(child) { }
+        : base(child)
+    {
+        initSemanticsAnnotations(
+            properties: properties,
+            container: container,
+            explicitChildNodes: explicitChildNodes,
+            excludeSemantics: excludeSemantics,
+            blockUserActions: blockUserActions,
+            localeForSubtree: localeForSubtree,
+            textDirection: textDirection
+        );
+    }
 
     public virtual void initSemanticsAnnotations(
         SemanticsProperties properties,

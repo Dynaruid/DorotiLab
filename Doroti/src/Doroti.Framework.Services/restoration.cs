@@ -17,7 +17,10 @@ public class RestorationManager : ChangeNotifier
     internal virtual HashSet<RestorationBucket> _bucketsNeedingSerialization { get; private set; } =
         new HashSet<RestorationBucket>();
 
-    public RestorationManager() { }
+    public RestorationManager()
+    {
+        initChannels();
+    }
 
     public virtual void initChannels()
     {

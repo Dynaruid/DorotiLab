@@ -69,6 +69,7 @@ public class RenderImage : RenderBox
         _isAntiAlias = isAntiAlias;
         _filterQuality = filterQuality;
         _blendMode = blendMode;
+        _updateColorFilter();
     }
 
     internal virtual void _resolve()

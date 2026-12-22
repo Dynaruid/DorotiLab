@@ -683,6 +683,10 @@ internal class _LocalSemanticsHandle__object : SemanticsHandle
     {
         this.listener = listener;
         _owner = owner;
+        if (listener is not null)
+        {
+            _owner.semanticsOwner!.addListener(listener);
+        }
     }
 
     public override void dispose()

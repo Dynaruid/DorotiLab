@@ -2685,119 +2685,35 @@ public class SliverSemantics : _SemanticsBase__basic
             explicitChildNodes: explicitChildNodes,
             excludeSemantics: excludeSemantics,
             blockUserActions: blockUserActions,
-            enabled: (
-                enabled
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            @checked: (
-                @checked
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            mixed: (
-                mixed
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            selected: (
-                selected
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            toggled: (
-                toggled
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            button: (
-                button
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            slider: (
-                slider
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            keyboardKey: (
-                keyboardKey
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            link: (
-                link
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            enabled: enabled,
+            @checked: @checked,
+            mixed: mixed,
+            selected: selected,
+            toggled: toggled,
+            button: button,
+            slider: slider,
+            keyboardKey: keyboardKey,
+            link: link,
             linkUrl: linkUrl,
-            header: (
-                header
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            headingLevel: (
-                headingLevel
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            textField: (
-                textField
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            readOnly: (
-                readOnly
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            focusable: (
-                focusable
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            focused: (
-                focused
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            accessibilityFocusBlockType: (
-                accessibilityFocusBlockType
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            inMutuallyExclusiveGroup: (
-                inMutuallyExclusiveGroup
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            obscured: (
-                obscured
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            multiline: (
-                multiline
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            scopesRoute: (
-                scopesRoute
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            namesRoute: (
-                namesRoute
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            hidden: (
-                hidden
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            image: (
-                image
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            liveRegion: (
-                liveRegion
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            expanded: (
-                expanded
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            isRequired: (
-                isRequired
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            maxValueLength: (
-                maxValueLength
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            currentValueLength: (
-                currentValueLength
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            header: header,
+            headingLevel: headingLevel,
+            textField: textField,
+            readOnly: readOnly,
+            focusable: focusable,
+            focused: focused,
+            accessibilityFocusBlockType: accessibilityFocusBlockType,
+            inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
+            obscured: obscured,
+            multiline: multiline,
+            scopesRoute: scopesRoute,
+            namesRoute: namesRoute,
+            hidden: hidden,
+            image: image,
+            liveRegion: liveRegion,
+            expanded: expanded,
+            isRequired: isRequired,
+            maxValueLength: maxValueLength,
+            currentValueLength: currentValueLength,
             identifier: identifier,
             traversalParentIdentifier: traversalParentIdentifier,
             traversalChildIdentifier: traversalChildIdentifier,
@@ -2814,10 +2730,7 @@ public class SliverSemantics : _SemanticsBase__basic
             tooltip: tooltip,
             onTapHint: onTapHint,
             onLongPressHint: onLongPressHint,
-            textDirection: (
-                textDirection
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            textDirection: textDirection,
             sortKey: sortKey,
             tagForChildren: tagForChildren,
             onTap: onTap,
@@ -2842,24 +2755,12 @@ public class SliverSemantics : _SemanticsBase__basic
             onExpand: onExpand,
             onCollapse: onCollapse,
             customSemanticsActions: customSemanticsActions,
-            role: (
-                role
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            role: role,
             controlsNodes: controlsNodes,
             validationResult: validationResult,
-            hitTestBehavior: (
-                hitTestBehavior
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            inputType: (
-                inputType
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
-            localeForSubtree: (
-                localeForSubtree
-                ?? throw new global::System.NullReferenceException("A required value was null.")
-            ),
+            hitTestBehavior: hitTestBehavior,
+            inputType: inputType,
+            localeForSubtree: localeForSubtree,
             minValue: minValue,
             maxValue: maxValue,
             child: sliver

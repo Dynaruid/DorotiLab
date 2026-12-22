@@ -311,12 +311,9 @@ internal class _ExpansibleState__expansible
                             {
                                 if (!mounted)
                                 {
-                                    return default!;
+                                    return;
                                 }
                                 setState(() => { });
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             }
                         )
                 );

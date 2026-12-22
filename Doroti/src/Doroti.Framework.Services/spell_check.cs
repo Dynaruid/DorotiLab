@@ -99,7 +99,10 @@ public class DefaultSpellCheckService : SpellCheckService
     public virtual SpellCheckResults? lastSavedResults { get; set; } = default;
     public virtual MethodChannel spellCheckChannel { get; set; } = default!;
 
-    public DefaultSpellCheckService() { }
+    public DefaultSpellCheckService()
+    {
+        spellCheckChannel = SystemChannels.spellCheck;
+    }
 
     public static List<SuggestionSpan> mergeResults(
         List<SuggestionSpan> oldResults,

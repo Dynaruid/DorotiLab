@@ -492,7 +492,6 @@ internal class _RouterState__router<T> : State<Router<T>>, RestorationMixin<Rout
             {
                 _rebuild();
             }
-            throw new InvalidOperationException("Callback completed without returning a value.");
         };
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

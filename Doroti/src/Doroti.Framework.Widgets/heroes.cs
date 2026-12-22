@@ -441,6 +441,7 @@ internal class _HeroFlight__heroes
     internal _HeroFlight__heroes(Action<_HeroFlight__heroes> onFlightEnded)
     {
         this.onFlightEnded = onFlightEnded;
+        _proxyAnimation.addStatusListener(_handleAnimationUpdate);
     }
 
     public virtual _HeroFlightManifest__heroes manifest

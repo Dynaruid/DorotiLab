@@ -225,6 +225,7 @@ internal class _FlutterLogoPainter__flutter_logo : BoxPainter
     {
         this._config = _config;
         System.Diagnostics.Debug.Assert(_config.debugAssertIsValid());
+        _prepareText();
     }
 
     public override void dispose()

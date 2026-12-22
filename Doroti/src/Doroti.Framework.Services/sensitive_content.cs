@@ -16,7 +16,10 @@ public class SensitiveContentService
 {
     public virtual MethodChannel sensitiveContentChannel { get; set; } = default!;
 
-    public SensitiveContentService() { }
+    public SensitiveContentService()
+    {
+        sensitiveContentChannel = SystemChannels.sensitiveContent;
+    }
 
     public virtual async Future setContentSensitivity(ContentSensitivity contentSensitivity)
     {

@@ -1179,7 +1179,7 @@ public class DoNothingAction : IntentAction<Intent>
 
     public override object? invoke(Intent intent, BuildContext? context = null)
     {
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 

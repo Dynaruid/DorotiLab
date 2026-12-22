@@ -37,7 +37,7 @@ public class SpringDescription
     {
         Duration __duration = duration ?? Duration.Create(milliseconds: 500);
         DartRuntimePrimitives.Assert(() => __duration.inMilliseconds > 0L);
-        double durationInSeconds = __duration.inMilliseconds / Duration.millisecondsPerSecond;
+        double durationInSeconds = __duration.inMilliseconds / (double)Duration.millisecondsPerSecond;
         var massLocal = 1.0;
         double stiffnessLocal =
             4L

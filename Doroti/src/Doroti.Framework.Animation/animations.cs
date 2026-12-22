@@ -515,6 +515,8 @@ public class CurvedAnimation : Animation<double>, AnimationWithParentMixin<doubl
         this.parent = parent;
         this.curve = curve;
         this.reverseCurve = reverseCurve;
+        _updateCurveDirection(parent.status);
+        parent.addStatusListener(_updateCurveDirection);
     }
 
     internal virtual void _updateCurveDirection(AnimationStatus status)
@@ -634,6 +636,25 @@ public class TrainHoppingAnimation
         this._currentTrain = _currentTrain;
         this._nextTrain = _nextTrain;
         this.onSwitchedTrain = onSwitchedTrain;
+        if (_nextTrain is not null)
+        {
+            if (_currentTrain.value == _nextTrain.value)
+            {
+                this._currentTrain = _nextTrain;
+                this._nextTrain = null;
+            }
+            else if (_currentTrain.value > _nextTrain.value)
+            {
+                _mode = _TrainHoppingMode__animations.maximize;
+            }
+            else
+            {
+                _mode = _TrainHoppingMode__animations.minimize;
+            }
+        }
+        this._currentTrain!.addStatusListener(_statusChangeHandler);
+        this._currentTrain!.addListener(_valueChangeHandler);
+        this._nextTrain?.addListener(_valueChangeHandler);
     }
 
     public virtual Animation<double>? currentTrain => _currentTrain;

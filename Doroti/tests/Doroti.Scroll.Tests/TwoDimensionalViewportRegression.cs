@@ -32,6 +32,9 @@ internal static class TwoDimensionalViewportRegression
             typeof(RenderObject).GetProperty("_constraints", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .SetValue(container, BoxConstraints.CreateTight(new Size(Extent, Extent)));
             container.scheduleInitialLayout();
+            var rootLayer = new OffsetLayer();
+            rootLayer.attach(container);
+            container.scheduleInitialPaint(rootLayer);
             var viewport = (TestRenderViewport)container.child!;
 
             // Lays the children out again and paints the real layer tree. Every child is
@@ -44,7 +47,7 @@ internal static class TwoDimensionalViewportRegression
                 pipeline.flushLayout();
                 owner.finalizeTree();
                 pipeline.flushCompositingBits();
-                PaintingContext.repaintCompositedChild(container);
+                pipeline.flushPaint();
                 if (errors.Count != 0)
                     throw new InvalidOperationException("The viewport reported a framework error.", errors[0].exceptionThrown);
                 var layers = Layers(container.layer!).ToArray();
@@ -99,14 +102,31 @@ internal static class TwoDimensionalViewportRegression
     }
 
     private sealed class TestViewport() : TwoDimensionalViewport(
-        verticalOffset: ViewportOffset.CreateFixed(0), verticalAxisDirection: AxisDirection.down,
-        horizontalOffset: ViewportOffset.CreateFixed(0), horizontalAxisDirection: AxisDirection.right,
+        verticalOffset: Position(AxisDirection.down), verticalAxisDirection: AxisDirection.down,
+        horizontalOffset: Position(AxisDirection.right), horizontalAxisDirection: AxisDirection.right,
         @delegate: new TwoDimensionalChildBuilderDelegate((_, _) => new SizedBox(), addAutomaticKeepAlives: false),
         mainAxis: Axis.vertical)
     {
         public override RenderObject createRenderObject(BuildContext context) =>
             new TestRenderViewport(this, (TwoDimensionalChildManager)context);
         public override void updateRenderObject(BuildContext context, RenderObject renderObject) { }
+
+        // The viewport asserts in debug that its offsets are scroll positions.
+        private static ScrollPositionWithSingleContext Position(AxisDirection direction) =>
+            new(new ClampingScrollPhysics(), new StillContext(direction), keepScrollOffset: false);
+    }
+
+    private sealed class StillContext(AxisDirection direction) : ScrollContext
+    {
+        public AxisDirection axisDirection => direction;
+        public double devicePixelRatio => 1;
+        public BuildContext? notificationContext => null;
+        public BuildContext storageContext => throw new NotSupportedException();
+        public Doroti.Framework.Scheduler.TickerProvider vsync => throw new NotSupportedException();
+        public void setIgnorePointer(bool value) { }
+        public void setCanDrag(bool value) { }
+        public void setSemanticsActions(HashSet<SemanticsAction> actions) { }
+        public void saveOffset(double offset) { }
     }
 
     private sealed class TestRenderViewport(TestViewport widget, TwoDimensionalChildManager manager)

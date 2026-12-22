@@ -2,7 +2,7 @@
 
 2026-12-22 KST · 저장소 기준 **`c5da82d6`** · [근거](#0-근거) · [1 결함](#1-먼저-고칠-결함) · [2 작은 비용](#2-작은-변경으로-줄이는-비용) · [3 구조](#3-구조) · [하지 않을 것](#하지-않을-것) · [순서](#순서와-완료-기준)
 
-**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 번역기 항목([3-2](#3-2-번역기))도 끝났다. 번역기를 고치다 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)도 고쳤다. 다음 차례는 CI와 결함 3이다. 그 과정에서 찾은 다른 결함은 [따로 적었다](#찾았지만-고치지-않은-것). raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
+**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 번역기 항목([3-2](#3-2-번역기))도 끝났다. 번역기를 고치다 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)도 고쳤다. 그 과정에서 찾은 [다른 결함](#찾아서-고친-다른-결함)도 고쳤고, 이번에 새로 찾은 것은 [따로 적었다](#찾았지만-고치지-않은-것). 다음 차례는 CI와 결함 3이다. raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
 
 이 문서는 Flutter와 같은지를 기준으로 삼지 않는다. Flutter 원본과 달라지는 항목에는 그렇게 적었다.
 
@@ -200,22 +200,60 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 
 마지막 두 줄은 화면 없는 호스트에서 `MaterialApp`을 띄워 쟀다. 번역기는 아직 이런 `implements` 관계를 버릴 때 진단을 내지 않는다.
 
+#### 찾아서 고친 다른 결함
+
+위 작업을 하다 찾은 여섯 항목을 모두 고쳤다. Dart 원본과 대조해 같은 종류의 결함도 더 찾아 함께 고쳤다. 확인에는 창 없이 앱을 띄우고 포인터와 키를 보내는 [Doroti.Interaction.Tests](Doroti/tests/Doroti.Interaction.Tests/README.md)를 새로 만들었다.
+
+| 확인 | 고치기 전 | 후 |
+| --- | --- | --- |
+| Interaction.Tests 49개, Release | 44개 실패 | 모두 통과 |
+| 같은 시험, Debug | 46개 실패 | 모두 통과 |
+| `Doroti.Scroll.Tests`, Debug | `TwoDimensionalViewportRegression`에서 중단 | 통과 |
+| Testbed 앱(Windows): 색 메뉴에서 Teal을 고르고, 메뉴를 다시 열어 Esc로 닫기 | 테마가 기본색으로 돌아감 | Teal 유지 |
+| 같은 메뉴를 처음 열기 | 고르지 않은 0번 항목이 강조됨 | 강조 없음 |
+
+고치기 전에도 두 구성에서 통과하는 시험이 세 개 있다. 둘은 원래 맞던 동작을 지키는 시험이다. 나머지 하나는 라우터 시험인데, 그 예외는 아무도 기다리지 않는 future 안에서 나서 증상이 없었다. Release에서는 Debug 전용 시험 두 개도 통과한다.
+
+- **[고침] `PopupMenuButton<int>`에서 `initialValue`를 생략하면 값이 0인 항목이 선택된 것으로 처리됐다.** 닫기만 해도 `onSelected(0)`이 불렸고, 긴 메뉴는 8px 내려간 채 열렸다. C#의 `T?`는 `T`가 `int`나 enum이면 `null`이 될 수 없기 때문이다.
+  - **공개 API가 바뀌었다.** `PopupMenuButton` 생성자와 `showMenu`를 `initialValue`를 받는 것과 받지 않는 것으로 나눴다. 인자 이름을 적은 호출은 그대로 컴파일된다. 메뉴 라우트의 결과 형식은 `object`가 됐다.
+  - `showMenu<int>`의 반환값으로는 지금도 닫힘과 0을 구분할 수 없다. 구분하려면 `showMenu<int?>`를 쓴다. 이유를 코드 주석에 적었다.
+- **[고침] `InheritedNotifier`가 처음 만들어질 때 알림을 구독하지 않았다.**
+- **[고침] 항상 예외로 끝나는 경로.** `DoNothingAction`, 서랍을 닫는 `DismissIntent`, `selectable_region.cs`의 다섯 곳(앞서 세 곳으로 잘못 적었다). 같은 종류로 `ScrollAction`, Cupertino 메뉴의 포커스 이동, 닫힌 `ExpansionTile` · 스낵바 · 배너, 당겨서 새로 고침, 디버그 서비스 확장 등도 고쳤다.
+- **[고침] 본문이 빠진 생성자.** 적어 둔 것은 모두 고쳤다. 더 찾은 것은 `CurvedAnimation`, `TrainHoppingAnimation`, 감속이 일정한 `FrictionSimulation`, 지연 드래그와 여러 번 탭 인식기, `AppLifecycleListener`, `RenderSemanticsAnnotations`의 sliver 판, 시맨틱스 핸들, hero 비행, 이미지 캐시의 live image, 서비스 채널 세 개 등이다. 시맨틱스를 나중에 켜도 전달되도록 공개 인터페이스 `RendererBinding`에 `addSemanticsEnabledListener`가 생겼다.
+- **[고침] `table.cs`의 `GetRange`가 길이를 하나 크게 넘겼다.**
+- **[고침] `TwoDimensionalViewportRegression`이 Debug에서 실패했다.** 제품이 아니라 시험의 잘못이었다. 루트에 레이어를 붙이고 실제 파이프라인으로 그리게 했다. 그 뒤에서 처음 실행된 `WidgetInspectorSelectionRegression`의 정리 순서도 바로잡았다.
+
+위 항목이 실제로 동작하려면 다른 종류의 결함도 고쳐야 했다. 그 자리만 고쳤고, 같은 종류로 남은 것은 아래에 적었다.
+
+- 목록 리터럴의 `...`와 `for`가 사라진 곳: `NestedScrollView`의 머리 부분이 통째로 빠졌고, `SelectionArea`에서 복사하면 늘 비어 있었고, `DraggableScrollableSheet`의 `snapSizes`가 무시됐다.
+- `AnimatedList.insertItem` 등이 늘 예외를 냈다. 생략한 `duration`은 이제 300 ms다. `SliverSemantics`와 `LongPressDraggable`도 선택 인자를 생략하면 예외가 났다.
+- 정수 나눗셈: `SpringDescription.duration`과 `AnimationController.repeat`의 주기가 초 단위로 잘렸다. 1.8초는 1초로 돌았다.
+
+붙여넣기 버튼(`editable_text.cs`), 폼 오류 알림(`form.cs`), 인스펙터의 다시 그리기 추적(`widget_inspector.cs`)은 고치기만 했고 시험으로 확인하지 않았다. Web과 Android에서도 실행해 보지 않았다.
+
 #### 찾았지만 고치지 않은 것
 
-첫 항목과 마지막 항목은 실행하다가 찾았다. 나머지는 Dart 원본과 대조해 읽어서 찾았고, 실행해 확인하지 않았다.
+첫 항목과 `CupertinoMenuItem`은 실행하다가 찾았다. 나머지는 코드를 읽어 판단했고, 따로 적은 것 말고는 실행해 확인하지 않았다.
 
-- **`PopupMenuButton<int>`에서 `initialValue`를 생략하면 값이 0인 항목이 선택된 것으로 처리된다.** C#의 `T?`는 `T`가 `int`나 enum이면 `null`이 될 수 없다. 강조와 메뉴 위치는 전부터 틀렸고, 이제는 열 때 그 항목으로 스크롤도 한다. Testbed의 색 메뉴가 8px 내려간 채 열린다. 아무것도 고르지 않고 닫아도 `onCanceled` 대신 `onSelected(0)`이 불릴 것이다. 고치려면 공개 인자를 바꿔야 한다. `PopupMenuButton<int?>`로 쓰면 피할 수 있다.
-- **`InheritedNotifier`가 처음 만들어질 때 알림을 구독하지 않는다**([inherited_notifier.cs](Doroti/src/Doroti.Framework.Widgets/inherited_notifier.cs#L37)). 자동 완성의 자동 스크롤은 이것 때문에 아직 동작하지 않을 수 있다.
-- **항상 예외로 끝나는 `invoke`가 더 있다.** [`DoNothingAction`](Doroti/src/Doroti.Framework.Widgets/actions.cs#L1180), 서랍을 닫는 [`DismissIntent`](packages/Doroti.Material/src/scaffold.cs#L3534), [`selectable_region.cs`](Doroti/src/Doroti.Framework.Widgets/selectable_region.cs#L2073)의 세 곳.
-- **본문이 빠진 생성자가 더 있다.** `RenderImage`(`Image(color:)`의 첫 색), `RenderParagraph`의 `registrar`(`SelectionArea`), `NestedScrollView`의 coordinator와 position, `reorderable_list.cs`의 `_DragInfo`, `draggable_scrollable_sheet.cs`의 `_SnappingSimulation`, `platform_view.cs`, `RenderErrorBox`.
-- **[`table.cs`](Doroti/src/Doroti.Framework.Rendering/table.cs#L1747)의 `GetRange`도 길이를 하나 크게 넘긴다.**
-- **`TwoDimensionalViewportRegression`은 Debug에서 실패한다.** 시험이 레이어가 없는 루트를 `debugAlsoPaintedParent` 없이 다시 그려 [`object.cs`](Doroti/src/Doroti.Framework.Rendering/object.cs#L69)의 검사에 걸린다. Release에서는 통과한다.
+- **`MaterialPageRoute`로 화면을 넘기는 동안 그리기가 몇 프레임 예외로 끝난다.** [`page_transitions_theme.cs:146`](packages/Doroti.Material/src/page_transitions_theme.cs#L146)의 `Tween<double?>`를 [`LerpTweenValue`](Doroti/src/Doroti.Runtime/DartRuntimePrimitives.cs#L258)가 계산하지 못한다. 시험에서는 한 번 열고 닫는 동안 네 번 났다.
+- **목록 · 집합 · 맵 리터럴의 `...`, `for`, `?x`가 사라져 빈 값이 된 곳이 더 있다.** 스캔한 후보는 70곳쯤이고 틀린 후보도 섞여 있다. 아래는 코드를 읽어 확인한 것이다.
+  - 선택과 스크롤: [`getSelectableButtonItems`](Doroti/src/Doroti.Framework.Widgets/selectable_region.cs#L87)(`SelectionArea`의 메뉴에 버튼이 없다), [`FixedExtentScrollController.animateToItem`](Doroti/src/Doroti.Framework.Widgets/list_wheel_scroll_view.cs#L193)(아무 일도 하지 않는다), [`SliverResizingHeader`](Doroti/src/Doroti.Framework.Widgets/sliver_resizing_header.cs#L112)의 `children`.
+  - 그리기: [`BoxShadow.lerpList`](Doroti/src/Doroti.Framework.Painting/box_shadow.cs#L123), [`Gradient.withOpacity`](Doroti/src/Doroti.Framework.Painting/gradient.cs#L421) 세 곳, [`ShapeBorder`](Doroti/src/Doroti.Framework.Painting/borders.cs#L449)의 합치기, [`BoxBorder`](Doroti/src/Doroti.Framework.Painting/box_border.cs#L444)와 [`TableBorder`](Doroti/src/Doroti.Framework.Rendering/table_border.cs#L138)의 색 비교, `ImageRepeat`의 [`타일 목록`](Doroti/src/Doroti.Framework.Painting/decoration_image.cs#L687).
+  - 접근성: [`CustomPaint`](Doroti/src/Doroti.Framework.Rendering/custom_paint.cs#L431)의 자식 시맨틱스, [`controlsNodes`](Doroti/src/Doroti.Framework.Semantics/semantics.cs#L2734) 병합 두 곳.
+  - 입력과 서비스: [`TextInput`](Doroti/src/Doroti.Framework.Services/text_input.cs#L1443)의 delta, [`맞춤법 제안`](Doroti/src/Doroti.Framework.Services/spell_check.cs#L168), [`HardwareKeyboard.addHandler`](Doroti/src/Doroti.Framework.Services/hardware_keyboard.cs#L267)(이벤트를 처리하는 중에 부르면 기존 핸들러가 사라진다), [`AssetManifest.listAssets`](Doroti/src/Doroti.Framework.Services/asset_manifest.cs#L101).
+  - 그 밖: [`RepaintBoundary.wrapAll`](Doroti/src/Doroti.Framework.Widgets/basic.cs#L4287)(`Flow`의 자식이 없어진다), [`KeyedSubtree.ensureUniqueKeysForList`](Doroti/src/Doroti.Framework.Widgets/basic.cs#L4832), [`Autocomplete`](Doroti/src/Doroti.Framework.Widgets/autocomplete.cs#L288)의 단축키, [`PlatformMenu.descendants`](Doroti/src/Doroti.Framework.Widgets/platform_menu_bar.cs#L384), [`ThemeData`](packages/Doroti.Material/src/theme_data.cs#L792)의 `adaptations`.
+- **정수끼리 나눠 0이나 1이 된 상수가 더 있다.** [`overscroll_indicator.cs`](Doroti/src/Doroti.Framework.Widgets/overscroll_indicator.cs#L1161), [`star_border.cs`](Doroti/src/Doroti.Framework.Painting/star_border.cs#L259)의 두 곳, [`debug.cs`](Doroti/src/Doroti.Framework.Painting/debug.cs#L44), Material의 [`menu_anchor.cs`](packages/Doroti.Material/src/menu_anchor.cs#L96) · [`search_anchor.cs`](packages/Doroti.Material/src/search_anchor.cs#L28) · [`progress_indicator.cs`](packages/Doroti.Material/src/progress_indicator.cs#L1642), Cupertino의 [`date_picker.cs`](packages/Doroti.Cupertino/src/date_picker.cs#L51) · [`menu_anchor.cs`](packages/Doroti.Cupertino/src/menu_anchor.cs#L2337) · [`search_field.cs`](packages/Doroti.Cupertino/src/search_field.cs#L11).
+- **선택 인자를 생략하면 예외가 나는 곳이 더 있다.** `WidgetSpan`의 `baseline`, [`shifted_box.cs`](Doroti/src/Doroti.Framework.Rendering/shifted_box.cs#L502)의 `textDirection` 다섯 곳, `ListWheelScrollView`와 `PageView`의 metrics, [`platform_view.cs`](Doroti/src/Doroti.Framework.Widgets/platform_view.cs#L115)의 `layoutDirection` 두 곳, [`semantics.cs`](Doroti/src/Doroti.Framework.Semantics/semantics.cs#L1400)의 `style`.
+- **`CupertinoMenuItem`의 글자를 만들 수 없다.** [`_DynamicTypeStyle`](packages/Doroti.Cupertino/src/menu_anchor.cs#L151)이 글자 크기만 정하고 `height`를 비워 둬서, 라벨을 만들 때 예외가 난다.
+- **`PageStorageKey<T>`는 `T`가 `object`가 아니면 무시된다.** [`page_storage.cs`](Doroti/src/Doroti.Framework.Widgets/page_storage.cs#L58)이 `PageStorageKey<object>`인지만 본다. `PageStorageKey<string>`을 쓰면 스크롤 위치가 저장되지 않는다.
+- **Web과 Android 호스트는 누를 때마다 새 포인터 번호를 매기지 않는다.** 브라우저의 `pointerId`나 장치 · 손가락 번호를 그대로 넘긴다. 같은 번호로 두 번 탭하면 Debug에서 [`arena.cs`](Doroti/src/Doroti.Framework.Gestures/arena.cs#L51)의 단언에 걸리는 것은 시험에서 보았다. Windows 호스트는 번호를 올린다.
+- **[`_network_image_web.cs`](Doroti/src/Doroti.Framework.Painting/_network_image_web.cs)는 어느 프로젝트도 컴파일하지 않는다.** 그 안의 생성자 하나는 본문도 빠져 있다.
 
 ### 3-3. 시험을 CI에서 돌린다
 
-워크플로는 [web-execution.yml](.github/workflows/web-execution.yml) 하나다. `Doroti/src/**`가 바뀌면 실행되지만 Web 계약과 Windows 소비 앱 게시만 확인한다. `Doroti.Scroll.Tests` · `Doroti.Skia.Rendering.Tests` · `Doroti.Riverpod.Tests` · `Doroti.Intl.Tests` · `Doroti.Localization.Tests`는 사람이 돌릴 때만 돈다. `Doroti/tests`의 시험 폴더 일곱 개(`Doroti.Tests`, `Doroti.Plugin.Tests` 등)에는 추적되는 파일이 없다.
+워크플로는 [web-execution.yml](.github/workflows/web-execution.yml) 하나다. `Doroti/src/**`가 바뀌면 실행되지만 Web 계약과 Windows 소비 앱 게시만 확인한다. `Doroti.Scroll.Tests` · `Doroti.Interaction.Tests` · `Doroti.Skia.Rendering.Tests` · `Doroti.Riverpod.Tests` · `Doroti.Intl.Tests` · `Doroti.Localization.Tests`는 사람이 돌릴 때만 돈다. `Doroti/tests`의 시험 폴더 일곱 개(`Doroti.Tests`, `Doroti.Plugin.Tests` 등)에는 추적되는 파일이 없다.
 
-- 다섯 프로젝트를 서로 독립된 job으로 만들어 동시에 돌린다. 저장소 규칙대로 20분 제한을 둔다.
+- 여섯 프로젝트를 서로 독립된 job으로 만들어 동시에 돌린다. 저장소 규칙대로 20분 제한을 둔다. `Doroti.Interaction.Tests`는 Debug에서도 돌린다. 단언에 걸리는 결함은 Release에서 보이지 않는다.
 - Frame.Bench의 할당 검사를 더한다. 할당 바이트는 실행마다 거의 같으므로 기준값과의 차이(예: 5%)로 판정할 수 있다. 시간은 판정에 쓰지 않는다.
 - 추적 파일이 없는 폴더는 로컬 `bin` · `obj` 잔재로 보인다. 내용을 확인한 뒤 정리한다.
 
@@ -258,12 +296,12 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 
 | 순서 | 작업 | 끝났다고 보는 조건 |
 | --- | --- | --- |
-| 1 | 3-3의 CI job | 다섯 시험 프로젝트가 PR에서 돈다 |
+| 1 | 3-3의 CI job | 여섯 시험 프로젝트가 PR에서 돈다 |
 | 2 | 1-3 | 1절 표의 남은 항목 |
 | 3 | 2-2 · 2-3 | 2절 표. 전후 할당을 이 문서에 기록 |
-| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것) | 각 절의 **[통과]** 항목과 확인 표 |
-| 4 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 다섯 시험 통과 |
-| 5 | 위 작업에서 찾은 [다른 결함](#찾았지만-고치지-않은-것) | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
+| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)와 [다른 결함](#찾아서-고친-다른-결함) | 각 절의 **[통과]** 항목과 확인 표 |
+| 4 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 여섯 시험 통과 |
+| 5 | 그 뒤에 찾은 [결함](#찾았지만-고치지-않은-것). `MaterialPageRoute`부터 | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
 | 6 | 2-4 · 2-5 | 실제 장면의 래스터 시간과 할당으로 채택 여부 결정 |
 | 7 | 3-4 · 3-6 | 각 항목의 첫 측정 뒤 채택 · 기각과 수치를 기록 |
 

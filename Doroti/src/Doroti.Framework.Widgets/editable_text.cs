@@ -5029,9 +5029,6 @@ public class EditableTextState
                         }
 
                         await _pasteTextWithReporting(SelectionChangedCause.toolbar);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 : null

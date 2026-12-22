@@ -464,7 +464,10 @@ internal class _DelayedPointerState__multidrag : MultiDragPointerState
         PointerDeviceKind kind,
         DeviceGestureSettings? gestureSettings
     )
-        : base(initialPosition, kind, gestureSettings) { }
+        : base(initialPosition, kind, gestureSettings)
+    {
+        _timer = new Timer(delay, _delayPassed);
+    }
 
     internal virtual void _delayPassed()
     {

@@ -525,6 +525,6 @@ public class ScrollAction : ContextAction<ScrollIntent>
                 curve: Curves.easeInOut
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }

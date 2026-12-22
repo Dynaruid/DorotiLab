@@ -1260,7 +1260,12 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
 
     public override SelectedContentRange? getSelection()
     {
-        var selections = new List<(long contentLength, SelectedContentRange? range)>();
+        List<(long contentLength, SelectedContentRange? range)> selections =
+        [
+            .. selectables.Select(selectable =>
+                (selectable.contentLength, selectable.getSelection())
+            ),
+        ];
         return _calculateLocalRange(selections);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }

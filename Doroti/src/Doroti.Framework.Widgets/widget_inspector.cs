@@ -740,7 +740,10 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
     public virtual _ElementLocationStatsTracker__widget_inspector _repaintStats { get; set; } =
         new _ElementLocationStatsTracker__widget_inspector();
 
-    internal _WidgetInspectorService__widget_inspector() { }
+    internal _WidgetInspectorService__widget_inspector()
+    {
+        selection.addListener(() => selectionChangedCallback?.Invoke());
+    }
 
     public virtual bool isSelectMode
     {
@@ -1097,9 +1100,6 @@ internal class _WidgetInspectorService__widget_inspector : WidgetInspectorServic
                     {
                         Rendering.DebugLibrary.debugOnProfilePaint = null;
                     }
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 registerExtension: registerExtension
             );

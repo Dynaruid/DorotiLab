@@ -45,6 +45,39 @@ public static partial class Platform_viewLibrary
     }
 }
 
+public static partial class Platform_viewLibrary
+{
+    // The recognizers a platform view competes with, as members of its own team.
+    internal static HashSet<OneSequenceGestureRecognizer> _createTeamMembers(
+        HashSet<Factory<OneSequenceGestureRecognizer>> factories,
+        GestureArenaTeam team
+    )
+    {
+        var members = new HashSet<OneSequenceGestureRecognizer>();
+        foreach (var factory in factories)
+        {
+            OneSequenceGestureRecognizer member = factory.constructor();
+            member.team = team;
+            // These recognizers only compete in the gesture arena when they have
+            // a callback. See https://github.com/flutter/flutter/issues/35394.
+            switch (member)
+            {
+                case LongPressGestureRecognizer longPress:
+                    longPress.onLongPress ??= () => { };
+                    break;
+                case DragGestureRecognizer drag:
+                    drag.onDown ??= (_) => { };
+                    break;
+                case TapGestureRecognizer tap:
+                    tap.onTapDown ??= (_) => { };
+                    break;
+            }
+            members.Add(member);
+        }
+        return members;
+    }
+}
+
 public class RenderAndroidView : PlatformViewRenderBox
 {
     internal virtual _PlatformViewState__platform_view _state { get; set; } =
@@ -70,6 +103,9 @@ public class RenderAndroidView : PlatformViewRenderBox
     {
         _viewController = viewController;
         _clipBehavior = clipBehavior;
+        _viewController.pointTransformer = (offset) => globalToLocal(offset);
+        _viewController.addOnPlatformViewCreatedListener(_onPlatformViewCreated);
+        _setOffset();
     }
 
     public override PlatformViewController controller
@@ -285,6 +321,7 @@ public abstract class RenderDarwinPlatformView<T> : RenderBox
     {
         this.hitTestBehavior = hitTestBehavior;
         _viewController = viewController;
+        updateGestureRecognizers(gestureRecognizers);
     }
 
     public virtual T viewController
@@ -480,6 +517,11 @@ internal class _UiKitViewGestureRecognizer__platform_view : OneSequenceGestureRe
     {
         this.controller = controller;
         this.gestureRecognizerFactories = gestureRecognizerFactories;
+        team = new GestureArenaTeam { captain = this };
+        _gestureRecognizers = Platform_viewLibrary._createTeamMembers(
+            gestureRecognizerFactories,
+            team
+        );
     }
 
     public override void addAllowedPointer(Gestures.PointerDownEvent @event)
@@ -538,6 +580,12 @@ public class _PlatformViewGestureRecognizer__platform_view : OneSequenceGestureR
     )
     {
         this.gestureRecognizerFactories = gestureRecognizerFactories;
+        team = new GestureArenaTeam { captain = this };
+        _gestureRecognizers = Platform_viewLibrary._createTeamMembers(
+            gestureRecognizerFactories,
+            team
+        );
+        _handlePointerEvent = handlePointerEvent;
     }
 
     public override void addAllowedPointer(Gestures.PointerDownEvent @event)
@@ -631,6 +679,8 @@ public class PlatformViewRenderBox : RenderBox, _PlatformViewGestureMixin__platf
     {
         _controller = controller;
         System.Diagnostics.Debug.Assert(controller.viewId > -1L);
+        this.hitTestBehavior = hitTestBehavior;
+        updateGestureRecognizers(gestureRecognizers);
     }
 
     public virtual PlatformViewController controller

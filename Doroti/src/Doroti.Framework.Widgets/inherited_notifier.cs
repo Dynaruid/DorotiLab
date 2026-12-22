@@ -35,7 +35,10 @@ internal class _InheritedNotifierElement__inherited_notifier<T> : InheritedEleme
     internal new virtual bool _dirty { get; set; } = false;
 
     internal _InheritedNotifierElement__inherited_notifier(InheritedNotifier<T> widget)
-        : base(widget) { }
+        : base(widget)
+    {
+        widget.notifier?.addListener(_handleUpdate);
+    }
 
     public override void update(Widget newWidget)
     {

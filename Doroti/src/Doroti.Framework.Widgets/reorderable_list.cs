@@ -1624,6 +1624,21 @@ internal class _DragInfo__reorderable_list : Drag
         this.onDropCompleted = onDropCompleted;
         this.proxyDecorator = proxyDecorator;
         this.tickerProvider = tickerProvider;
+        var itemRenderBox = (RenderBox)item.context.findRenderObject()!;
+        listState = item._listState;
+        index = item.index;
+        child = item.widget.child;
+        capturedThemes = item.widget.capturedThemes;
+        dragOffset = itemRenderBox.globalToLocal(initialPosition);
+        itemSize = item.context.size!;
+        _rawDragPosition = initialPosition;
+        boundary = listState.widget.dragBoundaryProvider is { } provider
+            ? provider(listState.context)
+            : DragBoundary.forRectMaybeOf(listState.context);
+        dragPosition = _adjustedDragOffset(initialPosition);
+        itemExtent = Reorderable_listLibrary._sizeExtent(itemSize, scrollDirection);
+        itemLayoutConstraints = itemRenderBox.constraints;
+        scrollable = Scrollable.of(item.context);
     }
 
     public virtual void dispose()

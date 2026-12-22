@@ -53,6 +53,7 @@ public interface RendererBinding
     public Future _forceRepaint();
     void ensureVisualUpdate();
     bool semanticsEnabled { get; }
+    void addSemanticsEnabledListener(Action listener);
     void removeSemanticsEnabledListener(Action listener);
 }
 
@@ -918,6 +919,7 @@ internal class _BindingPipelineManifold__binding : ChangeNotifier, PipelineManif
     internal _BindingPipelineManifold__binding(RendererBinding _binding)
     {
         this._binding = _binding;
+        _binding.addSemanticsEnabledListener(notifyListeners);
     }
 
     public virtual void requestVisualUpdate()

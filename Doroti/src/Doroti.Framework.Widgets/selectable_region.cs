@@ -2073,7 +2073,7 @@ internal class _SelectAllAction__selectable_region
     public override object? invokeAction(SelectAllTextIntent intent, BuildContext? context = null)
     {
         state.selectAll(SelectionChangedCause.keyboard);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -2093,7 +2093,7 @@ internal class _CopySelectionAction__selectable_region
     )
     {
         DartRuntimePrimitives.Ignore(state._copy());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -2116,7 +2116,7 @@ internal class _GranularlyExtendSelectionAction__selectable_region<T>
     public override object? invokeAction(T intent, BuildContext? context = null)
     {
         state._granularlyExtendSelection(granularity, intent.forward);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -2143,7 +2143,7 @@ internal class _GranularlyExtendCaretSelectionAction__selectable_region<T>
             return default!;
         }
         state._granularlyExtendSelection(granularity, intent.forward);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -2167,7 +2167,7 @@ internal class _DirectionallyExtendCaretSelectionAction__selectable_region<T>
             return default!;
         }
         state._directionallyExtendSelection(intent.forward);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -2966,7 +2966,12 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
 
     public override SelectedContent? getSelectedContent()
     {
-        var selections = new List<SelectedContent>();
+        List<SelectedContent> selections =
+        [
+            .. selectables
+                .Select(selectable => selectable.getSelectedContent())
+                .OfType<SelectedContent>(),
+        ];
         if (!Enumerable.Any(selections))
         {
             return null;
@@ -3055,7 +3060,12 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
 
     public override SelectedContentRange? getSelection()
     {
-        var selections = new List<(long contentLength, SelectedContentRange? range)>();
+        List<(long contentLength, SelectedContentRange? range)> selections =
+        [
+            .. selectables.Select(selectable =>
+                (selectable.contentLength, selectable.getSelection())
+            ),
+        ];
         return _calculateLocalRange(selections);
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
@@ -3873,6 +3883,7 @@ internal class _SelectionListenerDelegate__selectable_region
     )
     {
         _selectionNotifier = selectionNotifier;
+        _selectionNotifier._registerSelectionListenerDelegate(this);
     }
 
     internal virtual void _setNotifier(SelectionListenerNotifier newNotifier)

@@ -128,6 +128,10 @@ public class MagnifierController
     public MagnifierController(AnimationController? animationController = null)
     {
         this.animationController = animationController;
+        if (animationController is not null)
+        {
+            animationController.value = 0;
+        }
     }
 
     public virtual OverlayEntry? overlayEntry => _overlayEntry;

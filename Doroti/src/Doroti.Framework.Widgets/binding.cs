@@ -798,9 +798,6 @@ public class WidgetsFlutterBinding
                             Painting.DebugLibrary.debugInvertOversizedImages = value;
                             DartAsyncRuntime.unawaited(_forceRepaint());
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -816,9 +813,6 @@ public class WidgetsFlutterBinding
                         }
                         Rendering.DebugLibrary.debugPaintSizeEnabled = value;
                         DartAsyncRuntime.unawaited(_forceRepaint());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -834,9 +828,6 @@ public class WidgetsFlutterBinding
                         }
                         Rendering.DebugLibrary.debugPaintBaselinesEnabled = value;
                         DartAsyncRuntime.unawaited(_forceRepaint());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -852,9 +843,6 @@ public class WidgetsFlutterBinding
                         {
                             DartAsyncRuntime.unawaited(_forceRepaint());
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -883,9 +871,6 @@ public class WidgetsFlutterBinding
                         }
                         Rendering.DebugLibrary.debugDisableClipLayers = value;
                         DartAsyncRuntime.unawaited(_forceRepaint());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -901,9 +886,6 @@ public class WidgetsFlutterBinding
                         }
                         Rendering.DebugLibrary.debugDisablePhysicalShapeLayers = value;
                         DartAsyncRuntime.unawaited(_forceRepaint());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -919,9 +901,6 @@ public class WidgetsFlutterBinding
                         }
                         Rendering.DebugLibrary.debugDisableOpacityLayers = value;
                         DartAsyncRuntime.unawaited(_forceRepaint());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -983,9 +962,6 @@ public class WidgetsFlutterBinding
                         {
                             Rendering.DebugLibrary.debugProfilePaintsEnabled = value;
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -999,9 +975,6 @@ public class WidgetsFlutterBinding
                         {
                             Rendering.DebugLibrary.debugProfileLayoutsEnabled = value;
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );

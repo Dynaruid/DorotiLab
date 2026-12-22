@@ -33,9 +33,9 @@ internal static class WidgetInspectorSelectionRegression
             new RenderObjectToWidgetAdapter<RenderBox>(container: container, child: null).attachToRenderTree(owner, root);
             owner.buildScope(root);
             owner.finalizeTree();
+            pipeline.rootNode = null;
             root.deactivate();
             root.unmount();
-            pipeline.rootNode = null;
             focus.rootScope.dispose();
         }
         Console.WriteLine("PASS: the widget inspector reports an unchanged or impossible selection instead of throwing");

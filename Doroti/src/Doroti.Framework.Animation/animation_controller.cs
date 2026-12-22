@@ -911,14 +911,14 @@ internal class _RepeatingSimulation__animation_controller : Physics.Simulation
         this.reverse = reverse;
         this.directionSetter = directionSetter;
         this.count = count;
-        _periodInSeconds = period.inMicroseconds / Duration.microsecondsPerSecond;
+        _periodInSeconds = period.inMicroseconds / (double)Duration.microsecondsPerSecond;
         _initialT =
             (max == min)
                 ? 0.0
                 : (
                     (DorotiUiLibrary.clampDouble(initialValue, min, max) - min)
                     / (max - min)
-                    * (period.inMicroseconds / Duration.microsecondsPerSecond)
+                    * _periodInSeconds
                 );
         System.Diagnostics.Debug.Assert(
             (count is null)

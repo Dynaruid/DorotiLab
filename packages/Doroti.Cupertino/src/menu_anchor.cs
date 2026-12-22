@@ -1781,7 +1781,7 @@ internal class _FocusUpAction__menu_anchor : ContextAction<DirectionalFocusInten
             }
         }
         policy.inDirection(Focus_managerLibrary.primaryFocus!, intent.direction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -1818,7 +1818,7 @@ internal class _FocusDownAction__menu_anchor : ContextAction<DirectionalFocusInt
             }
         }
         policy.inDirection(Focus_managerLibrary.primaryFocus!, intent.direction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -1847,7 +1847,7 @@ internal class _FocusFirstAction__menu_anchor : ContextAction<_FocusFirstIntent_
             return default!;
         }
         policy.requestFocusCallback(firstFocus);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 
@@ -1876,7 +1876,7 @@ internal class _FocusLastAction__menu_anchor : ContextAction<_FocusLastIntent__m
             return default!;
         }
         policy.requestFocusCallback(lastFocus);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
+        return null;
     }
 }
 

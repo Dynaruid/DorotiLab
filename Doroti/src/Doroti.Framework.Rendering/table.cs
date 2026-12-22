@@ -1744,7 +1744,7 @@ public class RenderTable : RenderBox
         if (border is not null)
         {
             var borderRectLocal = Rect.fromLTWH(offset.dx, offset.dy, _tableWidth, _rowTops.Last());
-            IEnumerable<double> rowsLocal = _rowTops.GetRange(1L, checked(_rowTops.Count) - 1L);
+            IEnumerable<double> rowsLocal = _rowTops.GetRange(1L, checked(_rowTops.Count) - 2L);
             IEnumerable<double> columnsLocal = _columnLefts!.skip(1L);
             border!.paint(context.canvas, borderRectLocal, rows: rowsLocal, columns: columnsLocal);
         }

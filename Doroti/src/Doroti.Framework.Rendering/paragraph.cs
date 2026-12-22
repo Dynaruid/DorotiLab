@@ -122,15 +122,6 @@ public interface RenderInlineChildrenContainerDefaults
     public bool hitTestInlineChildren(BoxHitTestResult result, Offset position);
 }
 
-internal class _UnspecifiedTextScaler__paragraph : TextScaler
-{
-    internal _UnspecifiedTextScaler__paragraph() { }
-
-    public override double textScaleFactor => throw new NotImplementedException();
-
-    public override double scale(double fontSize) => throw new NotImplementedException();
-}
-
 public class RenderParagraph
     : RenderBox,
         ContainerRenderObjectMixin<RenderBox, TextParentData>,
@@ -181,7 +172,6 @@ public class RenderParagraph
         double devicePixelRatio = 1.0
     )
     {
-        TextScaler __textScaler = textScaler ?? new _UnspecifiedTextScaler__paragraph();
         _softWrap = softWrap;
         _overflow = overflow;
         _devicePixelRatio = devicePixelRatio;
@@ -190,9 +180,7 @@ public class RenderParagraph
             text: text,
             textAlign: textAlign,
             textDirection: textDirection,
-            textScaler: Equals(textScaler, new _UnspecifiedTextScaler__paragraph())
-                ? TextScaler.CreateLinear(textScaleFactor)
-                : textScaler,
+            textScaler: textScaler ?? TextScaler.CreateLinear(textScaleFactor),
             maxLines: maxLines,
             ellipsis: overflow == TextOverflow.ellipsis ? ParagraphLibrary._kEllipsis : null,
             locale: locale,
@@ -212,11 +200,9 @@ public class RenderParagraph
                     ) > 0L
                 )
         );
-        System.Diagnostics.Debug.Assert(
-            DartRuntimePrimitives.Identical(__textScaler, new _UnspecifiedTextScaler__paragraph())
-                || (textScaleFactor == 1.0)
-        );
+        System.Diagnostics.Debug.Assert((textScaler is null) || (textScaleFactor == 1.0));
         addAll(children);
+        this.registrar = registrar;
     }
 
     internal virtual TextPainter _textIntrinsics
@@ -2009,6 +1995,7 @@ internal class _SelectableFragment__paragraph
         this.fullText = fullText;
         this.range = range;
         System.Diagnostics.Debug.Assert(range.isValid && !range.isCollapsed && range.isNormalized);
+        _selectionGeometry = _getSelectionGeometry();
     }
 
     public virtual SelectionGeometry value => _selectionGeometry;

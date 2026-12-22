@@ -701,9 +701,6 @@ public class RefreshIndicatorState
                                 })
                             );
                         }
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
         );
