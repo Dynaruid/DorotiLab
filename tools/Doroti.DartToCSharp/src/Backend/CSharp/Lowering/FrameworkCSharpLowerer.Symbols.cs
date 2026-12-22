@@ -1472,6 +1472,68 @@ internal sealed partial class FrameworkCSharpLowerer
             && primaryConstructor is { IsFactory: false };
     }
 
+    /// <summary>
+    /// Dart does not let `factory A({int x}) = B;` state a default: an argument that is left out
+    /// takes the default of <c>B</c>. C# passes every argument on, so the factory needs that default.
+    /// </summary>
+    private CoreResolvedParameter[] WithRedirectedDefaults(
+        IReadOnlyList<CoreResolvedParameter> parameters,
+        string targetType,
+        string? constructorName
+    )
+    {
+        var defaults = parameters.ToArray();
+        var visited = new HashSet<CoreResolvedMember>(ReferenceEqualityComparer.Instance);
+        while (defaults.Any(item => IsOptional(item) && item.DefaultValue is null))
+        {
+            var target = FindGlobalDeclaration(targetType);
+            var constructor = target?.Members.FirstOrDefault(item =>
+                item.Kind == "constructor"
+                && (
+                    string.IsNullOrEmpty(constructorName)
+                        ? item.Name is "new" or ""
+                        : item.Name == constructorName
+                )
+            );
+            if (constructor is null || !visited.Add(constructor))
+            {
+                break;
+            }
+
+            var targetParameters = constructor.Element.Parameters ?? [];
+            for (var index = 0; index < defaults.Length; index++)
+            {
+                var parameter = defaults[index];
+                if (!IsOptional(parameter) || parameter.DefaultValue is not null)
+                {
+                    continue;
+                }
+                var match = parameter.Kind.EndsWith("named", StringComparison.Ordinal)
+                    ? targetParameters.FirstOrDefault(item => item.Name == parameter.Name)
+                    : targetParameters.ElementAtOrDefault(index);
+                defaults[index] = parameter with { DefaultValue = match?.DefaultValue };
+            }
+
+            var next = constructor.IsFactory
+                ? constructor.Ast.Children.FirstOrDefault(item =>
+                    item.Kind == CoreNodeKind.ConstructorName
+                )
+                : null;
+            if (next is null)
+            {
+                break;
+            }
+            targetType = MapRedirectTargetType(next, target!);
+            constructorName = next
+                .Children.FirstOrDefault(item => item.Kind == CoreNodeKind.SimpleIdentifier)
+                ?.Text(CoreProperty.name);
+        }
+        return defaults;
+
+        static bool IsOptional(CoreResolvedParameter parameter) =>
+            parameter.Kind is "optional-named" or "optional-positional";
+    }
+
     private CoreResolvedMember? PrimaryGenerativeConstructor(CoreResolvedMember[] constructors) =>
         constructors.FirstOrDefault(item =>
             !item.IsFactory

@@ -314,10 +314,12 @@ public sealed record RRect(
             return false;
         }
 
-        return CornerContains(point, left, top, tlRadius, 1, 1)
-            && CornerContains(point, right, top, trRadius, -1, 1)
-            && CornerContains(point, right, bottom, brRadius, -1, -1)
-            && CornerContains(point, left, bottom, blRadius, 1, -1);
+        // Radii that do not fit are drawn smaller.
+        var scaled = scaleRadii();
+        return CornerContains(point, left, top, scaled.tlRadius, 1, 1)
+            && CornerContains(point, right, top, scaled.trRadius, -1, 1)
+            && CornerContains(point, right, bottom, scaled.brRadius, -1, -1)
+            && CornerContains(point, left, bottom, scaled.blRadius, 1, -1);
     }
 
     private static bool CornerContains(
@@ -392,7 +394,17 @@ public sealed record RSuperellipse(
 
     public RSuperellipse shift(Offset offset) => this with { outerRect = outerRect.shift(offset) };
 
-    public bool contains(Offset point) => outerRect.contains(point);
+    public bool contains(Offset point)
+    {
+        if (!outerRect.contains(point))
+        {
+            return false;
+        }
+
+        var path = new Path();
+        path.addRSuperellipse(this);
+        return path.contains(point);
+    }
 
     public double tlRadiusX => tlRadius.x;
     public double tlRadiusY => tlRadius.y;
@@ -848,9 +860,18 @@ public class Shadow(Color color, Offset offset, double blurRadius)
     public Color color { get; } = color;
     public Offset offset { get; } = offset;
     public double blurRadius { get; } = blurRadius;
-    public double blurSigma => (blurRadius * 0.57735) + 0.5;
+    public double blurSigma => convertRadiusToSigma(blurRadius);
 
-    public Paint toPaint() => new() { color = color };
+    /// <summary>The sigma for <see cref="MaskFilter.blur"/>. No radius means no blur.</summary>
+    public static double convertRadiusToSigma(double radius) =>
+        radius > 0 ? (radius * 0.57735) + 0.5 : 0;
+
+    public virtual Paint toPaint() =>
+        new() { color = color, maskFilter = MaskFilter.blur(BlurStyle.normal, blurSigma) };
+
+    /// <summary>This shadow with its offset and blur radius multiplied.</summary>
+    public virtual Shadow scale(double factor) =>
+        new(color, offset * factor, blurRadius * factor);
 
     public override bool Equals(object? other) =>
         ReferenceEquals(this, other)
@@ -1016,6 +1037,16 @@ public sealed record TextDecoration(long mask)
     public bool contains(TextDecoration other) => (mask & other.mask) == other.mask;
 }
 
+// What a style paints besides the glyphs.
+[Flags]
+internal enum TextPaintParts
+{
+    none = 0,
+    background = 1,
+    shadows = 2,
+    decoration = 4,
+}
+
 public sealed class TextStyle
 {
     public TextStyle(
@@ -1086,6 +1117,11 @@ public sealed class TextStyle
     public IReadOnlyList<Shadow>? shadows { get; }
     public IReadOnlyList<FontFeature>? fontFeatures { get; }
     public IReadOnlyList<FontVariation>? fontVariations { get; }
+
+    internal TextPaintParts PaintParts =>
+        (background is null ? TextPaintParts.none : TextPaintParts.background)
+        | (shadows is { Count: > 0 } ? TextPaintParts.shadows : TextPaintParts.none)
+        | (decoration is { mask: not 0 } ? TextPaintParts.decoration : TextPaintParts.none);
 
     internal TextStyle SnapshotForPainting() =>
         new(
@@ -1334,7 +1370,9 @@ public sealed class ParagraphBuilder
         // An omitted height uses the font's natural ascent/descent. Inventing a
         // multiplier here shifts glyphs such as Switch thumb icons below their
         // em box. Keep the host request nullable; only hostless layout estimates.
-        double? lineHeight = _style.height is { } multiplier ? fontSize * multiplier : null;
+        double? lineHeight = _style.height is { } multiplier and not DorotiUiLibrary.kTextHeightNone
+            ? fontSize * multiplier
+            : null;
         var dispatcher = PlatformDispatcher.current;
         var view = dispatcher?.CurrentInvocationView ?? dispatcher?.implicitView;
         if (view is not null)

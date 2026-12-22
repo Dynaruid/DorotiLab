@@ -35,15 +35,11 @@ public class CupertinoSpellCheckSuggestionsToolbar : StatelessWidget
         EditableTextState editableTextState = default!
     )
     {
-        var __instance = new CupertinoSpellCheckSuggestionsToolbar(
+        return new CupertinoSpellCheckSuggestionsToolbar(
             key: key,
-            anchors: default!,
-            buttonItems: default!
+            anchors: editableTextState.contextMenuAnchors,
+            buttonItems: buildButtonItems(editableTextState) ?? new List<ContextMenuButtonItem>()
         );
-        __instance.buttonItems =
-            buildButtonItems(editableTextState) ?? new List<ContextMenuButtonItem>();
-        __instance.anchors = editableTextState.contextMenuAnchors;
-        return __instance;
     }
 
     public static List<ContextMenuButtonItem>? buildButtonItems(EditableTextState editableTextState)

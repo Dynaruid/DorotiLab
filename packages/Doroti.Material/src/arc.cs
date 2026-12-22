@@ -20,11 +20,11 @@ public class MaterialPointArcTween : Tween<Offset>
     internal virtual double? _endAngle { get; set; } = default;
 
     public MaterialPointArcTween(Offset? begin = null, Offset? end = null)
-        : base(
-            // An omitted end point is the default value, as in Tween<Offset>.
-            begin: begin ?? default,
-            end: end ?? default
-        ) { }
+    {
+        IDartTween tween = this;
+        tween.begin = begin;
+        tween.end = end;
+    }
 
     internal virtual void _initialize()
     {
@@ -182,24 +182,18 @@ public class MaterialPointArcTween : Tween<Offset>
     {
         set
         {
-            var __value = value;
-            if (__value != begin)
-            {
-                base.begin = __value;
-                _dirty = true;
-            }
+            _dirty |= value != begin;
+            // Also when the value stays: an end point at the origin still has to count as set.
+            base.begin = value;
         }
     }
     public override Offset end
     {
         set
         {
-            var __value = value;
-            if (__value != end)
-            {
-                base.end = __value;
-                _dirty = true;
-            }
+            _dirty |= value != end;
+            // Also when the value stays: an end point at the origin still has to count as set.
+            base.end = value;
         }
     }
 

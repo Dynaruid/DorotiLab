@@ -1610,14 +1610,8 @@ internal class _TabBarState__tabs : State<TabBar>
         {
             if (checked(widget.tabs.Count) < checked((long)_tabKeys.Count))
             {
-                _tabKeys.RemoveRange(
-                    checked((int)checked((long)widget.tabs.Count)),
-                    checked((int)checked((long)_tabKeys.Count))
-                );
-                _labelPaddings.RemoveRange(
-                    checked((int)checked((long)widget.tabs.Count)),
-                    checked((int)checked((long)_tabKeys.Count))
-                );
+                _tabKeys.removeRange(widget.tabs.Count, _tabKeys.Count);
+                _labelPaddings.removeRange(widget.tabs.Count, _labelPaddings.Count);
             }
         }
     }

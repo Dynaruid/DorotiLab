@@ -111,7 +111,9 @@ internal class _ChainedEvaluation__tween<T> : Animatable<T>
 
 public interface IDartTween
 {
+    /// <summary>Null when the end point is not set, also in a tween of a type that has no null.</summary>
     object? begin { get; set; }
+    /// <inheritdoc cref="begin"/>
     object? end { get; set; }
     object? evaluate(Animation<double> animation);
     object? transform(double t);
@@ -119,10 +121,48 @@ public interface IDartTween
 
 public class Tween<T> : Animatable<T>, IDartTween
 {
-    public virtual T? begin { get; set; } = default;
-    public virtual T? end { get; set; } = default;
+    // In Dart, an end point that was left out is null. In Tween<double> it reads as 0 here, so
+    // the tween remembers what was set. IDartTween, which the implicit animations use, tells.
+    private T? _begin;
+    private T? _end;
+    private bool _beginIsSet;
+    private bool _endIsSet;
 
-    public Tween(T? begin = default, T? end = default)
+    public virtual T? begin
+    {
+        get => _begin;
+        set
+        {
+            _begin = value;
+            _beginIsSet = value is not null;
+        }
+    }
+    public virtual T? end
+    {
+        get => _end;
+        set
+        {
+            _end = value;
+            _endIsSet = value is not null;
+        }
+    }
+
+    public Tween() { }
+
+    public Tween(T? begin)
+    {
+        this.begin = begin;
+    }
+
+    /// <summary>Takes the place of a <c>begin</c> that is left out, in <c>new Tween&lt;double&gt;(end: 1)</c>.</summary>
+    public readonly struct NoBegin;
+
+    public Tween(NoBegin noBegin = default, T? end = default)
+    {
+        this.end = end;
+    }
+
+    public Tween(T? begin, T? end)
     {
         this.begin = begin;
         this.end = end;
@@ -130,8 +170,8 @@ public class Tween<T> : Animatable<T>, IDartTween
 
     public virtual T lerp(double t)
     {
-        DartRuntimePrimitives.Assert(() => begin is not null);
-        DartRuntimePrimitives.Assert(() => end is not null);
+        DartRuntimePrimitives.Assert(() => _beginIsSet);
+        DartRuntimePrimitives.Assert(() => _endIsSet);
         return DartRuntimePrimitives.LerpTweenValue(
             DartRuntimePrimitives.RequireNonNull(begin),
             DartRuntimePrimitives.RequireNonNull(end),
@@ -154,17 +194,25 @@ public class Tween<T> : Animatable<T>, IDartTween
     }
 
     public override string ToString() =>
-        $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "Animatable")}({begin} → {end})";
+        $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "Animatable")}({((IDartTween)this).begin ?? "null"} → {((IDartTween)this).end ?? "null"})";
 
     object? IDartTween.begin
     {
-        get => begin;
-        set => begin = value is null ? default : DartRuntimePrimitives.ConvertValue<T>(value);
+        get => _beginIsSet ? begin : null;
+        set
+        {
+            begin = value is null ? default : DartRuntimePrimitives.ConvertValue<T>(value);
+            _beginIsSet = value is not null;
+        }
     }
     object? IDartTween.end
     {
-        get => end;
-        set => end = value is null ? default : DartRuntimePrimitives.ConvertValue<T>(value);
+        get => _endIsSet ? end : null;
+        set
+        {
+            end = value is null ? default : DartRuntimePrimitives.ConvertValue<T>(value);
+            _endIsSet = value is not null;
+        }
     }
 
     object? IDartTween.evaluate(Animation<double> animation) => evaluate(animation);
@@ -177,9 +225,12 @@ public class ReverseTween<T> : Tween<T>
     public virtual Tween<T> parent { get; private set; } = default!;
 
     public ReverseTween(Tween<T> parent)
-        : base(begin: parent.end, end: parent.begin)
     {
         this.parent = parent;
+        IDartTween source = parent,
+            reversed = this;
+        reversed.begin = source.end;
+        reversed.end = source.begin;
     }
 
     public override T lerp(double t) => parent.lerp(1.0 - t);
@@ -212,11 +263,11 @@ public class RectTween : Tween<Rect?>
 public class IntTween : Tween<long>
 {
     public IntTween(long? begin = null, long? end = null)
-        : base(
-            // An omitted end point is the default value, as in Tween<long>.
-            begin: begin ?? default,
-            end: end ?? default
-        ) { }
+    {
+        IDartTween tween = this;
+        tween.begin = begin;
+        tween.end = end;
+    }
 
     public override long lerp(double t) => ((begin) + (((end) - (begin)) * t)).round();
 }
@@ -224,11 +275,11 @@ public class IntTween : Tween<long>
 public class StepTween : Tween<long>
 {
     public StepTween(long? begin = null, long? end = null)
-        : base(
-            // An omitted end point is the default value, as in Tween<long>.
-            begin: begin ?? default,
-            end: end ?? default
-        ) { }
+    {
+        IDartTween tween = this;
+        tween.begin = begin;
+        tween.end = end;
+    }
 
     public override long lerp(double t) => ((begin) + (((end) - (begin)) * t)).floor();
 }

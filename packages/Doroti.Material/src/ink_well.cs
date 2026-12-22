@@ -798,7 +798,7 @@ public class _InkResponseState__ink_well
         InkHighlight? highlight = _highlights.GetValueOrDefault(type);
         void handleInkRemoval()
         {
-            DartRuntimePrimitives.Assert(() => _highlights.ContainsKey(type));
+            DartRuntimePrimitives.Assert(() => _highlights.GetValueOrDefault(type) is not null);
             _highlights[type] = null;
             updateKeepAlive();
         }

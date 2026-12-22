@@ -110,6 +110,7 @@ public sealed partial class SkiaSceneRenderer
         int filterCaptureAlignment = 1
     )
     {
+        SkiaPathGeometry.Register();
         ArgumentOutOfRangeException.ThrowIfNegative(pictureRasterCachePixels);
         _maxPictureRasterPixels = pictureRasterCachePixels;
         ArgumentOutOfRangeException.ThrowIfNegative(filterSurfaceCachePixels);
@@ -1111,25 +1112,9 @@ public sealed partial class SkiaSceneRenderer
                 metricRuns = textRuns.Where(run => run.Placeholder is null).ToArray();
             foreach (var run in metricRuns)
             {
-                var style = run.Style;
-                var resources = GetTextRenderResources(
-                    style.fontFamily ?? request.FontFamily,
-                    (float)(style.fontSize ?? request.FontSize),
-                    SKColors.Black,
-                    style
-                );
-                var metrics = resources.Metrics(run.Text);
-                var naturalHeight = metrics.Ascent + metrics.Descent;
-                var lineHeight = style.height is { } multiplier
-                    ? (style.fontSize ?? request.FontSize) * multiplier
-                    : request.Height ?? naturalHeight;
-                var extra = lineHeight - naturalHeight;
-                var above =
-                    style.leadingDistribution == TextLeadingDistribution.even
-                        ? extra / 2
-                        : extra * metrics.Ascent / Math.Max(1, naturalHeight);
-                ascent = Math.Max(ascent, metrics.Ascent + above);
-                descent = Math.Max(descent, metrics.Descent + extra - above);
+                var extent = MeasureTextRunExtent(request, run);
+                ascent = Math.Max(ascent, extent.Ascent);
+                descent = Math.Max(descent, extent.Descent);
             }
             var paragraph = new Paragraph(
                 request.Text,
@@ -1146,6 +1131,7 @@ public sealed partial class SkiaSceneRenderer
                 NativeAlphabeticBaseline = ascent,
                 LayoutTextAlign = request.TextAlign ?? TextAlign.start,
                 LayoutTextDirection = request.TextDirection ?? TextDirection.ltr,
+                BackgroundExtents = MeasureBackgrounds(request, textRuns),
             };
             paragraph.layout(new ParagraphConstraints(request.Width));
             _paragraphCount++;
@@ -2205,7 +2191,7 @@ public sealed partial class SkiaSceneRenderer
                     canvas.DrawColor(ToColor(draw.Color), ToBlend(draw.BlendMode));
                     break;
                 case CanvasOp.drawParagraph when command.HostPayload is CanvasParagraphPayload draw:
-                    DrawParagraphText(canvas, draw.Paragraph, draw.Offset);
+                    DrawParagraphText(canvas, draw.Paragraph, draw.Offset, draw.Backgrounds);
                     break;
                 case CanvasOp.drawImageRect
                 or CanvasOp.drawImage
@@ -2282,7 +2268,7 @@ public sealed partial class SkiaSceneRenderer
             )
             || !SkiaGpuSurfaces.IsGpu(canvas)
             || !PictureCanCompositeOverBackground(commands)
-            || HasBlurredPaint(commands)
+            || PaintsOutsideBounds(commands)
         )
         {
             DrawRetainedPicture(canvas, payload);
@@ -2597,6 +2583,8 @@ public sealed partial class SkiaSceneRenderer
                                     == BlendMode.srcOver,
                                 CanvasOvalPayload draw => draw.Paint.BlendMode == BlendMode.srcOver,
                                 CanvasArcPayload draw => draw.Paint.BlendMode == BlendMode.srcOver,
+                                CanvasParagraphPayload { Backgrounds: { } backgrounds } => backgrounds
+                                    .All(paint => paint is null || paint.BlendMode == BlendMode.srcOver),
                                 _ => true,
                             }
                         )
@@ -2810,6 +2798,43 @@ public sealed partial class SkiaSceneRenderer
         return result;
     }
 
+    private (double Ascent, double Descent)[]? MeasureBackgrounds(ParagraphRequest request, IReadOnlyList<ParagraphTextRun> runs)
+    {
+        (double, double)[]? extents = null;
+        for (var i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style.background is null) continue;
+            (extents ??= new (double, double)[runs.Count])[i] = runs[i].Placeholder is { } placeholder
+                ? (placeholder.Ascent, placeholder.Descent)
+                : MeasureTextRunExtent(request, runs[i]);
+        }
+        return extents;
+    }
+
+    private (double Ascent, double Descent) MeasureTextRunExtent(ParagraphRequest request, ParagraphTextRun run)
+    {
+        var style = run.Style;
+        var metrics = GetTextRenderResources(
+            style.fontFamily ?? request.FontFamily,
+            (float)(style.fontSize ?? request.FontSize),
+            SKColors.Black,
+            style
+        ).Metrics(run.Text);
+        var naturalHeight = metrics.Ascent + metrics.Descent;
+        var lineHeight = style.height switch
+        {
+            null => request.Height ?? naturalHeight,
+            DorotiUiLibrary.kTextHeightNone => naturalHeight,
+            { } multiplier => (style.fontSize ?? request.FontSize) * multiplier,
+        };
+        var extra = lineHeight - naturalHeight;
+        var above =
+            style.leadingDistribution == TextLeadingDistribution.even
+                ? extra / 2
+                : extra * metrics.Ascent / Math.Max(1, naturalHeight);
+        return (metrics.Ascent + above, metrics.Descent + extra - above);
+    }
+
     private double[] MeasureTextRuns(ParagraphRequest request, IReadOnlyList<ParagraphTextRun> runs)
     {
         if (runs.Count == 0)
@@ -2851,7 +2876,8 @@ public sealed partial class SkiaSceneRenderer
         return advances;
     }
 
-    private void DrawParagraphText(SKCanvas canvas, Paragraph paragraph, Offset offset)
+    private void DrawParagraphText(SKCanvas canvas, Paragraph paragraph, Offset offset,
+        IReadOnlyList<PaintSnapshot?>? backgrounds)
     {
         using var costProfile = FrameworkWorkCounters.Enabled
             ? FrameworkWorkProfile.Begin(typeof(SkiaSceneRenderer), 24)
@@ -2859,55 +2885,68 @@ public sealed partial class SkiaSceneRenderer
 #if DOROTI_SHAPED_PARAGRAPHS
         if (paragraph.HostPaintPayload is ShapedParagraphPaint shaped)
         {
-            shaped.Draw(canvas, offset);
+            shaped.Draw(this, canvas, offset, backgrounds);
             return;
         }
 #endif
-        foreach (var line in paragraph.PaintLines)
+        var lines = paragraph.PaintLines;
+        for (var i = 0; i < lines.Count; i++)
         {
-            var x = (float)(offset.dx + line.Left);
-            var baseline = (float)(offset.dy + line.Baseline);
-            if (paragraph.TextRuns.Count == 0)
+            var line = lines[i];
+            if (backgrounds is not null)
+                DrawLineParts(canvas, paragraph, line, offset, TextPaintParts.background, backgrounds);
+            if ((paragraph.PaintParts & TextPaintParts.shadows) != 0)
+                DrawLineParts(canvas, paragraph, line, offset, TextPaintParts.shadows, backgrounds);
+            DrawLineGlyphs(canvas, paragraph, line, offset);
+            if ((paragraph.PaintParts & TextPaintParts.decoration) != 0)
+                DrawLineParts(canvas, paragraph, line, offset, TextPaintParts.decoration, backgrounds);
+        }
+    }
+
+    private void DrawLineGlyphs(SKCanvas canvas, Paragraph paragraph, in ParagraphHostLineSnapshot line, Offset offset)
+    {
+        var x = (float)(offset.dx + line.Left);
+        var baseline = (float)(offset.dy + line.Baseline);
+        if (paragraph.TextRuns.Count == 0)
+        {
+            GetTextRenderResources(
+                    paragraph.fontFamily,
+                    (float)paragraph.fontSize,
+                    ToColor(paragraph.color)
+                )
+                .DrawText(canvas, paragraph.text[line.Start..line.End], x, baseline);
+            return;
+        }
+        var runStart = 0;
+        foreach (var run in paragraph.TextRuns)
+        {
+            var start = Math.Max(line.Start, runStart);
+            var end = Math.Min(line.End, runStart + run.Text.Length);
+            if (end > start && run.Placeholder is not null)
             {
-                GetTextRenderResources(
-                        paragraph.fontFamily,
-                        (float)paragraph.fontSize,
-                        ToColor(paragraph.color)
-                    )
-                    .DrawText(canvas, paragraph.text[line.Start..line.End], x, baseline);
-                continue;
+                x += (float)paragraph.TextAdvance(start, end);
             }
-            var runStart = 0;
-            foreach (var run in paragraph.TextRuns)
+            else if (end > start)
             {
-                var start = Math.Max(line.Start, runStart);
-                var end = Math.Min(line.End, runStart + run.Text.Length);
-                if (end > start && run.Placeholder is not null)
-                {
-                    x += (float)paragraph.TextAdvance(start, end);
-                }
-                else if (end > start)
-                {
-                    var style = run.Style;
-                    GetTextRenderResources(
-                            style.fontFamily ?? paragraph.fontFamily,
-                            (float)(style.fontSize ?? paragraph.fontSize),
-                            ToColor(style.foreground?.color ?? style.color ?? paragraph.color),
-                            style
-                        )
-                        .DrawText(
-                            canvas,
-                            run.Text[(start - runStart)..(end - runStart)],
-                            x,
-                            baseline
-                        );
-                    x += (float)paragraph.TextAdvance(start, end);
-                }
-                runStart += run.Text.Length;
-                if (runStart >= line.End)
-                {
-                    break;
-                }
+                var style = run.Style;
+                GetTextRenderResources(
+                        style.fontFamily ?? paragraph.fontFamily,
+                        (float)(style.fontSize ?? paragraph.fontSize),
+                        ToColor(style.foreground?.color ?? style.color ?? paragraph.color),
+                        style
+                    )
+                    .DrawText(
+                        canvas,
+                        run.Text[(start - runStart)..(end - runStart)],
+                        x,
+                        baseline
+                    );
+                x += (float)paragraph.TextAdvance(start, end);
+            }
+            runStart += run.Text.Length;
+            if (runStart >= line.End)
+            {
+                break;
             }
         }
     }
@@ -3381,9 +3420,9 @@ public sealed partial class SkiaSceneRenderer
             _primary.Dispose();
         }
 
-#if DOROTI_SHAPED_PARAGRAPHS
         internal TextFontResource PrimaryFont => _primary;
 
+#if DOROTI_SHAPED_PARAGRAPHS
         internal TextFontResource ResolveClusterFont(ReadOnlySpan<char> cluster, string language)
         {
             if (cluster.Length == 1 && cluster[0] is >= ' ' and <= '~')
@@ -3940,7 +3979,7 @@ public sealed partial class SkiaSceneRenderer
         );
     }
 
-    private static SKPath ToPath(UiPath path)
+    internal static SKPath ToPath(UiPath path)
     {
         using var costProfile = FrameworkWorkCounters.Enabled
             ? FrameworkWorkProfile.Begin(typeof(SkiaSceneRenderer), 23)
@@ -4160,7 +4199,7 @@ public sealed partial class SkiaSceneRenderer
         canvas.Concat(ToMatrix(matrix));
     }
 
-    private static SKMatrix ToMatrix(IReadOnlyList<double> matrix)
+    internal static SKMatrix ToMatrix(IReadOnlyList<double> matrix)
     {
         if (matrix.Count < 16)
         {

@@ -978,9 +978,9 @@ public interface NetworkImage : IImageProvider
 {
     public static NetworkImage Create(
         string url,
-        double scale = default!,
+        double scale = 1.0,
         DartMap<string, string>? headers = null,
-        WebHtmlElementStrategy webHtmlElementStrategy = default!
+        WebHtmlElementStrategy webHtmlElementStrategy = WebHtmlElementStrategy.never
     ) => new NetworkImageIo(url, scale, headers, webHtmlElementStrategy);
 
     public string url { get; }

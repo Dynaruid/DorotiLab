@@ -53,7 +53,7 @@ dotnet run --project ./tools/Doroti.DartToCSharp -- `
 
 ## 테스트
 
-[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/)는 작은 Dart fixture를 번역하고, 결과를 컴파일해 실행한 답이 Dart와 같은지 봅니다. `==`와 `switch` 상수는 어떤 C# 형태가 되는지와 값 비교가 메모리를 할당하지 않는지도 확인합니다. null 단언, 맞는 case가 없는 `switch` 문, 기본 인자, 나머지 연산, 패턴, mixin과 외부 기반 클래스를 거친 override, `dart:math`와 `dart:io` 호출을 다룹니다. 기반 클래스가 없을 때의 진단과, 병렬 번역과 직렬 번역의 출력이 같은지도 확인합니다. 분석 결과는 `Doroti/artifacts/dart-to-csharp-tests`에 캐시됩니다. Dart SDK는 필요하지만 Flutter checkout은 필요하지 않습니다.
+[`Doroti.DartToCSharp.Tests`](../Doroti.DartToCSharp.Tests/)는 작은 Dart fixture를 번역하고, 결과를 컴파일해 실행한 답이 Dart와 같은지 봅니다. `==`와 `switch` 상수는 어떤 C# 형태가 되는지와 값 비교가 메모리를 할당하지 않는지도 확인합니다. null 단언, 맞는 case가 없는 `switch` 문, 기본 인자, 나머지 연산, 패턴, mixin과 외부 기반 클래스를 거친 override, `dart:math`와 `dart:io` 호출, 그리고 C#으로 옮기며 값이 사라지기 쉬운 곳(정수 나눗셈, 함수의 끝, 값 형식의 `null`, 목록의 범위, 이름 있는 생성자)을 다룹니다. 기반 클래스가 없을 때의 진단, 둘째 기반 클래스(`DOTCONV905`)와 값 형식에서 실패하는 `T?`의 null 검사(`DOTCONV904`)에 대한 경고, 그리고 병렬 번역과 직렬 번역의 출력이 같은지도 확인합니다. 분석 결과는 `Doroti/artifacts/dart-to-csharp-tests`에 캐시됩니다. Dart SDK는 필요하지만 Flutter checkout은 필요하지 않습니다.
 
 ```powershell
 python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project tools/Doroti.DartToCSharp.Tests -c Release

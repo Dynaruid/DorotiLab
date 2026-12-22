@@ -822,7 +822,7 @@ public abstract class RenderSliverMultiBoxAdaptor
                 var childParentData = ((SliverMultiBoxAdaptorParentData?)child!.parentData!)!;
                 children.Add(
                     ((Diagnosticable)child).toDiagnosticsNode(
-                        name: $"child__29592 with index {childParentData.index}"
+                        name: $"child with index {childParentData.index}"
                     )
                 );
                 if (Equals(child, lastChild))

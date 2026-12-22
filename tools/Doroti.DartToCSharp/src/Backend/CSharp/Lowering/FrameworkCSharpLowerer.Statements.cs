@@ -524,7 +524,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         && mappedReturn.Length > 0
                     )
                     {
-                        builder.Append("((").Append(mappedReturn.TrimEnd('?')).Append(")(object)");
+                        builder.Append("((").Append(ConversionType(mappedReturn)).Append(")(object)");
                         LowerExpression(
                             builder,
                             expression,
@@ -1196,7 +1196,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         }
                         else if (needsObjectValueCast)
                         {
-                            builder.Append('(').Append(type.TrimEnd('?')).Append(")(object)");
+                            builder.Append('(').Append(ConversionType(type)).Append(")(object)");
                         }
                         else if (needsCheckedReferenceCast)
                         {
@@ -1223,7 +1223,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         {
                             builder
                                 .Append("DartRuntimePrimitives.ConvertValue<")
-                                .Append(type.TrimEnd('?'))
+                                .Append(ConversionType(type))
                                 .Append(">(");
                         }
                         var previousInitializerReturnType = _session.ContextualLambdaReturnType;
@@ -2139,9 +2139,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             builder
                 .Append(new string(' ', (indent + 1) * 4))
-                .AppendLine(
-                    "throw new InvalidOperationException(\"Control flow completed without returning a value.\");"
-                );
+                .AppendLine(EndOfBody(returnType, isAsync, "Control flow"));
         }
         builder.AppendLine($"{prefix}}}");
         if (dartName == "toString")
@@ -2357,6 +2355,40 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine($"{prefix}}}");
     }
 
+    /// <summary>Emits <c>foreach (var (a, b) in items</c>, without the closing parenthesis.</summary>
+    private bool TryEmitForEachPattern(
+        CsSyntaxBuilder builder,
+        CoreAstNode loopParts,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var pattern = loopParts.Children.FirstOrDefault(item => item.Category == "pattern");
+        var iterable = loopParts.Children.FirstOrDefault(item => item.Category == "expression");
+        if (pattern is null || iterable is null)
+        {
+            AddUnsupportedDiagnostic(
+                diagnostics,
+                package,
+                library,
+                inputPath,
+                declaration,
+                loopParts,
+                "for-each-pattern-shape",
+                "Provide the typed foreach pattern and iterable."
+            );
+            return false;
+        }
+        builder.Append("foreach (var ");
+        EmitDeconstructionPattern(builder, pattern, declaration);
+        builder.Append(" in ");
+        LowerExpression(builder, iterable, declaration, package, library, inputPath, diagnostics);
+        return true;
+    }
+
     private void EmitForEach(
         CsSyntaxBuilder builder,
         string prefix,
@@ -2372,36 +2404,21 @@ internal sealed partial class FrameworkCSharpLowerer
     {
         if (loopParts.Kind == CoreNodeKind.ForEachPartsWithPattern)
         {
-            var pattern = loopParts.Children.FirstOrDefault(item => item.Category == "pattern");
-            var patternIterable = loopParts.Children.FirstOrDefault(item =>
-                item.Category == "expression"
-            );
-            if (pattern is null || patternIterable is null)
-            {
-                AddUnsupportedDiagnostic(
-                    diagnostics,
+            builder.Append(prefix);
+            if (
+                !TryEmitForEachPattern(
+                    builder,
+                    loopParts,
+                    declaration,
                     package,
                     library,
                     inputPath,
-                    declaration,
-                    loopParts,
-                    "for-each-pattern-shape",
-                    "Provide the typed foreach pattern and iterable."
-                );
+                    diagnostics
+                )
+            )
+            {
                 return;
             }
-            builder.Append(prefix).Append("foreach (var ");
-            EmitDeconstructionPattern(builder, pattern, declaration);
-            builder.Append(" in ");
-            LowerExpression(
-                builder,
-                patternIterable,
-                declaration,
-                package,
-                library,
-                inputPath,
-                diagnostics
-            );
             builder.AppendLine(")");
             EmitBracedStatement(
                 builder,

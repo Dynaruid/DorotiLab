@@ -159,7 +159,7 @@ public class ReorderableListView : StatefulWidget
     {
         var __instance = new ReorderableListView(
             key: key,
-            children: default!,
+            children: [],
             onReorder: onReorder,
             onReorderItem: onReorderItem,
             onReorderStart: onReorderStart,

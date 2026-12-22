@@ -10,6 +10,8 @@ using Doroti.Framework.Services;
 using Doroti.Framework.Widgets;
 using Doroti.Runtime;
 using Doroti.Ui;
+using C = Doroti.Cupertino;
+using M = Doroti.Material;
 using Size = Doroti.Ui.Size;
 using TextStyle = Doroti.Framework.Painting.TextStyle;
 
@@ -37,9 +39,47 @@ internal static class ConstructorCases
         ("constructors: the logo with text paints", Logo),
         ("constructors: a live image is dropped with its last listener", LiveImage),
         ("constructors: services have their channels", Channels),
+        ("constructors: a tab controller changes its length and its duration", TabControllerCopy),
+        ("constructors: a reorderable list builds its items on demand", ReorderableBuilder),
+        ("constructors: a scroll driven by a simulation follows it to the end", DrivenBySimulation),
+        ("constructors: a polygon is a star without inner corners", Polygon),
+        ("constructors: an app with a router needs no builder", RouterApp),
+        ("constructors: a spelling toolbar without suggestions is empty", SpellingToolbars),
+        ("constructors: a factory hands on the defaults of its target", RedirectedDefaults),
+        ("constructors: a raw key event is read from the message of each platform", RawKeyMessages),
     ];
 
     private static App Empty() => App.Material(new SizedBox());
+
+    // The words in the keys of these messages are also names of locals in the Dart code.
+    private static void RawKeyMessages()
+    {
+        using var app = Empty();
+        (string Keymap, string Key, object Value, Type Data)[] messages =
+        [
+            ("android", "character", "a", typeof(RawKeyEventDataAndroid)),
+            ("fuchsia", "codePoint", 97L, typeof(RawKeyEventDataFuchsia)),
+            ("macos", "characters", "a", typeof(RawKeyEventDataMacOs)),
+            ("ios", "characters", "a", typeof(RawKeyEventDataIos)),
+            ("linux", "unicodeScalarValues", 97L, typeof(RawKeyEventDataLinux)),
+            ("windows", "characterCodePoint", 97L, typeof(RawKeyEventDataWindows)),
+            ("web", "key", "a", typeof(RawKeyEventDataWeb)),
+        ];
+        foreach (var (keymap, key, value, data) in messages)
+        {
+            var @event = app.Run(() => RawKeyEvent.CreateFromMessage(new DartMap<string, object?>
+            {
+                ["keymap"] = keymap, ["type"] = "keydown", ["toolkit"] = "gtk", [key] = value,
+            }));
+            Check.That(@event is RawKeyDownEvent, $"{keymap}: a key went down");
+            Check.Equal(data, @event.data.GetType(), $"{keymap}: data");
+            Check.Equal("a", @event.character, $"{keymap}: character");
+        }
+        string? error = null;
+        try { RawKeyEvent.CreateFromMessage(new DartMap<string, object?> { ["keymap"] = "other" }); }
+        catch (FlutterError unknown) { error = unknown.ToString(); }
+        Check.That(error?.Contains("Unknown keymap for key events: other") == true, $"text of the error: {error}");
+    }
 
     private static void TableLines()
     {
@@ -379,5 +419,99 @@ internal static class ConstructorCases
             Check.That(new SensitiveContentService().sensitiveContentChannel is not null, "sensitive content channel");
             Check.That(new DefaultSpellCheckService().spellCheckChannel is not null, "spell check channel");
         });
+    }
+
+    // The constructors below have a name in Dart. They once ran the unnamed constructor first, with
+    // blank arguments that it does not take.
+
+    private static void TabControllerCopy()
+    {
+        var length = new ValueNotifier<int>(4);
+        M.TabController Controller(App app) => app.Run(() => M.DefaultTabController.of(app.One<SizedBox>()));
+        using var app = App.Material(new ValueListenableBuilder<int>(valueListenable: length, builder: (_, value, _) =>
+            new M.DefaultTabController(length: value, initialIndex: value - 1, animationDuration: Duration.Create(milliseconds: 100 * value),
+                child: new SizedBox())));
+        app.Run(() => length.value = 2);
+        app.Settle();
+        App.CheckNoErrors("a shorter controller");
+        Check.Equal(2L, Controller(app).length, "length");
+        Check.Equal(1L, Controller(app).index, "the last tab is selected");
+        Check.Equal(200L, Controller(app).animationDuration.inMilliseconds, "duration");
+        app.Run(() => Controller(app).animateTo(0));
+        app.Settle();
+        Check.Equal(0.0, Controller(app).animation!.value, "it still moves");
+    }
+
+    private static void ReorderableBuilder()
+    {
+        using var app = App.Material(M.ReorderableListView.CreateBuilder(itemCount: 3, onReorderItem: (_, _) => { },
+            itemBuilder: (_, index) => new SizedBox(key: new ValueKey<long>(index), height: 40, child: new Text($"item {index}"))));
+        App.CheckNoErrors("a list built on demand");
+        Check.Sequence(["item 0", "item 1", "item 2"], app.All<Text>().Select(element => ((Text)element.widget).data), "items");
+    }
+
+    private static void DrivenBySimulation()
+    {
+        var controller = new ScrollController();
+        using var app = App.Material(new SingleChildScrollView(controller: controller, child: new SizedBox(height: 5000)));
+        var position = (ScrollPositionWithSingleContext)controller.position;
+        app.Run(() => position.beginActivity(DrivenScrollActivity.CreateSimulation(position,
+            new FrictionSimulation(0.135, 0, 1000), position.context.vsync)));
+        app.Pump(10);
+        Check.That(controller.offset is > 50 and < 300, $"after ten frames: {controller.offset}");
+        app.Settle();
+        Check.Near(1000 / -Math.Log(0.135), controller.offset, "the end of the simulation", 5);
+    }
+
+    private static void Polygon()
+    {
+        var polygon = StarBorder.CreatePolygon(sides: 6, pointRounding: 0.25, rotation: 30, squash: 0.5);
+        Check.Equal((6.0, 0.25, 0.0, 0.5), (polygon.points, polygon.pointRounding, polygon.valleyRounding, polygon.squash), "shape");
+        Check.Near(30, polygon.rotation, "rotation", 1e-9);
+        Check.Near(Math.Cos(Math.PI / 6), polygon.innerRadiusRatio, "the inner radius of a hexagon", 1e-9);
+    }
+
+    private static void RouterApp()
+    {
+        using var app = new App(() => WidgetsApp.CreateRouter(color: new Color(0xffffffff), routerDelegate: new OnePage()));
+        App.CheckNoErrors("starting");
+        app.Text("the page");
+    }
+
+    private sealed class OnePage : RouterDelegate<object>
+    {
+        public override void addListener(Action listener) { }
+        public override void removeListener(Action listener) { }
+        public override Widget build(BuildContext context) => new Text("the page");
+        public override Future<bool> popRoute() => Future<bool>.value(false);
+        public override Future setNewRoutePath(object configuration) => Future.value();
+    }
+
+    private static void SpellingToolbars()
+    {
+        using var app = App.Material(new M.TextField());
+        var state = (EditableTextState)((StatefulElement)app.One<EditableText>()).state;
+        app.Run(() =>
+        {
+            Check.Equal(0, M.SpellCheckSuggestionsToolbar.CreateEditableText(editableTextState: state).buttonItems.Count, "Material");
+            Check.Equal(0, C.CupertinoSpellCheckSuggestionsToolbar.CreateEditableText(editableTextState: state).buttonItems.Count, "Cupertino");
+        });
+    }
+
+    private static void RedirectedDefaults()
+    {
+        Check.Equal(1.0, NetworkImage.Create("https://example.com/a.png").scale, "scale of a network image");
+        using var app = App.Material(new SizedBox());
+        app.Run(() =>
+        {
+            Check.That(Focus.CreateWithExternalFocusNode(child: new SizedBox(), focusNode: new FocusNode()).includeSemantics, "focus semantics");
+            Check.That(FocusScope.CreateWithExternalFocusNode(child: new SizedBox(), focusScopeNode: new FocusScopeNode()).includeSemantics,
+                "focus scope semantics");
+        });
+        var dialog = M.AlertDialog.CreateAdaptive();
+        Check.Equal(Duration.Create(milliseconds: 100),
+            (Duration)dialog.GetType().GetProperty("insetAnimationDuration")!.GetValue(dialog)!, "inset animation of a dialog");
+        Check.Equal("WidgetStateMouseCursor()", WidgetStateMouseCursor.CreateResolveWith(_ => SystemMouseCursors.basic).debugDescription,
+            "a cursor's description");
     }
 }

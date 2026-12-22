@@ -564,6 +564,32 @@ internal sealed partial class FrameworkCSharpLowerer
         }
     }
 
+    /// <summary>
+    /// The type to convert a value to. A nullable value type keeps its <c>?</c>: without it null
+    /// becomes the default value, such as 0 or false.
+    /// </summary>
+    private string ConversionType(string type) =>
+        type.EndsWith("?", StringComparison.Ordinal) && IsValueType(type.TrimEnd('?'))
+            ? type
+            : type.TrimEnd('?');
+
+    /// <summary>
+    /// What follows a body whose end C# cannot prove to be out of reach. Dart returns null there if
+    /// the return type allows it. Otherwise the Dart analyzer has proved that nothing gets there.
+    /// </summary>
+    private string EndOfBody(string mappedReturnType, bool isAsync, string subject)
+    {
+        var value =
+            isAsync
+            && TryGetGenericTypeArguments(mappedReturnType.TrimEnd('?'), out var arguments)
+            && arguments.Length == 1
+                ? arguments[0]
+                : mappedReturnType;
+        return value == "dynamic" || value.EndsWith("?", StringComparison.Ordinal)
+            ? "return default!;"
+            : $"throw new InvalidOperationException(\"{subject} completed without returning a value.\");";
+    }
+
     private void LowerExpressionWithExpectedType(
         CsSyntaxBuilder builder,
         CoreAstNode expression,
@@ -687,6 +713,14 @@ internal sealed partial class FrameworkCSharpLowerer
             return;
         }
         if (
+            expression.Kind == CoreNodeKind.NullLiteral
+            && ConversionType(expectedType).EndsWith("?", StringComparison.Ordinal)
+        )
+        {
+            builder.Append("null");
+            return;
+        }
+        if (
             IsValueType(expected)
             && !expectedType.EndsWith("?", StringComparison.Ordinal)
             && actualType == expected + "?"
@@ -731,7 +765,7 @@ internal sealed partial class FrameworkCSharpLowerer
             {
                 builder
                     .Append("DartRuntimePrimitives.ConvertValue<")
-                    .Append(expectedType.TrimEnd('?'))
+                    .Append(ConversionType(expectedType))
                     .Append(">(");
                 LowerExpression(
                     builder,
@@ -755,7 +789,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             builder
                 .Append("DartRuntimePrimitives.ConvertValue<")
-                .Append(expectedType.TrimEnd('?'))
+                .Append(ConversionType(expectedType))
                 .Append(">(");
             LowerExpression(
                 builder,
@@ -803,6 +837,87 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             _session.ActiveFunctionReturnType = previousReturnType;
         }
+    }
+
+    /// <summary>Emits a method of <paramref name="donor"/> as a member of <paramref name="declaration"/>.</summary>
+    private void EmitDonorMethod(
+        CsSyntaxBuilder builder,
+        CoreResolvedDeclaration declaration,
+        CoreResolvedDeclaration donor,
+        CoreResolvedMember method,
+        CoreResolvedMember[] donorMembers,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var previousSourceLibrary = _session.ActiveSourceLibrary;
+        var previousDonorDeclaration = _session.ActiveDonorDeclaration;
+        _session.ActiveSourceLibrary = LibraryUriFromElementId(donor.Element.CanonicalId);
+        _session.ActiveDonorDeclaration = donor;
+        try
+        {
+            EmitClassMethod(
+                builder,
+                declaration,
+                method,
+                donorMembers,
+                false,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
+        finally
+        {
+            _session.ActiveSourceLibrary = previousSourceLibrary;
+            _session.ActiveDonorDeclaration = previousDonorDeclaration;
+        }
+    }
+
+    /// <summary>
+    /// The body Dart would run for a contract member that the class itself does not declare: that of
+    /// the nearest mixin or superclass. A class that is only implemented hands down no bodies.
+    /// </summary>
+    private (
+        CoreResolvedDeclaration Donor,
+        CoreResolvedMember Member
+    )? FindInheritedImplementation(CoreResolvedDeclaration declaration, CoreResolvedMember required)
+    {
+        foreach (
+            var ancestorType in (declaration.Element.Mixins ?? [])
+                .Reverse()
+                .Append(declaration.Element.Supertype)
+        )
+        {
+            if (
+                ancestorType is null or "Object"
+                || FindGlobalDeclaration(MapType(ancestorType)) is not { } ancestor
+                || ReferenceEquals(ancestor, declaration)
+            )
+            {
+                continue;
+            }
+            var member = ancestor.Members.FirstOrDefault(item =>
+                item.Kind == "method"
+                && item.Name == required.Name
+                && !item.IsStatic
+                && !item.IsAbstract
+                && item.IsSetter == required.IsSetter
+                && item.IsGetter == (required.IsGetter || required.Kind == "field")
+            );
+            if (member is not null)
+            {
+                return (ancestor, member);
+            }
+            if (FindInheritedImplementation(ancestor, required) is { } inherited)
+            {
+                return inherited;
+            }
+        }
+        return null;
     }
 
     private void EmitVirtualContractStub(
@@ -901,7 +1016,9 @@ internal sealed partial class FrameworkCSharpLowerer
     )
     {
         var previousMethodTypeParameters = _session.ActiveMethodTypeParameters;
+        var previousMethodTypeParameterBounds = _session.ActiveMethodTypeParameterBounds;
         var previousContractSubstitutions = _session.ActiveMemberContractSubstitutions;
+        _session.ActiveMethodTypeParameterBounds = method.Element.TypeParameters ?? [];
         _session.ActiveMethodTypeParameters = (method.Element.TypeParameters ?? [])
             .Select(parameter => parameter.Name)
             .ToHashSet(StringComparer.Ordinal);
@@ -925,6 +1042,7 @@ internal sealed partial class FrameworkCSharpLowerer
         finally
         {
             _session.ActiveMethodTypeParameters = previousMethodTypeParameters;
+            _session.ActiveMethodTypeParameterBounds = previousMethodTypeParameterBounds;
             _session.ActiveMemberContractSubstitutions = previousContractSubstitutions;
         }
     }
@@ -2583,7 +2701,7 @@ internal sealed partial class FrameworkCSharpLowerer
             if (returnType != "void" && !(asyncModifier.Length > 0 && returnType == "Future"))
             {
                 builder.AppendLine(
-                    "        throw new InvalidOperationException(\"Control flow completed without returning a value.\");"
+                    "        " + EndOfBody(returnType, asyncModifier.Length > 0, "Control flow")
                 );
             }
             builder.AppendLine("    }");
@@ -3696,7 +3814,7 @@ internal sealed partial class FrameworkCSharpLowerer
             )
             {
                 builder.AppendLine(
-                    "        throw new InvalidOperationException(\"Control flow completed without returning a value.\");"
+                    "        " + EndOfBody(returnType, asyncModifier.Length > 0, "Control flow")
                 );
             }
             builder.AppendLine("    }");

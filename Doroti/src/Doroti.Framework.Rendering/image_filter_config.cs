@@ -25,10 +25,10 @@ public abstract class ImageFilterConfig
     public static ImageFilterConfig Create(ColorFilter filter) => Create(new ImageFilter(filter));
 
     public static ImageFilterConfig CreateBlur(
-        double sigmaX = default!,
-        double sigmaY = default!,
+        double sigmaX = 0.0,
+        double sigmaY = 0.0,
         TileMode tileMode = default!,
-        bool bounded = default!
+        bool bounded = false
     ) => new _BlurImageFilterConfig__image_filter_config(sigmaX, sigmaY, tileMode, bounded);
 
     public static ImageFilterConfig CreateCompose(

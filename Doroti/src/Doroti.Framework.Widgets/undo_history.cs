@@ -385,10 +385,7 @@ internal class _UndoStack__undo_history<T>
         }
         if (_index != (checked(_list.Count) - 1L))
         {
-            _list.RemoveRange(
-                checked((int)(_index + 1L)),
-                checked((int)checked((long)_list.Count))
-            );
+            _list.removeRange(_index + 1L, _list.Count);
         }
         _list.Add(value);
         _index = checked(_list.Count) - 1L;

@@ -273,7 +273,8 @@ public sealed class DorotiFrozenScene : IDisposable
             CanvasPathPayload draw when draw.Path.IsPaintingSnapshot && IsClosedPaint(draw.Paint) => draw,
             CanvasClipPathPayload clip when clip.Path.IsPaintingSnapshot => clip,
             CanvasShadowPayload draw when draw.Path.IsPaintingSnapshot => draw,
-            CanvasParagraphPayload draw when draw.Paragraph.IsPaintingSnapshot => draw,
+            CanvasParagraphPayload draw when draw.Paragraph.IsPaintingSnapshot
+                && (draw.Backgrounds is null || draw.Backgrounds.All(paint => paint is null || IsClosedPaint(paint))) => draw,
             CanvasRectPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasRRectPayload draw when IsClosedPaint(draw.Paint) => draw,
             CanvasRSuperellipsePayload draw when IsClosedPaint(draw.Paint) => draw,
@@ -300,7 +301,12 @@ public sealed class DorotiFrozenScene : IDisposable
             CanvasClipPathPayload clip => clip with { Path = clip.Path.SnapshotForPainting() },
             CanvasImagePayload image => image with { Image = Image(image.Image), Paint = Paint(image.Paint) },
             CanvasImageNinePayload image => image with { Image = Image(image.Image), Paint = Paint(image.Paint) },
-            CanvasParagraphPayload paragraph => paragraph with { Paragraph = paragraph.Paragraph.SnapshotForPainting() },
+            CanvasParagraphPayload paragraph => paragraph with
+            {
+                Paragraph = paragraph.Paragraph.SnapshotForPainting(),
+                Backgrounds = paragraph.Backgrounds is null ? null
+                    : Copy(paragraph.Backgrounds.Select(paint => paint is null ? null : Paint(paint))),
+            },
             CanvasShadowPayload shadow => shadow with { Path = shadow.Path.SnapshotForPainting() },
             CanvasCirclePayload circle => circle with { Paint = Paint(circle.Paint) },
             CanvasLinePayload line => line with { Paint = Paint(line.Paint) },

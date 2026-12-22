@@ -23,7 +23,7 @@ public class BoxShadow : Shadow
         this.blurStyle = blurStyle;
     }
 
-    public new virtual Paint toPaint()
+    public override Paint toPaint()
     {
         var result = (
             (Func<Paint>)(
@@ -48,7 +48,7 @@ public class BoxShadow : Shadow
         throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
-    public virtual BoxShadow scale(double factor)
+    public override BoxShadow scale(double factor)
     {
         return new BoxShadow(
             color: color,

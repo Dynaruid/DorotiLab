@@ -318,11 +318,29 @@ internal sealed partial class FrameworkCSharpLowerer
     private IEnumerable<string> MapParameters(IEnumerable<CoreResolvedParameter> parameters)
     {
         var optionalSeen = false;
+        foreach (var (parameter, emittedName) in parameters.Zip(EmittedParameterNames(parameters)))
+        {
+            var optional = parameter.Kind is "optional-named" or "optional-positional";
+            if (!optional && optionalSeen)
+            {
+                yield return $"{MapType(parameter.Type)} {emittedName} = default!";
+            }
+            else
+            {
+                yield return MapParameter(parameter, emittedName);
+            }
+            optionalSeen |= optional;
+        }
+    }
+
+    private IEnumerable<string> EmittedParameterNames(
+        IEnumerable<CoreResolvedParameter> parameters
+    )
+    {
         var wildcardIndex = 0;
         var usedNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (var parameter in parameters)
         {
-            var optional = parameter.Kind is "optional-named" or "optional-positional";
             var emittedName = parameter.Name is "_" or "<unnamed>"
                 ? $"__unused{wildcardIndex++}"
                 : SafeIdentifier(parameter.Name);
@@ -334,15 +352,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     emittedName = $"__{baseName}{wildcardIndex++}";
                 } while (!usedNames.Add(emittedName));
             }
-            if (!optional && optionalSeen)
-            {
-                yield return $"{MapType(parameter.Type)} {emittedName} = default!";
-            }
-            else
-            {
-                yield return MapParameter(parameter, emittedName);
-            }
-            optionalSeen |= optional;
+            yield return emittedName;
         }
     }
 
@@ -934,13 +944,37 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         try
         {
-            return MapTypeCore(mappingKey);
+            return WithoutErasedArgument(MapTypeCore(mappingKey));
         }
         finally
         {
             _activeTypeMappings.Remove(mappingKey);
         }
     }
+
+    /// <summary>
+    /// <c>ThemeExtension&lt;dynamic&gt;</c> holds any extension in Dart. The C# class is not
+    /// covariant; its base without a type parameter plays that part.
+    /// </summary>
+    private string WithoutErasedArgument(string mappedType)
+    {
+        var match = ErasedThemeType().Match(mappedType);
+        return
+            match.Success
+            && (
+                FindGlobalDeclaration(match.Groups["name"].Value) is not { } declaration
+                || LibraryUriFromElementId(declaration.Element.CanonicalId)
+                    .EndsWith("/material/theme_data.dart", StringComparison.Ordinal)
+            )
+            ? match.Groups["name"].Value + match.Groups["nullable"].Value
+            : mappedType;
+    }
+
+    [GeneratedRegex(
+        @"^(?<name>(?:[\w:.]+\.)?(?:ThemeExtension|Adaptation))<(?:object|dynamic|(?:[\w:.]+\.)?ThemeExtension(?:<.*>)?)\??>(?<nullable>\??)$",
+        RegexOptions.CultureInvariant
+    )]
+    private static partial Regex ErasedThemeType();
 
     private string MapTypeCore(string dartType)
     {

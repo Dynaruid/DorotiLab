@@ -125,7 +125,7 @@ public class _RawIndexedStack__indexed_stack : Stack
                     hint: Equals(alignment, AlignmentDirectional.topStart)
                         ? "The default value for 'alignment' is AlignmentDirectional.topStart, which requires a text direction."
                         : null,
-                    alternative: $"Instead of providing a Directionality widget, another solution would be passing a non-directional 'alignment__as4557', or an explicit 'textDirection', to the {GetType()}."
+                    alternative: $"Instead of providing a Directionality widget, another solution would be passing a non-directional 'alignment', or an explicit 'textDirection', to the {GetType()}."
                 )
             );
         }

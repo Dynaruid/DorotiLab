@@ -41,15 +41,11 @@ public class SpellCheckSuggestionsToolbar : StatelessWidget
         EditableTextState editableTextState = default!
     )
     {
-        var __instance = new SpellCheckSuggestionsToolbar(
+        return new SpellCheckSuggestionsToolbar(
             key: key,
-            anchor: default!,
-            buttonItems: default!
+            anchor: getToolbarAnchor(editableTextState.contextMenuAnchors),
+            buttonItems: buildButtonItems(editableTextState) ?? new List<ContextMenuButtonItem>()
         );
-        __instance.buttonItems =
-            buildButtonItems(editableTextState) ?? new List<ContextMenuButtonItem>();
-        __instance.anchor = getToolbarAnchor(editableTextState.contextMenuAnchors);
-        return __instance;
     }
 
     public static List<ContextMenuButtonItem>? buildButtonItems(EditableTextState editableTextState)

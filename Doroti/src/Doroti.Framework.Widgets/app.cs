@@ -536,40 +536,7 @@ public class WidgetsApp : StatefulWidget
         bool useInheritedMediaQuery = false
     )
     {
-        var __instance = new WidgetsApp(
-            key,
-            default!,
-            default!,
-            default!,
-            default!,
-            onNavigationNotification,
-            default!,
-            default!,
-            default!,
-            default!,
-            default!,
-            builder,
-            title,
-            onGenerateTitle,
-            textStyle,
-            color,
-            locale,
-            localizationsDelegates,
-            localeListResolutionCallback,
-            localeResolutionCallback,
-            supportedLocales,
-            showPerformanceOverlay,
-            showSemanticsDebugger,
-            debugShowWidgetInspector,
-            debugShowCheckedModeBanner,
-            exitWidgetSelectionButtonBuilder,
-            moveExitWidgetSelectionButtonBuilder,
-            tapBehaviorButtonBuilder,
-            shortcuts,
-            actions,
-            restorationScopeId,
-            useInheritedMediaQuery
-        );
+        var __instance = new WidgetsApp(key);
         IEnumerable<Locale> __supportedLocales =
             supportedLocales ?? new List<Locale> { new Locale("en", "US") };
         __instance.routeInformationProvider = routeInformationProvider;
@@ -610,6 +577,11 @@ public class WidgetsApp : StatefulWidget
         __instance.initialRoute = null;
         return __instance;
     }
+
+    // The router constructor sets every property itself. What the public constructor asserts about
+    // routes does not hold for it.
+    private WidgetsApp(Key? key)
+        : base(key: key) { }
 
     public static bool debugShowWidgetInspectorOverride
     {

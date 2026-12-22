@@ -97,16 +97,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 "dynamic",
                 StringComparison.Ordinal
             );
-        // Dart List.sublist(start) uses the remaining length. A one-argument
-        // invocation can arrive without an argument-role node in older IR,
-        // so structurally repair the legacy GetRange(start, list.Count)
-        // emission while preserving any element covariance cast.
-        source = Regex.Replace(
-            source,
-            @"(?<target>(?:this\.)?[A-Za-z_][A-Za-z0-9_]*)\.GetRange\((?<start>[^,\r\n]+), checked\(\(long\)\(\k<target>\.Count\)\)\)(?<cast>\.Cast<[^>]+>\(\))?",
-            "${target}.Skip(checked((int)${start}))${cast}.ToList()"
-        );
-
         // WidgetState implements WidgetStatesConstraint in Dart, while the CLR
         // projection uses an explicit constraint wrapper. Map literals emitted
         // by button styleFrom methods therefore need their key type and entries
@@ -183,46 +173,8 @@ internal sealed partial class FrameworkCSharpLowerer
             );
         }
 
-        if (library.EndsWith("/widgets/scroll_view.dart", StringComparison.Ordinal))
-        {
-            // GridView's named generative constructors must initialize the
-            // ScrollView base contract with their forwarded values. Calling
-            // the primary constructor with positional default! values changes
-            // the default vertical axis to Axis.horizontal, which transposes
-            // CalendarDatePicker's seven-column day grid at runtime.
-            source = source.ReplaceGeneratedLocalPattern(
-                "var __instance = new GridView(default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!, default!);",
-                "var __instance = new GridView(key: key, scrollDirection: scrollDirection, reverse: reverse, controller: controller, primary: primary, physics: physics, shrinkWrap: shrinkWrap, padding: padding, cacheExtent: cacheExtent, scrollCacheExtent: scrollCacheExtent, semanticChildCount: semanticChildCount, dragStartBehavior: dragStartBehavior, keyboardDismissBehavior: keyboardDismissBehavior, restorationId: restorationId, clipBehavior: clipBehavior, hitTestBehavior: hitTestBehavior);",
-                StringComparison.Ordinal
-            );
-        }
-
-        if (library.EndsWith("/widgets/scrollable.dart", StringComparison.Ordinal))
-        {
-            // A missing persisted scroll offset is null, not numeric zero.
-            // Zero overwrites PageController.initialPage during restoration.
-            source = source.ReplaceGeneratedLocalPattern(
-                "public override double? createDefaultValue() => DartRuntimePrimitives.ConvertValue<double>(null);",
-                "public override double? createDefaultValue() => null;",
-                StringComparison.Ordinal
-            );
-        }
-
         if (library.EndsWith("/widgets/basic.dart", StringComparison.Ordinal))
         {
-            // Named SizedBox factories must retain their forwarded key and child.
-            // Dropping child removes selection-handle painters from both the
-            // Material square and Cupertino fromSize paths.
-            source = source.ReplaceGeneratedLocalPattern(
-                "var __instance = new SizedBox(default!, default!, default!, default!);",
-                "var __instance = new SizedBox(key: key, child: child);",
-                StringComparison.Ordinal
-            );
-            source = source.ReplaceGeneratedLocalPattern(
-                "var __instance = new Transform(default!, default!, default!, default!, default!, default!, default!);",
-                "var __instance = new Transform(key: key, child: child);",
-                StringComparison.Ordinal
-            );
             // The analyzer IR carries TextScaler.noScaling as a non-null Dart
             // default, while the CLR optional parameter uses default/null.
             // Normalize before the tuple-pattern switch so the exhaustive Dart
@@ -337,29 +289,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 @"(?<prefix>selected: \(|isSelected: \(|index: |onTap: _handleTap\(|this\.destinations\[\(int\)\()i__\d+",
                 "${prefix}destinationIndex__g65"
             );
-        }
-
-        if (library.EndsWith("/animation/animation_controller.dart", StringComparison.Ordinal))
-        {
-            // Redirecting factory construction must not execute the generative
-            // constructor with a null TickerProvider before factory fields are
-            // assigned. Build the unbounded controller through the valid ctor.
-            source = Regex.Replace(
-                source,
-                @"var (?<instance>__instance) = new AnimationController\(default!, default!, default!, default!, default!, default!, default!, default!\);\n        \k<instance>\.duration = duration;\n        \k<instance>\.reverseDuration = reverseDuration;\n        \k<instance>\.debugLabel = debugLabel;\n        \k<instance>\.animationBehavior = animationBehavior;\n        \k<instance>\.lowerBound = double\.NegativeInfinity;\n        \k<instance>\.upperBound = double\.PositiveInfinity;",
-                "var ${instance} = new AnimationController(value: value, duration: duration, reverseDuration: reverseDuration, debugLabel: debugLabel, lowerBound: double.NegativeInfinity, upperBound: double.PositiveInfinity, animationBehavior: animationBehavior, vsync: vsync);"
-            );
-            source = source
-                .ReplaceGeneratedLocalPattern(
-                    "        __instance._ticker = vsync.createTicker(__instance._tick);\n",
-                    "",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "        __instance._internalSetValue(__dorotiNullAssert(__dorotiNullAssert(value)));\n",
-                    "",
-                    StringComparison.Ordinal
-                );
         }
 
         if (library.EndsWith("/rendering/table.dart", StringComparison.Ordinal))
@@ -2285,10 +2214,77 @@ internal static class MaterialDynamicColors
 
         if (library.EndsWith("/material/theme_data.dart", StringComparison.Ordinal))
         {
-            source = source.ReplaceGeneratedLocalPattern(
-                "public abstract class ThemeExtension<T> where T : ThemeExtension<T>",
-                "public abstract class ThemeExtension<T>",
-                StringComparison.Ordinal
+            // Dart keeps every extension and adaptation as ThemeExtension<dynamic> and
+            // Adaptation<Object>. A C# class cannot be converted that way, so each generic class
+            // gets a base without a type parameter, and MapType names that base.
+            source = source
+                .ReplaceGeneratedLocalPattern(
+                    " class ThemeExtension<T> where T : ThemeExtension<T>",
+                    " class ThemeExtension<T>",
+                    StringComparison.Ordinal
+                )
+                .ReplaceGeneratedLocalPattern(
+                    "public abstract class ThemeExtension<T>\n",
+                    """
+                    public abstract class ThemeExtension
+                    {
+                        private protected ThemeExtension() { }
+
+                        public abstract object type { get; }
+
+                        internal abstract ThemeExtension _lerp(ThemeExtension? other, double t);
+                    }
+
+                    public abstract class ThemeExtension<T> : ThemeExtension
+
+                    """.ReplaceLineEndings("\n"),
+                    StringComparison.Ordinal
+                )
+                .ReplaceGeneratedLocalPattern(
+                    "    public virtual object type => typeof(T);\n",
+                    "    public override object type => typeof(T);\n    internal override ThemeExtension _lerp(ThemeExtension? other, double t) => lerp((ThemeExtension<T>?)other, t);\n",
+                    StringComparison.Ordinal
+                )
+                .ReplaceGeneratedLocalPattern(
+                    "extensionA.lerp(extensionB, t)",
+                    "extensionA._lerp(extensionB, t)",
+                    StringComparison.Ordinal
+                )
+                .ReplaceGeneratedLocalPattern(
+                    "public class Adaptation<T>\n",
+                    """
+                    public abstract class Adaptation
+                    {
+                        private protected Adaptation() { }
+
+                        public abstract Type type { get; }
+                    }
+
+                    public class Adaptation<T> : Adaptation
+
+                    """.ReplaceLineEndings("\n"),
+                    StringComparison.Ordinal
+                )
+                .ReplaceGeneratedLocalPattern(
+                    "public virtual Type type => typeof(T);",
+                    "public override Type type => typeof(T);",
+                    StringComparison.Ordinal
+                );
+        }
+
+        if (library.EndsWith("/widgets/page_storage.dart", StringComparison.Ordinal))
+        {
+            // Dart tests `is PageStorageKey` whatever T is. A C# class is not covariant, so
+            // `is PageStorageKey<object>` misses every key and no scroll offset is kept.
+            source = Regex.Replace(
+                source.ReplaceGeneratedLocalPattern(
+                    "PageStorageKey<object>",
+                    "IPageStorageKey",
+                    StringComparison.Ordinal
+                ),
+                @"public class PageStorageKey<T> : \S+",
+                "internal interface IPageStorageKey { }\n\n$0, IPageStorageKey",
+                RegexOptions.CultureInvariant
             );
         }
 
@@ -2546,11 +2542,6 @@ internal static class MaterialDynamicColors
             .ReplaceGeneratedLocalPattern(
                 "this._history.where(_RouteEntry__navigator.isRoutePredicate(route))",
                 "this._history.where((entry) => _RouteEntry__navigator.isRoutePredicate(route)(DartRuntimePrimitives.ConvertValue<_RouteEntry__navigator>(entry)))",
-                StringComparison.Ordinal
-            )
-            .ReplaceGeneratedLocalPattern(
-                "(minOverscrollLength ?? minLength)",
-                "__dorotiNullAssert(minOverscrollLength ?? minLength)",
                 StringComparison.Ordinal
             )
             .ReplaceGeneratedLocalPattern(
@@ -3056,11 +3047,6 @@ internal static class MaterialDynamicColors
                 .ReplaceGeneratedLocalPattern(
                     "semanticChildCount: __dorotiNullAssert(semanticChildCount)",
                     "semanticChildCount: semanticChildCount",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "checked((long)(children.Count))",
-                    "checked((long)((children ?? new List<Widget>()).Count))",
                     StringComparison.Ordinal
                 );
         }

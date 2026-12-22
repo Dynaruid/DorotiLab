@@ -938,6 +938,20 @@ internal sealed partial class FrameworkCSharpLowerer
             );
             return;
         }
+        if (name == "indexed" && prefixNode is not null && IsDartEnumerableType(prefixType))
+        {
+            LowerExpression(
+                builder,
+                prefixNode,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+            builder.Append(".indexed()");
+            return;
+        }
         if (name == "reversed" && prefixNode is not null && IsDartEnumerableType(prefixType))
         {
             builder.Append("System.Linq.Enumerable.Reverse(");
@@ -1117,7 +1131,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 inputPath,
                 diagnostics
             );
-            builder.Append(name == "firstOrNull" ? ".FirstOrDefault()" : ".LastOrDefault()");
+            EmitFirstOrLastOrNull(builder, node, name);
             return;
         }
         if (
@@ -2125,7 +2139,7 @@ internal sealed partial class FrameworkCSharpLowerer
         if (name is "firstOrNull" or "lastOrNull" && target is not null)
         {
             LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
-            builder.Append(name == "firstOrNull" ? ".FirstOrDefault()" : ".LastOrDefault()");
+            EmitFirstOrLastOrNull(builder, node, name);
             return;
         }
         if (
@@ -2145,6 +2159,12 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
             builder.Append(".Single()");
+            return;
+        }
+        if (name == "indexed" && target is not null && IsDartEnumerableType(targetType))
+        {
+            LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
+            builder.Append(".indexed()");
             return;
         }
         if (name == "reversed" && target is not null && IsDartEnumerableType(targetType))
@@ -2655,6 +2675,17 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             builder.Append(".ToString()");
         }
+    }
+
+    // For an empty list of a value type, FirstOrDefault gives 0 where Dart gives null.
+    private void EmitFirstOrLastOrNull(CsSyntaxBuilder builder, CoreAstNode node, string name)
+    {
+        var type = MapType(node.StaticType ?? string.Empty);
+        if (type.EndsWith('?') && IsValueType(type.TrimEnd('?')))
+        {
+            builder.Append(".Cast<").Append(type).Append(">()");
+        }
+        builder.Append(name == "firstOrNull" ? ".FirstOrDefault()" : ".LastOrDefault()");
     }
 
     private bool IsTypeParameter(string? type, CoreResolvedDeclaration declaration)
@@ -3522,7 +3553,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     {
                         builder
                             .Append("DartRuntimePrimitives.ConvertValue<")
-                            .Append(actualActionTypes[argumentIndex].TrimEnd('?'))
+                            .Append(ConversionType(actualActionTypes[argumentIndex]))
                             .Append(">(")
                             .Append(lambdaNames[argumentIndex])
                             .Append(')');
@@ -3736,7 +3767,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     {
                         builder
                             .Append("DartRuntimePrimitives.ConvertValue<")
-                            .Append(actualFuncArguments[argumentIndex].TrimEnd('?'))
+                            .Append(ConversionType(actualFuncArguments[argumentIndex]))
                             .Append(">(")
                             .Append(lambdaNames[argumentIndex])
                             .Append(')');
@@ -4299,7 +4330,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 && expectedArgumentType.Length > 0
             )
             {
-                builder.Append("((").Append(expectedArgumentType.TrimEnd('?')).Append(")(object)");
+                builder.Append("((").Append(ConversionType(expectedArgumentType)).Append(")(object)");
                 LowerExpression(
                     builder,
                     argumentValue,
@@ -4334,7 +4365,7 @@ internal sealed partial class FrameworkCSharpLowerer
             {
                 builder
                     .Append("DartRuntimePrimitives.ConvertValue<")
-                    .Append(expectedArgumentType.TrimEnd('?'))
+                    .Append(ConversionType(expectedArgumentType))
                     .Append(">(");
                 LowerExpression(
                     builder,
@@ -4553,10 +4584,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (methodName == "insertAll" && targetArguments.Length == 1)
                 {
                     return ["int", $"IEnumerable<{targetArguments[0]}>"];
-                }
-                if (methodName == "removeRange")
-                {
-                    return ["int", "int"];
                 }
                 if (methodName == "forEach" && targetArguments.Length == 1)
                 {

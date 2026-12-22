@@ -41,7 +41,8 @@ internal class _TweenAnimationBuilderState__tween_animation_builder<T>
     public override void initState()
     {
         _currentTween = widget.tween;
-        _currentTween!.begin ??= _currentTween!.end;
+        IDartTween current = _currentTween;
+        current.begin ??= current.end;
         base.initState();
         if (!EqualityComparer<T>.Default.Equals(_currentTween!.begin, _currentTween!.end))
         {
@@ -54,7 +55,7 @@ internal class _TweenAnimationBuilderState__tween_animation_builder<T>
     )
     {
         DartRuntimePrimitives.Assert(
-            () => widget.tween.end is not null,
+            () => ((IDartTween)widget.tween).end is not null,
             () =>
                 (object?)
                     "Tween provided to TweenAnimationBuilder must have non-null Tween.end value."
@@ -62,7 +63,7 @@ internal class _TweenAnimationBuilderState__tween_animation_builder<T>
         _currentTween = (
             (Tween<T>?)visitor(
                 _currentTween,
-                widget.tween.end,
+                ((IDartTween)widget.tween).end,
                 (value) =>
                 {
                     DartRuntimePrimitives.Assert(() => false);

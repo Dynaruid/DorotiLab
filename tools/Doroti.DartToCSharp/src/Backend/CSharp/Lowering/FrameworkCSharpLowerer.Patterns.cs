@@ -209,6 +209,15 @@ internal sealed partial class FrameworkCSharpLowerer
                     {
                         caseBuilder.Append("default");
                     }
+                    else if (
+                        result.Kind == CoreNodeKind.NullLiteral
+                        && ConversionType(mappedSwitchResultType)
+                            .EndsWith("?", StringComparison.Ordinal)
+                    )
+                    {
+                        // The cast gives the switch a type also where nothing else does.
+                        caseBuilder.Append('(').Append(mappedSwitchResultType).Append(")null");
+                    }
                     else if (mappedResultType == "void")
                     {
                         caseBuilder.Append("DartRuntimePrimitives.CaptureVoid(() => ");
@@ -255,7 +264,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         {
                             caseBuilder
                                 .Append("DartRuntimePrimitives.ConvertValue<")
-                                .Append(mappedSwitchResultType.TrimEnd('?'))
+                                .Append(ConversionType(mappedSwitchResultType))
                                 .Append(">(");
                             LowerExpression(
                                 caseBuilder,

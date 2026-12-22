@@ -27,6 +27,8 @@ internal sealed class FrameworkLoweringSession
         new Dictionary<string, string>(StringComparer.Ordinal);
     public IReadOnlySet<string> ActiveMethodTypeParameters { get; set; } =
         new HashSet<string>(StringComparer.Ordinal);
+    public IReadOnlyList<CoreResolvedTypeParameter> ActiveMethodTypeParameterBounds { get; set; } =
+        [];
     public string? ActiveFunctionReturnType { get; set; }
     public string? ContextualLambdaReturnType { get; set; }
 }

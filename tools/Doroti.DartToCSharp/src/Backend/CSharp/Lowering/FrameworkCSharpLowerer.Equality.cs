@@ -160,6 +160,76 @@ internal sealed partial class FrameworkCSharpLowerer
         );
     }
 
+    /// <summary>Whether a key of this map can be present with a null value. Then a missing
+    /// key and `map[key] == null` are not the same.</summary>
+    private bool HoldsNulls(string mapType)
+    {
+        var start = mapType.IndexOf('<') + 1;
+        var value = SplitGenericArguments(mapType[start..mapType.LastIndexOf('>')])[^1].Trim();
+        return value is "dynamic" or "Null" || value.EndsWith('?');
+    }
+
+    /// <summary>
+    /// In C#, <c>T?</c> of a type parameter without a constraint is plain <c>T</c> when T is a
+    /// value type. <c>Tween&lt;double&gt;(end: 1)</c> then begins at 0, and a test for null never
+    /// succeeds. The generated code cannot express the Dart type, so it has to be looked at.
+    /// </summary>
+    private void ReportLostNull(
+        CoreAstNode node,
+        CoreAstNode operand,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var type =
+            operand.StaticType
+            ?? AssignmentStorageType(
+                _session.ActiveDonorDeclaration ?? declaration,
+                operand.Text(CoreProperty.name) ?? string.Empty,
+                null
+            );
+        if (type?.EndsWith('?') != true)
+        {
+            return;
+        }
+        var parameter = _session
+            .ActiveMethodTypeParameterBounds.Concat(
+                (_session.ActiveDonorDeclaration ?? declaration).Element.TypeParameters ?? []
+            )
+            .FirstOrDefault(item => item.Name == type.TrimEnd('?'));
+        if (
+            parameter is not { Bound: null or "dynamic" or "Object" or "Object?" }
+            || diagnostics.Any(item =>
+                item.Code == "DOTCONV904"
+                && item.Offset == node.Offset
+                && item.Source == inputPath
+            )
+        )
+        {
+            return;
+        }
+        diagnostics.Add(
+            new(
+                "DOTCONV904",
+                "warning",
+                package,
+                library,
+                inputPath,
+                node.Offset,
+                node.Length,
+                declaration.Name,
+                $"{type} cannot be null in C# when {parameter.Name} is a value type: this test for null then fails.",
+                "nullable-type-parameter",
+                "generated",
+                "Keep whether a value is present separately, or make sure that no value type is used here.",
+                declaration.Element.CanonicalId
+            )
+        );
+    }
+
     /// <summary>Whether a variable of a class or value type can never hold a given value type.</summary>
     private bool CannotHold(string mappedType, string valueType)
     {

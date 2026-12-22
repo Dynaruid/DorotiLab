@@ -323,7 +323,7 @@ public abstract class RenderSliverFixedExtentBoxAdaptor : RenderSliverMultiBoxAd
                                 "RenderSliverFixedExtentBoxAdaptor.computeMaxScrollOffset() returned a value that is not an even multiple of its itemExtent."
                             ),
                             new ErrorDescription(
-                                $"The itemExtent__10500 was {itemExtentLocal}, but the scrollExtent was {scrollExtentLocal}."
+                                $"The itemExtent was {itemExtentLocal}, but the scrollExtent was {scrollExtentLocal}."
                             ),
                             new ErrorDescription(
                                 $"The difference was {diff}, which is greater than precisionErrorTolerance ({Foundation.ConstantsLibrary.precisionErrorTolerance})."

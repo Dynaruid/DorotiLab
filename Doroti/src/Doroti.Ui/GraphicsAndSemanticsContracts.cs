@@ -38,7 +38,7 @@ public class Color : IEquatable<Color>
         fromARGB(alpha, red, green, blue);
 
     public static Color fromRGBO(long red, long green, long blue, double opacity) =>
-        fromARGB((long)Math.Round(Math.Clamp(opacity, 0, 1) * 255), red, green, blue);
+        fromARGB(DorotiUiLibrary.Color.getAlphaFromOpacity(opacity), red, green, blue);
 
     public static Color from(
         double alpha,
@@ -48,22 +48,8 @@ public class Color : IEquatable<Color>
         ColorSpace colorSpace = ColorSpace.sRGB
     ) => new(alpha, red, green, blue, colorSpace);
 
-    public static Color? lerp(Color? a, Color? b, double t)
-    {
-        if (a is null && b is null)
-        {
-            return null;
-        }
-
-        var begin = a ?? new Color(0U);
-        var end = b ?? new Color(0U);
-        return fromARGB(
-            (long)Math.Round(begin.alpha + ((end.alpha - begin.alpha) * t)),
-            (long)Math.Round(begin.red + ((end.red - begin.red) * t)),
-            (long)Math.Round(begin.green + ((end.green - begin.green) * t)),
-            (long)Math.Round(begin.blue + ((end.blue - begin.blue) * t))
-        );
-    }
+    public static Color? lerp(Color? a, Color? b, double t) =>
+        DorotiUiLibrary.Color.lerp(a, b, t);
 
     public int alpha => (int)((value >> 24) & 0xff);
     public int red => (int)((value >> 16) & 0xff);
@@ -87,7 +73,7 @@ public class Color : IEquatable<Color>
     public Color withBlue(long blue) => fromARGB(alpha, red, green, blue);
 
     public Color withOpacity(double opacity) =>
-        withAlpha((long)Math.Round(Math.Clamp(opacity, 0, 1) * 255));
+        withAlpha(DorotiUiLibrary.Color.getAlphaFromOpacity(opacity));
 
     public virtual Color withValues(
         double? alpha = null,
@@ -121,7 +107,8 @@ public class Color : IEquatable<Color>
 
     public static bool operator !=(Color? left, Color? right) => !Equals(left, right);
 
-    private static int ClampChannel(double value) => (int)Math.Round(Math.Clamp(value, 0, 1) * 255);
+    private static int ClampChannel(double value) =>
+        (int)DorotiUiLibrary.Color.getAlphaFromOpacity(value);
 }
 
 public enum ColorSpace
@@ -249,6 +236,9 @@ public sealed class Path
     {
         EnsureMutable();
         Changed();
+        // A path that begins with a segment begins at the origin. Writing that down keeps the
+        // start in its place when the path is moved or added to another one.
+        if (_verbCount == 0 && PathVerbs.ContinuesContour(verb)) Append(PathVerb.MoveTo, [0, 0]);
         if (_verbCount == _verbs.Length) Array.Resize(ref _verbs, Math.Max(8, _verbs.Length * 2));
         if (_valueCount + values.Length > _values.Length)
         {
@@ -357,12 +347,19 @@ public sealed class Path
 
     public void addPolygon(IReadOnlyList<Offset> points, bool close)
     {
-        foreach (var point in points)
+        for (var i = 0; i < points.Count; i++)
         {
-            lineTo(point.dx, point.dy);
+            if (i == 0)
+            {
+                moveTo(points[i].dx, points[i].dy);
+            }
+            else
+            {
+                lineTo(points[i].dx, points[i].dy);
+            }
         }
 
-        if (close)
+        if (close && points.Count != 0)
         {
             this.close();
         }
@@ -371,7 +368,17 @@ public sealed class Path
     public void addPath(Path path, Offset offset, Matrix4? matrix4 = null)
     {
         EnsureMutable();
-        AppendShifted(path, offset.dx, offset.dy);
+        if (matrix4 is null)
+        {
+            AppendShifted(path, offset.dx, offset.dy);
+            return;
+        }
+
+        // The offset applies after the matrix.
+        double[] matrix = [.. matrix4.storage];
+        matrix[12] += offset.dx;
+        matrix[13] += offset.dy;
+        AppendShifted(path.transform(matrix), 0, 0);
     }
 
     public Path shift(Offset offset)
@@ -419,40 +426,10 @@ public sealed class Path
         _valueCount += valueCount;
     }
 
-    public Rect getBounds()
-    {
-        var left = double.PositiveInfinity;
-        var top = double.PositiveInfinity;
-        var right = double.NegativeInfinity;
-        var bottom = double.NegativeInfinity;
-        var any = false;
-        var at = 0;
-        for (var i = 0; i < _verbCount; i++)
-        {
-            var verb = _verbs[i];
-            var points = verb switch
-            {
-                PathVerb.MoveTo or PathVerb.LineTo => 1,
-                PathVerb.AddRect
-                or PathVerb.AddOval
-                or PathVerb.AddRRect
-                or PathVerb.AddRSuperellipse => 2,
-                _ => 0,
-            };
-            for (var p = 0; p < points; p++)
-            {
-                var x = _values[at + (2 * p)];
-                var y = _values[at + (2 * p) + 1];
-                left = Math.Min(left, x);
-                top = Math.Min(top, y);
-                right = Math.Max(right, x);
-                bottom = Math.Max(bottom, y);
-                any = true;
-            }
-            at += PathVerbs.ArgumentCount(verb);
-        }
-        return any ? Rect.fromLTRB(left, top, right, bottom) : Rect.zero;
-    }
+    /// <summary>
+    /// The bounds of all points, including the control points of curves, as in Flutter.
+    /// </summary>
+    public Rect getBounds() => PathGeometry.Current.Bounds(this);
 
     public void arcToPoint(
         Offset arcEnd,
@@ -474,6 +451,7 @@ public sealed class Path
             ]
         );
 
+    // The first arc of a path has nothing to connect to, so it always starts a contour.
     public void arcTo(Rect oval, double startAngle, double sweepAngle, bool forceMoveTo) =>
         Append(
             PathVerb.ArcTo,
@@ -484,101 +462,14 @@ public sealed class Path
                 oval.bottom,
                 startAngle,
                 sweepAngle,
-                forceMoveTo ? 1 : 0,
+                forceMoveTo || _verbCount == 0 ? 1 : 0,
             ]
         );
 
-    public Path transform(IReadOnlyList<double> matrix4)
-    {
-        var result = new Path { _fillType = _fillType };
-        result.AppendShifted(this, 0, 0);
-        return result;
-    }
+    public Path transform(IReadOnlyList<double> matrix4) =>
+        PathGeometry.Current.Transform(this, matrix4);
 
-    public bool contains(Offset point)
-    {
-        var matchCount = 0;
-        var polygonMatch = false;
-        var vertexCount = 0;
-        double firstX = 0, firstY = 0, previousX = 0, previousY = 0;
-        var at = 0;
-        for (var i = 0; i < _verbCount; i++)
-        {
-            var verb = _verbs[i];
-            var values = _values.AsSpan(at, PathVerbs.ArgumentCount(verb));
-            at += values.Length;
-            switch (verb)
-            {
-                case PathVerb.AddRect or PathVerb.AddRSuperellipse:
-                    var bounds = new Rect(values[0], values[1], values[2], values[3]);
-                    if (bounds.contains(point)) matchCount++;
-                    break;
-                case PathVerb.AddOval:
-                    if (OvalContains(values, point)) matchCount++;
-                    break;
-                case PathVerb.AddRRect:
-                    if (RoundedRectContains(values, point)) matchCount++;
-                    break;
-                case PathVerb.MoveTo or PathVerb.LineTo:
-                    // Even-odd crossing over the polygon of all move/line points, closed
-                    // from the last point back to the first.
-                    var x = values[0];
-                    var y = values[1];
-                    if (vertexCount == 0)
-                    {
-                        firstX = x;
-                        firstY = y;
-                    }
-                    else if (Crosses(x, y, previousX, previousY, point))
-                    {
-                        polygonMatch = !polygonMatch;
-                    }
-                    previousX = x;
-                    previousY = y;
-                    vertexCount++;
-                    break;
-            }
-        }
-        if (vertexCount >= 3)
-        {
-            if (Crosses(firstX, firstY, previousX, previousY, point)) polygonMatch = !polygonMatch;
-        }
-        else
-        {
-            polygonMatch = false;
-        }
-        matchCount += polygonMatch ? 1 : 0;
-        return fillType == PathFillType.evenOdd ? (matchCount & 1) != 0 : matchCount != 0;
-    }
-
-    private static bool Crosses(double ax, double ay, double bx, double by, Offset point) =>
-        (ay > point.dy) != (by > point.dy)
-        && point.dx < ((bx - ax) * (point.dy - ay) / (by - ay)) + ax;
-
-    private static bool OvalContains(ReadOnlySpan<double> values, Offset point)
-    {
-        var centerX = (values[0] + values[2]) / 2;
-        var centerY = (values[1] + values[3]) / 2;
-        var radiusX = Math.Abs(values[2] - values[0]) / 2;
-        var radiusY = Math.Abs(values[3] - values[1]) / 2;
-        if (radiusX == 0 || radiusY == 0)
-        {
-            return false;
-        }
-
-        var x = (point.dx - centerX) / radiusX;
-        var y = (point.dy - centerY) / radiusY;
-        return (x * x) + (y * y) <= 1;
-    }
-
-    private static bool RoundedRectContains(ReadOnlySpan<double> values, Offset point) =>
-        new RRect(
-            new Rect(values[0], values[1], values[2], values[3]),
-            new Radius(values[4], values[5]),
-            new Radius(values[6], values[7]),
-            new Radius(values[8], values[9]),
-            new Radius(values[10], values[11])
-        ).contains(point);
+    public bool contains(Offset point) => PathGeometry.Current.Contains(this, point);
 }
 
 /// <summary>One segment kind of a <see cref="Path"/>, named after the method that adds it.</summary>
@@ -617,6 +508,17 @@ internal static class PathVerbs
         PathVerb.AddRRect or PathVerb.AddRSuperellipse => 12,
         _ => throw new ArgumentOutOfRangeException(nameof(verb)),
     };
+
+    // Segments that start at the current point, or that connect to it.
+    internal static bool ContinuesContour(PathVerb verb) =>
+        verb
+            is PathVerb.LineTo
+                or PathVerb.RelativeMoveTo
+                or PathVerb.RelativeLineTo
+                or PathVerb.QuadraticBezierTo
+                or PathVerb.ConicTo
+                or PathVerb.CubicTo
+                or PathVerb.ArcToPoint;
 
     // How many leading (x, y) pairs are absolute positions that move with the path.
     internal static int ShiftedPoints(PathVerb verb) => verb switch
@@ -886,7 +788,12 @@ internal sealed record CanvasImageNinePayload(
     PaintSnapshot Paint
 );
 
-internal sealed record CanvasParagraphPayload(Paragraph Paragraph, Offset Offset);
+// Backgrounds holds one entry for each text run, or is null when no run has a background.
+internal sealed record CanvasParagraphPayload(
+    Paragraph Paragraph,
+    Offset Offset,
+    IReadOnlyList<PaintSnapshot?>? Backgrounds = null
+);
 
 internal sealed record CanvasShadowPayload(
     Path Path,
@@ -1944,7 +1851,7 @@ public class Canvas
     public void drawParagraph(Paragraph paragraph, Offset offset) =>
         Record(
             CanvasOp.drawParagraph,
-            new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset)
+            new CanvasParagraphPayload(paragraph.SnapshotForPainting(), offset, paragraph.CaptureBackgrounds())
         );
 }
 
@@ -2205,6 +2112,7 @@ public sealed class Paragraph : IDisposable
         _hostLayout = layout;
         TextRuns = layout is null ? (textRuns ?? []).ToArray() : textRuns!;
         _placeholders = PlaceholdersOf(TextRuns);
+        for (var i = 0; i < TextRuns.Count; i++) PaintParts |= TextRuns[i].Style.PaintParts;
         _graphemeStarts = layout is null ? System.Globalization.StringInfo.ParseCombiningCharacters(text) : [];
         _lineHeight = height > 0 ? height : this.fontSize * 1.2;
         _codeUnitAdvances =
@@ -2239,8 +2147,20 @@ public sealed class Paragraph : IDisposable
     internal TextAlign LayoutTextAlign { get; init; } = TextAlign.start;
     internal IReadOnlyList<ParagraphTextRun> TextRuns { get; private set; }
     internal double? NativeAlphabeticBaseline { get; init; }
-    internal IEnumerable<(int Start, int End, double Left, double Baseline)> PaintLines =>
-        _lines.Select(line => (line.Start, line.End, line.Left, line.Baseline));
+    internal IReadOnlyList<ParagraphHostLineSnapshot> PaintLines => _lines;
+
+    // What the runs paint besides their glyphs. Most text has nothing.
+    internal TextPaintParts PaintParts { get; }
+
+    // The height of each run's background around the baseline, when a run has one.
+    internal IReadOnlyList<(double Ascent, double Descent)>? BackgroundExtents { get; init; }
+
+    internal IReadOnlyList<PaintSnapshot?>? CaptureBackgrounds() =>
+        (PaintParts & TextPaintParts.background) == 0
+            ? null
+            : Array.AsReadOnly(TextRuns
+                .Select(run => run.Style.background is { } paint ? PaintSnapshot.Capture(paint) : null)
+                .ToArray());
 
     internal double TextAdvance(int start, int end) => AdvanceBetween(start, end);
 

@@ -551,7 +551,7 @@ public class KeyEventManager
                         stack: stack,
                         library: "services library",
                         context: new ErrorDescription(
-                            "while processing the key message__48244 handler"
+                            "while processing the key message handler"
                         ),
                         informationCollector: collector
                     )

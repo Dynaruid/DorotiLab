@@ -312,7 +312,8 @@ public sealed class ChannelBuffers
 
 public static class DorotiUiLibrary
 {
-    public const double kTextHeightNone = -1;
+    /// <summary>A text height that stands for the natural line height of the font, also inside a style that sets another one.</summary>
+    public const double kTextHeightNone = 0;
 
     public static class PluginUtilities
     {
@@ -345,7 +346,7 @@ public static class DorotiUiLibrary
         Ui.ImmutableBuffer buffer,
         long? targetWidth = null,
         long? targetHeight = null,
-        bool allowUpscaling = false
+        bool allowUpscaling = true
     ) =>
         Future<Codec>.fromTask(
             DecodeImageCodecAsync(
@@ -390,40 +391,66 @@ public static class DorotiUiLibrary
 
     public static double? lerpDouble(double? a, double? b, double t)
     {
-        if (a is null && b is null)
+        // Equal ends stay as they are, also when they are null, infinite or NaN.
+        if (a == b || (a is double.NaN && b is double.NaN))
         {
-            return null;
+            return a;
         }
-        return (a ?? 0) + (((b ?? 0) - (a ?? 0)) * t);
+
+        var begin = a ?? 0;
+        var end = b ?? 0;
+        DartRuntimePrimitives.Assert(
+            () => double.IsFinite(begin) && double.IsFinite(end),
+            () => "Cannot interpolate between finite and non-finite values"
+        );
+        DartRuntimePrimitives.Assert(
+            () => double.IsFinite(t),
+            () => "t must be finite when interpolating between values"
+        );
+        return Lerp(begin, end, t);
     }
 
-    public static double clampDouble(double value, double min, double max) =>
-        Math.Clamp(value, min, max);
+    // Not a + (b - a) * t, which gives NaN between two infinities.
+    private static double Lerp(double a, double b, double t) => (a * (1.0 - t)) + (b * t);
+
+    /// <summary>Unlike <see cref="Math.Clamp(double, double, double)"/>, this turns NaN into
+    /// <paramref name="max"/> and accepts a minimum above the maximum in Release.</summary>
+    public static double clampDouble(double value, double min, double max)
+    {
+        DartRuntimePrimitives.Assert(() => min <= max);
+        return value < min ? min
+            : value <= max ? value
+            : max;
+    }
 
     public static double? clampDouble(double? value, double min, double max) =>
-        value is null ? null : Math.Clamp(value.Value, min, max);
+        value is null ? null : clampDouble(value.Value, min, max);
 
     public static class Color
     {
         public static long getAlphaFromOpacity(double opacity) =>
-            (long)Math.Round(Math.Clamp(opacity, 0.0, 1.0) * 255.0);
+            Round(clampDouble(opacity, 0.0, 1.0) * 255.0);
 
+        /// <summary>Against null, only the opacity changes and the color stays.</summary>
         public static Ui.Color? lerp(Ui.Color? a, Ui.Color? b, double t)
         {
-            if (a is null && b is null)
+            if (a is null || b is null)
             {
-                return null;
+                return a is not null ? ScaleAlpha(a, 1.0 - t)
+                    : b is not null ? ScaleAlpha(b, t)
+                    : null;
             }
 
-            var left = a ?? new Ui.Color(0U);
-            var right = b ?? new Ui.Color(0U);
             return Ui.Color.fromARGB(
-                LerpChannel(left.alpha, right.alpha, t),
-                LerpChannel(left.red, right.red, t),
-                LerpChannel(left.green, right.green, t),
-                LerpChannel(left.blue, right.blue, t)
+                LerpChannel(a.alpha, b.alpha, t),
+                LerpChannel(a.red, b.red, t),
+                LerpChannel(a.green, b.green, t),
+                LerpChannel(a.blue, b.blue, t)
             );
         }
+
+        private static Ui.Color ScaleAlpha(Ui.Color color, double factor) =>
+            color.withValues(alpha: clampDouble(color.a * factor, 0, 1));
 
         public static Ui.Color alphaBlend(Ui.Color foreground, Ui.Color background)
         {
@@ -436,17 +463,14 @@ public static class DorotiUiLibrary
             }
 
             long Blend(int foregroundChannel, int backgroundChannel) =>
-                checked(
-                    (long)
-                        Math.Round(
-                            (
-                                (foregroundChannel * foregroundAlpha)
-                                + (backgroundChannel * backgroundAlpha * (1.0 - foregroundAlpha))
-                            ) / outputAlpha
-                        )
+                Round(
+                    (
+                        (foregroundChannel * foregroundAlpha)
+                        + (backgroundChannel * backgroundAlpha * (1.0 - foregroundAlpha))
+                    ) / outputAlpha
                 );
             return Ui.Color.fromARGB(
-                checked((long)Math.Round(outputAlpha * 255.0)),
+                Round(outputAlpha * 255.0),
                 Blend(foreground.red, background.red),
                 Blend(foreground.green, background.green),
                 Blend(foreground.blue, background.blue)
@@ -454,7 +478,11 @@ public static class DorotiUiLibrary
         }
 
         private static long LerpChannel(int left, int right, double t) =>
-            (long)Math.Round(left + ((right - left) * t));
+            Round(Math.Clamp(Lerp(left, right, t), 0, 255));
+
+        // Dart rounds halves away from zero, C# to the even number.
+        private static long Round(double value) =>
+            (long)Math.Round(value, MidpointRounding.AwayFromZero);
     }
 
     public static class Offset
@@ -468,7 +496,7 @@ public static class DorotiUiLibrary
 
             var left = a ?? Ui.Offset.zero;
             var right = b ?? Ui.Offset.zero;
-            return new(left.dx + ((right.dx - left.dx) * t), left.dy + ((right.dy - left.dy) * t));
+            return new(Lerp(left.dx, right.dx, t), Lerp(left.dy, right.dy, t));
         }
     }
 
@@ -483,19 +511,17 @@ public static class DorotiUiLibrary
 
             var left = a ?? Ui.Radius.zero;
             var right = b ?? Ui.Radius.zero;
-            return new(left.x + ((right.x - left.x) * t), left.y + ((right.y - left.y) * t));
+            return new(Lerp(left.x, right.x, t), Lerp(left.y, right.y, t));
         }
     }
 
     public static class Path
     {
-        public static Ui.Path combine(PathOperation operation, Ui.Path path1, Ui.Path path2)
-        {
-            var result = new Ui.Path();
-            result.addPath(path1, Ui.Offset.zero);
-            result.addPath(path2, Ui.Offset.zero);
-            return result;
-        }
+        public static Ui.Path combine(PathOperation operation, Ui.Path path1, Ui.Path path2) =>
+            PathGeometry.Current.Combine(operation, path1, path2)
+            ?? throw new InvalidOperationException(
+                "Path.combine() failed. This may be due to an invalid path; in particular, check for NaN values."
+            );
     }
 
     public static class FontWeight
@@ -507,35 +533,58 @@ public static class DorotiUiLibrary
                 return null;
             }
 
-            var left = a?.value ?? 0;
-            var right = b?.value ?? 0;
-            return new((int)Math.Round(left + ((right - left) * t)));
+            var left = (a ?? Ui.FontWeight.normal).value;
+            var right = (b ?? Ui.FontWeight.normal).value;
+            var weight = Math.Round(left + ((right - left) * t), MidpointRounding.AwayFromZero);
+            return new((int)Math.Clamp(weight, 100, 900));
         }
     }
 
     public static class Shadow
     {
+        /// <summary>Against null, the shadow keeps its color and moves in from no offset and blur.</summary>
+        public static Ui.Shadow? lerp(Ui.Shadow? a, Ui.Shadow? b, double t) =>
+            a is null ? b?.scale(t)
+            : b is null ? a.scale(1.0 - t)
+            : new(
+                Color.lerp(a.color, b.color, t)!,
+                Offset.lerp(a.offset, b.offset, t)!.Value,
+                Lerp(a.blurRadius, b.blurRadius, t)
+            );
+
         public static List<Ui.Shadow>? lerpList(
             IReadOnlyList<Ui.Shadow>? a,
             IReadOnlyList<Ui.Shadow>? b,
             double t
-        ) => (t < 0.5 ? a : b)?.ToList();
-    }
-
-    public static class FontVariation
-    {
-        public static Ui.FontVariation? lerp(Ui.FontVariation? a, Ui.FontVariation? b, double t)
+        )
         {
             if (a is null && b is null)
             {
                 return null;
             }
 
-            var axis = a?.axis ?? b!.axis;
-            var left = a?.value ?? 0;
-            var right = b?.value ?? 0;
-            return new(axis, left + ((right - left) * t));
+            var result = new List<Ui.Shadow>();
+            for (var i = 0; i < Math.Max(a?.Count ?? 0, b?.Count ?? 0); i++)
+            {
+                result.Add(lerp(i < a?.Count ? a[i] : null, i < b?.Count ? b[i] : null, t)!);
+            }
+            return result;
         }
+    }
+
+    public static class FontVariation
+    {
+        /// <summary>Different axes, or an axis and null, switch half way.</summary>
+        public static Ui.FontVariation? lerp(Ui.FontVariation? a, Ui.FontVariation? b, double t) =>
+            a is null || b is null || a.axis != b.axis
+                ? t < 0.5
+                    ? a
+                    : b
+                // The range of signed 16.16 fixed point numbers.
+                : new(
+                    a.axis,
+                    clampDouble(Lerp(a.value, b.value, t), -32768.0, 32768.0 - (1.0 / 65536.0))
+                );
     }
 
     public static class PlaceholderAlignment
@@ -586,10 +635,7 @@ public static class DorotiUiLibrary
 
             var left = a ?? Ui.Size.zero;
             var right = b ?? Ui.Size.zero;
-            return new(
-                left.width + ((right.width - left.width) * t),
-                left.height + ((right.height - left.height) * t)
-            );
+            return new(Lerp(left.width, right.width, t), Lerp(left.height, right.height, t));
         }
     }
 
@@ -605,10 +651,10 @@ public static class DorotiUiLibrary
             var left = a ?? Ui.Rect.zero;
             var right = b ?? Ui.Rect.zero;
             return new(
-                left.left + ((right.left - left.left) * t),
-                left.top + ((right.top - left.top) * t),
-                left.right + ((right.right - left.right) * t),
-                left.bottom + ((right.bottom - left.bottom) * t)
+                Lerp(left.left, right.left, t),
+                Lerp(left.top, right.top, t),
+                Lerp(left.right, right.right, t),
+                Lerp(left.bottom, right.bottom, t)
             );
         }
     }

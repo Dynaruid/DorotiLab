@@ -578,10 +578,7 @@ public class _TabSwitchingViewState__tab_scaffold : State<_TabSwitchingView__tab
         {
             if (lengthDiff < 0L)
             {
-                shouldBuildTab.RemoveRange(
-                    checked((int)widget.tabCount),
-                    checked((int)checked((long)shouldBuildTab.Count))
-                );
+                shouldBuildTab.removeRange(widget.tabCount, shouldBuildTab.Count);
             }
         }
         _focusActiveTab();
@@ -599,10 +596,7 @@ public class _TabSwitchingViewState__tab_scaffold : State<_TabSwitchingView__tab
                         .ToList()
                         .Cast<FocusScopeNode>()
                 );
-                tabFocusNodes.RemoveRange(
-                    checked((int)widget.tabCount),
-                    checked((int)checked((long)tabFocusNodes.Count))
-                );
+                tabFocusNodes.removeRange(widget.tabCount, tabFocusNodes.Count);
             }
             else
             {

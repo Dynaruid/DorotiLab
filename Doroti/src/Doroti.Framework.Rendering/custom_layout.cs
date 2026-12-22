@@ -156,7 +156,7 @@ public abstract class MultiChildLayoutDelegate
                             new DiagnosticsBlock(
                                 name: $"The {this} custom multichild layout delegate forgot "
                                     + "to lay out the following "
-                                    + $"{((checked(_debugChildrenNeedingLayout!.Count) > 1L) ? "children" : "child__9287")}",
+                                    + $"{((checked(_debugChildrenNeedingLayout!.Count) > 1L) ? "children" : "child")}",
                                 children: _debugChildrenNeedingLayout!
                                     .map(_debugDescribeChild)
                                     .ToList()

@@ -20,6 +20,7 @@ var valueTypes = Translate("value_types");
 var nullSemantics = Translate("null_semantics");
 var modulo = Translate("modulo");
 var interop = Translate("interop");
+var lostValues = Translate("lost_values");
 var dispatch = Translate("dispatch");
 var missingBase = Translate("dispatch_missing_base");
 var semantics = Translate("semantics");
@@ -124,6 +125,26 @@ Console.WriteLine("PASS modulo gives Dart's answers and evaluates each operand o
 
 RunChecks("InteropFixture", "InteropChecks", Clean(await interop));
 Console.WriteLine("PASS dart:math and dart:io calls run on .NET");
+
+var (lostValuesReport, lostValuesTrees) = await lostValues;
+RunChecks("LostValuesFixture", "LostValuesChecks", lostValuesTrees);
+Console.WriteLine("PASS nulls, fractions, defaults, bodies and texts are kept as in Dart");
+Require(
+    lostValuesReport.Success
+        && lostValuesReport.Diagnostics.All(item => item.Severity == "warning")
+        && lostValuesReport
+            .Diagnostics.Select(item => $"{item.Code} {item.Symbol}")
+            .Order()
+            .SequenceEqual([
+                "DOTCONV904 Held",
+                "DOTCONV904 Held",
+                "DOTCONV904 Held",
+                "DOTCONV905 LabelledItem",
+            ]),
+    "Only the three tests of Held<T> for null and the second base may be reported, as warnings:\n  "
+        + string.Join("\n  ", lostValuesReport.Diagnostics.Select(item => item.Message))
+);
+Console.WriteLine("PASS a null that a C# type parameter cannot hold and a second base class are reported");
 
 // This file has to compile without the suppressed warnings at its top.
 var dispatchTrees = Clean(await dispatch)

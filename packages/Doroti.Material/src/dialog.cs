@@ -303,10 +303,10 @@ public class AlertDialog : StatelessWidget
         ShapeBorder? shape = null,
         AlignmentGeometry? alignment = null,
         BoxConstraints? constraints = null,
-        bool scrollable = default!,
+        bool scrollable = false,
         ScrollController? scrollController = null,
         ScrollController? actionScrollController = null,
-        Duration insetAnimationDuration = default!,
+        Duration? insetAnimationDuration = null,
         Curve insetAnimationCurve = default!
     ) =>
         new _AdaptiveAlertDialog__dialog(

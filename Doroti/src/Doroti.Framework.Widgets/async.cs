@@ -121,39 +121,47 @@ public enum ConnectionState
 
 public class AsyncSnapshot<T>
 {
+    // In an AsyncSnapshot<int>, data is 0 and not null while there is none.
+    private readonly bool _hasData;
+
     public virtual ConnectionState connectionState { get; private set; } = default!;
+
+    /// <summary>The latest data, or the default value of <typeparamref name="T"/> without any:
+    /// ask <see cref="hasData"/> when that is a value type.</summary>
     public virtual T? data { get; private set; }
     public virtual object? error { get; private set; }
     public virtual System.Diagnostics.StackTrace? stackTrace { get; private set; }
 
-    public AsyncSnapshot(
+    private AsyncSnapshot(
         ConnectionState connectionState,
+        bool hasData,
         T? data,
         object? error,
         System.Diagnostics.StackTrace? stackTrace
     )
     {
         this.connectionState = connectionState;
+        _hasData = hasData;
         this.data = data;
         this.error = error;
         this.stackTrace = stackTrace;
-        System.Diagnostics.Debug.Assert((data is null) || (error is null));
+        System.Diagnostics.Debug.Assert(!hasData || (error is null));
         System.Diagnostics.Debug.Assert((stackTrace is null) || (error is not null));
     }
 
     public static AsyncSnapshot<T> CreateNothing()
     {
-        return new AsyncSnapshot<T>(ConnectionState.none, default, default, default);
+        return new AsyncSnapshot<T>(ConnectionState.none, false, default, default, default);
     }
 
     public static AsyncSnapshot<T> CreateWaiting()
     {
-        return new AsyncSnapshot<T>(ConnectionState.waiting, default, default, default);
+        return new AsyncSnapshot<T>(ConnectionState.waiting, false, default, default, default);
     }
 
     public static AsyncSnapshot<T> CreateWithData(ConnectionState state, T data)
     {
-        return new AsyncSnapshot<T>(state, data, default, default);
+        return new AsyncSnapshot<T>(state, data is not null, data, default, default);
     }
 
     public static AsyncSnapshot<T> CreateWithError(
@@ -162,7 +170,7 @@ public class AsyncSnapshot<T>
         System.Diagnostics.StackTrace? stackTrace = default!
     )
     {
-        return new AsyncSnapshot<T>(state, default, error, stackTrace);
+        return new AsyncSnapshot<T>(state, false, default, error, stackTrace);
     }
 
     public virtual T requireData
@@ -182,9 +190,9 @@ public class AsyncSnapshot<T>
     }
 
     public virtual AsyncSnapshot<T> inState(ConnectionState state) =>
-        new AsyncSnapshot<T>(state, data, error, stackTrace);
+        new AsyncSnapshot<T>(state, _hasData, data, error, stackTrace);
 
-    public virtual bool hasData => DartRuntimePrimitives.ConvertValue<bool>(data is not null);
+    public virtual bool hasData => _hasData;
     public virtual bool hasError => DartRuntimePrimitives.ConvertValue<bool>(error is not null);
 
     public override string ToString() =>
@@ -204,6 +212,7 @@ public class AsyncSnapshot<T>
         }
         return (__other is AsyncSnapshot<T>)
             && __other.connectionState == connectionState
+            && __other._hasData == _hasData
             && EqualityComparer<T>.Default.Equals(__other.data, data)
             && Equals(__other.error, error)
             && Equals(__other.stackTrace, stackTrace);
@@ -222,23 +231,35 @@ public class StreamBuilder<T> : StreamBuilderBase<T, AsyncSnapshot<T>>
     public virtual Func<BuildContext, AsyncSnapshot<T>, Widget> builder { get; private set; } =
         default!;
     public virtual T? initialData { get; private set; }
+    private readonly bool _hasInitialData;
 
     public StreamBuilder(
         Key? key = null,
-        T? initialData = default,
         Stream<T>? stream = default!,
         Func<BuildContext, AsyncSnapshot<T>, Widget> builder = default!
     )
         : base(key: key, stream: stream)
     {
-        this.initialData = initialData;
         this.builder = builder;
     }
 
+    // An overload, because an initialData of 0 is not the same as none.
+    public StreamBuilder(
+        T? initialData,
+        Key? key = null,
+        Stream<T>? stream = default!,
+        Func<BuildContext, AsyncSnapshot<T>, Widget> builder = default!
+    )
+        : this(key, stream, builder)
+    {
+        this.initialData = initialData;
+        _hasInitialData = initialData is not null;
+    }
+
     public override AsyncSnapshot<T> initial() =>
-        (initialData is null)
-            ? AsyncSnapshot<T>.CreateNothing()
-            : AsyncSnapshot<T>.CreateWithData(ConnectionState.none, initialData!);
+        _hasInitialData
+            ? AsyncSnapshot<T>.CreateWithData(ConnectionState.none, initialData!)
+            : AsyncSnapshot<T>.CreateNothing();
 
     public override AsyncSnapshot<T> afterConnected(AsyncSnapshot<T> current) =>
         current.inState(ConnectionState.waiting);
@@ -275,19 +296,31 @@ public class FutureBuilder<T> : StatefulWidget
     public virtual Func<BuildContext, AsyncSnapshot<T>, Widget> builder { get; private set; } =
         default!;
     public virtual T? initialData { get; private set; }
+    internal bool HasInitialData { get; }
     public static bool debugRethrowError = false;
 
     public FutureBuilder(
         Key? key = null,
         Future<T>? future = default!,
-        T? initialData = default,
         Func<BuildContext, AsyncSnapshot<T>, Widget> builder = default!
     )
         : base(key: key)
     {
         this.future = future;
-        this.initialData = initialData;
         this.builder = builder;
+    }
+
+    // An overload, because an initialData of 0 is not the same as none.
+    public FutureBuilder(
+        T? initialData,
+        Key? key = null,
+        Future<T>? future = default!,
+        Func<BuildContext, AsyncSnapshot<T>, Widget> builder = default!
+    )
+        : this(key, future, builder)
+    {
+        this.initialData = initialData;
+        HasInitialData = initialData is not null;
     }
 
     public override IState createState() =>
@@ -303,9 +336,9 @@ internal class _FutureBuilderState__async<T> : State<FutureBuilder<T>>
     {
         base.initState();
         _snapshot =
-            (widget.initialData is null)
-                ? AsyncSnapshot<T>.CreateNothing()
-                : AsyncSnapshot<T>.CreateWithData(ConnectionState.none, widget.initialData!);
+            widget.HasInitialData
+                ? AsyncSnapshot<T>.CreateWithData(ConnectionState.none, widget.initialData!)
+                : AsyncSnapshot<T>.CreateNothing();
         _subscribe();
     }
 

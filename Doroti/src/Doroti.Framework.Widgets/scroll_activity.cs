@@ -647,39 +647,32 @@ public class DrivenScrollActivity : ScrollActivity
         Scheduler.TickerProvider vsync
     )
     {
-        var __instance = new DrivenScrollActivity(
-            @delegate,
-            default!,
-            default!,
-            default!,
-            default!,
-            vsync
+        return new DrivenScrollActivity(@delegate, simulation, vsync);
+    }
+
+    private DrivenScrollActivity(
+        ScrollActivityDelegate @delegate,
+        Physics.Simulation simulation,
+        Scheduler.TickerProvider vsync
+    )
+        : base(@delegate)
+    {
+        _completer = new Completer<object?>();
+        _controller = AnimationController.CreateUnbounded(
+            debugLabel: objectRuntimeTypeFunctions.objectRuntimeType(this, "DrivenScrollActivity"),
+            vsync: vsync
         );
-        __instance._completer = new Completer<object?>();
-        __instance._controller = (
-            (Func<AnimationController>)(
-                () =>
+        _controller.addListener(_tick);
+        DartRuntimePrimitives.Observe(
+            _controller
+                .animateWith(simulation)
+                .whenComplete(() =>
                 {
-                    var __cascade = AnimationController.CreateUnbounded(
-                        debugLabel: objectRuntimeTypeFunctions.objectRuntimeType(
-                            __instance,
-                            "DrivenScrollActivity"
-                        ),
-                        vsync: vsync
-                    );
-                    __cascade.addListener(__instance._tick);
-                    __cascade
-                        .animateWith(simulation)
-                        .whenComplete(() =>
-                        {
-                            ((Action)__instance._end)();
-                            return default!;
-                        });
-                    return __cascade;
-                }
-            )
-        )();
-        return __instance;
+                    _end();
+                    return default!;
+                }),
+            "DrivenScrollActivity.animateWith"
+        );
     }
 
     public virtual Future done => _completer.future;

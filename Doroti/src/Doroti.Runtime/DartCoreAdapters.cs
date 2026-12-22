@@ -662,6 +662,16 @@ public static class DartCoreExtensions
     public static List<T> GetRange<T>(this List<T> values, long index, long count) =>
         values.GetRange(checked((int)index), checked((int)count));
 
+    /// <summary>Dart's <c>sublist</c>. The second number is where the range ends; .NET's
+    /// <see cref="List{T}.GetRange"/> takes a count.</summary>
+    public static List<T> sublist<T>(this List<T> values, long start, long? end = null) =>
+        values.GetRange(checked((int)start), checked((int)((end ?? values.Count) - start)));
+
+    /// <summary>Dart's <c>removeRange</c>. The second number is where the range ends; .NET's
+    /// <see cref="List{T}.RemoveRange"/> takes a count.</summary>
+    public static void removeRange<T>(this List<T> values, long start, long end) =>
+        values.RemoveRange(checked((int)start), checked((int)(end - start)));
+
     public static int lastIndexWhere<T>(
         this List<T> values,
         Func<T, bool> predicate,

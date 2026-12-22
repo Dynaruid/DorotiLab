@@ -3080,7 +3080,7 @@ public class SemanticsNode : DiagnosticableTreeMixin
                     if (Equals(traversalParent, child))
                     {
                         throw new FlutterError(
-                            $"The traversalParent__160618 {traversalParentId} cannot be the child of the traversalChild {child.id} in hit-test order"
+                            $"The traversalParent {traversalParentId} cannot be the child of the traversalChild {child.id} in hit-test order"
                         );
                     }
                     traversalParent = traversalParent.parent;

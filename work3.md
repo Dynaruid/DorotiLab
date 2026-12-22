@@ -2,7 +2,7 @@
 
 2026-12-22 KST · 저장소 기준 **`c5da82d6`** · [근거](#0-근거) · [1 결함](#1-먼저-고칠-결함) · [2 작은 비용](#2-작은-변경으로-줄이는-비용) · [3 구조](#3-구조) · [하지 않을 것](#하지-않을-것) · [순서](#순서와-완료-기준)
 
-**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 번역기 항목([3-2](#3-2-번역기))도 끝났다. 번역기를 고치다 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)도 고쳤다. 그 과정에서 찾은 [다른 결함](#찾아서-고친-다른-결함)과, 그때 남겨 둔 [여덟 항목](#남겨-두었던-결함도-고쳤다)도 고쳤다. 이번에 새로 찾은 것은 [따로 적었다](#찾았지만-고치지-않은-것). 다음 차례는 CI와 결함 3이다. raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
+**처음 요청한 세 가지(번역기의 비교, `ToBlend`, `_hasVisualOverflow`)와 그리기 명령을 enum으로 바꾸는 일([3-1](#3-1-그리기-명령을-enum으로--완료))은 끝났다.** 결함 1 · 2도 3-1에서 함께 고쳤다. 번역기 항목([3-2](#3-2-번역기))도 끝났다. 번역기를 고치다 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)도 고쳤다. 그 과정에서 찾은 [다른 결함](#찾아서-고친-다른-결함)과, 그때 남겨 둔 [여덟 항목](#남겨-두었던-결함도-고쳤다)도 고쳤다. 결함 3(`Path.transform`)과 [그다음에 남은 결함](#그다음에-남은-결함도-고쳤다)도 고쳤다. 글자의 [밑줄 · 그림자 · 배경색](#글자의-밑줄--그림자--배경색을-그린다)도 이제 그려진다. 아직 고치지 않은 것은 [따로 적었다](#찾았지만-고치지-않은-것). 다음 차례는 CI다. raw 키보드 API는 남기기로 했고, 현재 상황을 코드 주석에 적었다.
 
 이 문서는 Flutter와 같은지를 기준으로 삼지 않는다. Flutter 원본과 달라지는 항목에는 그렇게 적었다.
 
@@ -43,9 +43,9 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
    - 뒤 화면을 읽는 효과(`IsBackdrop`)는 네이티브 뷰가 있는 장면에서 [거부한다](Doroti/src/Doroti.Hosting/PlatformCompositionPlan.cs#L239).
    - 계획까지만 시험했다. 실제 호스트에서 효과와 네이티브 뷰를 함께 그려 보지는 않았다.
 2. **[고침] 기록되지만 그리지 못하는 명령이 여섯 개 있었다.** 재생할 때 래스터 단계에서 `NotSupportedException`이 나서, 호출한 위젯을 알 수 없었다.
-   - `skew`와 `drawImageNine`은 렌더러에 [구현했다](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs#L2237). `DecorationImage.centerSlice`가 이제 그려진다. 중심이 이미지 밖이면 Skia처럼 이미지 전체를 늘린다.
+   - `skew`와 `drawImageNine`은 렌더러에 [구현했다](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs#L2228). `DecorationImage.centerSlice`가 이제 그려진다. 중심이 이미지 밖이면 Skia처럼 이미지 전체를 늘린다.
    - `drawVertices` · `drawAtlas` · `drawRawAtlas`와, 작업 중에 찾은 `SceneBuilder.addPerformanceOverlay`는 부른 자리에서 바로 예외를 낸다. 그래서 `showPerformanceOverlay`는 지금도 쓸 수 없다. `Vertices`에는 꼭짓점을 담을 자리도 없다.
-3. **`Path.transform`이 행렬을 무시한다.** [GraphicsAndSemanticsContracts.cs:491](Doroti/src/Doroti.Ui/GraphicsAndSemanticsContracts.cs#L491)은 원본을 그대로 복사한다. 2배 확대 행렬을 줘도 경계가 그대로였다. [star_border.cs:658](Doroti/src/Doroti.Framework.Painting/star_border.cs#L658)이 이 메서드로 회전과 `squash`를 적용하므로, `StarBorder`는 회전하지 않은 모양으로 그려진다. 점은 행렬로 옮기고, 원호 · 둥근 사각형은 회전이나 기울임이 있으면 곡선으로 바꾼다.
+3. **[고침] `Path.transform`이 행렬을 무시했다.** 원본을 그대로 복사해서 `StarBorder`가 회전하지 않은 모양으로 그려졌다. 이제 [PathGeometry.cs](Doroti/src/Doroti.Ui/PathGeometry.cs)를 거쳐 Skia가 계산한다. 자세한 내용은 [아래](#그다음에-남은-결함도-고쳤다)에 있다.
 4. **[고침] `_hasVisualOverflow`는 한 번 켜지면 꺼지지 않았다.** `layoutOffset`(`Offset?`)과 `_paintExtent`(`Size?`)를 비교해 늘 "다르다"가 됐고, `performLayout`이 값을 `false`로 되돌리지 않았다.
    - 이제 [performLayout](Doroti/src/Doroti.Framework.Widgets/two_dimensional_viewport.cs#L1217)이 시작할 때 `false`로 두고, 보이는 자식의 `_paintExtent`가 `child.size`와 다를 때만 [켠다](Doroti/src/Doroti.Framework.Widgets/two_dimensional_viewport.cs#L1467). 보이지 않는 자식은 그려지지 않으므로 세지 않는다.
    - **Flutter와 달라진 점:** 내용이 뷰포트에 다 들어가면 clip 레이어가 없다. 그래서 자식이 자기 크기 밖에 그린 그림자가 뷰포트 경계에서 더는 잘리지 않는다. `RenderStack`과 같은 규칙이며, 이유를 코드 주석에 적었다.
@@ -56,13 +56,13 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 | **[통과]** 네이티브 뷰의 앞 · 뒤에 효과가 있는 장면은 계획이 만들어지고, 효과 안에 네이티브 뷰가 있는 장면과 backdrop 효과는 이유가 적힌 예외가 난다 | [DrawingCommandRegression](Doroti/tests/Doroti.Skia.Rendering.Tests/DrawingCommandRegression.cs) |
 | **[통과]** `Canvas`의 모든 명령이 재생되고, 구현하지 않은 메서드는 부른 자리에서 예외가 난다 | 같은 시험 |
 | **[통과]** nine-slice 이미지의 모서리가 늘어나지 않는다 | 같은 시험의 픽셀 비교 |
-| 회전한 `StarBorder`의 경계가 회전한다 | 경계 비교 |
+| **[통과]** 회전한 `StarBorder`의 경계가 회전한다 | [PaintingCases](Doroti/tests/Doroti.Interaction.Tests/PaintingCases.cs) |
 | **[통과]** 2차원 뷰포트: 내용이 넘침 → 다 들어감으로 다시 배치하면 clip 레이어가 사라진다 | [TwoDimensionalViewportRegression](Doroti/tests/Doroti.Scroll.Tests/TwoDimensionalViewportRegression.cs) |
 | **[통과, 1-3 제외]** Frame.Bench 세 장면의 캡처가 전후 같다 | `--png` |
 
 ## 2. 작은 변경으로 줄이는 비용
 
-1. **[고침] `ToBlend`를 표로.** [SkiaSceneRenderer.cs:4125](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs#L4125). 이름 변환을 형식 초기화 때 한 번만 하고, 그릴 때는 표를 색인으로 읽는다. 범위 밖 값은 전처럼 `SrcOver`다. 이름으로 맞춘 표라서 SkiaSharp가 순서를 바꿔도 안전하다. 래스터 할당은 프레임당 testbed-scroll 11,040 → 10,792 B, gem-drag 34,288 → 31,528 B(−8%), gem-turn 50,280 → 49,568 B로 줄었다.
+1. **[고침] `ToBlend`를 표로.** [SkiaSceneRenderer.cs:4192](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.cs#L4192). 이름 변환을 형식 초기화 때 한 번만 하고, 그릴 때는 표를 색인으로 읽는다. 범위 밖 값은 전처럼 `SrcOver`다. 이름으로 맞춘 표라서 SkiaSharp가 순서를 바꿔도 안전하다. 래스터 할당은 프레임당 testbed-scroll 11,040 → 10,792 B, gem-drag 34,288 → 31,528 B(−8%), gem-turn 50,280 → 49,568 B로 줄었다.
 2. **`DispatcherLocal` · `ViewLocal`의 람다를 필드로.** [DispatcherLocal.cs](Doroti/src/Doroti.Ui/DispatcherLocal.cs)의 `_values.GetValue(dispatcher, _ => new(factory()))`는 값이 이미 있어도 읽을 때마다 대리자 64 B를 만든다. 대리자를 `readonly` 필드에 한 번만 만들고 `TryGetValue`를 먼저 부른다. 비중은 최대 1.5%로 작지만 두 파일의 몇 줄로 끝난다.
 3. **hit-test 항목을 하나만.** [hit_test.cs:202](Doroti/src/Doroti.Framework.Gestures/hit_test.cs#L202)의 `add<T>`는 `HitTestEntry<RenderBox>`를 `HitTestEntry<HitTestTarget>`으로 쓸 수 없어 항목을 다시 감싼다. C#의 제네릭 클래스가 불변이라 생긴 일이다. 제네릭이 아닌 기반 `HitTestEntry`(대상, 변환)를 두고 목록이 그것을 담게 하면 두 번째 항목(UI 할당의 약 5%)과, 원래 항목을 찾으려고 둔 `identity` 필드가 없어진다. `BoxHitTestEntry.localPosition` 같은 하위 형식의 값도 `handleEvent`까지 전달된다.
    - `HitTestTarget.handleEvent`의 매개변수 형식이 바뀌므로 구현한 곳을 모두 고친다.
@@ -273,17 +273,73 @@ UI 스레드 할당을 형식별로 표본 조사한 결과다. 벤치 자신이
 
 Testbed의 Windows 앱은 띄워서 화면을 보았다. Web과 Android는 빌드만 했다. 포인터 번호는 같은 번호를 되풀이해 보내는 시험용 호스트로 확인했고, 브라우저와 기기에서는 눌러 보지 않았다.
 
+#### 그다음에 남은 결함도 고쳤다
+
+앞에서 적어만 둔 세 항목(`Doroti.Ui`의 근사값, `TweenAnimationBuilder`, 번역기 확인)을 모두 고쳤다. 번역기를 확인하다가 제품에서 같은 종류의 결함을 더 찾아 함께 고쳤다.
+
+| 확인 | 고치기 전(`2673e53b`) | 후 |
+| --- | --- | --- |
+| Interaction.Tests의 새 사례 42개, Debug | 39개 실패 | 모두 통과 |
+| 같은 사례, Release | 36개 실패 | 모두 통과 |
+| Interaction.Tests 전체, Release와 Debug | | 154개 모두 통과 |
+| Scroll · Skia.Rendering · Localization · Intl · Riverpod, Release와 Debug | | 통과 |
+| 번역기 시험의 새 픽스처 | 컴파일 실패. 그 부분을 빼면 검사 13개가 틀리고 4개 묶음이 예외로 끝남 | 통과 |
+
+전에도 통과한 세 사례는 이미 맞던 동작이 바뀌지 않는지 보는 것이다(0에서 시작하는 tween 등).
+
+**제품**
+
+- **[고침] `Doroti.Ui`의 경로와 보간.** 경로의 결합 · 변환 · 경계 · 포함 판정은 이제 Flutter처럼 Skia가 계산한다. 그래서 호스트나 `SkiaSceneRenderer`를 만들기 전에 부르면 이유가 적힌 예외가 난다. `Color.lerp`, `Shadow.lerpList`, `FontWeight.lerp`, `Shadow.blurSigma`도 `dart:ui`와 같은 값을 낸다. 파일을 `dart:ui`와 대조하면서 `Color.withOpacity`의 반올림, 너무 큰 모서리 반지름, 곡선으로 자른 영역의 탭 판정도 고쳤다.
+- **[고침] `Tween<double>(end: x)`는 `x`에서 시작한다.** `Tween`이 어느 끝을 받았는지 기억한다.
+- **[고침] 목록의 범위.** Dart의 둘째 인자는 끝이고 .NET은 길이인데 네 곳이 그대로 넘겼다. 탭 수를 줄이거나, 실행을 취소한 뒤 새로 입력하면 예외가 났다.
+- **[고침] 이름 있는 생성자.** 빈 값으로 이름 없는 생성자를 먼저 돌려서, 그쪽의 단언과 본문이 잘못 실행됐다. 일곱 곳이다. `WidgetsApp.router`, `StarBorder.polygon`, `DrivenScrollActivity.simulation`, `TabController`의 복사 등이 해당한다.
+- **[고침] 넘겨주는 factory가 기본값을 잃었다.** `NetworkImage`의 `scale`이 1이 아니라 0이었고, `FocusScope.withExternalFocusNode`가 시맨틱스를 껐고, `AlertDialog.adaptive`는 키보드가 올라올 때 움직임 없이 바뀌었다.
+- **[고침] 값 형식의 `FutureBuilder`와 `StreamBuilder`.** `FutureBuilder<int>`은 값이 오기 전에도 `hasData`가 참이고 0을 보여 줬다. Debug에서는 오류가 오면 단언에 걸렸다. `initialData`를 받는 생성자는 따로 두었다. 이름을 붙인 인자로 부르던 코드는 그대로 컴파일된다.
+- **[고침] 지역 이름 바꾸기가 문자열까지 바꿨다.** 21곳이다. 대부분 오류 메시지지만 [raw_keyboard.cs](Doroti/src/Doroti.Framework.Services/raw_keyboard.cs#L106)에서는 맵 키가 `"keymap__15529"`여서 `RawKeyEvent.fromMessage`가 어떤 키도 읽지 못했다. 이 메시지를 보내는 호스트가 없어 앱의 입력에는 영향이 없었다.
+
+**번역기.** 짐작대로 같은 결함을 다시 만들고 있었다. 원인을 고치고 [픽스처](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/lost_values.dart)를 더했다. 기대값은 같은 Dart 코드를 실제로 실행해 얻었다.
+
+- 정수의 `/`, `null`을 돌려주는 함수의 끝, 값 형식의 `null`, `sublist` · `getRange` · `removeRange`, 넘겨주는 factory의 기본값, 인터페이스로 바뀐 상위 클래스의 본문, 문자열 안의 이름, 값이 `null`인 맵 항목의 검사를 고쳤다.
+- 이름 있는 생성자는 진짜 C# 생성자로 낸다.
+- `theme_data.dart`와 `page_storage.dart`는 제품과 같은 모양(`ThemeExtension` · `Adaptation` 기반 클래스, `IPageStorageKey`)으로 나온다.
+- C#으로 옮길 수 없는 두 가지는 경고한다. 값 형식에서 실패하는 `T?`의 null 검사는 `DOTCONV904`, 클래스가 된 형식의 `implements`가 빠지는 것은 `DOTCONV905`다.
+
+기본 라이브러리 · widgets · Material · Cupertino의 679개 파일을 전후 번역기로 번역해 비교했다. 지난번까지 제품에서 손으로 고친 자리 가운데 고치기 전 모양이 그대로 다시 나오는 곳은 105 → 63곳으로 줄었다. **남은 63곳은 하나씩 보지 않았으므로**, 이 파일들을 다시 번역하면 제품과의 차이를 먼저 확인해야 한다. 늘어난 진단은 위 경고 두 가지뿐이다(`DOTCONV904` 46건, `DOTCONV905` 24건). 텍스트 치환 445개 중 적용되는 것은 227개이고, 원인이 없어진 8개는 지웠다. 213개는 전에도 지금도 적용되지 않는다.
+
+확인하지 않은 것: Web과 Android에서는 실행해 보지 않았다.
+
+#### 글자의 밑줄 · 그림자 · 배경색을 그린다
+
+`TextStyle`의 `decoration` · `shadows` · `background`가 렌더러까지 전달되고도 그려지지 않았다. 이제 기본 문단과 `DorotiShapedParagraphs` 문단 모두 그린다. 그리는 코드는 [SkiaSceneRenderer.TextDecorations.cs](Doroti/src/Doroti.Skia.Rendering/SkiaSceneRenderer.TextDecorations.cs)에 있다.
+
+| 확인 | 고치기 전 | 후 |
+| --- | --- | --- |
+| [글자 장식의 픽셀 시험](Doroti/tests/Doroti.Skia.Rendering.Tests/ParagraphDecorationRegression.cs), Release와 Debug | 131개 중 102개 실패 | 기본 문단 240개, `DorotiShapedParagraphs` 244개 모두 통과 |
+| Interaction.Tests의 새 사례 3개, Release와 Debug | 모두 실패 | 모두 통과 (전체 157개 통과) |
+| Scroll · Skia.Rendering · Localization · Intl, Release와 Debug | | 통과 |
+| 장식이 없는 화면(Testbed · Gem의 CPU 그림) | | 전과 픽셀까지 같다 |
+| 프레임당 할당, testbed-scroll의 UI / 래스터 | 41,632 / 10,952 B | 41,536 / 10,392 B |
+| 프레임당 할당, gem-drag의 UI / 래스터 | 101,000 / 31,528 B | 101,024 / 31,096 B |
+
+픽셀 시험의 전체 수가 다른 것은 선이 없으면 뒤따르는 검사를 할 수 없기 때문이다. 할당의 "고치기 전"은 이 작업 바로 앞의 상태다.
+
+- **그리는 것.** 밑줄 · 윗줄 · 취소선, 다섯 가지 선 모양, 색과 두께, 흐림이 있는 여러 겹의 그림자, 단색 · 그라데이션 · 이미지 배경. 순서와 자리는 Flutter의 SkParagraph를 따른다. 한 줄에서 배경 → 그림자 → 글자 → 선 순서로 그리고, 줄 끝에 걸린 공백에는 그리지 않는다.
+- **Flutter와 달라진 점.** 선의 자리와 두께는 그 스타일의 글꼴 하나로 정한다. Flutter는 글리프마다 실제로 쓴 글꼴을 보기 때문에 한글과 라틴 글자가 섞이면 선이 어긋날 수 있다. 그림자의 흐림은 화면 배율을 함께 따르므로 어느 배율에서나 같아 보인다.
+- **이미지 배경.** 기록한 프레임이 이미지를 붙들고 있게 했다. 그러지 않으면 이미지를 먼저 버렸을 때 프로세스가 접근 위반으로 끝난다.
+- **그림 캐시.** 그림자나 두 줄처럼 글자 상자 밖으로 나갈 수 있는 것이 있으면 그 그림은 캐시하지 않고 매번 그린다. 캐시하면 상자 밖이 잘린다. 보통 두께의 밑줄 · 취소선 하나와 배경은 전처럼 캐시한다.
+- **새로 보이는 것.** 입력기로 조합 중인 글자의 밑줄, 맞춤법 표시의 물결선, 메뉴 단축 글자의 밑줄이 보인다. `Material` 밖에 둔 글자에는 노란 두 줄이 생긴다. Flutter가 `Material`이 빠졌음을 알리는 표시다. 네 샘플의 첫 화면에는 나타나지 않는다.
+
+시험 시트를 Testbed에 잠시 넣어 Windows 앱(GPU, 200% 배율)과 Chrome(WebGL)에서도 눈으로 보았고, 샘플 파일은 되돌렸다. Android와 Desktop은 빌드만 했다. Linux(Qt), iOS, macOS는 빌드하지 않았다. `Doroti.Riverpod.Tests`도 빌드만 했다.
+
 #### 찾았지만 고치지 않은 것
 
-첫 항목은 Flutter의 `dart:ui` 원본과 코드를 대조해 찾았고, 실행해 확인하지는 않았다.
-
-- **손으로 쓴 `Doroti.Ui`의 보간과 경로 연산이 근사값이다.** [`PlatformMessaging.cs`](Doroti/src/Doroti.Ui/PlatformMessaging.cs#L416)에 모여 있다. 이 파일 전체를 `dart:ui`와 대조한 것은 아니다.
-  - `Path.combine`은 연산을 보지 않고 두 경로를 이어 붙인다. [`input_border.cs`](packages/Doroti.Material/src/input_border.cs#L785)와 [`notched_shapes.cs`](Doroti/src/Doroti.Framework.Painting/notched_shapes.cs#L191)가 `difference`로 부른다.
-  - `Shadow.lerpList`는 중간에서 한 번에 바뀐다. 글자와 아이콘의 그림자가 부드럽게 변하지 않는다.
-  - `Color.lerp`의 한쪽이 `null`이면 투명도만 바뀌어야 하는데 색도 검정으로 변한다. `FontWeight.lerp`는 `null`을 400이 아니라 0으로 본다.
-  - `Shadow.blurSigma`는 반지름이 0이어도 0.5다. 번지지 않아야 할 `BoxShadow`가 조금 번진다.
-- **`TweenAnimationBuilder`에 `Tween<double>(end: x)`를 주면 0에서 시작한다.** Flutter는 `x`에서 시작한다. C#의 `double`은 `null`이 될 수 없다. `Tween<double?>`를 쓰면 된다.
-- **번역기가 같은 결함을 다시 만드는지 확인하지 않았다.** 고친 것은 번역된 C#이다. [`FrameworkCSharpLowerer.G53Compatibility.cs`](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.G53Compatibility.cs#L2289)는 아직 예전 모양의 `ThemeExtension<T>`를 쓴다. 이 파일들을 다시 번역하기 전에 확인해야 한다.
+- **`foreground`는 색만 쓴다.** `TextStyle.foreground`에 그라데이션이나 외곽선(`PaintingStyle.stroke`)을 주어도 글자는 단색으로 채워진다.
+- **입력란에 포커스가 있는 채로 앱을 닫으면 Debug에서 오류가 보고된다.** 위젯을 치우는 도중에 포커스 변경이 바로 처리되어, 이미 버린 `_CaretPainter`를 쓴다. 고치기 전 소스에서도 같다. Release에서는 단언이 없어 드러나지 않는다.
+- **값 형식의 "선택 없음"을 표현할 수 없다.** `DropdownButton<int>`나 `CupertinoSegmentedControl<int>`에서 선택 값을 생략하면 0을 고른 것이 된다. `DropdownButton<int?>`처럼 nullable 형식을 쓰면 된다. 해당하는 곳은 `DOTCONV904`가 가리킨다.
+- **`LogicalKeySet`을 `Shortcuts`에 쓸 수 없다.** `ShortcutActivator`가 클래스라서 빠졌고, 쓰면 컴파일 오류가 난다. `SingleActivator`를 쓴다.
+- `ChannelBuffers.push`는 리스너가 없으면 오류로 끝난다. Dart는 메시지 하나를 보관했다가 전한다.
+- `Color`는 채널마다 8비트만 담는다. 이미지 디코더는 첫 프레임만 내므로 움직이는 이미지가 멈춰 있다.
+- `Path.computeMetrics`, `Path.extendWithPath`, `RRect.lerp` 등 일부 `dart:ui` API가 없다.
 
 ### 3-3. 시험을 CI에서 돌린다
 
@@ -333,13 +389,12 @@ Testbed의 Windows 앱은 띄워서 화면을 보았다. Web과 Android는 빌�
 | 순서 | 작업 | 끝났다고 보는 조건 |
 | --- | --- | --- |
 | 1 | 3-3의 CI job | 여섯 시험 프로젝트가 PR에서 돈다 |
-| 2 | 1-3 | 1절 표의 남은 항목 |
-| 3 | 2-2 · 2-3 | 2절 표. 전후 할당을 이 문서에 기록 |
-| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)와 [다른 결함](#찾아서-고친-다른-결함), [남겨 두었던 결함](#남겨-두었던-결함도-고쳤다) | 각 절의 **[통과]** 항목과 확인 표 |
-| 4 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 여섯 시험 통과 |
-| 5 | 그 뒤에 찾은 [결함](#찾았지만-고치지-않은-것). `Path.combine`부터 | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
-| 6 | 2-4 · 2-5 | 실제 장면의 래스터 시간과 할당으로 채택 여부 결정 |
-| 7 | 3-4 · 3-6 | 각 항목의 첫 측정 뒤 채택 · 기각과 수치를 기록 |
+| 2 | 2-2 · 2-3 | 2절 표. 전후 할당을 이 문서에 기록 |
+| 완료 | 1-1 · 1-2 · 1-4, 2-1, 3-1, 3-2, 3-2에서 찾은 [제품 결함 두 가지](#화면-밖-대상으로-스크롤하지-않던-것)와 [다른 결함](#찾아서-고친-다른-결함), [남겨 두었던 결함](#남겨-두었던-결함도-고쳤다), 1-3과 [그다음에 남은 결함](#그다음에-남은-결함도-고쳤다), 글자의 [밑줄 · 그림자 · 배경색](#글자의-밑줄--그림자--배경색을-그린다) | 각 절의 **[통과]** 항목과 확인 표 |
+| 3 | 3-1에서 남은 파일 나누기 | 동작 변경 없음, 여섯 시험 통과 |
+| 4 | 그 뒤에 찾은 [결함](#찾았지만-고치지-않은-것) | 각 결함을 재현하는 시험이 고치기 전에 실패하고 후에 통과 |
+| 5 | 2-4 · 2-5 | 실제 장면의 래스터 시간과 할당으로 채택 여부 결정 |
+| 6 | 3-4 · 3-6 | 각 항목의 첫 측정 뒤 채택 · 기각과 수치를 기록 |
 
 **정한 것(2026-12-22)**
 

@@ -47,21 +47,33 @@ public class TabController : ChangeNotifier
         long length
     )
     {
-        var __instance = new TabController(
-            animationDuration: animationDuration,
-            length: length,
-            vsync: default!
+        return new TabController(
+            index,
+            previousIndex,
+            animationController,
+            animationDuration,
+            length
         );
-        __instance.length = length;
-        __instance._index = (index);
-        __instance._previousIndex = (previousIndex);
-        __instance._animationController = animationController;
-        __instance._animationDuration = (animationDuration);
+    }
+
+    // Takes over an animation controller; the public constructor makes one, which needs a vsync.
+    private TabController(
+        long index,
+        long previousIndex,
+        AnimationController? animationController,
+        Duration animationDuration,
+        long length
+    )
+    {
+        this.length = length;
+        _index = index;
+        _previousIndex = previousIndex;
+        _animationController = animationController;
+        _animationDuration = animationDuration;
         if (MemoryAllocationsLibrary.kFlutterMemoryAllocationsEnabled)
         {
-            maybeDispatchObjectCreation(__instance);
+            maybeDispatchObjectCreation(this);
         }
-        return __instance;
     }
 
     internal virtual TabController _copyWithAndDispose(

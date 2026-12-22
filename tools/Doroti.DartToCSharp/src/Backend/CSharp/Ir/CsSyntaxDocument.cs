@@ -38,8 +38,9 @@ internal sealed record CsSyntaxRegion(
 
 internal sealed record CsSyntaxDocument(CsSyntaxToken[] Tokens, CsSyntaxRegion[] Regions)
 {
-    public bool Contains(string value) =>
-        string.Concat(Tokens.Select(item => item.Text)).Contains(value, StringComparison.Ordinal);
+    public string Text => string.Concat(Tokens.Select(item => item.Text));
+
+    public bool Contains(string value) => Text.Contains(value, StringComparison.Ordinal);
 
     public CsSyntaxDocument RenameIdentifier(
         string oldName,
@@ -65,7 +66,10 @@ internal sealed record CsSyntaxDocument(CsSyntaxToken[] Tokens, CsSyntaxRegion[]
                     .FirstOrDefault(item => item.Kind != CsSyntaxTokenKind.Trivia);
                 isTarget =
                     previous is not { Kind: CsSyntaxTokenKind.Punctuation, Text: "." }
-                    && next is not { Kind: CsSyntaxTokenKind.Punctuation, Text: ":" }
+                    && !(
+                        next is { Kind: CsSyntaxTokenKind.Punctuation, Text: ":" }
+                        && StartsLabel(previous)
+                    )
                     && (
                         renameAssignments
                         || next is not { Kind: CsSyntaxTokenKind.Operator, Text: "=" }
@@ -73,20 +77,8 @@ internal sealed record CsSyntaxDocument(CsSyntaxToken[] Tokens, CsSyntaxRegion[]
             }
             var text =
                 isTarget ? newName
-                : token.Kind == CsSyntaxTokenKind.Literal
-                && token.Text.Contains('{', StringComparison.Ordinal)
-                && (
-                    token.Text.StartsWith("$\"", StringComparison.Ordinal)
-                    || token.Text.StartsWith("$@\"", StringComparison.Ordinal)
-                    || token.Text.StartsWith("@$\"", StringComparison.Ordinal)
-                    || (
-                        index > 0
-                        && Tokens[index - 1].Kind == CsSyntaxTokenKind.Operator
-                        && Tokens[index - 1].Text.Contains('$', StringComparison.Ordinal)
-                    )
-                    || token.Text.Contains('}', StringComparison.Ordinal)
-                )
-                    ? RenameInterpolatedIdentifiers(token.Text, oldName, newName)
+                : token.Kind == CsSyntaxTokenKind.Literal && CsSyntaxBuilder.IsInterpolatedStringStart(token.Text, 0)
+                    ? RenameInterpolatedIdentifiers(token.Text, oldName, newName, renameAssignments)
                 : token.Text;
             rewritten.Add(
                 token with
@@ -110,6 +102,14 @@ internal sealed record CsSyntaxDocument(CsSyntaxToken[] Tokens, CsSyntaxRegion[]
             .ToArray();
         return new(rewritten.ToArray(), regions);
     }
+
+    // `name:` is an argument or property label after these; elsewhere, as in `a ? name : b`, it is
+    // a value.
+    private static bool StartsLabel(CsSyntaxToken? previous) =>
+        previous
+            is null
+                or { Kind: CsSyntaxTokenKind.Punctuation, Text: "(" or "," or "{" or "}" or ";" }
+                or { Kind: CsSyntaxTokenKind.Keyword, Text: "case" };
 
     public CsSyntaxDocument RenameIdentifierInInvocation(
         string invocationName,
@@ -214,36 +214,30 @@ internal sealed record CsSyntaxDocument(CsSyntaxToken[] Tokens, CsSyntaxRegion[]
         return rewritten.Count == 0 ? 0 : rewritten[^1].EndOffset;
     }
 
-    private static string RenameInterpolatedIdentifiers(string text, string oldName, string newName)
+    // Only the code between the braces names variables. The text around it is what the program
+    // prints, so a local called `child` must not change "child 1".
+    private static string RenameInterpolatedIdentifiers(
+        string text,
+        string oldName,
+        string newName,
+        bool renameAssignments
+    )
     {
         var result = new StringBuilder(text.Length);
         var cursor = 0;
         while (cursor < text.Length)
         {
-            var match = text.IndexOf(oldName, cursor, StringComparison.Ordinal);
-            if (match < 0)
+            var end = CsSyntaxBuilder.EndOfInterpolatedPart(text, cursor);
+            if (text[cursor] != '{' || end == cursor + 2)
             {
-                result.Append(text, cursor, text.Length - cursor);
-                break;
+                result.Append(text, cursor, end - cursor);
             }
-
-            var before = match == 0 ? '\0' : text[match - 1];
-            var afterIndex = match + oldName.Length;
-            var after = afterIndex >= text.Length ? '\0' : text[afterIndex];
-            var isIdentifier =
-                !(char.IsLetterOrDigit(before) || before is '_' or '.')
-                && !(char.IsLetterOrDigit(after) || after == '_');
-            var labelIndex = afterIndex;
-            while (labelIndex < text.Length && char.IsWhiteSpace(text[labelIndex]))
+            else
             {
-                labelIndex++;
+                var code = new CsSyntaxDocument(CsSyntaxBuilder.Tokenize(text[cursor..end]), []);
+                result.Append(code.RenameIdentifier(oldName, newName, renameAssignments).Text);
             }
-
-            var isNamedLabel = labelIndex < text.Length && text[labelIndex] == ':';
-
-            result.Append(text, cursor, match - cursor);
-            result.Append(isIdentifier && !isNamedLabel ? newName : oldName);
-            cursor = afterIndex;
+            cursor = end;
         }
         return result.ToString();
     }
@@ -354,7 +348,77 @@ internal sealed class CsSyntaxBuilder
         _regions.Add(new(region.Kind, region.Origin, region.Start, _buffer.Length));
     }
 
-    private static CsSyntaxToken[] Tokenize(string text)
+    internal static bool IsInterpolatedStringStart(string text, int index) =>
+        index + 1 < text.Length && text[index] == '$' && text[index + 1] == '"';
+
+    /// <summary>
+    /// The end of the part of an interpolated string that starts at <paramref name="index"/>: one
+    /// character of text, an escape or a doubled brace (two characters), or a whole <c>{…}</c>.
+    /// </summary>
+    internal static int EndOfInterpolatedPart(string text, int index)
+    {
+        if (text[index] == '\\' || (text[index] is '{' or '}' && Next(index) == text[index]))
+        {
+            return Math.Min(index + 2, text.Length);
+        }
+        if (text[index] != '{')
+        {
+            return index + 1;
+        }
+
+        var depth = 0;
+        while (index < text.Length)
+        {
+            if (text[index] is '"' or '\'' || IsInterpolatedStringStart(text, index))
+            {
+                index = EndOfString(text, index);
+                continue;
+            }
+            depth += text[index] switch
+            {
+                '{' => 1,
+                '}' => -1,
+                _ => 0,
+            };
+            index++;
+            if (depth == 0)
+            {
+                break;
+            }
+        }
+        return index;
+
+        char Next(int at) => at + 1 < text.Length ? text[at + 1] : '\0';
+    }
+
+    private static int EndOfString(string text, int index)
+    {
+        if (IsInterpolatedStringStart(text, index))
+        {
+            index += 2;
+            while (index < text.Length && text[index] != '"')
+            {
+                index = EndOfInterpolatedPart(text, index);
+            }
+            return Math.Min(index + 1, text.Length);
+        }
+
+        var quote = text[index++];
+        while (index < text.Length)
+        {
+            if (text[index] == '\\')
+            {
+                index = Math.Min(index + 2, text.Length);
+            }
+            else if (text[index++] == quote)
+            {
+                break;
+            }
+        }
+        return index;
+    }
+
+    internal static CsSyntaxToken[] Tokenize(string text)
     {
         var tokens = new List<CsSyntaxToken>();
         var index = 0;
@@ -389,22 +453,10 @@ internal sealed class CsSyntaxBuilder
                     index++;
                 }
             }
-            else if (current is '\"' or '\'')
+            else if (current is '\"' or '\'' || IsInterpolatedStringStart(text, index))
             {
                 kind = CsSyntaxTokenKind.Literal;
-                var quote = current;
-                index++;
-                while (index < text.Length)
-                {
-                    if (text[index] == '\\')
-                    {
-                        index = Math.Min(index + 2, text.Length);
-                    }
-                    else if (text[index++] == quote)
-                    {
-                        break;
-                    }
-                }
+                index = EndOfString(text, index);
             }
             else if (char.IsLetter(current) || current is '_' or '@')
             {
@@ -447,7 +499,7 @@ internal sealed class CsSyntaxBuilder
                     index < text.Length
                     && !char.IsWhiteSpace(text[index])
                     && !char.IsLetterOrDigit(text[index])
-                    && !"{}()[];,.:'\"".Contains(text[index], StringComparison.Ordinal)
+                    && !"{}()[];,.:'\"$".Contains(text[index], StringComparison.Ordinal)
                 )
                 {
                     index++;

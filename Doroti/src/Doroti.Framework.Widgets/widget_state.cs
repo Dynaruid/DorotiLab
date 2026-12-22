@@ -278,7 +278,7 @@ public abstract class WidgetStateMouseCursor : MouseCursor, WidgetStateProperty<
 
     public static WidgetStateMouseCursor CreateResolveWith(
         Func<HashSet<WidgetState>, MouseCursor> callback,
-        string debugDescription = default!
+        string debugDescription = "WidgetStateMouseCursor()"
     ) => new _WidgetStateMouseCursor__widget_state(callback, debugDescription);
 
     public static WidgetStateMouseCursor CreateFromMap(

@@ -84,6 +84,7 @@ ClipPictureRegression.Run();
 DrawingCommandRegression.Run();
 ParagraphWrapRegression.Run();
 ParagraphPlaceholderRegression.Run();
+ParagraphDecorationRegression.Run();
 ImageRasterRegression.Run();
 SkiaFontVariations.Key(null); SkiaFontVariations.Normalize(null);
 var emptyBytes = GC.GetAllocatedBytesForCurrentThread();

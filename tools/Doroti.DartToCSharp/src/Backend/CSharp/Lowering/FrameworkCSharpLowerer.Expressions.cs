@@ -185,62 +185,6 @@ internal sealed partial class FrameworkCSharpLowerer
                     op == "??="
                     && left is not null
                     && right is not null
-                    && left.Kind == CoreNodeKind.SimpleIdentifier
-                )
-                {
-                    var leftName = left.Text(CoreProperty.name);
-                    var leftType = left.StaticType;
-                    if (
-                        string.IsNullOrEmpty(leftType) && declaration.Element.Parameters is not null
-                    )
-                    {
-                        var parameter = declaration.Element.Parameters.FirstOrDefault(item =>
-                            item.Name == leftName
-                        );
-                        if (parameter is not null)
-                        {
-                            leftType = parameter.Type;
-                        }
-                    }
-                    if ((leftType ?? "").TrimEnd('?') is "int" or "Integer")
-                    {
-                        builder.Append("if (");
-                        LowerExpression(
-                            builder,
-                            left,
-                            declaration,
-                            package,
-                            library,
-                            inputPath,
-                            diagnostics
-                        );
-                        builder.Append(" == -1) ");
-                        LowerExpression(
-                            builder,
-                            left,
-                            declaration,
-                            package,
-                            library,
-                            inputPath,
-                            diagnostics
-                        );
-                        builder.Append(" = ");
-                        LowerExpression(
-                            builder,
-                            right,
-                            declaration,
-                            package,
-                            library,
-                            inputPath,
-                            diagnostics
-                        );
-                        return;
-                    }
-                }
-                if (
-                    op == "??="
-                    && left is not null
-                    && right is not null
                     && left.Kind == CoreNodeKind.IndexExpression
                 )
                 {
@@ -2290,6 +2234,18 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         var unwrappedLeft = UnwrapParentheses(left);
         var unwrappedRight = UnwrapParentheses(right);
+        if (opToken is "??" or "??=")
+        {
+            ReportLostNull(
+                node,
+                unwrappedLeft,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
         if (
             opToken == "-"
             && unwrappedRight.Kind == CoreNodeKind.IntegerLiteral
@@ -2754,7 +2710,7 @@ internal sealed partial class FrameworkCSharpLowerer
         )
         {
             LowerAssignmentTarget();
-            builder.Append(" = (").Append(mappedLeftType.TrimEnd('?')).Append(")(object)");
+            builder.Append(" = (").Append(ConversionType(mappedLeftType)).Append(")(object)");
             LowerExpression(builder, right, declaration, package, library, inputPath, diagnostics);
             return;
         }
@@ -2763,7 +2719,7 @@ internal sealed partial class FrameworkCSharpLowerer
             LowerAssignmentTarget();
             builder
                 .Append(" = DartRuntimePrimitives.ConvertValue<")
-                .Append(mappedLeftType.TrimEnd('?'))
+                .Append(ConversionType(mappedLeftType))
                 .Append(">(");
             LowerExpression(builder, right, declaration, package, library, inputPath, diagnostics);
             builder.Append(')');
@@ -2788,7 +2744,7 @@ internal sealed partial class FrameworkCSharpLowerer
             LowerAssignmentTarget();
             builder
                 .Append(" = DartRuntimePrimitives.ConvertValue<")
-                .Append(mappedLeftType.TrimEnd('?'))
+                .Append(ConversionType(mappedLeftType))
                 .Append(">(");
             LowerExpression(builder, right, declaration, package, library, inputPath, diagnostics);
             builder.Append(')');
@@ -3138,6 +3094,15 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append(')');
             return;
         }
+        if (opToken == "/" && mappedLeftType is "int" or "long" && mappedRightType is "int" or "long")
+        {
+            // Dart's / is a fraction also for two integers; C#'s drops the rest.
+            builder.Append("(double)");
+            LowerExpression(builder, left, declaration, package, library, inputPath, diagnostics);
+            builder.Append(" / ");
+            LowerExpression(builder, right, declaration, package, library, inputPath, diagnostics);
+            return;
+        }
         var assignment =
             node.Text(CoreProperty.@operator) is { } op && (op == "=" || op.EndsWith('='));
         if (assignment)
@@ -3394,6 +3359,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (
                     indexExpressions.Length >= 2
                     && mapType.Contains("Map<", StringComparison.Ordinal)
+                    && !HoldsNulls(mapType)
                 )
                 {
                     builder.Append('(');
@@ -3425,6 +3391,15 @@ internal sealed partial class FrameworkCSharpLowerer
                     return;
                 }
             }
+            ReportLostNull(
+                node,
+                nonNull,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
             builder.Append('(');
             LowerExpression(
                 builder,

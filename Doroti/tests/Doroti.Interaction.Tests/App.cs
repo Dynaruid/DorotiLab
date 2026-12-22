@@ -9,6 +9,7 @@ using Doroti.Hosting;
 using Doroti.Runtime;
 using Doroti.Skia.Rendering;
 using Doroti.Ui;
+using SkiaSharp;
 using M = Doroti.Material;
 using Size = Doroti.Ui.Size;
 
@@ -123,6 +124,16 @@ internal sealed class App : IDisposable
             Thread.Sleep(5);
             Pump();
         }
+    }
+
+    /// <summary>The pixels of the last frame, one for each logical pixel.</summary>
+    internal SKBitmap Paint()
+    {
+        using var surface = SKSurface.Create(new SKImageInfo((int)Width, (int)Height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        var painted = _renderer.Paint(surface, (int)Width, (int)Height, Host.ResizeTarget);
+        if (painted.Completion is { } completion) _renderer.CompletePaint(completion);
+        using var image = surface.Snapshot();
+        return SKBitmap.FromImage(image);
     }
 
     internal void Down(Offset at, PointerDeviceKind kind = PointerDeviceKind.touch)

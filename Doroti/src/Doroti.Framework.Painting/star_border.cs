@@ -62,19 +62,12 @@ public class StarBorder : OutlinedBorder
     )
     {
         var __instance = new StarBorder(
-            side,
-            default!,
-            default!,
-            pointRounding,
-            default!,
-            rotation,
-            squash
+            side: side,
+            points: sides,
+            pointRounding: pointRounding,
+            rotation: rotation,
+            squash: squash
         );
-        __instance.pointRounding = pointRounding;
-        __instance.squash = squash;
-        __instance.points = sides;
-        __instance.valleyRounding = 0;
-        __instance._rotationRadians = (rotation) * Star_borderLibrary._kDegToRad;
         __instance._innerRadiusRatio = null;
         return __instance;
     }

@@ -68,9 +68,9 @@ public class Focus : StatefulWidget
         Widget child = default!,
         FocusNode focusNode = default!,
         FocusNode? parentNode = null,
-        bool autofocus = default!,
+        bool autofocus = false,
         Action<bool>? onFocusChange = null,
-        bool includeSemantics = default!
+        bool includeSemantics = true
     ) =>
         new _FocusWithExternalFocusNode__focus_scope(
             key,
@@ -517,8 +517,8 @@ public class FocusScope : Focus
         Widget child = default!,
         FocusScopeNode focusScopeNode = default!,
         FocusNode? parentNode = null,
-        bool autofocus = default!,
-        bool includeSemantics = default!,
+        bool autofocus = false,
+        bool includeSemantics = true,
         Action<bool>? onFocusChange = null
     ) =>
         new _FocusScopeWithExternalFocusNode__focus_scope(

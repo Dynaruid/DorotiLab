@@ -32,7 +32,51 @@ internal static class ArgumentCases
         ("arguments: a theme without a clip has none", ThemeClips),
         ("arguments: what is unknown stays unknown", Unknown),
         ("arguments: equal values are equal", EqualValues),
+        ("arguments: a builder of numbers has no data before the first one", AsyncNumbers),
     ];
+
+    private static void AsyncNumbers()
+    {
+        AsyncSnapshot<int>? snapshot = null;
+        string Shown() => snapshot!.hasError ? "error" : snapshot.hasData ? $"{snapshot.data}" : "nothing";
+        Widget Build(BuildContext context, AsyncSnapshot<int> current)
+        {
+            snapshot = current;
+            return new SizedBox();
+        }
+
+        Completer<int> number = new(), failure = new();
+        var stream = new StreamController<int>();
+        var shown = new ValueNotifier<Widget>(new FutureBuilder<int>(future: number.future, builder: Build));
+        using var app = App.Material(new ValueListenableBuilder<Widget>(valueListenable: shown, builder: (_, widget, _) => widget));
+        void Show(Widget widget)
+        {
+            app.Run(() => shown.value = widget);
+            app.Pump();
+        }
+
+        Check.Equal("nothing", Shown(), "a future that has not completed");
+        app.Run(() => number.complete(0));
+        app.Wait(50);
+        Check.Equal("0", Shown(), "a future that completed with 0");
+
+        Show(new FutureBuilder<int>(key: new ValueKey<string>("failure"), future: failure.future, builder: Build));
+        app.Run(() => failure.completeError(new InvalidOperationException("no number")));
+        app.Wait(50);
+        Check.Equal("error", Shown(), "a future that failed");
+
+        Show(new StreamBuilder<int>(stream: stream.stream, builder: Build));
+        Check.Equal("nothing", Shown(), "a stream without an event");
+        app.Run(() => stream.add(0));
+        app.Wait(50);
+        Check.Equal("0", Shown(), "a stream with an event");
+
+        Show(new FutureBuilder<int>(key: new ValueKey<string>("initial"), initialData: 0, builder: Build));
+        Check.Equal("0", Shown(), "an initial 0 of a future builder");
+        Show(new StreamBuilder<int>(key: new ValueKey<string>("initial"), initialData: 0, builder: Build));
+        Check.Equal("0", Shown(), "an initial 0 of a stream builder");
+        App.CheckNoErrors("building");
+    }
 
     private static void EqualValues()
     {

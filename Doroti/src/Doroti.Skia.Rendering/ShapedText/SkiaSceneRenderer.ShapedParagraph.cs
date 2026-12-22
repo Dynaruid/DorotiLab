@@ -107,7 +107,24 @@ public sealed partial class SkiaSceneRenderer
             ? LineAdvanceIndex.Create(CollectionsMarshal.AsSpan(cells), analysis.Breaks)
             : null;
         var weight = request.Text.Length + widths.GlyphCount + (request.Ellipsis?.Length ?? 0);
-        return new(layout.CacheKey, analysis, cells, widths, emptyMetrics, lineAdvances, weight);
+        return new(layout.CacheKey, analysis, cells, widths, emptyMetrics, lineAdvances, weight,
+            PrepareDecoratedRuns(request, layout.Runs));
+    }
+
+    // Null when the paragraph paints only glyphs.
+    private DecoratedTextRun[]? PrepareDecoratedRuns(ParagraphRequest request, ParagraphTextRun[] runs)
+    {
+        if (Array.TrueForAll(runs, static run => run.Style.PaintParts == TextPaintParts.none)) return null;
+        var result = new DecoratedTextRun[runs.Length];
+        for (var i = 0; i < runs.Length; i++)
+        {
+            var style = runs[i].Style;
+            var color = ToParagraphColor(ParagraphColor(request, style));
+            result[i] = new(style, color, (style.PaintParts & TextPaintParts.decoration) == 0 ? default
+                : TextDecorationMetrics.Measure(GetTextRenderResources(style.fontFamily ?? request.FontFamily,
+                    (float)(style.fontSize ?? request.FontSize), color, style).PrimaryFont.Font, style));
+        }
+        return result;
     }
 
     private void RetainPreparedParagraph(PreparedParagraph prepared)
@@ -145,8 +162,9 @@ public sealed partial class SkiaSceneRenderer
         if (runs.Length == 0)
             runs = [new ParagraphTextRun(request.Text, new TextStyle(fontSize: request.FontSize, fontFamily: request.FontFamily))];
 
-        foreach (var run in runs)
+        for (var textRun = 0; textRun < runs.Length; textRun++)
         {
+            var run = runs[textRun];
             runEnd += run.Text.Length;
             var style = run.Style;
             var color = ToParagraphColor(ParagraphColor(request, style));
@@ -164,7 +182,7 @@ public sealed partial class SkiaSceneRenderer
                 if (first.IsHardBreak)
                 {
                     cells.Add(new(first.Start, first.End, first.Level, true, true, false, 0,
-                        MeasureHeight(resources.PrimaryFont.Font, style, request.Height), null, 0, 0, 0));
+                        MeasureHeight(resources.PrimaryFont.Font, style, request.Height), null, 0, 0, 0, textRun));
                     clusterIndex++;
                     continue;
                 }
@@ -172,7 +190,7 @@ public sealed partial class SkiaSceneRenderer
                 if (run.Placeholder is { } placeholder)
                 {
                     cells.Add(new(first.Start, first.End, first.Level, false, false, false, placeholder.Width,
-                        MeasurePlaceholder(resources.PrimaryFont.Font, placeholder), null, 0, 0, 0, IsPlaceholder: true));
+                        MeasurePlaceholder(resources.PrimaryFont.Font, placeholder), null, 0, 0, 0, textRun, IsPlaceholder: true));
                     clusterIndex++;
                     continue;
                 }
@@ -188,7 +206,7 @@ public sealed partial class SkiaSceneRenderer
                     next++;
                 }
                 ShapeRun(request.Text, first.Start, clusters[next - 1].End, first.Level, shapingLanguage, features,
-                    firstFont, color, style, request.Height, cells);
+                    firstFont, color, style, textRun, request.Height, cells);
                 clusterIndex = next;
             }
 
@@ -242,7 +260,7 @@ public sealed partial class SkiaSceneRenderer
     }
 
     private void ShapeRun(string text, int start, int end, sbyte level, Language language, Feature[] features,
-        TextRenderResources.TextFontResource face, SKColor color, TextStyle style,
+        TextRenderResources.TextFontResource face, SKColor color, TextStyle style, int textRun,
         double? paragraphHeight, List<ShapedCell> output)
     {
         using var largeBuffer = end - start > MaxReusableShapeLength ? new Buffer() : null;
@@ -284,12 +302,12 @@ public sealed partial class SkiaSceneRenderer
 
             var offset = checked((int)cluster);
             output.Add(new(offset, offset, level, false, false, false, rawAdvance * (double)scaleX, ascent,
-                run, i, j - i, origin));
+                run, i, j - i, origin, textRun));
             i = j;
         }
         if ((level & 1) != 0) output.Reverse(firstCell, output.Count - firstCell);
         if (firstCell == output.Count || output[firstCell].Start > start)
-            output.Insert(firstCell, new(start, start, level, false, false, false, 0, ascent, null, 0, 0, 0));
+            output.Insert(firstCell, new(start, start, level, false, false, false, 0, ascent, null, 0, 0, 0, textRun));
 
         for (var i = firstCell; i < output.Count; i++)
         {
@@ -320,9 +338,12 @@ public sealed partial class SkiaSceneRenderer
         var ascent = Math.Max(0, -metrics.Ascent);
         var descent = Math.Max(0, metrics.Descent);
         var height = ascent + descent;
-        var requested = Math.Max(0, style.height is { } multiplier
-            ? font.Size * multiplier
-            : paragraphHeight ?? height);
+        var requested = Math.Max(0, style.height switch
+        {
+            null => paragraphHeight ?? height,
+            DorotiUiLibrary.kTextHeightNone => height,
+            { } multiplier => font.Size * multiplier,
+        });
         var above = style.leadingDistribution == TextLeadingDistribution.even
             ? (requested - height) / 2
             : (requested - height) * ascent / Math.Max(1, height);
@@ -381,6 +402,8 @@ public sealed partial class SkiaSceneRenderer
             var style = runs.Length == 0 ? null : runs[0].Style;
             if (style is { fontFamilyFallback.Count: > 0 } or { fontFeatures.Count: > 0 } or { fontVariations.Count: > 0 })
                 return null;
+            // The key does not name the background, the shadows or the decoration.
+            if (style is { PaintParts: not TextPaintParts.none }) return null;
             var color = ParagraphColor(request, style);
             // Color.value is virtual. Leave custom colors to the normal layout path.
             if (color is not null && color.GetType() != typeof(UiColor)) return null;
@@ -394,7 +417,8 @@ public sealed partial class SkiaSceneRenderer
     }
 
     private sealed class PreparedParagraph(object key, ParagraphTextAnalysis analysis, List<ShapedCell> cells,
-        IntrinsicWidths widths, VerticalMetrics emptyMetrics, LineAdvanceIndex? lineAdvances, long weight)
+        IntrinsicWidths widths, VerticalMetrics emptyMetrics, LineAdvanceIndex? lineAdvances, long weight,
+        DecoratedTextRun[]? decoratedRuns)
     {
         internal object Key { get; } = key;
         internal ParagraphTextAnalysis Analysis { get; } = analysis;
@@ -403,6 +427,7 @@ public sealed partial class SkiaSceneRenderer
         internal VerticalMetrics EmptyMetrics { get; } = emptyMetrics;
         internal LineAdvanceIndex? LineAdvances { get; } = lineAdvances;
         internal long Weight { get; } = weight;
+        internal DecoratedTextRun[]? DecoratedRuns { get; } = decoratedRuns;
         internal ParagraphHostLayoutSnapshot? Placement { get; set; }
         internal double AvailableWidth { get; set; }
         internal LineBreakWidths ReusableWidths { get; set; }
@@ -412,24 +437,61 @@ public sealed partial class SkiaSceneRenderer
 
     private readonly record struct ShapedCell(int Start, int End, sbyte Level, bool HardBreak, bool ResetLevel,
         bool IsSpace, double Advance, VerticalMetrics Metrics, ShapedRun? Run, int GlyphStart, int GlyphCount, float Origin,
-        bool IsPlaceholder = false);
+        int TextRun, bool IsPlaceholder = false);
 
-    private sealed class ShapedParagraphPaint(PlacedLine[] placements)
+    private sealed class ShapedParagraphPaint(PlacedLine[] placements, DecoratedTextRun[]? decorated)
     {
-        private readonly Lazy<List<ShapedPaintRun>> _runs = new(() => BuildParagraphPaint(placements));
+        private readonly Lazy<List<ShapedPaintLine>> _lines = new(() => BuildParagraphPaint(placements, decorated));
 
-        internal void Draw(SKCanvas canvas, Offset offset)
+        internal void Draw(SkiaSceneRenderer renderer, SKCanvas canvas, Offset offset, IReadOnlyList<PaintSnapshot?>? backgrounds)
         {
-            var runs = _runs.Value;
-            if (runs.Count == 0) return;
+            var lines = _lines.Value;
+            if (lines.Count == 0) return;
             using var paint = new SKPaint { IsAntialias = true };
-            foreach (var run in runs)
+            var x = (float)offset.dx;
+            var y = (float)offset.dy;
+            foreach (var line in lines)
             {
-                paint.Color = run.Color;
-                canvas.DrawText(run.Blob, (float)offset.dx, (float)offset.dy, paint);
+                if (backgrounds is not null)
+                    foreach (var piece in line.Pieces)
+                        if (backgrounds[piece.TextRun] is { } background)
+                        {
+                            var box = piece.Box;
+                            box.Offset(x, y);
+                            renderer.DrawTextBackground(canvas, background, box);
+                        }
+                foreach (var piece in line.Pieces)
+                    foreach (var glyphs in piece.ShadowGlyphs)
+                        foreach (var shadow in piece.Style.Style.shadows!)
+                        {
+                            if (!IsVisible(shadow)) continue;
+                            using var blur = ShadowBlur(shadow);
+                            paint.Color = ToColor(shadow.color);
+                            paint.MaskFilter = blur;
+                            canvas.DrawText(glyphs.Blob, x + (float)shadow.offset.dx, y + (float)shadow.offset.dy, paint);
+                            paint.MaskFilter = null;
+                        }
+                foreach (var glyphs in line.Glyphs)
+                {
+                    paint.Color = glyphs.Color;
+                    canvas.DrawText(glyphs.Blob, x, y, paint);
+                }
+                foreach (var piece in line.Pieces)
+                    if ((piece.Style.Style.PaintParts & TextPaintParts.decoration) != 0)
+                        DrawTextDecoration(canvas, piece.Style.Style, piece.Style.Decoration, piece.Style.Color,
+                            x + piece.Box.Left, x + piece.Box.Right, y + piece.Baseline);
             }
         }
     }
+
+    private sealed record DecoratedTextRun(TextStyle Style, SKColor Color, TextDecorationMetrics Decoration);
+
+    // Glyphs of one line. A paragraph that paints only glyphs has a single entry for all lines.
+    private sealed record ShapedPaintLine(List<ShapedPaintRun> Glyphs, ShapedPaintPiece[] Pieces);
+
+    // The part of a text run that is contiguous on the line. Mixed directions can split a run.
+    private readonly record struct ShapedPaintPiece(int TextRun, DecoratedTextRun Style, SKRect Box, float Baseline,
+        List<ShapedPaintRun> ShadowGlyphs);
 
     // The immutable native blob owns its typeface and positioned data. The
     // public Paragraph and every recorded Picture share this managed owner.

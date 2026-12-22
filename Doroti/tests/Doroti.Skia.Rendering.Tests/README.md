@@ -40,5 +40,13 @@ without text, wrapping, a line limit, right alignment, and a literal U+FFFC that
 not a box. Build with `-p:DorotiShapedParagraphs=true` and a separate
 `--artifacts-path` to run them against the shaped layout as well.
 
+Decoration checks measure the pixels of text backgrounds, shadows and lines. The
+expected place and thickness of a line come from the tables of the Roboto file, and
+its ends from the boxes of its text: wrapped, justified, centered, right to left,
+across a placeholder and across a fallback font. They also cover the paint order,
+blur, a picture recorded before its paint changed or its image was disposed, and
+what lies beyond the bounds of a retained picture. All failures are listed at once.
+Run them against the shaped layout too; it adds the ellipsis.
+
 This uses native Skia CPU surfaces. It does not establish browser GPU appearance,
 Android input latency, or physical display frame pacing.

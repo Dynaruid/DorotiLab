@@ -28,7 +28,7 @@ public sealed partial class SkiaSceneRenderer
             payload.WillChangeHint
             || commands.Count == 0
             || commands.Count > MaxRetainedPictureCommands
-            || HasBlurredPaint(commands)
+            || PaintsOutsideBounds(commands)
             || payload.CanvasBounds is not { } bounds
             || !bounds.IsFinite
             || bounds.isEmpty
@@ -210,20 +210,21 @@ public sealed partial class SkiaSceneRenderer
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<
         object,
-        BlurPolicy
-    > BlurPolicies = new();
+        BoundsPolicy
+    > BoundsPolicies = new();
 
     // CanvasBounds describes the unfiltered geometry. Until filter outsets are
     // tracked through transforms, replay blurred pictures on the destination:
     // both a recording's cull rect and a raster cache can otherwise cut off halos.
-    private static bool HasBlurredPaint(IReadOnlyList<CanvasCommand> commands) =>
-        BlurPolicies
+    // The same goes for what text paints beyond its own box.
+    private static bool PaintsOutsideBounds(IReadOnlyList<CanvasCommand> commands) =>
+        BoundsPolicies
             .GetValue(
                 commands,
                 static key =>
                     new(
                         ((IReadOnlyList<CanvasCommand>)key).Any(static command =>
-                            (
+                            command.HostPayload is CanvasParagraphPayload text ? PaintsOutsideBox(text) : (
                                 command.HostPayload switch
                                 {
                                     PaintSnapshot paint => paint,
@@ -247,7 +248,7 @@ public sealed partial class SkiaSceneRenderer
                         )
                     )
             )
-            .HasBlur;
+            .OutsideBounds;
 
-    private sealed record BlurPolicy(bool HasBlur);
+    private sealed record BoundsPolicy(bool OutsideBounds);
 }

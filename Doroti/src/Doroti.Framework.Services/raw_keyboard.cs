@@ -131,7 +131,7 @@ public abstract class RawKeyEvent : Diagnosticable
         }
         else
         {
-            var keymap = ((string?)message.GetValueOrDefault("keymap__15529")!)!;
+            var keymap = ((string?)message.GetValueOrDefault("keymap")!)!;
             switch (keymap)
             {
                 case var __case15605 when Equals(__case15605, "android"):
@@ -158,7 +158,7 @@ public abstract class RawKeyEvent : Diagnosticable
                 case var __case16435 when Equals(__case16435, "fuchsia"):
                 {
                     long codePointLocal =
-                        ((long?)message.GetValueOrDefault("codePoint__16466")) ?? 0L;
+                        ((long?)message.GetValueOrDefault("codePoint")) ?? 0L;
                     data = new RawKeyEventDataFuchsia(
                         hidUsage: ((long?)message.GetValueOrDefault("hidUsage")) ?? 0L,
                         codePoint: codePointLocal,
@@ -188,7 +188,7 @@ public abstract class RawKeyEvent : Diagnosticable
                 case var __case17305 when Equals(__case17305, "ios"):
                 {
                     data = new RawKeyEventDataIos(
-                        characters: ((string?)message.GetValueOrDefault("characters__17660"))!
+                        characters: ((string?)message.GetValueOrDefault("characters"))!
                             ?? "",
                         charactersIgnoringModifiers: (
                             (string?)message.GetValueOrDefault("charactersIgnoringModifiers")
@@ -197,7 +197,7 @@ public abstract class RawKeyEvent : Diagnosticable
                         keyCode: ((long?)message.GetValueOrDefault("keyCode")) ?? 0L,
                         modifiers: ((long?)message.GetValueOrDefault("modifiers")) ?? 0L
                     );
-                    object? charactersLocal = message.GetValueOrDefault("characters__17660");
+                    object? charactersLocal = message.GetValueOrDefault("characters");
                     if ((charactersLocal is string) && (((string)charactersLocal).Length != 0))
                     {
                         character = (string)charactersLocal;
@@ -207,7 +207,7 @@ public abstract class RawKeyEvent : Diagnosticable
                 case var __case17820 when Equals(__case17820, "linux"):
                 {
                     long unicodeScalarValuesLocal =
-                        ((long?)message.GetValueOrDefault("unicodeScalarValues__17849")) ?? 0L;
+                        ((long?)message.GetValueOrDefault("unicodeScalarValues")) ?? 0L;
                     data = new RawKeyEventDataLinux(
                         keyHelper: KeyHelper.Create(
                             ((string?)message.GetValueOrDefault("toolkit"))! ?? ""
@@ -228,7 +228,7 @@ public abstract class RawKeyEvent : Diagnosticable
                 case var __case18517 when Equals(__case18517, "windows"):
                 {
                     long characterCodePointLocal =
-                        ((long?)message.GetValueOrDefault("characterCodePoint__18548")) ?? 0L;
+                        ((long?)message.GetValueOrDefault("characterCodePoint")) ?? 0L;
                     data = new RawKeyEventDataWindows(
                         keyCode: ((long?)message.GetValueOrDefault("keyCode")) ?? 0L,
                         scanCode: ((long?)message.GetValueOrDefault("scanCode")) ?? 0L,
@@ -248,7 +248,7 @@ public abstract class RawKeyEvent : Diagnosticable
                 }
                 default:
                 {
-                    throw new FlutterError($"Unknown keymap__15529 for key events: {keymap}");
+                    throw new FlutterError($"Unknown keymap for key events: {keymap}");
                 }
             }
         }

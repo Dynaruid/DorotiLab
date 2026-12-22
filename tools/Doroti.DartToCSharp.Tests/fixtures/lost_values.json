@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerLostValuesFixture",
+  "outputAssemblyName": "CompilerLostValuesFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "lost-values",
+  "inputs": [
+    {
+      "path": "flutter/lib/lost_values.dart",
+      "library": "package:flutter/lost_values.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/src/material/theme_data.dart",
+      "library": "package:flutter/src/material/theme_data.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/src/widgets/page_storage.dart",
+      "library": "package:flutter/src/widgets/page_storage.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

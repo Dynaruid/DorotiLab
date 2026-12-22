@@ -2000,6 +2000,12 @@ internal sealed partial class FrameworkCSharpLowerer
             return "insert";
         }
 
+        if (collection && name is "getRange" or "sublist" or "removeRange")
+        {
+            // Dart gives the end of the range. GetRange and RemoveRange of List<T> take a count.
+            return name == "removeRange" ? name : "sublist";
+        }
+
         if (
             name == "remove"
             && targetType?.TrimEnd('?') is { } mapType
@@ -3459,6 +3465,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 item.Kind
                     is CoreNodeKind.ForEachPartsWithDeclaration
                         or CoreNodeKind.ForEachPartsWithIdentifier
+                        or CoreNodeKind.ForEachPartsWithPattern
                         or CoreNodeKind.ForPartsWithDeclarations
                         or CoreNodeKind.ForPartsWithExpression
             );
@@ -3563,6 +3570,24 @@ internal sealed partial class FrameworkCSharpLowerer
                         inputPath,
                         diagnostics
                     );
+                }
+                builder.Append(") { ");
+            }
+            else if (parts.Kind == CoreNodeKind.ForEachPartsWithPattern)
+            {
+                if (
+                    !TryEmitForEachPattern(
+                        builder,
+                        parts,
+                        declaration,
+                        package,
+                        library,
+                        inputPath,
+                        diagnostics
+                    )
+                )
+                {
+                    return;
                 }
                 builder.Append(") { ");
             }
@@ -4073,6 +4098,12 @@ internal sealed partial class FrameworkCSharpLowerer
                     statement.Kind == CoreNodeKind.ReturnStatement
                     && statement.Children.Any(child => child.Category == "expression")
                 );
+            // A nullable result is null when the end is reached.
+            var endReturnsNull =
+                (isAsync ? AsyncResultType(dartReturnType) : dartReturnType).EndsWith(
+                    "?",
+                    StringComparison.Ordinal
+                );
             var asyncReturnsValue =
                 isAsync
                 && TryGetGenericTypeArguments(
@@ -4085,7 +4116,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 "Func<",
                 StringComparison.Ordinal
             );
-            if (requiresClrValue && !returnsValue && !asyncReturnsValue)
+            if (requiresClrValue && (endReturnsNull || (!returnsValue && !asyncReturnsValue)))
             {
                 // Dart dynamic/Null callbacks may fall through and complete with
                 // null. Their CLR Func representation still requires a return.
@@ -4113,6 +4144,16 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append("throw new NotSupportedException(\"DOTF0001\")");
         }
         builder.Append(')');
+    }
+
+    /// <summary>The T of <c>Future&lt;T&gt;</c> or <c>FutureOr&lt;T&gt;</c>.</summary>
+    private static string AsyncResultType(string dartType)
+    {
+        var type = dartType.TrimEnd('?');
+        var start = type.StartsWith("Future<", StringComparison.Ordinal) ? "Future<".Length
+            : type.StartsWith("FutureOr<", StringComparison.Ordinal) ? "FutureOr<".Length
+            : 0;
+        return start > 0 && type.EndsWith('>') ? type[start..^1] : dartType;
     }
 
     private void EmitCascade(

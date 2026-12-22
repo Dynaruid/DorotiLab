@@ -67,7 +67,7 @@ public sealed partial class SkiaSceneRenderer
         return new ParagraphHostLayoutSnapshot(top, maximumAscent, firstHeight,
             widths.Minimum, widths.Maximum, longest, truncated, lines,
             geometry.Build, geometry.GetLine, request.Text.Length, analysis.WordBoundaries,
-            new ShapedParagraphPaint(placements));
+            new ShapedParagraphPaint(placements, prepared.DecoratedRuns));
     }
 
     private static IntrinsicWidths MeasureIntrinsicWidths(List<ShapedCell> cells, ReadOnlySpan<bool> breaks)
@@ -156,9 +156,10 @@ public sealed partial class SkiaSceneRenderer
         List<ShapedCell> cells, int start, double width, string ellipsis)
     {
         var direction = (level & 1) == 0 ? UiDirection.ltr : UiDirection.rtl;
+        var textRun = TextRunAt(runs, Math.Max(start, cells.Count == 0 ? start : cells[^1].Start));
         var style = runs.Length == 0
             ? new TextStyle(fontFamily: request.FontFamily, fontSize: request.FontSize)
-            : StyleAt(runs, Math.Max(start, cells.Count == 0 ? start : cells[^1].Start));
+            : runs[textRun].Style;
         var suffix = ShapeParagraph(request with { Text = ellipsis }, [new ParagraphTextRun(ellipsis, style)],
             new ParagraphTextAnalysis(ellipsis, direction).Clusters, out _);
         while (cells.Count != 0 && (cells[^1].IsSpace || cells[^1].HardBreak))
@@ -171,17 +172,17 @@ public sealed partial class SkiaSceneRenderer
         }
         var offset = cells.Count == 0 ? start : cells[^1].End;
         foreach (var cell in suffix)
-            cells.Add(cell with { Start = offset, End = offset });
+            cells.Add(cell with { Start = offset, End = offset, TextRun = textRun });
     }
 
-    private static TextStyle StyleAt(ParagraphTextRun[] runs, int offset)
+    private static int TextRunAt(ParagraphTextRun[] runs, int offset)
     {
-        foreach (var run in runs)
+        for (var i = 0; i < runs.Length; i++)
         {
-            if (offset < run.Text.Length) return run.Style;
-            offset -= run.Text.Length;
+            if (offset < runs[i].Text.Length) return i;
+            offset -= runs[i].Text.Length;
         }
-        return runs[^1].Style;
+        return Math.Max(0, runs.Length - 1);
     }
 
     private static ParagraphHostLineSnapshot PlaceLine(TextAlign? alignment, sbyte baseLevel,
@@ -259,17 +260,31 @@ public sealed partial class SkiaSceneRenderer
         }
     }
 
-    private static List<ShapedPaintRun> BuildParagraphPaint(PlacedLine[] lines)
+    private static List<ShapedPaintLine> BuildParagraphPaint(PlacedLine[] lines, DecoratedTextRun[]? decorated)
     {
-        var paint = new List<ShapedPaintRun>();
+        var paint = new List<ShapedPaintLine>();
         using var builder = new SKTextBlobBuilder();
+        if (decorated is null)
+        {
+            var glyphs = new List<ShapedPaintRun>();
+            foreach (ref readonly var line in lines.AsSpan())
+                PlaceLineContent(line, 0, [], builder, glyphs);
+            if (glyphs.Count != 0) paint.Add(new(glyphs, []));
+            return paint;
+        }
         foreach (ref readonly var line in lines.AsSpan())
-            PlaceLineContent(line, 0, [], builder, paint);
+        {
+            var glyphs = new List<ShapedPaintRun>();
+            var pieces = new List<ShapedPaintPiece>();
+            PlaceLineContent(line, 0, [], builder, glyphs, decorated, pieces);
+            if (glyphs.Count != 0 || pieces.Count != 0) paint.Add(new(glyphs, [.. pieces]));
+        }
         return paint;
     }
 
     private static void PlaceLineContent(in PlacedLine line, int index, Span<ParagraphHostGraphemeSnapshot> geometry,
-        SKTextBlobBuilder? builder, List<ShapedPaintRun>? paint)
+        SKTextBlobBuilder? builder, List<ShapedPaintRun>? paint, DecoratedTextRun[]? decorated = null,
+        List<ShapedPaintPiece>? pieces = null)
     {
         var cells = line.Cells;
         Span<sbyte> levels = cells.Length <= 256 ? stackalloc sbyte[cells.Length] : new sbyte[cells.Length];
@@ -293,6 +308,7 @@ public sealed partial class SkiaSceneRenderer
         if (builder is not null)
         {
             RecordGlyphs(cells, order, positions, (float)line.Baseline, builder, paint!);
+            if (decorated is not null) RecordPieces(line, order, positions, builder, decorated, pieces!);
             return;
         }
         for (var i = 0; i < geometry.Length; i++)
@@ -316,6 +332,45 @@ public sealed partial class SkiaSceneRenderer
         null or TextAlign.start or TextAlign.justify when (baseLevel & 1) != 0 => TextAlign.right,
         _ => TextAlign.left,
     };
+
+    // Finds what each run's background, shadows and decoration cover on this line. Spaces that hang
+    // after the line belong to none of them.
+    private static void RecordPieces(in PlacedLine line, ReadOnlySpan<int> order, ReadOnlySpan<double> positions,
+        SKTextBlobBuilder builder, DecoratedTextRun[] decorated, List<ShapedPaintPiece> pieces)
+    {
+        var cells = line.Cells;
+        var baseline = (float)line.Baseline;
+        for (var start = 0; start < order.Length; )
+        {
+            var textRun = cells[order[start]].TextRun;
+            var parts = decorated[textRun].Style.PaintParts;
+            if (order[start] >= line.VisibleEnd || parts == TextPaintParts.none)
+            {
+                start++;
+                continue;
+            }
+
+            var ascent = 0.0;
+            var descent = 0.0;
+            var right = 0.0;
+            var placeholder = false;
+            var end = start;
+            for (; end < order.Length && order[end] < line.VisibleEnd && cells[order[end]].TextRun == textRun; end++)
+            {
+                ref readonly var cell = ref cells[order[end]];
+                ascent = Math.Max(ascent, cell.Metrics.Ascent);
+                descent = Math.Max(descent, cell.Metrics.Descent);
+                right = positions[order[end]] + cell.Advance + (cell.IsSpace ? line.Expansion : 0);
+                placeholder |= cell.IsPlaceholder;
+            }
+            var shadowGlyphs = new List<ShapedPaintRun>();
+            if ((parts & TextPaintParts.shadows) != 0 && !placeholder)
+                RecordGlyphs(cells, order[start..end], positions, baseline, builder, shadowGlyphs);
+            pieces.Add(new(textRun, decorated[textRun], new((float)positions[order[start]], baseline - (float)ascent,
+                (float)right, baseline + (float)descent), baseline, shadowGlyphs));
+            start = end;
+        }
+    }
 
     private static void RecordGlyphs(ReadOnlySpan<ShapedCell> cells, ReadOnlySpan<int> order,
         ReadOnlySpan<double> positions, float baseline, SKTextBlobBuilder builder, List<ShapedPaintRun> paint)

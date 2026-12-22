@@ -108,7 +108,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     if (returnType != "void")
                     {
                         builder.AppendLine(
-                            "        throw new InvalidOperationException(\"Control flow completed without returning a value.\");"
+                            "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
                         );
                     }
                     builder.AppendLine("    }");
@@ -345,7 +345,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     if (returnType != "void")
                     {
                         builder.AppendLine(
-                            "        throw new InvalidOperationException(\"Control flow completed without returning a value.\");"
+                            "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
                         );
                     }
                     builder.AppendLine("    }");
@@ -723,6 +723,14 @@ internal sealed partial class FrameworkCSharpLowerer
             bases.Add("IMouseTrackerAnnotation");
             baseList = " : " + string.Join(", ", bases.Distinct(StringComparer.Ordinal));
         }
+        ReportLostContracts(
+            declaration,
+            baseList,
+            package,
+            library,
+            inputPath,
+            diagnostics
+        );
         builder.AppendLine(
             $"{visibility} {classModifiers}{kind} {emittedName}{typeParameters}{baseList}{typeParameterConstraints}"
         );
@@ -1066,6 +1074,27 @@ internal sealed partial class FrameworkCSharpLowerer
                         }
                         EmitMixinConstraintMember(builder, declaration, requiredMember);
                     }
+                    else if (
+                        FindInheritedImplementation(declaration, requiredMember) is { } inherited
+                    )
+                    {
+                        // A superclass that became a C# class brings its body along. One that
+                        // became an interface cannot, so the class gets a copy.
+                        if (WillEmitAsInterface(inherited.Donor))
+                        {
+                            EmitDonorMethod(
+                                builder,
+                                declaration,
+                                inherited.Donor,
+                                inherited.Member,
+                                inherited.Donor.Members.OrderBy(item => item.Offset).ToArray(),
+                                package,
+                                library,
+                                inputPath,
+                                diagnostics
+                            );
+                        }
+                    }
                     else
                     {
                         EmitVirtualContractStub(builder, declaration, requiredMember);
@@ -1248,31 +1277,17 @@ internal sealed partial class FrameworkCSharpLowerer
                         )
                     )
                     {
-                        var previousSourceLibrary = _session.ActiveSourceLibrary;
-                        var previousDonorDeclaration = _session.ActiveDonorDeclaration;
-                        _session.ActiveSourceLibrary = LibraryUriFromElementId(
-                            mixinDeclaration.Element.CanonicalId
+                        EmitDonorMethod(
+                            builder,
+                            declaration,
+                            mixinDeclaration,
+                            method,
+                            mixinMembers,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
                         );
-                        _session.ActiveDonorDeclaration = mixinDeclaration;
-                        try
-                        {
-                            EmitClassMethod(
-                                builder,
-                                declaration,
-                                method,
-                                mixinMembers,
-                                false,
-                                package,
-                                library,
-                                inputPath,
-                                diagnostics
-                            );
-                        }
-                        finally
-                        {
-                            _session.ActiveSourceLibrary = previousSourceLibrary;
-                            _session.ActiveDonorDeclaration = previousDonorDeclaration;
-                        }
                     }
                 }
                 finally
@@ -1464,7 +1479,6 @@ internal sealed partial class FrameworkCSharpLowerer
     {
         var parameters = constructor.Element.Parameters ?? [];
         var visibility = ConstructorVisibility(declaration, constructor);
-
         var constructors = declaration
             .Members.Where(item => item.Kind == "constructor")
             .OrderBy(item => item.Offset)
@@ -1525,7 +1539,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 .Append('(')
                 .Append(string.Join(", ", MapParameters(parameters)))
                 .Append(") : this(")
-                .Append(redirectedArguments.RenderFragment());
+                .Append(WithParameterDefaults(redirectedArguments.Build(), parameters, library));
             if (SameMappedParameterTypes(parameters, primaryParameters))
             {
                 if (parameters.Length > 0)
@@ -1546,6 +1560,9 @@ internal sealed partial class FrameworkCSharpLowerer
         // initialized by the constructor that actually declares them.
         // Skip this when the primary is itself a factory
         // (e.g. _CriticalSolution factory + withArgs generative) — emit a real ctor.
+        var constructorTag = HasTaggedConstructor(constructors, constructor)
+            ? ConstructorTag(constructor)
+            : null;
         if (
             !constructor.IsFactory
             && constructors.Length > 1
@@ -1558,7 +1575,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 + FormatTypeParameters(declaration.Element.TypeParameters);
             var methodName =
                 constructor.Name == "new" ? "Create" : NamedConstructorMethodName(constructor.Name);
-            if (constructor.Name == "wrap" && parameters is [{ IsSuperFormal: true } wrapParameter])
+            if (IsWrapConstructor(constructor) && parameters is [var wrapParameter])
             {
                 builder.AppendLine(
                     $"    private {namedClassName}({string.Join(", ", MapParameters(parameters))}) : base({SafeIdentifier(wrapParameter.Name)})"
@@ -1575,15 +1592,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 $"    {visibility} static {namedClassName} {methodName}({string.Join(", ", MapParameters(parameters))})"
             );
             builder.AppendLine("    {");
-            if (declaration.Element.IsAbstract)
-            {
-                builder.AppendLine(
-                    "        throw new InvalidOperationException(\"Abstract constructors cannot be invoked directly.\");"
-                );
-                builder.AppendLine("    }");
-                builder.AppendLine();
-                return;
-            }
             var redirect = DescendantsAndSelf(constructor.Ast)
                 .FirstOrDefault(item => item.Kind == CoreNodeKind.RedirectingConstructorInvocation);
             if (redirect is not null)
@@ -1602,8 +1610,9 @@ internal sealed partial class FrameworkCSharpLowerer
                     : $"{namedClassName}.{NamedConstructorMethodName(targetName)}";
                 builder.Append("        return ").Append(targetCall).Append('(');
                 var redirectedPrimaryParameters = primaryConstructor.Element.Parameters ?? [];
+                var redirectedArguments = new CsSyntaxBuilder();
                 EmitArguments(
-                    builder,
+                    redirectedArguments,
                     redirect.Children.FirstOrDefault(item =>
                         item.Kind == CoreNodeKind.ArgumentList
                     ),
@@ -1619,161 +1628,22 @@ internal sealed partial class FrameworkCSharpLowerer
                     invocationName: namedClassName,
                     nullAsGenericDefault: ContainsUnboundTypeParameter(namedClassName)
                 );
+                builder.Append(
+                    WithParameterDefaults(redirectedArguments.Build(), parameters, library)
+                );
                 builder.AppendLine(");");
                 builder.AppendLine("    }");
                 builder.AppendLine();
                 return;
             }
-            var primaryParameters = primaryConstructor.Element.Parameters ?? [];
-            // A named generative constructor still executes the unnamed
-            // constructor contract before applying its own field initializers.
-            // Forward parameters shared by name and let the primary C#
-            // constructor supply its declared defaults for everything else.
-            // Passing a positional `default!` for every primary parameter made
-            // nullable Dart defaults hit a null assertion before the named
-            // constructor could install its delegate (ListView.builder was the
-            // first live Material consumer to expose this).
-            var availableParameterNames = parameters
-                .Select(item => item.Name)
-                .ToHashSet(StringComparer.Ordinal);
-            var forwardedPrimaryArguments = primaryParameters
-                .Where(item =>
-                    availableParameterNames.Contains(item.Name)
-                    || NeedsRuntimeDefaultRestore(item)
-                    || item.Kind is not "optional-named" and not "optional-positional"
-                )
-                .Select(item =>
-                    availableParameterNames.Contains(item.Name)
-                        ? $"{SafeIdentifier(item.Name)}: {SafeIdentifier(item.Name)}"
-                    : NeedsRuntimeDefaultRestore(item)
-                        ? $"{SafeIdentifier(item.Name)}: {MapParameterRuntimeDefault(item, library)}"
-                    : $"{SafeIdentifier(item.Name)}: default!"
-                );
+            var arguments = EmittedParameterNames(parameters).Prepend($"default({constructorTag})");
             builder.AppendLine(
-                $"        var __instance = new {namedClassName}({string.Join(", ", forwardedPrimaryArguments)});"
+                declaration.Element.IsAbstract
+                    ? "        throw new InvalidOperationException(\"Abstract constructors cannot be invoked directly.\");"
+                    : $"        return new {namedClassName}({string.Join(", ", arguments)});"
             );
-            var restoredValueParameters = parameters.Where(NeedsRuntimeDefaultRestore).ToArray();
-            foreach (var parameter in restoredValueParameters)
-            {
-                var mappedParameterType = MapType(parameter.Type);
-                var mappedDefault = MapParameterRuntimeDefault(parameter, library);
-                builder.AppendLine(
-                    $"        {mappedParameterType} {SyntheticIdentifier(parameter.Name)} = {SafeIdentifier(parameter.Name)} ?? {mappedDefault};"
-                );
-            }
-            foreach (var parameter in parameters.Where(item => item.IsInitializingFormal))
-            {
-                var parameterField = declaration.Members.FirstOrDefault(member =>
-                    member.Kind == "field" && member.Name == parameter.Name
-                );
-                var targetName =
-                    parameterField is { IsFinal: true }
-                    && HasOverridableBaseMember(declaration, parameterField)
-                        ? "__field_" + SafeIdentifier(parameter.Name).TrimStart('@')
-                        : SafeIdentifier(parameter.Name);
-                var sourceName = restoredValueParameters.Contains(parameter)
-                    ? SyntheticIdentifier(parameter.Name)
-                    : SafeIdentifier(parameter.Name);
-                builder.AppendLine($"        __instance.{targetName} = {sourceName};");
-            }
-            foreach (
-                var initializer in DescendantsAndSelf(constructor.Ast)
-                    .Where(item => item.Kind == CoreNodeKind.ConstructorFieldInitializer)
-            )
-            {
-                var fieldName = initializer.Text(CoreProperty.fieldName);
-                var value = initializer.Child(CoreChildRole.expressionOffset);
-                if (fieldName is null || value is null)
-                {
-                    continue;
-                }
-                var initializedField = declaration.Members.FirstOrDefault(member =>
-                    member.Name == fieldName
-                );
-                var initializedTarget =
-                    initializedField is { IsFinal: true }
-                    && HasOverridableBaseMember(declaration, initializedField)
-                        ? "__field_" + SafeIdentifier(fieldName).TrimStart('@')
-                        : SafeIdentifier(fieldName);
-                builder.Append($"        __instance.{initializedTarget} = ");
-                var restoredParameter =
-                    value.Kind == CoreNodeKind.SimpleIdentifier
-                        ? restoredValueParameters.FirstOrDefault(parameter =>
-                            string.Equals(
-                                parameter.Name,
-                                value.Text(CoreProperty.name),
-                                StringComparison.Ordinal
-                            )
-                        )
-                        : null;
-                if (restoredParameter is not null)
-                {
-                    builder.Append(SyntheticIdentifier(restoredParameter.Name));
-                }
-                else
-                {
-                    LowerExpression(
-                        builder,
-                        value,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics
-                    );
-                    if (
-                        fieldName == "displayFeatures"
-                        && DescendantsAndSelf(value)
-                            .Any(item => item.Text(CoreProperty.name) == "displayFeatures")
-                    )
-                    {
-                        builder.Append(".ToList()");
-                    }
-                }
-                builder.AppendLine(";");
-            }
-            var constructorBody = constructor.Ast.Children.FirstOrDefault(item =>
-                item.Kind == CoreNodeKind.BlockFunctionBody
-            )
-                is { } bodyNode
-                ? bodyNode.Child(CoreChildRole.blockOffset)
-                : null;
-            if (constructorBody is not null)
-            {
-                var previousThis = _session.ExplicitThisExpression;
-                _session.ExplicitThisExpression = "__instance";
-                try
-                {
-                    var emittedBody = new CsSyntaxBuilder();
-                    EmitBlockBody(
-                        emittedBody,
-                        constructorBody,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics,
-                        2
-                    );
-                    var bodySyntax = emittedBody.Build();
-                    foreach (var parameter in restoredValueParameters)
-                    {
-                        bodySyntax = bodySyntax.RenameIdentifier(
-                            SafeIdentifier(parameter.Name),
-                            SyntheticIdentifier(parameter.Name)
-                        );
-                    }
-                    builder.Append(bodySyntax);
-                }
-                finally
-                {
-                    _session.ExplicitThisExpression = previousThis;
-                }
-            }
-            builder.AppendLine("        return __instance;");
             builder.AppendLine("    }");
             builder.AppendLine();
-            return;
         }
 
         if (constructor.IsFactory)
@@ -1820,14 +1690,18 @@ internal sealed partial class FrameworkCSharpLowerer
 
                     builder.Append(')');
                 }
+                var emittedExpression = new CsSyntaxBuilder();
                 LowerExpression(
-                    builder,
+                    emittedExpression,
                     expression,
                     declaration,
                     package,
                     library,
                     inputPath,
                     diagnostics
+                );
+                builder.Append(
+                    WithParameterDefaults(emittedExpression.Build(), parameters, library)
                 );
                 if (needsCheckedCast)
                 {
@@ -1906,8 +1780,13 @@ internal sealed partial class FrameworkCSharpLowerer
                 )
                     ? $"{targetType}.{redirectFactory}"
                     : $"new {targetType}";
+            var redirectParameters = WithRedirectedDefaults(
+                parameters,
+                targetType,
+                redirectConstructor
+            );
             builder.AppendLine(
-                $"    {visibility} static {returnType} {methodName}({string.Join(", ", MapParameters(parameters))})"
+                $"    {visibility} static {returnType} {methodName}({string.Join(", ", MapParameters(redirectParameters))})"
             );
             var redirectExpression =
                 $"{targetCall}({string.Join(", ", parameters.Select(item => SafeIdentifier(item.Name)))})";
@@ -1946,6 +1825,22 @@ internal sealed partial class FrameworkCSharpLowerer
             }
 
             mappedConstructorParameters += "bool __dorotiPrimary";
+        }
+        if (constructorTag is not null)
+        {
+            // Dart runs only the named constructor: its own initializers, super call and body.
+            // C# constructors have no names, so an empty struct tells this one apart.
+            visibility = visibility == "internal" ? "private protected" : "protected";
+            if (declaration.Ast.Kind == CoreNodeKind.ExtensionTypeDeclaration)
+            {
+                visibility = "private";
+            }
+            builder.AppendLine($"    {visibility} readonly struct {constructorTag};");
+            builder.AppendLine();
+            mappedConstructorParameters = string.Join(
+                ", ",
+                MapParameters(parameters).Prepend($"{constructorTag} __named")
+            );
         }
         builder.AppendLine(
             $"    {visibility} {emittedClassName}({mappedConstructorParameters}){baseCall}"
@@ -2074,8 +1969,9 @@ internal sealed partial class FrameworkCSharpLowerer
                     builder.Append("__dorotiNullAssert(");
                 }
 
+                var emittedValue = new CsSyntaxBuilder();
                 LowerExpression(
-                    builder,
+                    emittedValue,
                     expression,
                     declaration,
                     package,
@@ -2083,6 +1979,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     inputPath,
                     diagnostics
                 );
+                builder.Append(WithRestoredParameters(emittedValue.Build()));
                 if (requiresValue)
                 {
                     builder.Append(')');
@@ -2125,14 +2022,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 inputPath,
                 diagnostics
             );
-            var conditionSyntax = emittedCondition.Build();
-            foreach (var parameter in restoredConstructorParameters)
-            {
-                conditionSyntax = conditionSyntax.RenameIdentifier(
-                    SafeIdentifier(parameter.Name),
-                    SyntheticIdentifier(parameter.Name)
-                );
-            }
+            var conditionSyntax = WithRestoredParameters(emittedCondition.Build());
             builder
                 .Append("        DartRuntimePrimitives.Assert(() => ")
                 .Append(conditionSyntax)
@@ -2154,19 +2044,43 @@ internal sealed partial class FrameworkCSharpLowerer
                 diagnostics,
                 2
             );
-            var bodySyntax = emittedBody.Build();
-            foreach (var parameter in restoredConstructorParameters)
-            {
-                bodySyntax = bodySyntax.RenameIdentifier(
-                    SafeIdentifier(parameter.Name),
-                    SyntheticIdentifier(parameter.Name)
-                );
-            }
-            builder.Append(bodySyntax);
+            builder.Append(WithRestoredParameters(emittedBody.Build()));
         }
         builder.AppendLine("    }");
         builder.AppendLine();
+
+        CsSyntaxDocument WithRestoredParameters(CsSyntaxDocument syntax) =>
+            restoredConstructorParameters.Aggregate(
+                syntax,
+                (current, parameter) =>
+                    current.RenameIdentifier(
+                        SafeIdentifier(parameter.Name),
+                        SyntheticIdentifier(parameter.Name)
+                    )
+            );
     }
+
+    /// <summary>
+    /// Whether the constructor becomes a C# constructor of its own next to the primary one. A
+    /// redirecting constructor only calls another, and a wrapping one has a form of its own.
+    /// </summary>
+    private bool HasTaggedConstructor(
+        CoreResolvedMember[] constructors,
+        CoreResolvedMember constructor
+    ) =>
+        !constructor.IsFactory
+        && PrimaryGenerativeConstructor(constructors) is { IsFactory: false } primary
+        && constructor != primary
+        && !IsWrapConstructor(constructor)
+        && !DescendantsAndSelf(constructor.Ast)
+            .Any(item => item.Kind == CoreNodeKind.RedirectingConstructorInvocation);
+
+    private static bool IsWrapConstructor(CoreResolvedMember constructor) =>
+        constructor is { Name: "wrap", Element.Parameters: [{ IsSuperFormal: true }] };
+
+    private string ConstructorTag(CoreResolvedMember constructor) =>
+        (constructor.Name == "new" ? "Create" : NamedConstructorMethodName(constructor.Name))
+        + "Tag";
 
     private bool SameMappedParameterTypes(
         CoreResolvedParameter[] left,
@@ -2269,6 +2183,26 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine();
     }
 
+    /// <summary>
+    /// Puts Dart's default in place of each parameter whose default C# cannot declare. For code
+    /// without a body of its own, which could restore the defaults first.
+    /// </summary>
+    private CsSyntaxDocument WithParameterDefaults(
+        CsSyntaxDocument syntax,
+        CoreResolvedParameter[] parameters,
+        string library
+    ) =>
+        parameters
+            .Where(NeedsRuntimeDefaultRestore)
+            .Aggregate(
+                syntax,
+                (current, parameter) =>
+                    current.RenameIdentifier(
+                        SafeIdentifier(parameter.Name),
+                        $"({SafeIdentifier(parameter.Name)} ?? {MapParameterRuntimeDefault(parameter, library)})"
+                    )
+            );
+
     private string BuildBaseInitializer(
         CoreAstNode constructorAst,
         CoreResolvedParameter[] parameters,
@@ -2282,6 +2216,68 @@ internal sealed partial class FrameworkCSharpLowerer
         var baseDeclaration = declaration.Element.Supertype is { } supertype
             ? FindGlobalDeclaration(supertype)
             : null;
+        var superConstructor = FindSuperConstructor(constructorAst, baseDeclaration);
+        var baseCall = BuildUntaggedBaseInitializer(
+            constructorAst,
+            parameters,
+            declaration,
+            baseDeclaration,
+            superConstructor,
+            package,
+            library,
+            inputPath,
+            diagnostics
+        );
+        if (
+            superConstructor is null
+            || !IsGeneratedDeclaration(baseDeclaration!)
+            || !HasTaggedConstructor(
+                baseDeclaration!.Members.Where(item => item.Kind == "constructor")
+                    .OrderBy(item => item.Offset)
+                    .ToArray(),
+                superConstructor
+            )
+        )
+        {
+            return baseCall;
+        }
+
+        var tag =
+            $"default({MapType(declaration.Element.Supertype!)}.{ConstructorTag(superConstructor)})";
+        const string opening = " : base(";
+        return baseCall is "" or " : base()"
+            ? $"{opening}{tag})"
+            : $"{opening}{tag}, {baseCall[opening.Length..]}";
+    }
+
+    private CoreResolvedMember? FindSuperConstructor(
+        CoreAstNode constructorAst,
+        CoreResolvedDeclaration? baseDeclaration
+    )
+    {
+        var name = DescendantsAndSelf(constructorAst)
+            .FirstOrDefault(item => item.Kind == CoreNodeKind.SuperConstructorInvocation)
+            ?.Children.FirstOrDefault(item => item.Kind == CoreNodeKind.SimpleIdentifier)
+            ?.Text(CoreProperty.name);
+        return string.IsNullOrEmpty(name)
+            ? null
+            : baseDeclaration?.Members.FirstOrDefault(member =>
+                member.Kind == "constructor" && !member.IsFactory && member.Name == name
+            );
+    }
+
+    private string BuildUntaggedBaseInitializer(
+        CoreAstNode constructorAst,
+        CoreResolvedParameter[] parameters,
+        CoreResolvedDeclaration declaration,
+        CoreResolvedDeclaration? baseDeclaration,
+        CoreResolvedMember? superConstructor,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
         var baseLibrary = baseDeclaration is null
             ? library
             : LibraryUriFromElementId(baseDeclaration.Element.CanonicalId);
@@ -2299,8 +2295,10 @@ internal sealed partial class FrameworkCSharpLowerer
                 .Select(item => item.Text(CoreProperty.name))
                 .Where(name => !string.IsNullOrEmpty(name))
                 .ToHashSet(StringComparer.Ordinal);
-            var expectedBaseConstructor = baseDeclaration
-                ?.Members.Where(member => member.Kind == "constructor" && !member.IsFactory)
+            var expectedBaseConstructor =
+                superConstructor
+                ?? baseDeclaration
+                    ?.Members.Where(member => member.Kind == "constructor" && !member.IsFactory)
                 .OrderByDescending(member => (member.Element.Parameters ?? []).Length)
                 .FirstOrDefault(member =>
                     namedArguments.All(name =>
@@ -2360,15 +2358,11 @@ internal sealed partial class FrameworkCSharpLowerer
                         RegexOptions.CultureInvariant
                     );
                 }
-                foreach (var parameter in parameters.Where(NeedsRuntimeDefaultRestore))
-                {
-                    var name = SafeIdentifier(parameter.Name);
-                    explicitArguments = explicitArguments.Replace(
-                        $"{name}: {name}",
-                        $"{name}: {name} ?? {MapParameterRuntimeDefault(parameter, library)}",
-                        StringComparison.Ordinal
-                    );
-                }
+                explicitArguments = WithParameterDefaults(
+                    new CsSyntaxBuilder().Append(explicitArguments).Build(),
+                    parameters,
+                    library
+                ).Text;
                 var forwarded = parameters
                     .Where(item => item.IsSuperFormal)
                     .Select(item =>
@@ -2395,6 +2389,10 @@ internal sealed partial class FrameworkCSharpLowerer
         // A Dart generative constructor implicitly invokes the matching unnamed
         // super constructor. Preserve that forwarding when the analyzer exposes
         // identical constructor contracts on both classes.
+        if (superInvocation is not null)
+        {
+            return string.Empty;
+        }
         var matchingBaseConstructor = baseDeclaration?.Members.FirstOrDefault(member =>
         {
             if (member.Kind != "constructor" || member.IsFactory)
