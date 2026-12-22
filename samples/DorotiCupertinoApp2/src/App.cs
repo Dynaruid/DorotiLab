@@ -83,22 +83,22 @@ internal sealed class CupertinoSampleState : State<CupertinoSample>
         },
         home: new CupertinoTabScaffold(
             controller: _tabs,
-            tabBar: new CupertinoTabBar(items: new List<BottomNavigationBarItem>
+            tabBar: new ScrollableTabBar(items: new List<BottomNavigationBarItem>
             {
                 new(icon: new Icon(CupertinoIcons.square_grid_2x2), label: "Components"),
                 new(icon: new Icon(CupertinoIcons.person), label: "Profile"),
-                new(icon: new Icon(CupertinoIcons.settings), label: "Settings"),
                 new(icon: new Icon(CupertinoIcons.list_bullet), label: "Variable Blur"),
                 new(icon: new Icon(CupertinoIcons.textformat), label: "Fonts"),
                 new(icon: new Icon(CupertinoIcons.tray_arrow_up), label: "Upload"),
+                new(icon: new Icon(CupertinoIcons.settings), label: "Settings"),
             }),
             tabBuilder: (tabContext, index) => index switch
             {
                 1 => Profile(tabContext),
-                2 => Settings(tabContext),
-                3 => new VariableBlurPage(),
-                4 => new FontComparisonPage(),
-                5 => new FileUploadPage(),
+                2 => new VariableBlurPage(),
+                3 => new FontComparisonPage(),
+                4 => new FileUploadPage(),
+                5 => Settings(tabContext),
                 _ => Components(tabContext),
             }
         )
@@ -119,7 +119,7 @@ internal sealed class CupertinoSampleState : State<CupertinoSample>
             ))
         );
 
-    private static Widget Section(string title, params Widget[] children) =>
+    internal static Widget Section(string title, params Widget[] children) =>
         new RepaintBoundary(child: CupertinoListSection.CreateInsetGrouped(
             header: new Text(title), hasLeading: false, children: new List<Widget>(children)));
 
@@ -183,10 +183,12 @@ internal sealed class CupertinoSampleState : State<CupertinoSample>
             AppearanceRow("Light", Brightness.light),
             AppearanceRow("Dark", Brightness.dark)
         ),
+        new RuntimeInfo(),
         Section("ABOUT",
             new CupertinoListTile(title: new Text("Application"), additionalInfo: new Text("DorotiCupertinoApp2")),
             new CupertinoListTile(title: new Text("Design"), additionalInfo: new Text("Cupertino"))
-        )
+        ),
+        new SizedBox(height: 24)
     );
 
     private Widget AppearanceRow(string label, Brightness? brightness) => new CupertinoListTile(

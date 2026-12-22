@@ -42,6 +42,7 @@
     <ProjectReference Include="../../../packages/platforms/web/Doroti.Target.Web.browser-wasm/Doroti.Target.Web.browser-wasm.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="$(DorotiWebRuntimeVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" PrivateAssets="all" />
+    <DorotiJavaScriptPlugin Include="runtime-status" Channel="doroti.example/runtime-status" ExportName="read" ModuleUrl="./plugins/runtime-status.js" />
   </ItemGroup>
   <PropertyGroup Condition="'$(DorotiSampleWebFontSource)' == 'Assets'">
     <DorotiWebFontOptions>global::DorotiCupertinoApp2.Web.WebFonts.Options</DorotiWebFontOptions>

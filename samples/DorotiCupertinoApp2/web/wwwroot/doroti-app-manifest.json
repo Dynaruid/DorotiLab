@@ -3,5 +3,5 @@
   "applicationAssembly": "DorotiCupertinoApp2.Web.dll",
   "entrypoint": "DorotiCupertinoApp2.Program",
   "resources": [],
-  "plugins": []
+  "plugins": ["doroti.example/runtime-status"]
 }
