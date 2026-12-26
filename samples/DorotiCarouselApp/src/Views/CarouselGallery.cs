@@ -38,13 +38,15 @@ public sealed class CarouselGallery : StatelessWidget
         return new Stack(fit: StackFit.expand, children:
         [
             new KeyedSubtree(key: new ObjectKey((object?)demo ?? gallery.Home), child: page),
-            CarouselChrome.Floating(Alignment.topLeft, Header(demo, gallery.ReturnToGallery)),
+            CarouselChrome.Floating(Alignment.topLeft, Header(context, demo, gallery.ReturnToGallery)),
         ]);
     }
 
-    private static Widget Header(DemoViewModel? demo, Action goBack)
+    private static Widget Header(BuildContext context, DemoViewModel? demo, Action goBack)
     {
-        if (demo is null) return CarouselChrome.CapsuleLabel("Carousel Gallery", icon: Icons.view_carousel_outlined);
+        if (demo is null)
+            return CarouselChrome.Capsule(CarouselChrome.Button("Carousel Gallery",
+                () => AppInfoDialog.Show(context), "app-info", Icons.view_carousel_outlined));
 
         return new Row(children:
         [

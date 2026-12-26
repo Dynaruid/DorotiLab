@@ -29,16 +29,12 @@ internal static class CarouselChrome
 
     public static Widget Capsule(Widget child) => Panel(child, radius: 100);
 
-    public static Widget CapsuleLabel(string text, bool compact = false, IconData? icon = null)
-    {
-        var label = Label(text, 13, FontWeight.w500, maxLines: 1);
-        var content = icon is null ? label : new Row(mainAxisSize: MainAxisSize.min, children:
-            [new Icon(icon, size: 16, color: Muted), new SizedBox(width: 8), new Flexible(child: label)]);
-        return new IgnorePointer(child: Capsule(new ConstrainedBox(
+    public static Widget CapsuleLabel(string text, bool compact = false) =>
+        new IgnorePointer(child: Capsule(new ConstrainedBox(
             constraints: new BoxConstraints(minHeight: compact ? 32 : ControlHeight), child: new Padding(
                 padding: EdgeInsets.CreateSymmetric(horizontal: compact ? 12 : 16, vertical: 7),
-                child: new Align(alignment: Alignment.center, widthFactor: 1, heightFactor: 1, child: content)))));
-    }
+                child: new Align(alignment: Alignment.center, widthFactor: 1, heightFactor: 1,
+                    child: Label(text, 13, FontWeight.w500, maxLines: 1))))));
 
     private static Widget Panel(Widget child, double radius)
     {
