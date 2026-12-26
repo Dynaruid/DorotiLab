@@ -11,7 +11,7 @@ public static class App
 {
     public static Func<IDorotiViewEntrypoint> Definition => () => new DorotiWidgetEntrypoint(
         () => new MaterialApp(title: "Lapidary", debugShowCheckedModeBanner: false,
-            scrollBehavior: new ScrollBehavior().copyWith(scrollbars: false,
+            scrollBehavior: new MaterialScrollBehavior().copyWith(scrollbars: false,
                 dragDevices: [PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.stylus, PointerDeviceKind.trackpad]),
             theme: ThemeData.CreateLight().copyWith(scaffoldBackgroundColor: new Color(Tone.Oak)),
             home: new Scaffold(body: new GemScreen())), LoadFonts);

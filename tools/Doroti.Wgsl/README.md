@@ -53,8 +53,10 @@ for their existing renderer; translation success is not device execution proof.
 
 Reflection contains source/definition/variant hashes, bindings and scalar field
 offsets. Generated `Doroti.Generated.<AssetId>Parameters` properties flatten
-vectors/matrices/arrays by index; `Snapshot()` writes each scalar at its Naga
-offset with explicit little-endian writes. Padding remains zero.
+vectors/matrices/arrays by index. Each property reads and writes its scalar at its
+Naga offset, little-endian, in one byte array that `Snapshot()` copies. Padding
+remains zero. Only the properties an app uses are compiled at run time, so a large
+array in the uniform costs nothing there.
 
 Generated `Doroti.Generated.Effects.<AssetId>` embeds every declared variant in
 the application assembly. Integration uses a source-tree compiler; compiler RID

@@ -32,6 +32,9 @@ internal static class Studio
             bytes.AsSpan(16 + i * 12, 12).CopyTo(SkyBytes.AsSpan(i * 16));
         }
         Texels = bytes[124..];
+        // Not where they are declared: initializers there run before this body, while the weights are still zero.
+        Cast = Adapted(Light(new Offset(1, 0), 0, 0, 1));
+        Filter = new(Tinted(0xffffffff, Cast / Max(Cast.X, Max(Cast.Y, Cast.Z))));
     }
 
     // The studio turns about the upright axis until most of its light comes
@@ -51,10 +54,10 @@ internal static class Studio
     public static double Brightness(Vector3 light) => .2126 * light.X + .7152 * light.Y + .0722 * light.Z;
 
     // The colour the studio lends to everything level, as the eye half adapted to it sees it.
-    public static Vector3 Cast { get; } = Adapted(Light(new Offset(1, 0), 0, 0, 1));
+    public static Vector3 Cast { get; }
 
     // The same colour as a filter over a picture, which can only take light away.
-    public static Color Filter { get; } = new(Tinted(0xffffffff, Cast / Max(Cast.X, Max(Cast.Y, Cast.Z))));
+    public static Color Filter { get; }
 
     // A colour of the scene as it shows under the studio.
     public static uint Tinted(uint color) => Tinted(color, Cast);
