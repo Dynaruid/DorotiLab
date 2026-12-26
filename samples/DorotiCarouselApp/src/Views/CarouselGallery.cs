@@ -16,7 +16,7 @@ public sealed class CarouselGallery : StatelessWidget
 {
     public override Widget build(BuildContext context) => new ProviderScope(child: new MaterialApp(
         title: App.Title, debugShowCheckedModeBanner: false,
-        scrollBehavior: new ScrollBehavior().copyWith(scrollbars: false,
+        scrollBehavior: new MaterialScrollBehavior().copyWith(scrollbars: false,
             dragDevices: [PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.stylus, PointerDeviceKind.trackpad]),
         theme: ThemeData.CreateDark().copyWith(scaffoldBackgroundColor: CarouselChrome.Background),
         home: new AnnotatedRegion<SystemUiOverlayStyle>(
