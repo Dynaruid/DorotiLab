@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text;
 using Doroti.Skia.Rendering;
@@ -171,10 +172,22 @@ public static partial class DorotiWebWorkerSurface
                     SkiaGpuSurfaces.CompleteRecording(_graphiteRecorder, discarded: false);
                 }
                 else _context!.Flush();
-                ExecuteBrowserEffect(token, program.ContentHash, Encoding.UTF8.GetString(variant.Vertex),
-                    Encoding.UTF8.GetString(variant.Fragment), variant.EntryPoint, variant.BindingMetadata, Convert.ToBase64String(parameters.Bytes), parameters.Time, parameters.DeltaTime,
-                    logicalWidth > 0 ? logicalWidth : width, logicalHeight > 0 ? logicalHeight : height,
-                    program.InputFilter == GpuEffectInputFilter.Linear);
+                // The browser only reads these bytes, and copies them before the call returns.
+                var bytes = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(parameters.Bytes), parameters.Bytes.Length);
+                var effectWidth = logicalWidth > 0 ? logicalWidth : width;
+                var effectHeight = logicalHeight > 0 ? logicalHeight : height;
+                var linear = program.InputFilter == GpuEffectInputFilter.Linear;
+                if (!ExecuteBrowserEffect(token, program.ContentHash, bytes, parameters.Time, parameters.DeltaTime,
+                        effectWidth, effectHeight, linear))
+                {
+                    // The sources and the reflection can be several hundred kilobytes. The browser
+                    // keeps them from the first draw on, so later draws send the key alone.
+                    RegisterBrowserEffect(program.ContentHash, Encoding.UTF8.GetString(variant.Vertex),
+                        Encoding.UTF8.GetString(variant.Fragment), variant.EntryPoint, variant.BindingMetadata);
+                    if (!ExecuteBrowserEffect(token, program.ContentHash, bytes, parameters.Time, parameters.DeltaTime,
+                            effectWidth, effectHeight, linear))
+                        throw new InvalidOperationException($"GPU effect '{program.AssetId}' could not be registered.");
+                }
                 _context?.ResetContext(GRGlBackendState.All);
                 destination.DrawImage(image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
             }
@@ -211,7 +224,11 @@ public static partial class DorotiWebWorkerSurface
     [JSImport("effectPending", "doroti-textures")]
     private static partial bool BrowserEffectPending(string key);
 
+    [JSImport("registerEffect", "doroti-textures")]
+    private static partial void RegisterBrowserEffect(string key, string vertex, string fragment, string entry, string metadata);
+
     [JSImport("executeEffect", "doroti-textures")]
-    private static partial void ExecuteBrowserEffect(int token, string key, string vertex,
-        string fragment, string entry, string metadata, string parameters, double time, double deltaTime, double logicalWidth, double logicalHeight, bool linear);
+    private static partial bool ExecuteBrowserEffect(int token, string key,
+        [JSMarshalAs<JSType.MemoryView>] Span<byte> parameters, double time, double deltaTime,
+        double logicalWidth, double logicalHeight, bool linear);
 }

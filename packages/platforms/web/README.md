@@ -194,7 +194,13 @@ the immutable rule (and, for a single publish, agrees with the SDK endpoint
 manifest) and that the production test server sends the expected headers and 304s.
 `measure-gem-scenes.mjs <gem-wwwroot> <report.json> [hardware]` records the
 first-use paint cost of Lapidary's first stone, page turn and Controls in a new
-and a warm browser profile. Run the measurements after native builds finish. These software-capable browser results
+and a warm browser profile. `measure-gem-motion.mjs <gem-wwwroot> <report.json>
+[--renderer=worker-direct-webgl|worker-direct-webgpu] [--channel=msedge] [--series]`
+records the pace of Lapidary in motion after warm-up: displayed frames per second
+and frame/paint cost while a stone is dragged, a page turns and Controls opens and
+closes. The bundled Chromium caps display at 60 Hz and may not create a WebGPU
+device on Windows; `--channel=msedge` uses the installed browser for both.
+Run the measurements after native builds finish. These software-capable browser results
 do not qualify hardware GPU, physical IME/accessibility or Safari devices.
 Legacy manifests omit some pack metadata; the report preserves those unknowns
 and records the original provenance beside the normalized comparison axes.

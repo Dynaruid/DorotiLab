@@ -147,6 +147,8 @@ export function prepareGpuEffect(key: string, vertex: string, fragment: string, 
   return false;
 }
 export function gpuEffectPending(key: string): boolean { return preparingPipelines.has(key); }
+/** Whether a draw of this effect needs no shader source. */
+export function gpuEffectBuilt(key: string): boolean { return effectPipelines.has(key); }
 
 export function executeGpuEffect(handle: number, key: string, vertex: string, fragment: string, entry: string, parameters: Uint8Array, time = 0, deltaTime = 0, logicalWidth = 0, logicalHeight = 0, linear = false): void {
   const { GPUBufferUsage } = effectConstants();

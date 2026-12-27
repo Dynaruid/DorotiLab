@@ -599,7 +599,7 @@ function scheduleGpuCleanup(): void {
     if (performance.now() - lastRasterActivity < 5000) {
       scheduleGpuCleanup(); return;
     }
-    try { surface?.TrimUnusedGpuResources(); }
+    try { surface?.TrimUnusedGpuResources(); textures.trimEffectPool(); }
     catch (error) { post("fatal", { error: `GPU cache cleanup failed: ${String(error)}` }); }
   }, delay);
 }
@@ -1108,6 +1108,8 @@ async function startManagedRuntime(): Promise<void> {
       return (globalThis as unknown as { SkiaSharpGL: Parameters<typeof textures.initializeTextures>[2] extends () => infer T ? T : never }).SkiaSharpGL;
     }, () => ensurePresenter().canvas, (textureId, error) => post("texture-error", {
       textureId, code: error instanceof DOMException ? error.name : "Source", error: String(error) }));
+    // Unused effect textures wait here for the next frame; a phone keeps fewer of them.
+    textures.configureEffectPool((rendererPolicy.memoryProfile === "mobile" ? 32 : 128) * 1024 * 1024);
     managedHostReady = true;
     runtimeState.transition("ready");
     if (pendingManagedSnapshot) {

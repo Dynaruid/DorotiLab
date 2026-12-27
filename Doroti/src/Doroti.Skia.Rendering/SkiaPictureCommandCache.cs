@@ -17,6 +17,7 @@ public sealed partial class SkiaSceneRenderer
     private long _pictureCommandBytes;
     private long _pictureCommandHits,
         _pictureCommandRecordings;
+    private static readonly SKRect UnboundedPictureBounds = new(-1e9f, -1e9f, 1e9f, 1e9f);
 
     private void DrawRetainedPicture(SKCanvas canvas, ScenePicturePayload payload)
     {
@@ -28,7 +29,6 @@ public sealed partial class SkiaSceneRenderer
             payload.WillChangeHint
             || commands.Count == 0
             || commands.Count > MaxRetainedPictureCommands
-            || PaintsOutsideBounds(commands)
             || payload.CanvasBounds is not { } bounds
             || !bounds.IsFinite
             || bounds.isEmpty
@@ -99,6 +99,11 @@ public sealed partial class SkiaSceneRenderer
                     return;
                 }
             }
+            // A blur halo, or text that overflows its box, lands outside the
+            // bounds the framework reported. A recording's cull rect only decides
+            // whether playback is skipped as a whole, so leave such a picture
+            // unbounded: each command is still culled against the destination clip.
+            if (PaintsOutsideBounds(commands)) recordingBounds = UnboundedPictureBounds;
             while (
                 _pictureCommandCache.Count >= MaxPictureCommandEntries
                 || _pictureCommandCount + commands.Count > MaxRetainedPictureCommands
@@ -214,9 +219,9 @@ public sealed partial class SkiaSceneRenderer
     > BoundsPolicies = new();
 
     // CanvasBounds describes the unfiltered geometry. Until filter outsets are
-    // tracked through transforms, replay blurred pictures on the destination:
-    // both a recording's cull rect and a raster cache can otherwise cut off halos.
-    // The same goes for what text paints beyond its own box.
+    // tracked through transforms, a raster cache of those bounds would cut off
+    // blur halos, and so would a recording culled to them. The same goes for
+    // what text paints beyond its own box.
     private static bool PaintsOutsideBounds(IReadOnlyList<CanvasCommand> commands) =>
         BoundsPolicies
             .GetValue(

@@ -2977,6 +2977,7 @@ public sealed partial class SkiaSceneRenderer
         // resident-memory metric.
         internal long EstimatedBytes =>
             256L + FontResources * 256L + _fallbackByCodePoint.Count * 32L
+            + _primaryCoverage.Count * 16L
             + _spacedText.Count * 128L + _spacedTextCodeUnits * 12L;
         private const int MaxSpacedTextEntries = 32, MaxSpacedTextCodeUnits = 2048;
         private readonly Dictionary<(string Text, float X), SpacedText> _spacedText = [];
@@ -2996,6 +2997,9 @@ public sealed partial class SkiaSceneRenderer
 #else
         private readonly Dictionary<int, TextFontResource> _fallbackByCodePoint = [];
 #endif
+        // Whether the primary face draws a code point: 0 unknown, 1 yes, 2 no.
+        private readonly byte[] _primaryAscii = new byte[128];
+        private readonly Dictionary<int, bool> _primaryCoverage = [];
         private readonly Dictionary<string, TextFontResource> _fallbackByFamily = new(
             StringComparer.OrdinalIgnoreCase
         );
@@ -3323,9 +3327,29 @@ public sealed partial class SkiaSceneRenderer
 
         private TextFontResource ResolveFont(int codePoint) => ResolveFontWithLocale(codePoint, null);
 
+        // The answer holds for as long as these resources live: registering a
+        // font retires them. Asking costs two native glyph lookups, and a line
+        // of text asks once for each character every time it is drawn.
+        private bool PrimaryCovers(int codePoint)
+        {
+            if ((uint)codePoint < (uint)_primaryAscii.Length)
+            {
+                var known = _primaryAscii[codePoint];
+                if (known == 0) _primaryAscii[codePoint] = known = ProbePrimary(codePoint) ? (byte)1 : (byte)2;
+                return known == 1;
+            }
+            if (_primaryCoverage.TryGetValue(codePoint, out var covered)) return covered;
+            if (_primaryCoverage.Count >= 4096) _primaryCoverage.Clear();
+            _primaryCoverage.Add(codePoint, covered = ProbePrimary(codePoint));
+            return covered;
+        }
+
+        private bool ProbePrimary(int codePoint) =>
+            _primary.Font.ContainsGlyph(codePoint) && (_registeredFallbacks?.Covers(_primarySource, codePoint) ?? true);
+
         private TextFontResource ResolveFontWithLocale(int codePoint, string? language)
         {
-            if (_primary.Font.ContainsGlyph(codePoint) && (_registeredFallbacks?.Covers(_primarySource, codePoint) ?? true))
+            if (PrimaryCovers(codePoint))
             {
                 return _primary;
             }
@@ -3766,8 +3790,12 @@ public sealed partial class SkiaSceneRenderer
 
     private static SKShader ToGradientShader(GradientShaderSnapshot value)
     {
-        var colors = value.Colors.Select(ToColor).ToArray();
-        var stops = value.Stops.Select(stop => (float)stop).ToArray();
+        // Plain loops: on WebAssembly LINQ is built for size and copies an
+        // indexed list one element at a time through its enumerator.
+        var colors = new SKColor[value.Colors.Count];
+        for (var i = 0; i < colors.Length; i++) colors[i] = ToColor(value.Colors[i]);
+        var stops = new float[value.Stops.Count];
+        for (var i = 0; i < stops.Length; i++) stops[i] = (float)value.Stops[i];
         var tile = ToTileMode(value.TileMode);
         var matrix = value.Matrix4 is null ? SKMatrix.Identity : ToMatrix(value.Matrix4);
         if (value.Begin is { } begin && value.End is { } end)

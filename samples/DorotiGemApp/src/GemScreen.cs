@@ -27,6 +27,7 @@ internal sealed class GemScreen : StatefulWidget
         private int attempts;
         private Widget? book;
         private (BookView, int, int, double, double, bool, double, Fidelity)? painted;
+        private readonly Dictionary<string, (object Key, Widget Widget)> kept = new();
 
         public override void initState()
         {
@@ -49,6 +50,16 @@ internal sealed class GemScreen : StatefulWidget
             View.of(context).GetCapabilityOrDefault<ISceneHostCapability>(DorotiCapabilityIds.GraphicsScene)?.Features;
 
         private void Refresh() { if (mounted) setState(() => { }); }
+
+        // Every pointer move builds the screen again. A part whose inputs are the
+        // same keeps its widget, so the framework passes over it and all beneath it.
+        private Widget Keep(string part, object key, Func<Widget> make)
+        {
+            if (kept.TryGetValue(part, out var held) && held.Key.Equals(key)) return held.Widget;
+            var made = make();
+            kept[part] = (key, made);
+            return made;
+        }
 
         private void Probe() => SchedulerBinding.instance.addPostFrameCallback(_ =>
         {
@@ -193,35 +204,43 @@ internal sealed class GemScreen : StatefulWidget
                     book = new RepaintBoundary(child: new Book(stone,note,editor,curved,dpr,page));
                     painted = reading ? key : null;
                 }
+                bool riffling = stone.Riffling, held = stone.Pointer != null;
+                var pages = book;
                 List<Widget> layers =
                 [
-                    new Focus(focusNode: scene, autofocus: true, canRequestFocus: reading,
-                        descendantsAreFocusable: !stone.Riffling,
-                        child: new AbsorbPointer(absorbing: stone.Pointer != null || stone.Riffling,
-                            child: new GestureDetector(onTapUp: open ? e =>
-                            {
-                                var p = v.Paper(e.localPosition);
-                                if (!v.Inside(p) || v.Axis(p) < v.Leaf) SetControls(false);
-                            } : null, excludeFromSemantics: true, child: Surface(book,false))))
+                    Keep("pages", (pages,v,reading,riffling,held,open), () =>
+                        new Focus(focusNode: scene, autofocus: true, canRequestFocus: reading,
+                            descendantsAreFocusable: !riffling,
+                            child: new AbsorbPointer(absorbing: held || riffling,
+                                child: new GestureDetector(onTapUp: open ? e =>
+                                {
+                                    var p = v.Paper(e.localPosition);
+                                    if (!v.Inside(p) || v.Axis(p) < v.Leaf) SetControls(false);
+                                } : null, excludeFromSemantics: true, child: Surface(pages,false)))))
                 ];
                 if (traced) layers.Add(GemLayer.Effect(stone,dpr));
-                layers.Add(new Semantics(container: true, label: $"{stone.Mineral}, {stone.Make} on {stone.Location}",
+                string name = $"{stone.Mineral}, {stone.Make} on {stone.Location}";
+                Widget Outline() => new Semantics(container: true, label: name,
                     hint: reading ? "Arrow keys move. Shift moves farther. Brackets rotate. Page Up or Down turns a page. Home resets."
                         : "Stone preview. Drag to move it. Escape returns to the book.",
-                    child: new IgnorePointer(ignoring: stone.Riffling, child: Surface(new CustomPaint(painter: new GemOutline(stone,!traced)),true))));
+                    child: new IgnorePointer(ignoring: riffling, child: Surface(new CustomPaint(painter: new GemOutline(stone,!traced)),true)));
+                // Without the shader the outline is the stone itself, drawn again wherever it goes.
+                layers.Add(traced ? Keep("outline", (name,reading,riffling), Outline) : Outline());
                 bool compact = v.Width < 28 * MediaQuery.textScalerOf(context).scale(11.5);
                 string action = open ? (compact ? "CLOSE" : "C L O S E") : (compact ? "CONTROLS" : "C O N T R O L S");
-                var label = Tone.Caps(Tone.DeskInk,11.5);
-                layers.Add(new Positioned(top: 15,left: compact ? 14 : 28,child: new IgnorePointer(child:
-                    new Text(compact ? "LAPIDARY" : "L A P I D A R Y",style: label))));
+                layers.Add(Keep("title", compact, () => new Positioned(top: 15,left: compact ? 14 : 28,child: new IgnorePointer(child:
+                    new Text(compact ? "LAPIDARY" : "L A P I D A R Y",style: Tone.Caps(Tone.DeskInk,11.5))))));
                 if (reading && !stone.Turned)
-                    layers.Add(new Positioned(left: 0,right: 0,bottom: 18,child: new IgnorePointer(child:
-                        new Text(stone.Moved ? "Turn the page" : "Drag the stone",textAlign: TextAlign.center,
-                            style: Type.Face(15.5,Tone.DeskInk,italic:true,bold:true,spacing:.3)))));
-                layers.Add(new Positioned(top: 4,right: compact ? 4 : 14,child: new TextButton(focusNode: controls,
+                {
+                    string prompt = stone.Moved ? "Turn the page" : "Drag the stone";
+                    layers.Add(Keep("prompt", prompt, () => new Positioned(left: 0,right: 0,bottom: 18,child: new IgnorePointer(child:
+                        new Text(prompt,textAlign: TextAlign.center,
+                            style: Type.Face(15.5,Tone.DeskInk,italic:true,bold:true,spacing:.3))))));
+                }
+                layers.Add(Keep("button", (action,compact), () => new Positioned(top: 4,right: compact ? 4 : 14,child: new TextButton(focusNode: controls,
                     onPressed: () => SetControls(!stone.Controls), style: TextButton.styleFrom(minimumSize:new Size(96,44),
                         foregroundColor:new Color(Tone.DeskInk)),
-                    child: new Text(action,style: label))));
+                    child: new Text(action,style: Tone.Caps(Tone.DeskInk,11.5))))));
                 return new Focus(skipTraversal: true,canRequestFocus: false,onKeyEvent: Keys,
                     child: new Stack(fit: StackFit.expand,children: layers));
             }));

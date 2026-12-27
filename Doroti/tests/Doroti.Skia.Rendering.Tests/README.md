@@ -19,6 +19,8 @@ pixel by pixel, including paragraph text, nested transforms, translucent fills,
 opaque/transparent occluders, clips, affine transforms and DPR changes. Fractional
 translations must reuse the same vector recording, while changed scale/DPR and
 font registration retire old native pictures. Perspective retains direct drawing.
+A picture with blurred shapes is also recorded once; its halo, which lands outside
+the reported bounds, must match direct drawing under clips that only the halo reaches.
 
 Drawing command checks walk every `CanvasOp` and `SceneOp`: each one is recorded,
 frozen, played, and planned beside and around an input shield and a native view.

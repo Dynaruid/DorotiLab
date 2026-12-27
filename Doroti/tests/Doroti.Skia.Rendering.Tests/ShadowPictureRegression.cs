@@ -11,6 +11,7 @@ internal static class ShadowPictureRegression
     internal static void Run()
     {
         CheckRasterPromotionPolicy();
+        CheckBlurRetention();
         using var renderer = new SkiaSceneRenderer(1, new Host(), null, null, "test", "test", "test");
         var draw = typeof(SkiaSceneRenderer).GetMethod("DrawPicture", Members)!
             .CreateDelegate<Action<SKCanvas, IReadOnlyList<CanvasCommand>>>(renderer);
@@ -101,6 +102,63 @@ internal static class ShadowPictureRegression
     private static void Check(bool value, string message)
     {
         if (!value) throw new InvalidOperationException(message);
+    }
+    // A blurred shape paints a halo beyond the bounds the framework reports. The
+    // picture is still recorded once and played natively, halo included.
+    private static void CheckBlurRetention()
+    {
+        using var renderer = new SkiaSceneRenderer(3, new Host(), null, null, "test", "test", "test");
+        var draw = typeof(SkiaSceneRenderer).GetMethod("DrawPicture", Members)!
+            .CreateDelegate<Action<SKCanvas, IReadOnlyList<CanvasCommand>>>(renderer);
+        var retained = typeof(SkiaSceneRenderer).GetMethod("DrawRetainedPicture", Members)!;
+        var recordings = typeof(SkiaSceneRenderer).GetField("_pictureCommandRecordings", Members)!;
+        var hits = typeof(SkiaSceneRenderer).GetField("_pictureCommandHits", Members)!;
+        var recorder = new PictureRecorder();
+        var canvas = new Canvas(recorder);
+        var box = Rect.fromLTWH(120, 110, 90, 60);
+        var outline = new UiPath(); outline.addRRect(RRect.fromRectAndRadius(box, Radius.circular(10)));
+        canvas.drawPath(outline, new Paint { color = new Color(0xC0203050), maskFilter = MaskFilter.blur(BlurStyle.normal, 12) });
+        // The same blur reaches farther under a transform inside the picture.
+        canvas.save(); canvas.translate(165, 140); canvas.scale(1.5, 1.25); canvas.translate(-165, -140);
+        canvas.drawRect(box.deflate(12), new Paint { color = new Color(0x90A03020), maskFilter = MaskFilter.blur(BlurStyle.normal, 5) });
+        canvas.restore();
+        canvas.drawRRect(RRect.fromRectAndRadius(box.deflate(6), Radius.circular(6)), new Paint { color = new Color(0xFF7A3B2E) });
+        using var picture = recorder.endRecording();
+        var payload = Activator.CreateInstance(typeof(Scene).Assembly.GetType("Doroti.Ui.ScenePicturePayload")!,
+            Members, null, [201L, Offset.zero, picture.Commands, box, false, false], null)!;
+        var whole = new SKRect(0, 0, 500, 400);
+        // Only the halo reaches this strip: the reported bounds start at x = 120.
+        var beside = new SKRect(84, 96, 117, 184);
+        using (Render(SKMatrix.Identity, whole, true)) { }
+        Check((long)recordings.GetValue(renderer)! == 0, "a picture drawn once is not recorded");
+        var cases = 0;
+        foreach (var matrix in new[] { SKMatrix.Identity, SKMatrix.CreateTranslation(4.25f, -3.5f),
+            new SKMatrix(1.75f, 0, 12.375f, 0, 1.75f, 6.5f, 0, 0, 1), new SKMatrix(1.25f, .2f, 30, -.15f, 1.1f, 40, 0, 0, 1) })
+        foreach (var clip in new[] { whole, matrix.MapRect(beside), matrix.MapRect(new SKRect(150, 60, 260, 135)) })
+        {
+            using var expected = Render(matrix, clip, false);
+            using var actual = Render(matrix, clip, true);
+            Check(expected.GetPixelSpan().SequenceEqual(actual.GetPixelSpan()), $"exact blurred pixels under {matrix} in {clip}");
+            cases++;
+        }
+        using (var halo = Render(SKMatrix.Identity, beside, false))
+            Check(Enumerable.Range((int)beside.Top, (int)beside.Height).Any(y => halo.GetPixel(110, y) != SKColors.White),
+                "the strip beside the box shows the halo");
+        Check((long)recordings.GetValue(renderer)! == 1, "a blurred picture is recorded once rather than replayed in managed code");
+        Check((long)hits.GetValue(renderer)! >= cases - 1, "later frames play the retained recording");
+        Console.WriteLine($"PASS: {cases} exact blurred picture comparisons with clipped halos, one native recording");
+
+        SKBitmap Render(SKMatrix matrix, SKRect clip, bool cached)
+        {
+            var bitmap = new SKBitmap(500, 400, SKColorType.Rgba8888, SKAlphaType.Premul);
+            using var target = new SKCanvas(bitmap);
+            target.Clear(SKColors.White);
+            target.ClipRect(clip);
+            target.SetMatrix(matrix);
+            if (cached) retained.Invoke(renderer, [target, payload]);
+            else draw(target, picture.Commands);
+            return bitmap;
+        }
     }
     private static void CheckRasterPromotionPolicy()
     {
