@@ -17,6 +17,8 @@ var equality = Translate("equality");
 var controlFlow = Translate("control_flow");
 var endOfBody = Translate("end_of_body");
 var enumMembers = Translate("enum_members");
+var enumFields = Translate("enum_fields");
+var enumGeneric = Translate("enum_generic");
 var hashCodes = Translate("hash_codes");
 var coreCalls = Translate("core_calls");
 var valueTypes = Translate("value_types");
@@ -132,6 +134,16 @@ Console.WriteLine("PASS nothing is added to a body that ends in a return, and th
 
 RunChecks("EnumMembersFixture", "EnumMembersChecks", Clean(await enumMembers));
 Console.WriteLine("PASS members of enums and extensions read this, values, getters and names as in Dart");
+
+RunChecks("EnumFieldsFixture", "EnumFieldsChecks", Clean(await enumFields));
+Console.WriteLine("PASS fields, static members and factories of enums give Dart's answers");
+var (enumGenericReport, _) = await enumGeneric;
+Require(
+    !enumGenericReport.Success
+        && enumGenericReport.Diagnostics.Single() is { Code: "DOTF0001", Symbol: "Typed" },
+    "An enum with type parameters must be reported."
+);
+Console.WriteLine("PASS an enum with type parameters is reported");
 
 RunChecks("HashCodesFixture", "HashCodesChecks", Clean(await hashCodes));
 Console.WriteLine("PASS every form of a hash code compiles, keeps its number and never throws");
@@ -260,6 +272,7 @@ foreach (
         equality,
         controlFlow,
         enumMembers,
+        enumFields,
         coreCalls,
         valueTypes,
         nullSemantics,

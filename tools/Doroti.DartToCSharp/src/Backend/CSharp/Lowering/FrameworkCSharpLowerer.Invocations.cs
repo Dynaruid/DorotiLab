@@ -62,6 +62,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 : SafeIdentifier(constructor);
             builder
                 .Append(type)
+                .Append(StaticSuffix(FindGlobalDeclaration(type)))
                 .Append('.')
                 .Append(member)
                 .Append('(')
@@ -1739,7 +1740,8 @@ internal sealed partial class FrameworkCSharpLowerer
                 package,
                 library,
                 inputPath,
-                diagnostics
+                diagnostics,
+                nullAware: node.Text(CoreProperty.@operator) == "?."
             )
         )
         {

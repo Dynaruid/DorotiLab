@@ -108,7 +108,7 @@ internal sealed class FrameworkSemanticIndex
         _enumGetterIds = AllDeclarations
             .Where(item => item.Ast.Kind == CoreNodeKind.EnumDeclaration)
             .SelectMany(item => item.Members)
-            .Where(item => item.IsGetter)
+            .Where(item => !item.IsStatic && (item.IsGetter || item.Kind == "field"))
             .Select(item => item.Element.CanonicalId)
             .ToHashSet(StringComparer.Ordinal);
         _enumValueIds = AllDeclarations
@@ -226,6 +226,7 @@ internal sealed class FrameworkSemanticIndex
     public CoreResolvedDeclaration? FindEmittedDeclaration(string emittedName) =>
         _declarationsByEmittedName.TryGetValue(emittedName, out var matches) ? matches[0] : null;
 
+    /// <summary>A getter or a field of the values of an enum. C# has a method for both.</summary>
     public bool IsEnumGetter(string? memberId) =>
         memberId is not null && _enumGetterIds.Contains(memberId);
 

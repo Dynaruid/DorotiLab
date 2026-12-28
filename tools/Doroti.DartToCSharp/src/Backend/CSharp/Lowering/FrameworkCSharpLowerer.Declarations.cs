@@ -266,19 +266,118 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine("}");
         builder.AppendLine();
 
-        var instanceMembers = declaration
-            .Members.Where(member => member.Kind == "method" && !member.IsStatic)
+        if (declaration.Element.TypeParameters is { Length: > 0 })
+        {
+            AddUnsupportedDiagnostic(
+                diagnostics,
+                package,
+                library,
+                inputPath,
+                declaration,
+                declaration.Ast,
+                "enum-type-parameters",
+                "A C# enum cannot have type parameters."
+            );
+        }
+
+        var instanceFields = EnumInstanceFields(declaration);
+        var staticFields = EnumStaticFields(declaration);
+        var factories = declaration
+            .Members.Where(member => member.Kind == "constructor" && member.IsFactory)
             .OrderBy(member => member.Offset)
             .ToArray();
-        if (instanceMembers.Length == 0)
+        var methods = declaration
+            .Members.Where(member => member.Kind == "method")
+            .OrderBy(member => member.Offset)
+            .ToArray();
+        if (
+            instanceFields.Length + staticFields.Length + factories.Length + methods.Length == 0
+        )
         {
             return;
         }
 
+        if (instanceFields.Length > 0)
+        {
+            EmitEnumFieldsClass(
+                builder,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
         builder.AppendLine($"{visibility} static class {enumName}Members");
         builder.AppendLine("{");
-        foreach (var member in instanceMembers)
+        foreach (var field in staticFields.Where(field => field.IsConst))
         {
+            EmitField(
+                builder,
+                declaration,
+                field,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
+        if (instanceFields.Length > 0)
+        {
+            EmitEnumValueFields(
+                builder,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
+        foreach (var field in staticFields.Where(field => !field.IsConst))
+        {
+            EmitField(
+                builder,
+                declaration,
+                field,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
+        foreach (var field in instanceFields)
+        {
+            EmitEnumFieldGetter(builder, field, enumName);
+        }
+        foreach (var factory in factories)
+        {
+            EmitConstructor(
+                builder,
+                declaration,
+                factory,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+        }
+        foreach (var member in methods)
+        {
+            if (member.IsStatic)
+            {
+                EmitClassMethod(
+                    builder,
+                    declaration,
+                    member,
+                    methods,
+                    isInterface: false,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics
+                );
+                continue;
+            }
             var expressionBody = member.Ast.Children.FirstOrDefault(item =>
                 item.Kind == CoreNodeKind.ExpressionFunctionBody
             );
@@ -331,8 +430,9 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (expression is not null)
                 {
                     builder.Append(" => ");
+                    var emittedExpression = new CsSyntaxBuilder();
                     LowerExpression(
-                        builder,
+                        emittedExpression,
                         expression,
                         declaration,
                         package,
@@ -340,14 +440,22 @@ internal sealed partial class FrameworkCSharpLowerer
                         inputPath,
                         diagnostics
                     );
+                    builder.Append(
+                        WithParameterDefaults(
+                            emittedExpression.Build(),
+                            member.Element.Parameters ?? [],
+                            library
+                        )
+                    );
                     builder.AppendLine(";");
                 }
                 else
                 {
                     builder.AppendLine();
                     builder.AppendLine("    {");
+                    var emittedBody = new CsSyntaxBuilder();
                     EmitBlockBody(
-                        builder,
+                        emittedBody,
                         block!,
                         declaration,
                         package,
@@ -355,6 +463,13 @@ internal sealed partial class FrameworkCSharpLowerer
                         inputPath,
                         diagnostics,
                         2
+                    );
+                    builder.Append(
+                        WithRestoredDefaults(
+                            emittedBody.Build(),
+                            member.Element.Parameters ?? [],
+                            library
+                        )
                     );
                     if (returnType != "void" && !EndsWithReturn(block))
                     {
@@ -385,7 +500,9 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.AppendLine("{");
             builder.AppendLine($"    private readonly {enumName} _value;");
             builder.AppendLine($"    public {adapterName}({enumName} value) => _value = value;");
-            foreach (var member in instanceMembers)
+            foreach (
+                var member in instanceFields.Concat(methods.Where(method => !method.IsStatic))
+            )
             {
                 var returnType = MapType(
                     member.Element.ReturnType ?? member.Element.Type ?? "object"
@@ -398,7 +515,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         SafeIdentifier(parameter.Name)
                     )
                 );
-                if (member.IsGetter)
+                if (member.IsGetter || member.Kind == "field")
                 {
                     builder.AppendLine(
                         $"    public {returnType} {methodName} => _value.{methodName}();"
@@ -1791,7 +1908,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     redirectConstructor,
                     out var redirectFactory
                 )
-                    ? $"{targetType}.{redirectFactory}"
+                    ? $"{targetType}{StaticSuffix(FindGlobalDeclaration(targetType))}.{redirectFactory}"
                     : $"new {targetType}";
             var redirectParameters = WithRedirectedDefaults(
                 parameters,

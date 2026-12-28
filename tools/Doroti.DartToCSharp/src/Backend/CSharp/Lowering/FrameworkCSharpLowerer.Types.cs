@@ -57,6 +57,10 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return true;
         }
+        if (EnumConstantInDefault(value, dartType) is { } enumConstant)
+        {
+            return IsCSharpConstant(enumConstant);
+        }
         if (
             double.TryParse(
                 value,
@@ -321,6 +325,10 @@ internal sealed partial class FrameworkCSharpLowerer
             var delegateType = MapType(parameter.Type).TrimEnd('?');
             return $"new {delegateType}((__option) => defaultStringForOption(__option))";
         }
+        if (EnumConstantInDefault(parameter.DefaultValue, parameter.Type) is { } enumConstant)
+        {
+            return EnumConstantName(enumConstant);
+        }
         return MapNonConstDefaultExpression(parameter.DefaultValue!, library);
     }
 
@@ -396,6 +404,10 @@ internal sealed partial class FrameworkCSharpLowerer
         if (IsOwnEnumValue(value, dartType))
         {
             return MapType(dartType).TrimEnd('?') + "." + SafeIdentifier(value);
+        }
+        if (EnumConstantInDefault(value, dartType) is { } enumConstant)
+        {
+            return EnumConstantName(enumConstant);
         }
         if (value.StartsWith(".", StringComparison.Ordinal))
         {

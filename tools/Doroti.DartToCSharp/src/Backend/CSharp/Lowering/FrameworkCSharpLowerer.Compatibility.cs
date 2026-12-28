@@ -97,6 +97,11 @@ internal sealed partial class FrameworkCSharpLowerer
                     StringComparison.Ordinal
                 )
             )?.ElementId;
+        if (EnumStatic(invocationElementId) is not null)
+        {
+            // Named with or without the enum, the method is in another class.
+            target = null;
+        }
         var invocationArguments = node.Child(CoreChildRole.argumentsOffset);
         var thenArguments = invocationArguments
             ?.Children.Where(item => item.Category is "expression" or "argument")
@@ -523,37 +528,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 diagnostics
             );
             builder.Append(')');
-            return;
-        }
-        if (
-            methodName == "findLockByLogicalKey"
-            && target is not null
-            && target.Text(CoreProperty.name) == "KeyboardLockMode"
-        )
-        {
-            var keyArgument = node.Child(CoreChildRole.argumentsOffset)
-                ?.Children.FirstOrDefault(item => item.Category == "expression");
-            builder.Append('(');
-            if (keyArgument is not null)
-            {
-                LowerExpression(
-                    builder,
-                    keyArgument,
-                    declaration,
-                    package,
-                    library,
-                    inputPath,
-                    diagnostics
-                );
-            }
-            else
-            {
-                builder.Append("default(LogicalKeyboardKey)");
-            }
-
-            builder.Append(
-                ".keyId switch { var id when id == LogicalKeyboardKey.numLock.keyId => KeyboardLockMode.numLock, var id when id == LogicalKeyboardKey.scrollLock.keyId => KeyboardLockMode.scrollLock, var id when id == LogicalKeyboardKey.capsLock.keyId => KeyboardLockMode.capsLock, _ => (KeyboardLockMode?)null })"
-            );
             return;
         }
         if (methodName == "fromStandardMessageCodecMessage" && target is not null)
@@ -1035,7 +1009,11 @@ internal sealed partial class FrameworkCSharpLowerer
         )
         {
             LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
-            builder.Append('.').Append(staticFactoryMethod).Append('(');
+            builder
+                .Append(StaticSuffix(FindGlobalDeclaration(MapType(staticTargetName))))
+                .Append('.')
+                .Append(staticFactoryMethod)
+                .Append('(');
             EmitArguments(
                 builder,
                 node.Child(CoreChildRole.argumentsOffset),
@@ -1837,7 +1815,9 @@ internal sealed partial class FrameworkCSharpLowerer
 
             builder.Append('.');
         }
-        var staticInvocationMember = target is null ? FindGlobalMember(node.ElementId) : null;
+        var staticInvocationMember = target is null
+            ? FindGlobalMember(node.ElementId) ?? EnumStatic(invocationElementId)
+            : null;
         var staticInvocationOwner = staticInvocationMember is { IsStatic: true }
             ? FindDeclaringDeclaration(staticInvocationMember)
             : null;
@@ -1849,6 +1829,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             builder
                 .Append(MapStaticOwnerType(staticInvocationOwner.Name, declaration))
+                .Append(StaticSuffix(staticInvocationOwner))
                 .Append('.')
                 .Append(MapMethodDeclarationName(staticInvocationMember))
                 .Append(typeArguments);
@@ -2866,7 +2847,12 @@ internal sealed partial class FrameworkCSharpLowerer
             )
         )
         {
-            builder.Append(typeName).Append('.').Append(namedConstructorMethod).Append('(');
+            builder
+                .Append(typeName)
+                .Append(StaticSuffix(FindGlobalDeclaration(typeName)))
+                .Append('.')
+                .Append(namedConstructorMethod)
+                .Append('(');
         }
         else if (
             constructor == "fromMouseEvent"
@@ -2894,7 +2880,12 @@ internal sealed partial class FrameworkCSharpLowerer
             && TryResolveEmittedDefaultFactoryConstructor(typeName, out var defaultFactoryMethod)
         )
         {
-            builder.Append(typeName).Append('.').Append(defaultFactoryMethod).Append('(');
+            builder
+                .Append(typeName)
+                .Append(StaticSuffix(FindGlobalDeclaration(typeName)))
+                .Append('.')
+                .Append(defaultFactoryMethod)
+                .Append('(');
         }
         else
         {
@@ -4987,11 +4978,13 @@ internal sealed partial class FrameworkCSharpLowerer
         string package,
         string library,
         string inputPath,
-        List<ConverterDiagnostic> diagnostics
+        List<ConverterDiagnostic> diagnostics,
+        bool nullAware = false
     )
     {
         if (
-            targetType == "AnimationStatus"
+            !nullAware
+            && targetType == "AnimationStatus"
             && memberName
                 is "isDismissed"
                     or "isCompleted"
@@ -5016,15 +5009,23 @@ internal sealed partial class FrameworkCSharpLowerer
         if (enumDeclaration?.Ast.Kind == CoreNodeKind.EnumDeclaration && memberName == "name")
         {
             LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
-            builder.Append(".ToString()");
+            builder.Append(nullAware ? "?.ToString()" : ".ToString()");
             return true;
         }
         if (
             enumDeclaration?.Ast.Kind != CoreNodeKind.EnumDeclaration
-            || !enumDeclaration.Members.Any(member => member.IsGetter && member.Name == memberName)
+            || !enumDeclaration.Members.Any(member =>
+                member.Name == memberName && _semanticIndex.IsEnumGetter(member.Element.CanonicalId)
+            )
         )
         {
             return false;
+        }
+        if (nullAware)
+        {
+            LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
+            builder.Append("?.").Append(SafeIdentifier(memberName)).Append("()");
+            return true;
         }
 
         var enumLibrary = LibraryUriFromElementId(enumDeclaration.Element.CanonicalId);

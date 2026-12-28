@@ -63,9 +63,9 @@ Git이 추적하는 C# 파일 1,539개를 Roslyn 5.9.0으로 읽었다. C# 14 �
 
 ### W4.2 번역기에서 재발 방지
 
-Dart-to-C# 번역기는 선택적으로 소스를 가져올 때 사용한다. [EndOfBody](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L581)는 반환형에 따라 `return default!;` 또는 예외를 만든다. 일부 호출부는 본문이 이미 `return`으로 끝나도 이를 덧붙인다. [콜백 생성 경로](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs#L4119)도 결과 형식을 보고 별도의 예외를 붙인다.
+Dart-to-C# 번역기는 선택적으로 소스를 가져올 때 사용한다. [EndOfBody](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L586)는 반환형에 따라 `return default!;` 또는 예외를 만든다. 일부 호출부는 본문이 이미 `return`으로 끝나도 이를 덧붙인다. [콜백 생성 경로](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs#L4110)도 결과 형식을 보고 별도의 예외를 붙인다.
 
-1. [번역기 시험](tools/Doroti.DartToCSharp.Tests/Program.cs#L107)에 출력 구문 트리 검사를 추가한다. [메서드](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L2775)·[최상위 함수](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L3936)·[확장](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L109)·[enum](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L359)·[지역 함수](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Statements.cs#L2178)·중첩 람다에 각각 명시적 반환 예제를 넣고 수정 전 중복이 재현되는 경로를 기록한다.
+1. [번역기 시험](tools/Doroti.DartToCSharp.Tests/Program.cs#L109)에 출력 구문 트리 검사를 추가한다. [메서드](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L2780)·[최상위 함수](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L3941)·[확장](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L109)·[enum](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L474)·[지역 함수](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Statements.cs#L2178)·중첩 람다에 각각 명시적 반환 예제를 넣고 수정 전 중복이 재현되는 경로를 기록한다.
 2. **현재 본문에 직접 출력한 마지막 문장이 무조건 반환일 때만** 뒤의 보충 예외 생성을 건너뛴다. 식 본문을 `return 식;`으로 출력하는 경우도 포함한다. [이미 마지막 문장을 확인하는 람다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Statements.cs#L2842)는 기존 동작을 유지한다.
 3. [소스 맵 계산](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.cs#L208) 전에 처리한다. 출력 문자열을 일괄 치환하거나 `EndOfBody` 자체를 없애지 않는다. [기존 FallThrough 시험](tools/Doroti.DartToCSharp.Tests/fixtures/LostValuesChecks.cs#L40)으로 nullable·dynamic·async의 암묵적 반환과 `switch`를 확인한다. 조건부 반환만 있는 본문과 안쪽 람다만 반환하는 본문은 바깥의 필요한 끝 문장이 유지되는지 검사한다.
 
@@ -98,33 +98,44 @@ python Doroti/eng/run-with-timeout.py --timeout 1200 dotnet run --project tools/
 | 번역기 시험 | 전체 통과. 새 시험은 수정 전 번역기에서 17개 본문을 지목하며 실패했다. |
 | Flutter 소스 679개 번역(고정 리비전, 수정 전후 비교) | `return` 직후의 예외 5,665곳이 모두 사라졌다. 그 밖의 출력은 글자까지 같다. |
 
-**번역기에서 고친 것.** [EndsWithReturn](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L598)이 본문의 마지막 문장을 보고, `return`이면 [EndOfBody](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L581)를 부르는 곳과 [콜백 경로](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs#L4119)가 끝 문장을 붙이지 않는다. 중첩 블록은 중괄호 없이 풀려 출력되므로 그 안의 마지막 문장까지 본다. 수정 전 중복은 메서드, 최상위 함수, 확장, enum, 지역 함수(블록과 `=>`), 콜백, 중첩 콜백에서 모두 재현됐다. 예제는 [end_of_body.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/end_of_body.dart)에 있다.
+**번역기에서 고친 것.** [EndsWithReturn](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L603)이 본문의 마지막 문장을 보고, `return`이면 [EndOfBody](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L586)를 부르는 곳과 [콜백 경로](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs#L4110)가 끝 문장을 붙이지 않는다. 중첩 블록은 중괄호 없이 풀려 출력되므로 그 안의 마지막 문장까지 본다. 수정 전 중복은 메서드, 최상위 함수, 확장, enum, 지역 함수(블록과 `=>`), 콜백, 중첩 콜백에서 모두 재현됐다. 예제는 [end_of_body.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/end_of_body.dart)에 있다.
 
 ### 이어서 고친 것
 
 처음에는 2절에서 정한 대로 예외만 다뤘다. 아래는 모두 번역기만 고쳤고 제품 소스에는 해당하는 곳이 없다.
 
-1. **`return` 직후의 `return default!;`.** nullable이나 dynamic을 반환하는 본문과 모든 getter에 붙던 것이다. 이제 예외와 같은 조건으로 붙이지 않는다. 위 679개 파일의 번역 결과에서 1,618곳이 모두 사라졌고 그 밖의 출력은 글자까지 같다. [routes.dart의 보정 규칙](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.G53Compatibility.cs#L3177)은 지워진 문장까지 포함해 글자를 맞추고 있어서 함께 고쳤다. 이 규칙이 빠지면 `popDisposition`이 자기 자신을 끝없이 부른다.
+1. **`return` 직후의 `return default!;`.** nullable이나 dynamic을 반환하는 본문과 모든 getter에 붙던 것이다. 이제 예외와 같은 조건으로 붙이지 않는다. 위 679개 파일의 번역 결과에서 1,618곳이 모두 사라졌고 그 밖의 출력은 글자까지 같다. [routes.dart의 보정 규칙](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.G53Compatibility.cs#L3126)은 지워진 문장까지 포함해 글자를 맞추고 있어서 함께 고쳤다. 이 규칙이 빠지면 `popDisposition`이 자기 자신을 끝없이 부른다.
 2. **enum과 확장 메서드의 `value`와 `index`.** C#에서는 `this`가 `value`라는 매개변수가 된다.
    - 메서드나 그 안의 콜백 · 지역 함수에 `value`라는 매개변수가 있거나 지역 함수 이름이 `value`이면, [수신자 이름](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L132)을 `__this`로 바꾼다. 콜백에서는 컴파일이 되면서 `this` 대신 콜백의 `value`를 읽을 수도 있었다.
-   - 한정자 없는 `index`는 [분석기가 준 ID로 구분해](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Expressions.cs#L1478) `this.index`와 같은 코드로 바꾼다. enum에 붙인 확장에서도 동작한다.
+   - 한정자 없는 `index`는 [분석기가 준 ID로 구분해](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Expressions.cs#L1482) `this.index`와 같은 코드로 바꾼다. enum에 붙인 확장에서도 동작한다.
    - `name`도 같은 방식으로 구분한다. 전에는 이름만 비교해서, `name`이라는 매개변수를 읽어도 enum 값의 이름이 나왔다.
-3. **enum이 자기 값과 getter를 그대로 쓸 때.** 둘 다 [위와 같은 곳에서 ID로 구분한다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Expressions.cs#L1469).
+3. **enum이 자기 값과 getter를 그대로 쓸 때.** 둘 다 [위와 같은 곳에서 ID로 구분한다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Expressions.cs#L1473).
    - 상수는 어느 멤버에서든 `Level.low`가 된다. 전에는 getter에서만 그랬다. `values`와 매개변수의 기본값(`{Level other = high}`)도 같다. 기본값은 전에 `null`이 되어 호출할 때 예외가 났다.
    - getter는 `this.weight`와 같은 호출 `LevelMembers.weight(value)`가 된다. 전에는 괄호가 빠졌다. enum에 붙인 확장에서 enum의 getter를 읽을 때와 `hashCode`, `runtimeType`도 같다.
    - 매개변수가 getter와 이름이 같으면 매개변수를 읽는다. 전에는 getter로 바뀌었다.
-4. **`int` 값을 그대로 반환하는 `hashCode`.** Dart의 `int`는 C#에서 `long`이라 블록 본문이 컴파일되지 않았다. 이제 [LowerHashCode](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L865)가 `unchecked((int)(…))`로 바꾼다. `=>` 본문은 컴파일은 됐지만 값이 32비트를 넘으면 `OverflowException`이 났으므로 같은 방법으로 바꿨다. 32비트에 들어가는 값은 그대로 남는다. `Object.hash`나 다른 값의 `hashCode`처럼 이미 `int`인 것은 전과 같게 출력한다.
+4. **`int` 값을 그대로 반환하는 `hashCode`.** Dart의 `int`는 C#에서 `long`이라 블록 본문이 컴파일되지 않았다. 이제 [LowerHashCode](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L870)가 `unchecked((int)(…))`로 바꾼다. `=>` 본문은 컴파일은 됐지만 값이 32비트를 넘으면 `OverflowException`이 났으므로 같은 방법으로 바꿨다. 32비트에 들어가는 값은 그대로 남는다. `Object.hash`나 다른 값의 `hashCode`처럼 이미 `int`인 것은 전과 같게 출력한다.
+5. **enum의 필드와 정적 멤버.** 전에는 진단 없이 빠졌다. C#의 enum은 이름만 담을 수 있어서 옆에 두는 클래스로 옮긴다.
+   - 정적 필드 · getter · setter · 메서드와 factory 생성자는 `SizeMembers`에 들어간다. `Size.limit`, `Size.find(3)`, `Size.of(3)`은 각각 `SizeMembers.limit`, `SizeMembers.find(3)`, `SizeMembers.CreateOf(3)`이 된다. 이름만 쓰거나, 가져오기 접두사를 붙이거나, 값을 대입하거나, 매개변수의 기본값으로 써도 [같은 곳에서 구분한다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Enums.cs#L214).
+   - 값마다 다른 필드는 [`SizeFields`](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Enums.cs#L78)가 보관한다. 값마다 객체를 [한 번만 만들고](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Enums.cs#L139), `size.factor`는 `SizeMembers.factor(size)`가 된다. 초기화 목록, 이름 있는 생성자, 기본값도 Dart와 같게 동작한다.
+   - 정적 상수가 리터럴이나 다른 enum 값이면 C# `const`로 만든다. 그래야 `case Size.normal:`과 기본값에 쓸 수 있다. 나머지 정적 필드는 [먼저 필요한 것부터](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Enums.cs#L24) 초기화한다.
+   - enum 메서드에서 C# 상수가 될 수 없는 기본값은 본문에서 되살린다. 전에는 인자를 생략하면 예외가 났다.
+   - 타입 매개변수가 있는 enum(`enum Typed<T>`)은 C#으로 표현할 수 없다. 전에는 `PASS`였지만 이제 [`DOTF0001` 오류로 알린다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L269).
 
 3과 4를 고치기 전후로 위 679개 파일을 다시 비교했다. 한 줄만 다르다. `widget_state.dart`의 `hashCode` 하나가 `unchecked` 형태로 바뀌었고 값은 같다.
 
-예제는 [end_of_body.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/end_of_body.dart)에 더했고 [enum_members.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/enum_members.dart)와 [hash_codes.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/hash_codes.dart)를 새로 만들었다. 세 시험 모두 수정 전 번역기에서 실패하고 지금은 통과한다. 시험은 모든 예제에서 `return` 바로 뒤에 어떤 문장도 없는지 확인한다.
+5를 고친 뒤의 비교에서는 필드나 정적 멤버가 있는 enum 5개가 든 네 파일(`hardware_keyboard.dart`, `text_input.dart`, `widget_state.dart`, `menu_anchor.dart`)만 다르다. 진단은 1,646건과 2,383건으로 같다. 번역기에 손으로 적어 둔 `KeyboardLockMode`와 `menu_anchor.dart`의 enum 코드는 필요가 없어져 지웠다. 그중 `_subheadSizes`는 Flutter와 숫자 다섯 개가 달랐다. 제품의 표는 이미 Flutter와 같다. 새로 번역한 코드를 제품 DLL과 함께 컴파일해 글자 스타일 622개, 메뉴 폭 8개, 잠금 키 444개를 비교했고 제품과 모두 같다.
+
+예제는 [end_of_body.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/end_of_body.dart)에 더했고 [enum_members.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/enum_members.dart), [enum_fields.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/enum_fields.dart), [enum_fields_import.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/enum_fields_import.dart), [enum_generic.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/enum_generic.dart), [hash_codes.dart](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/hash_codes.dart)를 새로 만들었다. 모두 수정 전 번역기에서 실패하고 지금은 통과한다. `enum_fields`의 답은 같은 파일을 `dart run`으로 실행해 얻은 값이다. 시험은 모든 예제에서 `return` 바로 뒤에 어떤 문장도 없는지 확인한다.
 
 ### 찾았지만 고치지 않은 것
 
-- **소스 맵의 행 번호.** 일부 파일에서 실제 위치와 어긋난다. `scrollbar.dart`에서 최대 15줄, `menu_anchor.dart`에서 최대 25줄이었다. 행 번호를 계산한 뒤의 후처리가 줄을 끼워 넣기 때문이며, 수정 전에도 같은 폭으로 어긋나 있었다.
-- **enum의 필드와 정적 멤버.** `final int factor`나 `static const int limit`은 진단 없이 빠진다. 그것을 쓰는 코드는 컴파일되지 않는다. `menu_anchor.dart`처럼 따로 처리한 enum은 예외다.
+- **소스 맵의 행 번호.** 일부 파일에서 실제 위치와 어긋난다. `scrollbar.dart`에서 최대 15줄, `menu_anchor.dart`에서 최대 25줄이었다. 행 번호를 계산한 뒤의 후처리가 줄을 끼워 넣기 때문이며, 수정 전에도 같은 폭으로 어긋나 있었다. `menu_anchor.dart`는 5에서 손으로 끼워 넣던 코드를 지워서 이제 어긋나지 않는다.
 - **확장의 getter.** 메서드로 선언되지만 읽는 쪽에 괄호가 붙지 않아 컴파일되지 않는다. 비교한 Flutter 파일에는 이런 확장이 없다.
 - **enum과 bool의 글자.** Dart의 `'$level $flag'`는 `Level.high true`인데 번역한 C#은 `high True`를 낸다. `toString()`도 같다.
+- **null의 글자.** Dart의 `'$label'`은 `label`이 null이면 `null`인데 번역한 C#은 빈 글자를 낸다.
+- **확장 메서드의 기본값.** C# 상수가 될 수 없는 기본값은 되살리지 않는다. 인자를 생략하면 예외가 나거나 null이 쓰인다.
+- **가져오기 접두사 뒤의 타입.** `import 'a.dart' as p;`를 거친 `p.Foo.bar`는 컴파일되지 않는다. enum의 정적 멤버는 예외지만 enum 값(`p.Size.small`)은 마찬가지다.
+- **제품의 enum에 없는 멤버.** 번역기가 빠뜨렸던 `KeyboardLockMode.logicalKey`, `KeyboardLockMode.findLockByLogicalKey`, `SelectionChangedCause.scribble`은 제품에 아직 없다. 제품 안에서 쓰는 곳은 없다.
 
 ## 부록. 읽기 전용 재집계
 

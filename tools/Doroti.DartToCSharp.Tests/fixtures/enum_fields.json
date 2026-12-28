@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerEnumFieldsFixture",
+  "outputAssemblyName": "CompilerEnumFieldsFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "enum-fields",
+  "inputs": [
+    {
+      "path": "flutter/lib/enum_fields.dart",
+      "library": "package:flutter/enum_fields.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/enum_fields_import.dart",
+      "library": "package:flutter/enum_fields_import.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

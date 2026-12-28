@@ -21,6 +21,10 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append("global::System.Math.PI");
             return;
         }
+        if (TryEmitEnumStatic(builder, node, declaration))
+        {
+            return;
+        }
         switch (node.Kind)
         {
             case CoreNodeKind.SimpleIdentifier:
@@ -1503,19 +1507,23 @@ internal sealed partial class FrameworkCSharpLowerer
                     .Append(')');
                 return;
             }
-            if (declaration.Ast.Kind == CoreNodeKind.EnumDeclaration)
+        }
+        if (declaration.Ast.Kind == CoreNodeKind.EnumDeclaration)
+        {
+            // In a constructor `declaration` is the class with the fields of the values.
+            var enumType = EmittedTypeName(
+                currentLibrary,
+                FindDeclaration(declaration.Element.CanonicalId)?.Name ?? declaration.Name
+            );
+            if (elementId == declaration.Element.CanonicalId + ".values")
             {
-                var enumType = EmittedTypeName(currentLibrary, declaration.Name);
-                if (elementId == declaration.Element.CanonicalId + ".values")
-                {
-                    builder.Append("System.Enum.GetValues<").Append(enumType).Append(">().ToList()");
-                    return;
-                }
-                if (_semanticIndex.IsEnumValue(elementId))
-                {
-                    builder.Append(enumType).Append('.').Append(SafeIdentifier(name));
-                    return;
-                }
+                builder.Append("System.Enum.GetValues<").Append(enumType).Append(">().ToList()");
+                return;
+            }
+            if (_semanticIndex.IsEnumValue(elementId))
+            {
+                builder.Append(enumType).Append('.').Append(SafeIdentifier(name));
+                return;
             }
         }
         // A Dart member named `value` is common in controller setters. C# also

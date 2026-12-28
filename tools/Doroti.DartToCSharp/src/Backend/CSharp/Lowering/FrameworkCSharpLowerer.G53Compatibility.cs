@@ -883,63 +883,12 @@ internal sealed partial class FrameworkCSharpLowerer
 
         if (library.EndsWith("/cupertino/menu_anchor.dart", StringComparison.Ordinal))
         {
-            const string widthMembers = """
-
-internal static class _CupertinoMenuWidth__menu_anchorMembers
-{
-    internal static double points(this _CupertinoMenuWidth__menu_anchor value) => value switch
-    {
-        _CupertinoMenuWidth__menu_anchor.iPadOS => 262.0,
-        _CupertinoMenuWidth__menu_anchor.iPadOSAccessible => 343.0,
-        _CupertinoMenuWidth__menu_anchor.iOS => 250.0,
-        _ => 370.0,
-    };
-
-    internal static _CupertinoMenuWidth__menu_anchor CreateFromScreenWidth(bool isLargeTextModeEnabled, double screenWidth) =>
-        screenWidth >= 768.0
-            ? (isLargeTextModeEnabled ? _CupertinoMenuWidth__menu_anchor.iPadOSAccessible : _CupertinoMenuWidth__menu_anchor.iPadOS)
-            : (isLargeTextModeEnabled ? _CupertinoMenuWidth__menu_anchor.iOSAccessible : _CupertinoMenuWidth__menu_anchor.iOS);
-}
-""";
-            const string dynamicMembers = """
-internal static class _DynamicTypeStyle__menu_anchorMembers
-{
-    private const long _kScaleCount = 12;
-    private static readonly List<long> _normalizedBodyScales = new() { -3, -2, -1, 0, 2, 4, 6, 11, 16, 23, 30, 36 };
-    private static readonly double[] _bodySizes = { 14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53 };
-    private static readonly double[] _subheadSizes = { 12, 13, 14, 15, 17, 19, 21, 26, 31, 38, 45, 51 };
-    private static List<global::Doroti.Framework.Painting.TextStyle> styles(this _DynamicTypeStyle__menu_anchor value) =>
-        (value == _DynamicTypeStyle__menu_anchor.body ? _bodySizes : _subheadSizes)
-            .Select(size => new global::Doroti.Framework.Painting.TextStyle(fontSize: size)).ToList();
-    private static double _interpolateUnits(double value, double min, double max) => (value - min) / (max - min);
-""";
             source = source
                 .ReplaceGeneratedLocalPattern(
-                    "\ninternal enum _DynamicTypeStyle__menu_anchor",
-                    widthMembers + "\ninternal enum _DynamicTypeStyle__menu_anchor",
+                    "new UnmodifiableListView<long>(",
+                    "new List<long>(",
                     StringComparison.Ordinal
                 )
-                .ReplaceGeneratedLocalPattern(
-                    "internal static class _DynamicTypeStyle__menu_anchorMembers\n{",
-                    dynamicMembers,
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "value.styles",
-                    "value.styles()",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "_DynamicTypeStyle__menu_anchor._interpolateUnits",
-                    "_interpolateUnits",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(
-                    "_CupertinoMenuWidth__menu_anchor.CreateFromScreenWidth",
-                    "_CupertinoMenuWidth__menu_anchorMembers.CreateFromScreenWidth",
-                    StringComparison.Ordinal
-                )
-                .ReplaceGeneratedLocalPattern(").points", ").points()", StringComparison.Ordinal)
                 .ReplaceGeneratedLocalPattern(
                     "[global::Doroti.Framework.Widgets.WidgetState.dragged]",
                     "[global::Doroti.Framework.Widgets.WidgetState.dragged.asConstraint()]",

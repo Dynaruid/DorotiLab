@@ -178,8 +178,13 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (field.IsStatic)
         {
+            var isConstant =
+                declaration.Ast.Kind == CoreNodeKind.EnumDeclaration
+                    ? IsCSharpConstant(field)
+                    : field.IsConst && IsCSharpConstant(initializer);
             if (
                 field.IsConst
+                && !isConstant
                 && initializer is { Kind: CoreNodeKind.SimpleIdentifier }
                 && FindGlobalMember(initializer.ElementId) is { IsStatic: true }
             )
@@ -202,7 +207,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 builder.AppendLine(";");
                 return;
             }
-            var modifier = field.IsConst && IsCSharpConstant(initializer) ? "const" : "static";
+            var modifier = isConstant ? "const" : "static";
             builder.Append($"    {visibility} {modifier} {type} {name}");
             if (initializer is not null)
             {
