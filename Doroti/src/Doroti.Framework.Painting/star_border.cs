@@ -89,7 +89,6 @@ public class StarBorder : OutlinedBorder
             valleyRounding: valleyRounding,
             squash: squash
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ShapeBorder? _twoPhaseLerp(
@@ -270,7 +269,6 @@ public class StarBorder : OutlinedBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -432,7 +430,6 @@ public class StarBorder : OutlinedBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override StarBorder copyWith(
@@ -462,7 +459,6 @@ public class StarBorder : OutlinedBorder
             valleyRounding: valleyRounding ?? this.valleyRounding,
             squash: squash ?? this.squash
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -476,7 +472,6 @@ public class StarBorder : OutlinedBorder
             valleyRounding: valleyRounding,
             squash: squash
         ).generate(adjustedRect);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -489,7 +484,6 @@ public class StarBorder : OutlinedBorder
             valleyRounding: valleyRounding,
             squash: squash
         ).generate(rect);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -550,7 +544,6 @@ public class StarBorder : OutlinedBorder
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "StarBorder")}({side}, points: {points}, innerRadiusRatio: {innerRadiusRatio})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -649,7 +642,6 @@ internal class _StarGenerator__star_border
         squashMatrix.multiply(Matrix4.rotationZ(rotation));
         squashMatrix.multiply(Matrix4.translationValues(-rect.center.dx, -rect.center.dy, 0));
         return path.transform(squashMatrix.storage);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _generatePoints(
@@ -670,9 +662,6 @@ internal class _StarGenerator__star_border
             double angleLocal = _getAngle(a, b, c);
             double w = _getWeight(angleLocal) / 2L;
             return ((a1 / 4) + (b * w) + (c1 / 4)) / (0.5 + w);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double addPoint(
             double pointAngle,
@@ -707,9 +696,6 @@ internal class _StarGenerator__star_border
             );
             valleyLocal = nextValley;
             return pointAngle;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double remainder = points - points.truncateToDouble();
         bool hasIntegerSides = remainder < 0.000001;
@@ -750,7 +736,6 @@ internal class _StarGenerator__star_border
             double.Epsilon,
             double.MaxValue
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _drawPoints(Path path, List<_PointInfo__star_border> points)
@@ -812,7 +797,6 @@ internal class _StarGenerator__star_border
     internal virtual double _getWeight(double angle)
     {
         return Math.Cos(global::Doroti.Runtime.DartNumeric.Modulo(angle / 2L, (Math.PI / 2L)));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getAngle(Offset a, Offset b, Offset c)
@@ -832,6 +816,5 @@ internal class _StarGenerator__star_border
             angle += Math.PI;
         }
         return angle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

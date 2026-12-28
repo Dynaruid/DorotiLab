@@ -98,18 +98,13 @@ public class DefaultTextStyle : InheritedTheme
                     textHeightBehavior: textHeightBehavior ?? parent.textHeightBehavior,
                     child: child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DefaultTextStyle of(BuildContext context)
     {
         return context.dependOnInheritedWidgetOfExactType<DefaultTextStyle>() ?? CreateFallback();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
@@ -122,7 +117,6 @@ public class DefaultTextStyle : InheritedTheme
             || (maxLines != __oldWidget.maxLines)
             || (textWidthBasis != __oldWidget.textWidthBasis)
             || (!Equals(textHeightBehavior, __oldWidget.textHeightBehavior));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget wrap(BuildContext context, Widget child)
@@ -137,7 +131,6 @@ public class DefaultTextStyle : InheritedTheme
             textHeightBehavior: textHeightBehavior,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -209,7 +202,6 @@ public class DefaultTextHeightBehavior : InheritedTheme
         return context
             .dependOnInheritedWidgetOfExactType<DefaultTextHeightBehavior>()
             ?.textHeightBehavior;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TextHeightBehavior of(BuildContext context)
@@ -233,23 +225,19 @@ public class DefaultTextHeightBehavior : InheritedTheme
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return behavior!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
     {
         var __oldWidget = (DefaultTextHeightBehavior)oldWidget;
         return !Equals(textHeightBehavior, __oldWidget.textHeightBehavior);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget wrap(BuildContext context, Widget child)
     {
         return new DefaultTextHeightBehavior(textHeightBehavior: textHeightBehavior, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -495,7 +483,6 @@ public class Text : StatelessWidget
             );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -639,7 +626,6 @@ internal class _SelectableTextContainerState__text : State<_SelectableTextContai
                 text: widget.text
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -709,7 +695,6 @@ internal class _RichText__text : StatelessWidget
             selectionColor: selectionColor,
             text: text
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -735,7 +720,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
         SelectionResult result = _handleSelectParagraph(@event);
         base.didReceiveSelectionBoundaryEvents();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual SelectionResult _handleSelectParagraph(SelectParagraphSelectionEvent @event)
@@ -918,7 +902,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
         }
         DartRuntimePrimitives.Assert(() => lastSelectionResult is null);
         return SelectionResult.end;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Dart library-private member: distinct from the same name in the base library.
@@ -942,7 +925,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
                 && (currentSelectionStartIndex >= 0L)
             );
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         SelectionResult? finalResult = default!;
         var isCurrentEdgeWithinViewport = isEnd
@@ -1102,7 +1084,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             finalResult
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Comparison<Selectable> compareOrder =>
@@ -1118,7 +1099,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             return result;
         }
         return _compareHorizontally(rectA, rectB);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static new long _compareVertically(Rect a, Rect b)
@@ -1147,7 +1127,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             return (a.top > b.top) ? 1L : -1L;
         }
         return (a.bottom > b.bottom) ? 1L : -1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static new long _compareHorizontally(Rect a, Rect b)
@@ -1171,7 +1150,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             return (a.left > b.left) ? 1L : -1L;
         }
         return (a.right > b.right) ? 1L : -1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Dart library-private member: distinct from the same name in the base library.
@@ -1255,7 +1233,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             startOffset: forwardSelection ? startOffsetLocal : endOffsetLocal,
             endOffset: forwardSelection ? endOffsetLocal : startOffsetLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectedContentRange? getSelection()
@@ -1267,7 +1244,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
             ),
         ];
         return _calculateLocalRange(selections);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Dart library-private member: distinct from the same name in the base library.
@@ -1324,7 +1300,6 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
         return (currentSelectionStartIndex == -1L)
             ? base.handleSelectionEdgeUpdate(@event)
             : _adjustSelection(@event, isEnd: false);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1351,7 +1326,6 @@ internal class _OverridingTextStyleTextSpanUtils__text
             ),
             textSpan
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static TextSpan _applyTextStyleOverrides(
@@ -1376,9 +1350,6 @@ internal class _OverridingTextStyleTextSpanUtils__text
                             return _applyTextStyleOverrides(overrideTextStyle, (TextSpan)child);
                         }
                         return child;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .ToList(),
@@ -1392,6 +1363,5 @@ internal class _OverridingTextStyleTextSpanUtils__text
             locale: textSpan.locale,
             spellOut: textSpan.spellOut
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

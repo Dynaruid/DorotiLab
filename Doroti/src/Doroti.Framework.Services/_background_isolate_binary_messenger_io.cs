@@ -91,7 +91,6 @@ internal class BackgroundIsolateBinaryMessenger : BinaryMessenger
             _receivePort.sendPort
         );
         return completer.future;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void setMessageHandler(

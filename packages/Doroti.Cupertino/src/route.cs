@@ -243,13 +243,11 @@ public class CupertinoPageRoute<T> : PageRoute<T>, CupertinoRouteTransitionMixin
             && (((IModalRoute)(object)nextRoute).delegatedTransition is not null);
         return nextRouteIsNotFullscreen
             && (nextRoute is ICupertinoRouteTitle || nextRouteHasDelegatedTransition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool canTransitionFrom(dynamic previousRoute)
     {
         return (previousRoute is IPageRoute) && !fullscreenDialog;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildPage(
@@ -264,7 +262,6 @@ public class CupertinoPageRoute<T> : PageRoute<T>, CupertinoRouteTransitionMixin
             explicitChildNodes: true,
             child: childLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -281,7 +278,6 @@ public class CupertinoPageRoute<T> : PageRoute<T>, CupertinoRouteTransitionMixin
             secondaryAnimation,
             child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -368,13 +364,11 @@ internal class _PageBasedCupertinoPageRoute__route<T>
             && (((IModalRoute)(object)nextRoute).delegatedTransition is not null);
         return nextRouteIsNotFullscreen
             && (nextRoute is ICupertinoRouteTitle || nextRouteHasDelegatedTransition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool canTransitionFrom(dynamic previousRoute)
     {
         return (previousRoute is IPageRoute) && !fullscreenDialog;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildPage(
@@ -389,7 +383,6 @@ internal class _PageBasedCupertinoPageRoute__route<T>
             explicitChildNodes: true,
             child: childLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -406,7 +399,6 @@ internal class _PageBasedCupertinoPageRoute__route<T>
             secondaryAnimation,
             child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -454,7 +446,6 @@ public class CupertinoPage<T> : Page<T>
             page: this,
             allowSnapshotting: allowSnapshotting
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -508,7 +499,6 @@ public class CupertinoPageTransition : StatefulWidget
                 transformHitTests: false,
                 child: child
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -609,7 +599,6 @@ internal class _CupertinoPageTransitionState__route : State<CupertinoPageTransit
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -715,7 +704,6 @@ internal class _CupertinoFullscreenDialogTransitionState__route
             transformHitTests: false,
             child: new SlideTransition(position: _primaryPositionAnimation, child: widget.child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -862,7 +850,6 @@ internal class _CupertinoBackGestureDetectorState__route<T>
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -897,7 +884,6 @@ internal class _CupertinoBackGestureDetectorState__route<T>
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1043,7 +1029,6 @@ public class _CupertinoEdgeShadowDecoration__route : Decoration
         }
 
         return new _CupertinoEdgeShadowDecoration__route(colors);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override _CupertinoEdgeShadowDecoration__route lerpFrom(Decoration? a, double t)
@@ -1055,7 +1040,6 @@ public class _CupertinoEdgeShadowDecoration__route : Decoration
             return lerp(a__as34106, this, t)!;
         }
         return lerp(null, this, t)!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override _CupertinoEdgeShadowDecoration__route lerpTo(Decoration? b, double t)
@@ -1067,13 +1051,11 @@ public class _CupertinoEdgeShadowDecoration__route : Decoration
             return lerp(this, b__as34370, t)!;
         }
         return lerp(this, null, t)!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override _CupertinoEdgeShadowPainter__route createBoxPainter(Action onChanged = default!)
     {
         return new _CupertinoEdgeShadowPainter__route(this, () => onChanged());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -1274,7 +1256,6 @@ public class CupertinoModalPopupRoute<T> : PopupRoute<T>
                 tolerance: RouteLibrary._kStandardTolerance,
                 snapToEnd: true
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildPage(
@@ -1290,7 +1271,6 @@ public class CupertinoModalPopupRoute<T> : PopupRoute<T>
                 child: new Builder(builder: builder)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -1307,7 +1287,6 @@ public class CupertinoModalPopupRoute<T> : PopupRoute<T>
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1341,7 +1320,6 @@ public static partial class RouteLibrary
                     requestFocus: requestFocus
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1355,7 +1333,6 @@ public static partial class RouteLibrary
     )
     {
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1388,7 +1365,6 @@ public static partial class RouteLibrary
                     anchorPoint: anchorPoint,
                     requestFocus: requestFocus
                 ), presentation, barrierDismissible, useRootNavigator, nativeSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1431,9 +1407,6 @@ public class CupertinoDialogRoute<T> : RawDialogRoute<T>
             pageBuilder: (context, animation, secondaryAnimation) =>
             {
                 return builder(context);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             transitionBuilder: transitionBuilder ?? RouteLibrary._buildCupertinoDialogTransitions,
             barrierLabel: barrierLabel
@@ -1461,7 +1434,6 @@ public class CupertinoDialogRoute<T> : RawDialogRoute<T>
                 tolerance: RouteLibrary._kStandardTolerance,
                 snapToEnd: true
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -1521,6 +1493,5 @@ public class CupertinoPageTransitionsBuilder : PageTransitionsBuilder
             secondaryAnimation,
             child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

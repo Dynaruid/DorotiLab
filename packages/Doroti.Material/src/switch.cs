@@ -312,7 +312,6 @@ public class Switch : StatelessWidget
             applyCupertinoTheme: applyCupertinoTheme,
             switchType: _switchType
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -593,9 +592,6 @@ internal class _MaterialSwitchState__switch
                         return widget.activeThumbColor;
                     }
                     return widget.inactiveThumbColor;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -612,9 +608,6 @@ internal class _MaterialSwitchState__switch
                         return widget.activeTrackColor;
                     }
                     return widget.inactiveTrackColor;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -999,9 +992,6 @@ internal class _MaterialSwitchState__switch
                 return WidgetStateProperty.resolveAs(widget.mouseCursor, states)
                     ?? switchTheme.mouseCursor?.resolve(states)
                     ?? WidgetStateMouseCursor.adaptiveClickable.resolve(states);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         double effectiveActiveThumbRadius =
@@ -1133,7 +1123,6 @@ internal class _MaterialSwitchState__switch
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1402,7 +1391,6 @@ internal class _MaterialSwitchState__switch
             mouseCursor: mouseCursor,
             child: new CustomPaint(size: size, painter: painter)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Widget buildToggleableWithChild(
@@ -1431,7 +1419,6 @@ internal class _MaterialSwitchState__switch
                 child: new Widgets.Semantics(enabled: isInteractive, child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2012,7 +1999,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
             shape: new StadiumBorder(),
             shadows: isCupertino ? null : thumbShadow
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleDecorationChanged()
@@ -2176,9 +2162,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
             return new TweenSequence<Size>(
                 thumbSizeSequence.Cast<TweenSequenceItem<Size>>().ToList()
             ).animate(positionController);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         Size? thumbSize = default!;
         if (isCupertino)
@@ -2398,7 +2381,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
         double horizontalOffset = (canvasSize.width - trackWidth) / 2.0;
         double verticalOffset = (canvasSize.height - trackHeight) / 2.0;
         return new Offset(horizontalOffset, verticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _computeThumbPaintOffset(
@@ -2431,7 +2413,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
             + horizontalProgress;
         double thumbVerticalOffset = trackPaintOffset.dy - additionalThumbRadius;
         return new Offset(thumbHorizontalOffset, thumbVerticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintTrackWith(
@@ -2776,9 +2757,6 @@ internal class _SwitchDefaultsCupertino__switch : SwitchThemeData
                     return Foundation.ConstantsLibrary.kIsWeb
                         ? SystemMouseCursors.click
                         : SystemMouseCursors.basic;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -2801,9 +2779,6 @@ internal class _SwitchDefaultsCupertino__switch : SwitchThemeData
                     return CupertinoDynamicColor.resolve(
                         CupertinoColors.secondarySystemFill,
                         context
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             );
@@ -2834,9 +2809,6 @@ internal class _SwitchDefaultsCupertino__switch : SwitchThemeData
                                 .toColor();
                         }
                         return Colors.transparent;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }
@@ -2872,9 +2844,6 @@ internal class _SwitchConfigCupertino__switch : _SwitchConfig__switch
                         return _colors.onSurface.withOpacity(0.38);
                     }
                     return _colors.onPrimaryContainer;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -2969,9 +2938,6 @@ internal class _SwitchDefaultsM3__switch : SwitchThemeData
                         return _colors.onSurfaceVariant;
                     }
                     return _colors.outline;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -3020,9 +2986,6 @@ internal class _SwitchDefaultsM3__switch : SwitchThemeData
                         return _colors.surfaceContainerHighest;
                     }
                     return _colors.surfaceContainerHighest;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -3044,9 +3007,6 @@ internal class _SwitchDefaultsM3__switch : SwitchThemeData
                             return _colors.onSurface.withOpacity(0.12);
                         }
                         return _colors.outline;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }
@@ -3087,9 +3047,6 @@ internal class _SwitchDefaultsM3__switch : SwitchThemeData
                         return _colors.onSurface.withOpacity(0.1);
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -3172,9 +3129,6 @@ internal class _SwitchConfigM3__switch : _SwitchConfig__switch
                         return _colors.surfaceContainerHighest;
                     }
                     return _colors.surfaceContainerHighest;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }

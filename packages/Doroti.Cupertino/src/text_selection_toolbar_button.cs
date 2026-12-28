@@ -116,7 +116,6 @@ public class CupertinoTextSelectionToolbarButton : StatefulWidget
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -321,6 +320,5 @@ internal class _LiveTextIconPainter__text_selection_toolbar_button : CustomPaint
     {
         var __oldDelegate = (_LiveTextIconPainter__text_selection_toolbar_button)oldDelegate;
         return !Equals(__oldDelegate.color, color);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -341,7 +341,6 @@ public class SelectableRegionState
         where T : Intent
     {
         return IntentAction<T>.CreateOverridable(context: context, defaultAction: defaultAction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleFocusChanged()
@@ -554,9 +553,6 @@ public class SelectableRegionState
                                 (device) =>
                                 {
                                     return device != PointerDeviceKind.mouse;
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                             .toSet()
@@ -1123,7 +1119,6 @@ public class SelectableRegionState
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleRightClickDown(TapDownDetails details)
@@ -1421,7 +1416,6 @@ public class SelectableRegionState
             fieldBounds: globalTransformAsOffset & _selectable!.size,
             currentLineBoundaries: globalTransformAsOffset & _selectable!.size
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _createSelectionOverlay()
@@ -1499,7 +1493,6 @@ public class SelectableRegionState
         _createSelectionOverlay();
         _selectionOverlay!.showHandles();
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _showToolbar(Offset? location = null)
@@ -1528,13 +1521,9 @@ public class SelectableRegionState
             contextMenuBuilder: (context) =>
             {
                 return widget.contextMenuBuilder!(context, this);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _selectEndTo(
@@ -1693,7 +1682,6 @@ public class SelectableRegionState
         var result = forward != isReversed;
         _adjustingSelectionEnd = result;
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _granularlyExtendSelection(TextGranularity granularity, bool forward)
@@ -1940,7 +1928,6 @@ public class SelectableRegionState
             return null;
         }
         return Actions.invoke(context, intent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void selectAll(SelectionChangedCause cause = default!)
@@ -2060,7 +2047,6 @@ public class SelectableRegionState
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool copyEnabled => true;
@@ -2083,7 +2069,6 @@ internal abstract class _NonOverrideAction__selectable_region<T> : ContextAction
             return callingActionLocal.invoke(intent);
         }
         return invokeAction(intent, context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2324,7 +2309,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
         SelectionResult result = base.handleSelectAll(@event);
         didReceiveSelectionBoundaryEvents();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleSelectWord(SelectWordSelectionEvent @event)
@@ -2332,7 +2316,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
         SelectionResult result = base.handleSelectWord(@event);
         didReceiveSelectionBoundaryEvents();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleSelectParagraph(SelectParagraphSelectionEvent @event)
@@ -2340,7 +2323,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
         SelectionResult result = base.handleSelectParagraph(@event);
         didReceiveSelectionBoundaryEvents();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleClearSelection(ClearSelectionEvent @event)
@@ -2348,7 +2330,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
         SelectionResult result = base.handleClearSelection(@event);
         clearInternalSelectionState();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleSelectionEdgeUpdate(SelectionEdgeUpdateEvent @event)
@@ -2358,7 +2339,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
             forEnd: @event.type == SelectionEventType.endEdgeUpdate
         );
         return base.handleSelectionEdgeUpdate(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -2406,7 +2386,6 @@ public class StaticSelectionContainerDelegate : MultiSelectableSelectionContaine
             }
         }
         return base.dispatchSelectionEventToChild(selectable, @event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void ensureChildUpdated(Selectable selectable)
@@ -2691,7 +2670,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             result = result.expandToInclude(selectable.boundingBoxes[(int)index]);
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Comparison<Selectable> compareOrder =>
@@ -2707,7 +2685,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             return result;
         }
         return _compareHorizontally(rectA, rectB);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static long _compareVertically(Rect a, Rect b)
@@ -2736,7 +2713,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             return (a.top > b.top) ? 1L : -1L;
         }
         return (a.bottom > b.bottom) ? 1L : -1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static long _compareHorizontally(Rect a, Rect b)
@@ -2760,7 +2736,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             return (a.left > b.left) ? 1L : -1L;
         }
         return (a.right > b.right) ? 1L : -1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleSelectableGeometryChange()
@@ -2868,18 +2843,12 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                         Matrix4 transform = getTransformFrom(selectables[(int)index]);
                         Rect localRect = MatrixUtils.transformRect(transform, selectionRect);
                         return drawableArea?.intersect(localRect) ?? localRect;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .where(
                     (selectionRect) =>
                     {
                         return selectionRect.isFinite && !selectionRect.isEmpty;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .ToList()
@@ -2896,7 +2865,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                 : startGeometry.status,
             hasContent: true
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _adjustSelectionIndexBasedOnSelectionGeometry(
@@ -2913,7 +2881,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             currentIndex += forward ? 1L : -1L;
         }
         return currentIndex;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void pushHandleLayers(LayerLink? startHandle, LayerLink? endHandle)
@@ -3009,7 +2976,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             buffer.Append(selection.plainText);
         }
         return new SelectedContent(plainText: buffer.ToString());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long contentLength =>
@@ -3082,7 +3048,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             startOffset: forwardSelection ? startOffsetLocal : endOffsetLocal,
             endOffset: forwardSelection ? endOffsetLocal : startOffsetLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectedContentRange? getSelection()
@@ -3094,7 +3059,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             ),
         ];
         return _calculateLocalRange(selections);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _flushInactiveSelections()
@@ -3133,7 +3097,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         currentSelectionStartIndex = 0L;
         currentSelectionEndIndex = checked(selectables.Count) - 1L;
         return SelectionResult.none;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _clearSelectables(long? skipIndex = null)
@@ -3276,19 +3239,16 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             }
         }
         return SelectionResult.end;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleSelectWord(SelectWordSelectionEvent @event)
     {
         return _handleSelectBoundary(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleSelectParagraph(SelectParagraphSelectionEvent @event)
     {
         return _handleSelectBoundary(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleClearSelection(ClearSelectionEvent @event)
@@ -3300,7 +3260,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         currentSelectionEndIndex = -1L;
         currentSelectionStartIndex = -1L;
         return SelectionResult.none;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleGranularlyExtendSelection(
@@ -3358,7 +3317,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             currentSelectionStartIndex = targetIndex;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleDirectionallyExtendSelection(
@@ -3442,7 +3400,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             currentSelectionStartIndex = targetIndex;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SelectionResult handleSelectionEdgeUpdate(SelectionEdgeUpdateEvent @event)
@@ -3456,7 +3413,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         return (currentSelectionStartIndex == -1L)
             ? _initSelection(@event, isEnd: false)
             : _adjustSelection(@event, isEnd: false);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult dispatchSelectionEvent(SelectionEvent @event)
@@ -3522,7 +3478,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         _isHandlingSelectionEvent = false;
         _updateSelectionGeometry();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -3544,7 +3499,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
     )
     {
         return selectable.dispatchSelectionEvent(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual SelectionResult _initSelection(SelectionEdgeUpdateEvent @event, bool isEnd)
@@ -3641,7 +3595,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
         }
         _flushInactiveSelections();
         return result ?? SelectionResult.next;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual SelectionResult _adjustSelection(SelectionEdgeUpdateEvent @event, bool isEnd)
@@ -3661,7 +3614,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
                 && (currentSelectionStartIndex >= 0L)
             );
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         SelectionResult? finalResult = default!;
         var isCurrentEdgeWithinViewport = isEnd
@@ -3755,7 +3707,6 @@ public abstract class MultiSelectableSelectionContainerDelegate : SelectionConta
             finalResult
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3824,14 +3775,12 @@ public class SelectableRegionSelectionStatusScope : InheritedWidget
         return context
             .dependOnInheritedWidgetOfExactType<SelectableRegionSelectionStatusScope>()
             ?.selectionStatusNotifier;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
     {
         var __oldWidget = (SelectableRegionSelectionStatusScope)oldWidget;
         return !Equals(selectionStatusNotifier, __oldWidget.selectionStatusNotifier);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3894,7 +3843,6 @@ internal class _SelectionListenerState__selectable_region : State<SelectionListe
     public override Widget build(BuildContext context)
     {
         return new SelectionContainer(@delegate: _selectionDelegate, child: widget.child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

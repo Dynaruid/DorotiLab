@@ -50,7 +50,6 @@ public class SensitiveContentService
             );
         }
         return contentSensitivity;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<bool> isSupported()
@@ -60,6 +59,5 @@ public class SensitiveContentService
             return false;
         }
         return (await sensitiveContentChannel.invokeMethod<bool>("SensitiveContent.isSupported"));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -266,9 +266,6 @@ internal class _InputChipDefaultsM3__input_chip : ChipThemeData
                         return _colors.secondaryContainer;
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

@@ -145,7 +145,6 @@ internal class _InkState__ink_decoration : State<Ink>
             _ink!.configuration = ImageLibrary.createLocalImageConfiguration(context);
         }
         return widget.child ?? new ConstrainedBox(constraints: BoxConstraints.CreateExpand());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -163,7 +162,6 @@ internal class _InkState__ink_decoration : State<Ink>
             );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

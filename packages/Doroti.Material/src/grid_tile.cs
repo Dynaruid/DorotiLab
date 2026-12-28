@@ -67,6 +67,5 @@ public class GridTile : StatelessWidget
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -42,7 +42,6 @@ public class ImageSizeInfo
     internal virtual long _sizeToBytes(Size size)
     {
         return (size.width * size.height * 4L * (4.0 / 3.0)).toInt();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DartMap<string, object?> toJson()
@@ -63,7 +62,6 @@ public class ImageSizeInfo
             ["displaySizeInBytes"] = displaySizeInBytes,
             ["decodedSizeInBytes"] = decodedSizeInBytes,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -133,7 +131,6 @@ public static partial class DebugLibrary
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -194,6 +191,5 @@ public static partial class DebugLibrary
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

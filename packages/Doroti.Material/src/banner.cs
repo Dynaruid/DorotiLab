@@ -100,7 +100,6 @@ public class MaterialBanner : StatefulWidget
             debugLabel: "MaterialBanner",
             vsync: vsync
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual MaterialBanner withAnimation(
@@ -128,7 +127,6 @@ public class MaterialBanner : StatefulWidget
             animation: newAnimation,
             onVisible: onVisible
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -382,9 +380,6 @@ internal class _MaterialBannerState__banner : State<MaterialBanner>
                             alignment: AlignmentDirectional.bottomStart,
                             heightFactor: _heightAnimation!.value,
                             child: child
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     },
                     child: materialBanner

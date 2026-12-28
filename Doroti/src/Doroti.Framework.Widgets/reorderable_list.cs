@@ -150,16 +150,13 @@ public class ReorderableList : StatefulWidget
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ReorderableListState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<ReorderableListState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -252,7 +249,6 @@ public class ReorderableListState : State<ReorderableList>
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -358,16 +354,13 @@ public class SliverReorderableList : StatefulWidget
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static SliverReorderableListState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<SliverReorderableListState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -465,7 +458,6 @@ public class SliverReorderableListState
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -609,7 +601,6 @@ public class SliverReorderableListState
             );
         }
         return (Drag?)_dragInfo;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _dragUpdate(
@@ -1028,7 +1019,6 @@ public class SliverReorderableListState
     internal virtual Offset _itemOffsetAt(long index)
     {
         return _items.GetValueOrDefault(index)!.targetGeometry().topLeft;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _itemExtentAt(long index)
@@ -1037,7 +1027,6 @@ public class SliverReorderableListState
             _items.GetValueOrDefault(index)!.targetGeometry().size,
             _scrollDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _itemBuilder(BuildContext context, long index)
@@ -1069,7 +1058,6 @@ public class SliverReorderableListState
             capturedThemes: InheritedTheme.capture(from: context, to: overlay.context),
             child: _wrapWithSemantics(childLocal, index)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _wrapWithSemantics(Widget child, long index)
@@ -1126,7 +1114,6 @@ public class SliverReorderableListState
             customSemanticsActions: semanticsActions,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1168,7 +1155,6 @@ public class SliverReorderableListState
             }
         }
         return new SliverList(@delegate: childrenDelegate);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1199,7 +1185,6 @@ public class SliverReorderableListState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1343,7 +1328,6 @@ public class _ReorderableItemState__reorderable_list : State<_ReorderableItem__r
         }
         _listState._registerItem(this);
         return Transform.CreateTranslate(offset: offset, child: widget.child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void deactivate()
@@ -1475,7 +1459,6 @@ public class _ReorderableItemState__reorderable_list : State<_ReorderableItem__r
         var itemRenderBox = ((RenderBox?)context.findRenderObject()!)!;
         Offset itemPosition = itemRenderBox.localToGlobal(Offset.zero) + _targetOffset;
         return itemPosition & itemRenderBox.size;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void rebuild()
@@ -1519,13 +1502,11 @@ public class ReorderableDragStartListener : StatelessWidget
                 : null,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual MultiDragGestureRecognizer createRecognizer()
     {
         return new ImmediateMultiDragGestureRecognizer(debugOwner: this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _startDragging(BuildContext context, Gestures.PointerDownEvent @event)
@@ -1562,7 +1543,6 @@ public class ReorderableDelayedDragStartListener : ReorderableDragStartListener
     public override MultiDragGestureRecognizer createRecognizer()
     {
         return new DelayedMultiDragGestureRecognizer(debugOwner: this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1707,7 +1687,6 @@ internal class _DragInfo__reorderable_list : Drag
             .shift(dragOffset)
             .topLeft;
         return adjOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _dropCompleted()
@@ -1733,7 +1712,6 @@ internal class _DragInfo__reorderable_list : Drag
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1744,7 +1722,6 @@ public static partial class Reorderable_listLibrary
         OverlayState overlay = Overlay.of(context, debugRequiredFor: context.widget);
         var overlayBox = ((RenderBox?)overlay.context.findRenderObject()!)!;
         return overlayBox.localToGlobal(Offset.zero);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1835,14 +1812,10 @@ internal class _DragItemProxy__reorderable_list : StatelessWidget
                             )
                         )
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 child: proxyChild
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1858,7 +1831,6 @@ public static partial class Reorderable_listLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1874,7 +1846,6 @@ public static partial class Reorderable_listLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1890,7 +1861,6 @@ public static partial class Reorderable_listLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1906,7 +1876,6 @@ public static partial class Reorderable_listLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1922,7 +1891,6 @@ public static partial class Reorderable_listLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

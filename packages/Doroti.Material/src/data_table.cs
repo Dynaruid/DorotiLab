@@ -296,7 +296,6 @@ public class DataTable : StatelessWidget
             }
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugInteractive
@@ -374,7 +373,6 @@ public class DataTable : StatelessWidget
             );
         }
         return new TableCell(verticalAlignment: TableCellVerticalAlignment.fill, child: contents);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildHeadingCell(
@@ -478,7 +476,6 @@ public class DataTable : StatelessWidget
             child: label
         );
         return label;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildDataCell(
@@ -586,7 +583,6 @@ public class DataTable : StatelessWidget
             }
         }
         return new TableCell(child: label);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -609,9 +605,6 @@ public class DataTable : StatelessWidget
                     return theme.colorScheme.primary.withOpacity(0.08);
                 }
                 return null;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         bool anyRowSelectable = rows.any((row) => row.onSelectChanged is not null);
@@ -709,9 +702,6 @@ public class DataTable : StatelessWidget
                                 checked((int)checked((long)tableColumns.Count))
                             )
                         )
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             )
@@ -924,7 +914,6 @@ public class DataTable : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1000,16 +989,13 @@ public class TableRowInkWell : InkResponse
                 }
             }
             return Rect.zero;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool debugCheckContext(BuildContext context)
     {
         DartRuntimePrimitives.Assert(() => Widgets.DebugLibrary.debugCheckHasTable(context));
         return base.debugCheckContext(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1217,7 +1203,6 @@ public class _SortArrowState__data_table
                 child: new Icon(Icons.arrow_upward, size: _arrowIconSize)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1248,7 +1233,6 @@ public class _SortArrowState__data_table
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)

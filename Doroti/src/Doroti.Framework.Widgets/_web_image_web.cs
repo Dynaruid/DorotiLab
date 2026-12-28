@@ -62,9 +62,6 @@ public class ImgElementPlatformViewIo : StatelessWidget
                         )()
                     );
                     return img;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -93,7 +90,6 @@ public class ImgElementPlatformViewIo : StatelessWidget
                             .transparent
                     )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -165,7 +161,6 @@ public class RawWebImageIo : SingleChildRenderObjectWidget
                         )
                     )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(
@@ -393,7 +388,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
                         )
                     )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -410,7 +404,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
                 )
             ).width
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -423,7 +416,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
                 )
             ).width
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -440,7 +432,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
                 )
             ).height
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -453,7 +444,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
                 )
             ).height
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) => true;
@@ -463,7 +453,6 @@ public class RenderWebImageIo : global::Doroti.Framework.Rendering.RenderShifted
     )
     {
         return _sizeForConstraints(constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()

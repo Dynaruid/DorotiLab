@@ -290,7 +290,6 @@ public class PlatformMenuBar : StatefulWidget
     public override List<DiagnosticsNode> debugDescribeChildren()
     {
         return menus.map((child) => ((Diagnosticable)child).toDiagnosticsNode()).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -347,7 +346,6 @@ internal class _PlatformMenuBarState__platform_menu_bar : State<PlatformMenuBar>
     public override Widget build(BuildContext context)
     {
         return widget.child ?? new SizedBox();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -392,7 +390,6 @@ public class PlatformMenu : PlatformMenuItem, DiagnosticableTree
     )
     {
         return new List<DartMap<string, object?>> { serialize(this, @delegate, getId) };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DartMap<string, object?> serialize(
@@ -428,9 +425,6 @@ public class PlatformMenu : PlatformMenuItem, DiagnosticableTree
                 }
                 previousItem = item.cast<string, object?>();
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         if (
@@ -458,7 +452,6 @@ public class PlatformMenu : PlatformMenuItem, DiagnosticableTree
             menu[Platform_menu_barLibrary._kTooltipKey] = item.tooltip;
         }
         return menu;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     DiagnosticsNode Diagnosticable.toDiagnosticsNode(string? name, DiagnosticsTreeStyle? style) =>
@@ -470,7 +463,6 @@ public class PlatformMenu : PlatformMenuItem, DiagnosticableTree
     public virtual List<DiagnosticsNode> debugDescribeChildren()
     {
         return menus.map((child) => ((Diagnosticable)child).toDiagnosticsNode()).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -506,7 +498,6 @@ public class PlatformMenuItemGroup : PlatformMenuItem
             () => (object?)"There must be at least one member in a PlatformMenuItemGroup"
         );
         return serialize(this, @delegate, getId: getId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static new IEnumerable<DartMap<string, object?>> serialize(
@@ -531,7 +522,6 @@ public class PlatformMenuItemGroup : PlatformMenuItem
                 [Platform_menu_barLibrary._kIsDividerKey] = true,
             },
         ];
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -578,7 +568,6 @@ public class PlatformMenuItem : Diagnosticable
     )
     {
         return new List<DartMap<string, object?>> { serialize(this, @delegate, getId) };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DartMap<string, object?> serialize(
@@ -604,7 +593,6 @@ public class PlatformMenuItem : Diagnosticable
             entry.AddRange(shortcutLocal.serializeForMenu().toChannelRepresentation());
         }
         return entry;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string toStringShort() =>
@@ -637,10 +625,8 @@ public class PlatformMenuItem : Diagnosticable
                 .toDiagnosticsNode()
                 .toStringDeep(minLevel: minLevel);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -649,7 +635,6 @@ public class PlatformMenuItem : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -721,7 +706,6 @@ public class PlatformProvidedMenuItem : PlatformMenuItem
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return new List<DartMap<string, object?>>
         {
@@ -733,7 +717,6 @@ public class PlatformProvidedMenuItem : PlatformMenuItem
                     FoundationRuntimePorts.EnumIndex(type),
             },
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

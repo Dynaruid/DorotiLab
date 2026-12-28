@@ -287,9 +287,6 @@ internal class _ReorderableListViewState__reorderable_list : State<ReorderableLi
                                 )()
                             );
                             return new MouseRegion(cursor: effectiveMouseCursor, child: child);
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         },
                         child: new Icon(Icons.drag_handle)
                     );
@@ -364,7 +361,6 @@ internal class _ReorderableListViewState__reorderable_list : State<ReorderableLi
             }
         }
         return new KeyedSubtree(key: itemGlobalKey, child: item);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _proxyDecorator(Widget child, long index, Animation<double> animation)
@@ -379,13 +375,9 @@ internal class _ReorderableListViewState__reorderable_list : State<ReorderableLi
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 );
                 return new Material(elevation: elevationLocal, child: child);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -528,7 +520,6 @@ internal class _ReorderableListViewState__reorderable_list : State<ReorderableLi
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

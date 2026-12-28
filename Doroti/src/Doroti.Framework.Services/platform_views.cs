@@ -24,7 +24,6 @@ public class PlatformViewsRegistry
         var MAX_INT32 = 2147483647L;
         DartRuntimePrimitives.Assert(() => _nextPlatformViewId <= MAX_INT32);
         return _nextPlatformViewId++;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -150,7 +149,6 @@ public class PlatformViewsService
             }
         }
         return Future.value();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static AndroidViewController initAndroidView(
@@ -174,7 +172,6 @@ public class PlatformViewsService
         );
         _instance._focusCallbacks[id] = onFocus ?? (() => { });
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static SurfaceAndroidViewController initSurfaceAndroidView(
@@ -198,7 +195,6 @@ public class PlatformViewsService
         );
         _instance._focusCallbacks[id] = onFocus ?? (() => { });
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ExpensiveAndroidViewController initExpensiveAndroidView(
@@ -219,7 +215,6 @@ public class PlatformViewsService
         );
         _instance._focusCallbacks[id] = onFocus ?? (() => { });
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static HybridAndroidViewController initHybridAndroidView(
@@ -240,7 +235,6 @@ public class PlatformViewsService
         );
         _instance._focusCallbacks[id] = onFocus ?? (() => { });
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static async Future<UiKitViewController> initUiKitView(
@@ -290,7 +284,6 @@ public class PlatformViewsService
             _instance._focusCallbacks[id] = onFocus;
         }
         return new UiKitViewController(id, layoutDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static async Future<AppKitViewController> initAppKitView(
@@ -317,7 +310,6 @@ public class PlatformViewsService
             _instance._focusCallbacks[id] = onFocus;
         }
         return new AppKitViewController(id, layoutDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -342,7 +334,6 @@ public class AndroidPointerProperties
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "AndroidPointerProperties")}(id: {id}, toolType: {toolType})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -395,13 +386,11 @@ public class AndroidPointerCoords
             x,
             y,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "AndroidPointerCoords")}(orientation: {orientation}, pressure: {pressure}, size: {size}, toolMajor: {toolMajor}, toolMinor: {toolMinor}, touchMajor: {touchMajor}, touchMinor: {touchMinor}, x: {x}, y: {y})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -482,13 +471,11 @@ public class AndroidMotionEvent
             flags,
             motionEventId,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"AndroidPointerEvent(downTime: {downTime}, eventTime: {eventTime}, action: {action}, pointerCount: {pointerCount}, pointerProperties: {pointerProperties}, pointerCoords: {pointerCoords}, metaState: {metaState}, buttonState: {buttonState}, xPrecision: {xPrecision}, yPrecision: {yPrecision}, deviceId: {deviceId}, edgeFlags: {edgeFlags}, source: {source}, flags: {flags}, motionEventId: {motionEventId})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -632,7 +619,6 @@ internal class _AndroidMotionEventConverter
             flags: 0L,
             motionEventId: @event.embedderId
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static long sourceFor(PointerEvent @event)
@@ -655,7 +641,6 @@ internal class _AndroidMotionEventConverter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AndroidPointerProperties propertiesFor(PointerEvent @event, long pointerId)
@@ -681,7 +666,6 @@ internal class _AndroidMotionEventConverter
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -753,13 +737,11 @@ public abstract class AndroidViewController : PlatformViewController
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static long pointerAction(long pointerId, long action)
     {
         return ((pointerId << (int)8L) & 65280L) | (action & 255L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal abstract Future _sendDisposeMessage();
@@ -906,7 +888,6 @@ public abstract class AndroidViewController : PlatformViewController
             return Future.value();
         }
         return _service.Channel.invokeMethod<object?>("clearFocus", viewId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override async Future dispose()
@@ -964,7 +945,6 @@ public class SurfaceAndroidViewController : AndroidViewController
             _internals = new _HybridAndroidViewControllerInternals();
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? textureId
@@ -979,19 +959,16 @@ public class SurfaceAndroidViewController : AndroidViewController
     internal override Future _sendDisposeMessage()
     {
         return _internals.sendDisposeMessage(viewId: viewId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Future<Size> _sendResizeMessage(Size size)
     {
         return _internals.setSize(size, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Future setOffset(Offset off)
     {
         return _internals.setOffset(off, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1036,19 +1013,16 @@ public class ExpensiveAndroidViewController : AndroidViewController
     internal override Future _sendDisposeMessage()
     {
         return _internals.sendDisposeMessage(viewId: viewId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Future<Size> _sendResizeMessage(Size size)
     {
         return _internals.setSize(size, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Future setOffset(Offset off)
     {
         return _internals.setOffset(off, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1097,19 +1071,16 @@ public class HybridAndroidViewController : AndroidViewController
     internal override Future _sendDisposeMessage()
     {
         return _internals.sendDisposeMessage(viewId: viewId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Future<Size> _sendResizeMessage(Size size)
     {
         return _internals.setSize(size, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Future setOffset(Offset off)
     {
         return _internals.setOffset(off, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override async Future sendMotionEvent(AndroidMotionEvent @event)
@@ -1179,7 +1150,6 @@ public class TextureAndroidViewController : AndroidViewController
     internal override Future _sendDisposeMessage()
     {
         return _internals.sendDisposeMessage(viewId: viewId);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Future<Size> _sendResizeMessage(Size size)
@@ -1189,7 +1159,6 @@ public class TextureAndroidViewController : AndroidViewController
             return Future<Size>.value(size);
         }
         return _internals.setSize(size, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Future setOffset(Offset off)
@@ -1199,7 +1168,6 @@ public class TextureAndroidViewController : AndroidViewController
             return Future.value();
         }
         return _internals.setOffset(off, viewId: viewId, viewState: _state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1290,7 +1258,6 @@ internal class _TextureAndroidViewControllerInternals : _AndroidViewControllerIn
             (double)meta!.GetValueOrDefault("width")!,
             (double)meta.GetValueOrDefault("height")!
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future setOffset(Offset offset, long viewId, _AndroidViewState viewState)
@@ -1321,7 +1288,6 @@ internal class _TextureAndroidViewControllerInternals : _AndroidViewControllerIn
             "dispose",
             new DartMap<string, object> { ["id"] = viewId, ["hybrid"] = false }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1352,7 +1318,6 @@ internal class _HybridAndroidViewControllerInternals : _AndroidViewControllerInt
             "dispose",
             new DartMap<string, object> { ["id"] = viewId, ["hybrid"] = true }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1368,7 +1333,6 @@ internal class _Hybrid2AndroidViewControllerInternals : _AndroidViewControllerIn
                 new DartMap<string, object?>()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long? textureId
@@ -1395,7 +1359,6 @@ internal class _Hybrid2AndroidViewControllerInternals : _AndroidViewControllerIn
             "dispose",
             new DartMap<string, object> { ["id"] = viewId, ["hybrid"] = true }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1426,14 +1389,12 @@ public abstract class DarwinPlatformViewController
     {
         var args = new DartMap<string, object> { ["id"] = id };
         return _service.Channel.invokeMethod<object?>("acceptGesture", args);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Future rejectGesture()
     {
         var args = new DartMap<string, object> { ["id"] = id };
         return _service.Channel.invokeMethod<object?>("rejectGesture", args);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future dispose()

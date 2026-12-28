@@ -33,6 +33,5 @@ public static partial class DialogLibrary
             )
             : routeBuilder.Invoke(context, builder);
         return NativeWindowPresentation.ShowDialog(context, route, presentation, barrierDismissible, useRootNavigator, nativeSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

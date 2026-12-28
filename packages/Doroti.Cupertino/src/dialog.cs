@@ -232,7 +232,6 @@ public static partial class DialogLibrary
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ) > (defaultFontSize * _kMaxRegularTextScaleFactor)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -329,7 +328,6 @@ internal class _CupertinoAlertDialogState__dialog : State<CupertinoAlertDialog>
                 color: CupertinoDynamicColor.resolve(DialogLibrary._kDialogColor, context),
                 child: childLocal
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _onPressedUpdate(long actionIndex, bool isPressed)
@@ -431,13 +429,9 @@ internal class _CupertinoAlertDialogState__dialog : State<CupertinoAlertDialog>
                         ),
                         bottomMinHeight: actionsMinHeight
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -494,15 +488,11 @@ internal class _CupertinoAlertDialogState__dialog : State<CupertinoAlertDialog>
                                     )
                                 )
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -618,7 +608,6 @@ public class CupertinoPopupSurface : StatelessWidget
             inner: colorFilter,
             outer: ImageFilterConfig.CreateBlur(sigmaX: blurSigma, sigmaY: blurSigma)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -642,7 +631,6 @@ public class CupertinoPopupSurface : StatelessWidget
             );
         }
         return new ClipRSuperellipse(borderRadius: _clipper, child: contents);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -868,7 +856,6 @@ internal class _ActionSheetGestureDetector__dialog : StatelessWidget
         var result = new Gestures.HitTestResult();
         WidgetsBinding.instance.hitTestInView(result, globalPosition, viewIdLocal);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -888,7 +875,6 @@ internal class _ActionSheetGestureDetector__dialog : StatelessWidget
             gestures: gesturesLocal,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1007,7 +993,6 @@ internal class _CupertinoActionSheetState__dialog : State<CupertinoActionSheet>
                     additionalPaddingBetweenTitleAndMessage: EdgeInsets.CreateOnly(top: 4.0)
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _onPressedUpdate(long actionIndex, bool state)
@@ -1059,7 +1044,6 @@ internal class _CupertinoActionSheetState__dialog : State<CupertinoActionSheet>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _lerp(double x, double x1, double y1, double x2, double y2)
@@ -1105,7 +1089,6 @@ internal class _CupertinoActionSheetState__dialog : State<CupertinoActionSheet>
         );
         double padding = (currentPaddingRatio * currentViewPadding).roundToDouble();
         return Math.Max(padding, DialogLibrary._kDialogEdgePadding);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1198,7 +1181,6 @@ internal class _CupertinoActionSheetState__dialog : State<CupertinoActionSheet>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1265,7 +1247,6 @@ internal class _CupertinoActionSheetActionState__dialog
     public virtual bool didEnter(bool fromPointerDown, bool innerEnabled)
     {
         return innerEnabled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didLeave() { }
@@ -1346,7 +1327,6 @@ internal class _CupertinoActionSheetActionState__dialog
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1383,7 +1363,6 @@ internal class _ActionSheetActionContent__dialog : StatelessWidget
             <= 24L => 24.0,
             _ => contextBodySize,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1418,7 +1397,6 @@ internal class _ActionSheetActionContent__dialog : StatelessWidget
                 child: new Center(child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1479,7 +1457,6 @@ internal class _ActionSheetButtonBackgroundState__dialog
             _emitVibration();
         }
         return innerEnabled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didLeave()
@@ -1532,7 +1509,6 @@ internal class _ActionSheetButtonBackgroundState__dialog
             );
         }
         return new MetaData(metaData: this, child: childLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1568,7 +1544,6 @@ internal class _Divider__dialog : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1607,7 +1582,6 @@ internal class _OverscrollBackgroundState__dialog : State<_OverscrollBackground_
             );
         });
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1646,7 +1620,6 @@ internal class _OverscrollBackgroundState__dialog : State<_OverscrollBackground_
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1719,7 +1692,6 @@ internal class _ActionSheetActionSection__dialog : StatelessWidget
                 child: new Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: column)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1775,7 +1747,6 @@ internal class _ActionSheetMainSheet__dialog : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _dividerAndActionsSection(BuildContext context)
@@ -1801,7 +1772,6 @@ internal class _ActionSheetMainSheet__dialog : StatelessWidget
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1820,7 +1790,6 @@ internal class _ActionSheetMainSheet__dialog : StatelessWidget
             bottomMinHeight: DialogLibrary._kActionSheetActionsSectionMinHeight
                 + DialogLibrary._kDividerThickness
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1930,7 +1899,6 @@ internal class _CupertinoAlertContentSection__dialog : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2000,7 +1968,6 @@ internal class _CupertinoAlertActionSection__dialog : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2063,7 +2030,6 @@ internal class _AlertDialogButtonBackgroundState__dialog
             _emitVibration();
         }
         return innerEnabled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didLeave()
@@ -2090,7 +2056,6 @@ internal class _AlertDialogButtonBackgroundState__dialog
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2136,7 +2101,6 @@ internal class _CupertinoDialogActionState__dialog
     public virtual bool didEnter(bool fromPointerDown, bool innerEnabled)
     {
         return enabled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didLeave() { }
@@ -2187,7 +2151,6 @@ internal class _CupertinoDialogActionState__dialog
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildContentWithAccessibilitySizingPolicy(
@@ -2196,7 +2159,6 @@ internal class _CupertinoDialogActionState__dialog
     )
     {
         return new DefaultTextStyle(style: textStyle, textAlign: TextAlign.center, child: content);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -2254,7 +2216,6 @@ internal class _CupertinoDialogActionState__dialog
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2274,7 +2235,6 @@ internal class _AlertDialogActionsLayout__dialog : MultiChildRenderObjectWidget
             dividerThickness: _dividerThickness,
             textDirection: Directionality.of(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2348,7 +2308,6 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
             }
         );
         return height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -2366,7 +2325,6 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
             }
         );
         return height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -2382,7 +2340,6 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
         }
         double height = getMinIntrinsicHeight(overallWidth);
         return new Size(overallWidth, height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -2467,7 +2424,6 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _useHorizontalLayout(double overallWidth)
@@ -2492,7 +2448,6 @@ public class _RenderAlertDialogActionsLayout__dialog : RenderFlex
             child = childAfter(divider)!;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _forEachSlot(Action<RenderBox> action)
@@ -2533,7 +2488,6 @@ internal class _PriorityColumn__dialog : MultiChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderPriorityColumn__dialog(bottomMinHeight: bottomMinHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2579,14 +2533,12 @@ public class _RenderPriorityColumn__dialog : RenderFlex
     {
         DartRuntimePrimitives.Assert(() => childCount == 2L);
         return firstChild!.getMinIntrinsicHeight(width) + lastChild!.getMinIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => childCount == 2L);
         return firstChild!.getMaxIntrinsicHeight(width) + lastChild!.getMaxIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -2595,7 +2547,6 @@ public class _RenderPriorityColumn__dialog : RenderFlex
         double maxHeightLocal = constraints.maxHeight;
         var (bottomChildHeight, topChildHeight) = _childrenHeights(width, maxHeightLocal);
         return new Size(width, topChildHeight + bottomChildHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -2641,6 +2592,5 @@ public class _RenderPriorityColumn__dialog : RenderFlex
             );
         }
         return (bottomChildHeight: maxHeight, topChildHeight: 0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

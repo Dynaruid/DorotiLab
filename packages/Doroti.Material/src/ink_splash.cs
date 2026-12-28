@@ -44,7 +44,6 @@ public static partial class Ink_splashLibrary
             return () => Offset.zero & referenceBox.size;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -63,7 +62,6 @@ public static partial class Ink_splashLibrary
             return _getSplashRadiusForPositionInSize(sizeLocal, position);
         }
         return Material.defaultSplashRadius;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -76,7 +74,6 @@ public static partial class Ink_splashLibrary
         double d3 = (position - bounds.bottomLeft(Offset.zero)).distance;
         double d4 = (position - bounds.bottomRight(Offset.zero)).distance;
         return Math.Max(Math.Max(d1, d2), Math.Max(d3, d4)).ceilToDouble();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -111,7 +108,6 @@ internal class _InkSplashFactory__ink_splash : InteractiveInkFeatureFactory
             onRemoved: onRemoved,
             textDirection: textDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

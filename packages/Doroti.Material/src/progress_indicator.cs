@@ -82,7 +82,6 @@ public abstract class ProgressIndicator : StatefulWidget
                 ((valueColor?.value ?? color) ?? ProgressIndicatorTheme.of(context).color)
                 ?? defaultColor
             ) ?? Theme.of(context).colorScheme.primary;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -115,7 +114,6 @@ public abstract class ProgressIndicator : StatefulWidget
             value: expandedSemanticsValue,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -247,9 +245,6 @@ internal class _LinearProgressIndicatorPainter__progress_indicator : CustomPaint
                     Progress_indicatorLibrary._kTrackGapRampDownThreshold
                 )
                 / Progress_indicatorLibrary._kTrackGapRampDownThreshold;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double trackGapFractionLocal = effectiveTrackGap / size.width;
         double? effectiveValue =
@@ -403,7 +398,6 @@ internal class _LinearProgressIndicatorPainter__progress_indicator : CustomPaint
             || (!Equals(__oldPainter.stopIndicatorColor, stopIndicatorColor))
             || (__oldPainter.stopIndicatorRadius != stopIndicatorRadius)
             || (__oldPainter.trackGap != trackGap);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -640,12 +634,8 @@ internal class _LinearProgressIndicatorState__progress_indicator
             builder: (context, child) =>
             {
                 return _buildIndicator(context, _controller.value, textDirection);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -684,7 +674,6 @@ internal class _LinearProgressIndicatorState__progress_indicator
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -966,7 +955,6 @@ internal class _CircularProgressIndicatorPainter__progress_indicator : CustomPai
             || (__oldPainter.strokeCap != strokeCap)
             || (__oldPainter.trackGap != trackGap)
             || (__oldPainter.year2023 != year2023);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1206,7 +1194,6 @@ internal class _CircularProgressIndicatorState__progress_indicator
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMaterialIndicator(
@@ -1293,12 +1280,8 @@ internal class _CircularProgressIndicatorState__progress_indicator
                     _offsetTween.evaluate(_controller),
                     _rotationTween.evaluate(_controller)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1349,7 +1332,6 @@ internal class _CircularProgressIndicatorState__progress_indicator
                 );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1388,7 +1370,6 @@ internal class _CircularProgressIndicatorState__progress_indicator
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -1642,7 +1623,6 @@ internal class _RefreshProgressIndicatorState__progress_indicator
                 * (1333.0 / 2.0 / Progress_indicatorLibrary._kIndeterminateCircularDuration);
         }
         return _buildAnimation();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Widget _buildAnimation()
@@ -1658,12 +1638,8 @@ internal class _RefreshProgressIndicatorState__progress_indicator
                     _offsetTween.transform(_controller.value),
                     _rotationTween.transform(_controller.value)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Widget _buildMaterialIndicator(

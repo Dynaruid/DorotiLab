@@ -58,7 +58,6 @@ public class RenderObjectToWidgetAdapter<T> : RenderObjectWidget
             element.markNeedsBuild();
         }
         return element!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string toStringShort() =>

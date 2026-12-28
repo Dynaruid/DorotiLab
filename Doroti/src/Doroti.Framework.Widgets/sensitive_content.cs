@@ -58,7 +58,6 @@ internal class _ContentSensitivitySetting__sensitive_content
     )
     {
         return $"A negative amount ({count}) of {sensitivity} SensitiveContent widgets have been detected, which is not expected. Please file an issue.";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void removeWidgetWithContentSensitivity(ContentSensitivity sensitivity)
@@ -174,7 +173,6 @@ public class SensitiveContentHost
     public static Future register(ContentSensitivity desiredSensitivity)
     {
         return instance._register(desiredSensitivity);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual async Future _register(ContentSensitivity desiredSensitivity)
@@ -438,11 +436,7 @@ internal class _SensitiveContentState__sensitive_content : State<SensitiveConten
                     return widget.child;
                 }
                 return SizedBox.CreateShrink();
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

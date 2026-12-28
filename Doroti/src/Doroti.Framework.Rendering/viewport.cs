@@ -35,7 +35,6 @@ internal class _PixelScrollCacheExtent__viewport : ScrollCacheExtent
     public override string ToString()
     {
         return $"ScrollCacheExtent.pixels({pixels})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -72,7 +71,6 @@ internal class _ViewportScrollCacheExtent__viewport : ScrollCacheExtent
     public override string ToString()
     {
         return $"ScrollCacheExtent.viewport({value})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -125,7 +123,6 @@ public interface RenderAbstractViewport
             @object = @object.parent;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static RenderAbstractViewport of(RenderObject? @object)
@@ -147,7 +144,6 @@ public interface RenderAbstractViewport
             return true;
         });
         return viewport!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public RevealedOffset getOffsetToReveal(
@@ -202,7 +198,6 @@ public class RevealedOffset
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "RevealedOffset")}(offset: {offset}, rect: {rect})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -523,35 +518,30 @@ public abstract class RenderViewportBase<ParentDataClass>
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isRepaintBoundary => true;
@@ -650,7 +640,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             child = advance(child);
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Rect? describeApproximatePaintClip(RenderObject child)
@@ -720,7 +709,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             }
         }
         return Rect.fromLTRB(leftLocal, topLocal, rightLocal, bottomLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Rect? describeSemanticsClip(RenderObject? child)
@@ -908,7 +896,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RevealedOffset getOffsetToReveal(
@@ -1124,7 +1111,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             ),
         };
         return new RevealedOffset(offset: targetOffset, rect: targetRect);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset computeAbsolutePaintOffset(
@@ -1154,7 +1140,6 @@ public abstract class RenderViewportBase<ParentDataClass>
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -1185,7 +1170,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             child = childAfter(child);
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract bool hasVisualOverflow { get; }
@@ -1327,7 +1311,6 @@ public abstract class RenderViewportBase<ParentDataClass>
         }
         _ = offset.moveTo(targetOffset.offset, duration: duration, curve: curve);
         return targetOffset.rect;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimatePreviousSiblingOf(
@@ -1343,7 +1326,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             childParentData = ((ParentDataClass?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderSliver child, RenderSliver? equals = null)
@@ -1356,7 +1338,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             childParentData = ((ParentDataClass?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -1399,7 +1380,6 @@ public abstract class RenderViewportBase<ParentDataClass>
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderSliver child, RenderSliver? after = null)
@@ -1583,7 +1563,6 @@ public abstract class RenderViewportBase<ParentDataClass>
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((ParentDataClass?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderSliver? childAfter(RenderSliver child)
@@ -1591,7 +1570,6 @@ public abstract class RenderViewportBase<ParentDataClass>
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((ParentDataClass?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1691,7 +1669,6 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
             DebugLibrary.debugCheckHasBoundedAxis(axis, constraints)
         );
         return constraints.biggest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1888,7 +1865,6 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
                 0.0
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hasVisualOverflow => _hasVisualOverflow;
@@ -1935,7 +1911,6 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
     {
         var childParentData = ((SliverPhysicalParentData?)(object?)child.parentData!)!;
         return childParentData.paintOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double scrollOffsetOf(RenderSliver child, double scrollOffsetWithinChild)
@@ -2031,7 +2006,6 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long indexOfFirstChild
@@ -2059,7 +2033,6 @@ public class RenderViewport : RenderViewportBase<SliverPhysicalContainerParentDa
             return "center child";
         }
         return $"child {index}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -2132,7 +2105,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugCheckHasBoundedCrossAxis()
@@ -2173,7 +2145,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -2296,7 +2267,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hasVisualOverflow => _hasVisualOverflow;
@@ -2337,7 +2307,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             ),
             GrowthDirection.forward
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double scrollOffsetOf(RenderSliver child, double scrollOffsetWithinChild)
@@ -2354,7 +2323,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             current = childAfter(current);
         }
         return scrollOffsetToChild + scrollOffsetWithinChild;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxScrollObstructionExtentBefore(RenderSliver child)
@@ -2371,7 +2339,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
             current = childAfter(current);
         }
         return pinnedExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -2403,7 +2370,6 @@ public class RenderShrinkWrappingViewport : RenderViewportBase<SliverLogicalCont
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long indexOfFirstChild => 0L;

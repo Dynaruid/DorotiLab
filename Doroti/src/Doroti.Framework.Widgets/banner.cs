@@ -166,7 +166,6 @@ public class BannerPainter : CustomPainter
             || (location != __oldDelegate.location)
             || (!Equals(color, __oldDelegate.color))
             || (!Equals(textStyle, __oldDelegate.textStyle));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool? hitTest(Offset position) => false;
@@ -187,7 +186,6 @@ public class BannerPainter : CustomPainter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _translationY(double height)
@@ -202,7 +200,6 @@ public class BannerPainter : CustomPainter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _rotation
@@ -299,7 +296,6 @@ internal class _BannerState__banner : State<Banner>
             shadow: widget.shadow
         );
         return new CustomPaint(foregroundPainter: _painter, child: widget.child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -350,10 +346,8 @@ public class CheckedModeBanner : StatelessWidget
                 )
             );
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -364,7 +358,6 @@ public class CheckedModeBanner : StatelessWidget
         {
             message = "\"DEBUG\"";
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         properties.add(DiagnosticsNode.CreateMessage(message));
     }

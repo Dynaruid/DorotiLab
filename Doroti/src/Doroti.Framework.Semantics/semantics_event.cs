@@ -32,7 +32,6 @@ public abstract class SemanticsEvent
             @event["nodeId"] = (nodeId__value2030);
         }
         return @event;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract DartMap<string, object> getDataMap();
@@ -56,7 +55,6 @@ public abstract class SemanticsEvent
             pairs.Add($"{key}: {dataMap.GetValueOrDefault(key)}");
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "SemanticsEvent")}({string.Join(", ", pairs)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -94,7 +92,6 @@ public class AnnounceSemanticsEvent : SemanticsEvent
             data["assertiveness"] = FoundationRuntimePorts.EnumIndex(assertiveness);
         }
         return data;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -111,7 +108,6 @@ public class TooltipSemanticsEvent : SemanticsEvent
     public override DartMap<string, object> getDataMap()
     {
         return new DartMap<string, object> { ["message"] = message };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

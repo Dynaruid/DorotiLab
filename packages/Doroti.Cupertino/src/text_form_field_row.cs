@@ -156,9 +156,6 @@ public class CupertinoTextFormFieldRow : FormField<string>
                         )
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         )
     {
@@ -234,7 +231,6 @@ public class CupertinoTextFormFieldRow : FormField<string>
         return CupertinoAdaptiveTextSelectionToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override FormFieldState<string> createState() =>

@@ -45,7 +45,6 @@ public class IntrinsicColumnWidth : TableColumnWidth
             result = Math.Max(result, cell.getMinIntrinsicWidth(double.PositiveInfinity));
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
@@ -56,7 +55,6 @@ public class IntrinsicColumnWidth : TableColumnWidth
             result = Math.Max(result, cell.getMaxIntrinsicWidth(double.PositiveInfinity));
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? flex(IEnumerable<RenderBox> cells) => _flex;
@@ -77,13 +75,11 @@ public class FixedColumnWidth : TableColumnWidth
     public override double minIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
     {
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
     {
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -106,7 +102,6 @@ public class FractionColumnWidth : TableColumnWidth
             return 0.0;
         }
         return value * containerWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
@@ -116,7 +111,6 @@ public class FractionColumnWidth : TableColumnWidth
             return 0.0;
         }
         return value * containerWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -135,19 +129,16 @@ public class FlexColumnWidth : TableColumnWidth
     public override double minIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? flex(IEnumerable<RenderBox> cells)
     {
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -171,7 +162,6 @@ public class MaxColumnWidth : TableColumnWidth
             a.minIntrinsicWidth(cells, containerWidth),
             b.minIntrinsicWidth(cells, containerWidth)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
@@ -180,7 +170,6 @@ public class MaxColumnWidth : TableColumnWidth
             a.maxIntrinsicWidth(cells, containerWidth),
             b.maxIntrinsicWidth(cells, containerWidth)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? flex(IEnumerable<RenderBox> cells)
@@ -208,7 +197,6 @@ public class MaxColumnWidth : TableColumnWidth
             ),
             (bFlex ?? throw new global::System.NullReferenceException("A required value was null."))
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -232,7 +220,6 @@ public class MinColumnWidth : TableColumnWidth
             a.minIntrinsicWidth(cells, containerWidth),
             b.minIntrinsicWidth(cells, containerWidth)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double maxIntrinsicWidth(IEnumerable<RenderBox> cells, double containerWidth)
@@ -241,7 +228,6 @@ public class MinColumnWidth : TableColumnWidth
             a.maxIntrinsicWidth(cells, containerWidth),
             b.maxIntrinsicWidth(cells, containerWidth)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? flex(IEnumerable<RenderBox> cells)
@@ -269,7 +255,6 @@ public class MinColumnWidth : TableColumnWidth
             ),
             (bFlex ?? throw new global::System.NullReferenceException("A required value was null."))
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -616,9 +601,6 @@ public class RenderTable : RenderBox
                         : null
                 ) ?? Offset.zero;
             return node.rect.shift(offset);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         long findRowIndex(double top)
         {
@@ -630,9 +612,6 @@ public class RenderTable : RenderBox
                 }
             }
             return -1L;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         long findColumnIndex(double left)
         {
@@ -648,9 +627,6 @@ public class RenderTable : RenderBox
                 }
             }
             return -1L;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         void shiftTransform(SemanticsNode node, double dx, double dy)
         {
@@ -1044,7 +1020,6 @@ public class RenderTable : RenderBox
             totalMinWidth += columnWidth.minIntrinsicWidth(columnCells, double.PositiveInfinity);
         }
         return totalMinWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1062,7 +1037,6 @@ public class RenderTable : RenderBox
             totalMaxWidth += columnWidth.maxIntrinsicWidth(columnCells, double.PositiveInfinity);
         }
         return totalMaxWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -1091,20 +1065,17 @@ public class RenderTable : RenderBox
             rowTop += rowHeight;
         }
         return rowTop;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         return getMinIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         DartRuntimePrimitives.Assert(() => !debugNeedsLayout);
         return _baselineDistance;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual IEnumerable<RenderBox> column(long x)
@@ -1319,7 +1290,6 @@ public class RenderTable : RenderBox
             }
         }
         return widths;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect getRowBox(long row)
@@ -1328,7 +1298,6 @@ public class RenderTable : RenderBox
         DartRuntimePrimitives.Assert(() => row < rows);
         DartRuntimePrimitives.Assert(() => !debugNeedsLayout);
         return Rect.fromLTRB(0.0, _rowTops[(int)row], size.width, _rowTops[(int)(row + 1L)]);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1395,7 +1364,6 @@ public class RenderTable : RenderBox
             }
         }
         return baselineOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -1449,7 +1417,6 @@ public class RenderTable : RenderBox
             rowTop += rowHeight;
         }
         return constraints.constrain(new Size(tableWidth, rowTop));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1682,7 +1649,6 @@ public class RenderTable : RenderBox
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)

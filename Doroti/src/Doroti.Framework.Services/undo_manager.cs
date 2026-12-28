@@ -108,7 +108,6 @@ public class UndoManager
                 }
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

@@ -219,7 +219,6 @@ internal class _TextMagnifierState__magnifier : State<TextMagnifier>
                 : Duration.zero,
             child: new Magnifier(additionalFocalPointOffset: _extraFocalPointOffset)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -290,6 +289,5 @@ public class Magnifier : StatelessWidget
             ),
             child: new ColoredBox(color: filmColor)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

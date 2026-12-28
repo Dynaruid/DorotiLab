@@ -58,7 +58,6 @@ internal class _MatrixTransformPart__hit_test : _TransformPart__hit_test
     public virtual Matrix4 multiply(Matrix4 rhs)
     {
         return matrix.multiplied(rhs);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -193,7 +192,6 @@ public class HitTestResult
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>

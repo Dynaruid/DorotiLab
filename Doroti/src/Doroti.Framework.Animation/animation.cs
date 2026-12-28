@@ -83,13 +83,11 @@ public abstract class Animation<T> : Listenable, ValueListenable<T>
     {
         DartRuntimePrimitives.Assert(() => this is Animation<double>);
         return child.animate(((Animation<double>?)(object?)this)!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}({toStringDetails()})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string toStringDetails()
@@ -104,7 +102,6 @@ public abstract class Animation<T> : Listenable, ValueListenable<T>
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

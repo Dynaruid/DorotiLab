@@ -456,7 +456,6 @@ internal class _CupertinoListTileState__list_tile : State<CupertinoListTile>
             behavior: HitTestBehavior.opaque,
             child: childLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -472,6 +471,5 @@ public class CupertinoListTileChevron : StatelessWidget
             size: CupertinoTheme.of(context).textTheme.textStyle.fontSize,
             color: CupertinoColors.systemGrey2.resolveFrom(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

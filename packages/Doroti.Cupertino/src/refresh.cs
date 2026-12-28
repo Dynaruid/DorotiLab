@@ -39,7 +39,6 @@ internal class _CupertinoSliverRefresh__refresh : SingleChildRenderObjectWidget
             refreshIndicatorExtent: refreshIndicatorLayoutExtent,
             hasLayoutExtent: hasLayoutExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -207,7 +206,6 @@ public class _RenderCupertinoSliverRefresh__refresh
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? child
@@ -264,7 +262,6 @@ public class _RenderCupertinoSliverRefresh__refresh
                 ((Diagnosticable)child!).toDiagnosticsNode(name: "child"),
             }
             : new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -329,7 +326,6 @@ public class CupertinoSliverRefreshControl : StatefulWidget
         _CupertinoSliverRefreshControlState__refresh stateLocal =
             context.findAncestorStateOfType<_CupertinoSliverRefreshControlState__refresh>()!;
         return stateLocal.refreshState;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Widget buildRefreshIndicator(
@@ -365,7 +361,6 @@ public class CupertinoSliverRefreshControl : StatefulWidget
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Widget _buildIndicatorForRefreshState(
@@ -569,7 +564,6 @@ internal class _CupertinoSliverRefreshControlState__refresh : State<CupertinoSli
             }
         }
         return nextState;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -597,12 +591,8 @@ internal class _CupertinoSliverRefreshControlState__refresh : State<CupertinoSli
                         maxHeight: 0.0,
                         child: SizedBox.CreateExpand()
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

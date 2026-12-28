@@ -37,7 +37,6 @@ public static class WindowPositionerAnchorIoMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static WindowPositionerAnchorIo _flipY(this WindowPositionerAnchorIo value)
@@ -57,7 +56,6 @@ public static class WindowPositionerAnchorIoMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Offset _offsetFor(this WindowPositionerAnchorIo value, Size size)
@@ -77,7 +75,6 @@ public static class WindowPositionerAnchorIoMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Offset _anchorPositionFor(this WindowPositionerAnchorIo value, Rect rect)
@@ -97,7 +94,6 @@ public static class WindowPositionerAnchorIoMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -170,7 +166,6 @@ public class WindowPositionerIo
             offset: offset ?? this.offset,
             constraintAdjustment: constraintAdjustment ?? this.constraintAdjustment
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect placeWindow(
@@ -311,13 +306,11 @@ public class WindowPositionerIo
             return resultNext & childSize;
         }
         return defaultResult;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"WindowPositioner(parentAnchor: {parentAnchor}, childAnchor: {childAnchor}, offset: {offset}, constraintAdjustment: {constraintAdjustment})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -329,7 +322,6 @@ public static partial class _window_positionerLibrary
             && (r1.right >= r2.right)
             && (r1.top <= r2.top)
             && (r1.bottom >= r2.bottom);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -341,7 +333,6 @@ public static partial class _window_positionerLibrary
             DorotiUiLibrary.clampDouble(p.dx, r.left, r.right),
             DorotiUiLibrary.clampDouble(p.dy, r.top, r.bottom)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -350,7 +341,6 @@ public static partial class _window_positionerLibrary
     internal static Offset _flipX(Offset offset)
     {
         return new Offset(-offset.dx, offset.dy);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -359,6 +349,5 @@ public static partial class _window_positionerLibrary
     internal static Offset _flipY(Offset offset)
     {
         return new Offset(offset.dx, -offset.dy);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

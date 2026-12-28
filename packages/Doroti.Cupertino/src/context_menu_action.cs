@@ -166,6 +166,5 @@ internal class _CupertinoContextMenuActionState__context_menu_action
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

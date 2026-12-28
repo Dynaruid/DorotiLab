@@ -35,7 +35,6 @@ public class OvalBorder : CircleBorder
             side: side ?? this.side,
             eccentricity: eccentricity ?? this.eccentricity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpFrom(ShapeBorder? a, double t)
@@ -58,7 +57,6 @@ public class OvalBorder : CircleBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -81,7 +79,6 @@ public class OvalBorder : CircleBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
@@ -91,6 +88,5 @@ public class OvalBorder : CircleBorder
             return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "OvalBorder")}({side}, eccentricity: {(eccentricity)})";
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "OvalBorder")}({side})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -38,7 +38,6 @@ public class StadiumBorder : OutlinedBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -67,7 +66,6 @@ public class StadiumBorder : OutlinedBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override StadiumBorder copyWith(
@@ -89,7 +87,6 @@ public class StadiumBorder : OutlinedBorder
     )
     {
         return new StadiumBorder(side: side ?? this.side);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -107,7 +104,6 @@ public class StadiumBorder : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -123,14 +119,12 @@ public class StadiumBorder : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Rect rect, Offset position, TextDirection? textDirection = null)
     {
         var radius = Radius.circular(rect.shortestSide / 2.0);
         return RRect.fromRectAndRadius(rect, radius).contains(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintInterior(
@@ -190,7 +184,6 @@ public class StadiumBorder : OutlinedBorder
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "StadiumBorder")}({side})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -217,7 +210,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             circularity: t,
             eccentricity: eccentricity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpFrom(ShapeBorder? a, double t)
@@ -257,7 +249,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -297,7 +288,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Rect _adjustRect(Rect rect)
@@ -359,7 +349,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             }
         }
         return circleRadius;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -378,7 +367,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -393,13 +381,11 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Rect rect, Offset position, TextDirection? textDirection = null)
     {
         return _adjustBorderRadius(rect).toRRect(_adjustRect(rect)).contains(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintInterior(
@@ -437,7 +423,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             circularity: circularity ?? this.circularity,
             eccentricity: eccentricity ?? this.eccentricity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -489,7 +474,6 @@ internal class _StadiumToCircleBorder__stadium_border : OutlinedBorder
             return $"StadiumBorder({side}, {(circularity * 100L).toStringAsFixed(1L)}% of the way to being a CircleBorder that is {(eccentricity * 100L).toStringAsFixed(1L)}% oval)";
         }
         return $"StadiumBorder({side}, {(circularity * 100L).toStringAsFixed(1L)}% of the way to being a CircleBorder)";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -517,7 +501,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             borderRadius: borderRadius.op_Multiply(t),
             rectilinearity: t
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpFrom(ShapeBorder? a, double t)
@@ -554,7 +537,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -591,7 +573,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BorderRadiusGeometry _adjustBorderRadius(Rect rect)
@@ -601,7 +582,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             BorderRadius.CreateAll(Radius.circular(rect.shortestSide / 2.0)),
             1.0 - rectilinearity
         )!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -623,7 +603,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -640,7 +619,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Rect rect, Offset position, TextDirection? textDirection = null)
@@ -651,7 +629,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             return rect.contains(position);
         }
         return adjustedBorderRadius.toRRect(rect).contains(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintInterior(
@@ -697,7 +674,6 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
             borderRadius: borderRadius ?? this.borderRadius,
             rectilinearity: rectilinearity ?? this.rectilinearity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -750,6 +726,5 @@ internal class _StadiumToRoundedRectangleBorder__stadium_border : OutlinedBorder
         return $"StadiumBorder({side}, {borderRadius}, "
             + $"{(rectilinearity * 100L).toStringAsFixed(1L)}% of the way to being a "
             + "RoundedRectangleBorder)";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

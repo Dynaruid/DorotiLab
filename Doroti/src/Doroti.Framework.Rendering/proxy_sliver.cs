@@ -62,7 +62,6 @@ public abstract class RenderProxySliver : RenderSliver, RenderObjectWithChildMix
                 mainAxisPosition: mainAxisPosition,
                 crossAxisPosition: crossAxisPosition
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double childMainAxisPosition(RenderObject child)
@@ -70,7 +69,6 @@ public abstract class RenderProxySliver : RenderSliver, RenderObjectWithChildMix
         var __child = (RenderSliver)child;
         DartRuntimePrimitives.Assert(() => Equals(__child, this.child));
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -117,7 +115,6 @@ public abstract class RenderProxySliver : RenderSliver, RenderObjectWithChildMix
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderSliver? child
@@ -174,7 +171,6 @@ public abstract class RenderProxySliver : RenderSliver, RenderObjectWithChildMix
                 ((Diagnosticable)child!).toDiagnosticsNode(name: "child"),
             }
             : new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -345,7 +341,6 @@ public class RenderSliverIgnorePointer : RenderProxySliver
                 mainAxisPosition: mainAxisPosition,
                 crossAxisPosition: crossAxisPosition
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void visitChildrenForSemantics(Action<RenderObject> visitor)
@@ -428,7 +423,6 @@ public class RenderSliverOffstage : RenderProxySliver
                 mainAxisPosition: mainAxisPosition,
                 crossAxisPosition: crossAxisPosition
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestChildren(
@@ -445,7 +439,6 @@ public class RenderSliverOffstage : RenderProxySliver
                 mainAxisPosition: mainAxisPosition,
                 crossAxisPosition: crossAxisPosition
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -485,7 +478,6 @@ public class RenderSliverOffstage : RenderProxySliver
                 style: offstage ? DiagnosticsTreeStyle.offstage : DiagnosticsTreeStyle.sparse
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -522,7 +514,6 @@ public class RenderSliverAnimatedOpacity
         OpacityLayer updatedLayer = __oldLayer ?? new OpacityLayer();
         updatedLayer.alpha = _alpha;
         return updatedLayer;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Animation<double> opacity
@@ -607,7 +598,6 @@ public class RenderSliverAnimatedOpacity
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         return opacity.value > 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -840,14 +830,12 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
     {
         return value.attributedLabel
             ?? ((value.label is null) ? null : new AttributedString(value.label!));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AttributedString? _effectiveAttributedValue(SemanticsProperties value)
     {
         return value.attributedValue
             ?? ((value.value is null) ? null : new AttributedString(value.value!));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AttributedString? _effectiveAttributedIncreasedValue(SemanticsProperties value)
@@ -856,7 +844,6 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
             ?? (
                 (value.increasedValue is null) ? null : new AttributedString(value.increasedValue!)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AttributedString? _effectiveAttributedDecreasedValue(SemanticsProperties value)
@@ -865,14 +852,12 @@ public class RenderSliverSemanticsAnnotations : RenderProxySliver, SemanticsAnno
             ?? (
                 (value.decreasedValue is null) ? null : new AttributedString(value.decreasedValue!)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AttributedString? _effectiveAttributedHint(SemanticsProperties value)
     {
         return value.attributedHint
             ?? ((value.hint is null) ? null : new AttributedString(value.hint!));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextDirection? textDirection

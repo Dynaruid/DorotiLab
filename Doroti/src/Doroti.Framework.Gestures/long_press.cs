@@ -264,7 +264,6 @@ public class LongPressGestureRecognizer : PrimaryPointerGestureRecognizer
             }
         }
         return base.isPointerAllowed(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didExceedDeadline()

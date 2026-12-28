@@ -22,7 +22,6 @@ public class SizeChangedLayoutNotifier : SingleChildRenderObjectWidget
                 new SizeChangedLayoutNotification().dispatch(context);
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

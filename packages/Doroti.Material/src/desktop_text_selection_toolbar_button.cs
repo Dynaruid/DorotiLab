@@ -82,6 +82,5 @@ public class DesktopTextSelectionToolbarButton : StatelessWidget
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

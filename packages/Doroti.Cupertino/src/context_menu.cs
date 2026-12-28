@@ -82,7 +82,6 @@ public static partial class Context_menuLibrary
             renderBoxContainer.localToGlobal(renderBoxContainer.paintBounds.topLeft),
             renderBoxContainer.localToGlobal(renderBoxContainer.paintBounds.bottomRight)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -259,7 +258,6 @@ internal class _CupertinoContextMenuState__context_menu
             Context_menuLibrary._kMinScaleFactor,
             Context_menuLibrary._kOpenScale
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Widget _defaultPreviewBuilder(
@@ -277,7 +275,6 @@ internal class _CupertinoContextMenuState__context_menu
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _openContextMenu()
@@ -318,9 +315,6 @@ internal class _CupertinoContextMenuState__context_menu
                     return widget.builder(context, localAnimation);
                 }
                 return _defaultPreviewBuilder(context, animation, widget.child!);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         try
@@ -492,9 +486,6 @@ internal class _CupertinoContextMenuState__context_menu
                     builder: widget.builder,
                     child: widget.child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         Overlay.of(context, rootOverlay: true, debugRequiredFor: widget).insert(_lastOverlayEntry!);
@@ -519,7 +510,6 @@ internal class _CupertinoContextMenuState__context_menu
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -598,7 +588,6 @@ internal class _CupertinoContextMenuState__context_menu
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -750,7 +739,6 @@ internal class _DecoyChildState__context_menu
             ),
             child: new Container(decoration: _boxDecoration.value, child: widget.child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildBuilder(BuildContext context, Widget? child)
@@ -762,7 +750,6 @@ internal class _DecoyChildState__context_menu
             ),
             child: widget.builder!(context, widget.controller)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -818,7 +805,6 @@ internal class _DecoyChildState__context_menu
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -849,7 +835,6 @@ internal class _DecoyChildState__context_menu
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -990,7 +975,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
             childRect.top + ((childRect.size.height - sizeScaled.height) / 2L)
         );
         return offsetScaled & sizeScaled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static AlignmentDirectional getSheetAlignment(
@@ -1009,7 +993,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Rect _getSheetRectBegin(
@@ -1112,7 +1095,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
     {
         _updateTweenRects();
         return base.didPop(result);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool offstage
@@ -1139,7 +1121,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
             debugLabel: "renderContextMenuRouteOffstage"
         );
         return base.didPush();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Animation<double> createAnimation()
@@ -1152,7 +1133,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
         }
         _sheetOpacity = _opacityTween.animate(_curvedAnimation!);
         return animation;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildPage(
@@ -1162,7 +1142,6 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
     )
     {
         return SizedBox.CreateShrink();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -1252,12 +1231,8 @@ internal class _ContextMenuRoute__context_menu<T> : PopupRoute<T>
                     childRect: _previousChildRect,
                     child: _builder!(context, animation)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -1332,7 +1307,6 @@ internal class _ContextMenuRouteStaticState__context_menu
     {
         double dyDirectional = (dy <= 0.0) ? dy : -dy;
         return Math.Max(_kMinScale, (maxDragDistance + dyDirectional) / maxDragDistance);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _onPanStart(Gestures.DragStartDetails details)
@@ -1490,7 +1464,6 @@ internal class _ContextMenuRouteStaticState__context_menu
             )
         );
         return childLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildSheetAnimation(BuildContext context, Widget? child)
@@ -1503,7 +1476,6 @@ internal class _ContextMenuRouteStaticState__context_menu
             scale: _sheetScaleAnimation.value,
             child: new FadeTransition(opacity: _sheetOpacityAnimation, child: child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildChildAnimation(BuildContext context, Widget? child)
@@ -1514,13 +1486,11 @@ internal class _ContextMenuRouteStaticState__context_menu
             _moveAnimation.value.dy
         );
         return Transform.CreateScale(key: widget.childGlobalKey, scale: _lastScale, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildAnimation(BuildContext context, Widget? child)
     {
         return Transform.CreateTranslate(offset: _moveAnimation.value, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void initState()
@@ -1613,7 +1583,6 @@ internal class _ContextMenuRouteStaticState__context_menu
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1644,7 +1613,6 @@ internal class _ContextMenuRouteStaticState__context_menu
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1811,7 +1779,6 @@ internal class _ContextMenuSheetState__context_menu : State<_ContextMenuSheet__c
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1867,7 +1834,6 @@ internal class _ContextMenuAlignedChildren__context_menu : StatelessWidget
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2016,6 +1982,5 @@ internal class _ContextMenuAlignedChildrenDelegate__context_menu : MultiChildLay
             || (__oldDelegate.screenBounds != screenBounds)
             || (__oldDelegate.orientation != orientation)
             || (__oldDelegate.contextMenuLocation != contextMenuLocation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

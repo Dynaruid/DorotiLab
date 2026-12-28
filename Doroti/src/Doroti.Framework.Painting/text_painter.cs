@@ -81,7 +81,6 @@ public class PlaceholderDimensions
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -132,7 +131,6 @@ public class WordBoundary : TextBoundary
         DartRuntimePrimitives.Assert(() => TextPainter.isLowSurrogate(lowSurrogate));
         long @base = 65536L - (55296L << (int)10L) - 56320L;
         return (highSurrogate << (int)10L) + lowSurrogate + @base;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long? _codePointAt(long index)
@@ -182,7 +180,6 @@ public class WordBoundary : TextBoundary
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _isNewline(long codePoint)
@@ -193,7 +190,6 @@ public class WordBoundary : TextBoundary
             8233L => true,
             _ => false,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _skipSpacesAndPunctuations(long offset, bool forward)
@@ -236,7 +232,6 @@ public class WordBoundary : TextBoundary
                     )
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -278,7 +273,6 @@ internal class _UntilTextBoundary__text_painter : TextBoundary
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ) - 1L
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? getTrailingTextBoundaryAt(long position)
@@ -305,7 +299,6 @@ internal class _UntilTextBoundary__text_painter : TextBoundary
                     )
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -361,7 +354,6 @@ internal class _TextLayout__text_painter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _LineCaretMetrics__text_painter _computeEndOfTextCaretAnchorOffset()
@@ -413,7 +405,6 @@ internal class _TextLayout__text_painter
             writingDirection: writingDirection,
             height: heightLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _contentWidthFor(
@@ -438,7 +429,6 @@ internal class _TextLayout__text_painter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -525,7 +515,6 @@ internal class _TextPainterLayoutCacheWithOffset__text_painter
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<TextBox> inlinePlaceholderBoxes =>
@@ -560,7 +549,6 @@ internal class _LineCaretMetrics__text_painter
                 writingDirection: writingDirection,
                 height: height
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1054,7 +1042,6 @@ public class TextPainter
             locale: _locale,
             strutStyle: _strutStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Paragraph _createLayoutTemplate()
@@ -1076,7 +1063,6 @@ public class TextPainter
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Paragraph _getOrCreateLayoutTemplate() =>
@@ -1130,7 +1116,6 @@ public class TextPainter
     {
         DartRuntimePrimitives.Assert(() => _debugAssertTextLayoutIsValid);
         return _layoutCache!.layout.getDistanceToBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool didExceedMaxLines
@@ -1153,7 +1138,6 @@ public class TextPainter
         });
         _rebuildParagraphForPaint = false;
         return builder.build();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void layout(double minWidth = 0.0, double maxWidth = double.PositiveInfinity)
@@ -1327,27 +1311,23 @@ public class TextPainter
             canvas.drawRect(textBox.toRect().shift(offset), paint);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _isUTF16(long value)
     {
         return (value >= 0L) && (value <= 1048575L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool isHighSurrogate(long value)
     {
         DartRuntimePrimitives.Assert(() => _isUTF16(((value))));
         return ((value) & 64512L) == 55296L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool isLowSurrogate(long value)
     {
         DartRuntimePrimitives.Assert(() => _isUTF16(((value))));
         return ((value) & 64512L) == 56320L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long? getOffsetAfter(long offset)
@@ -1367,7 +1347,6 @@ public class TextPainter
         )
             ? (offset + 2L)
             : (offset + 1L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long? getOffsetBefore(long offset)
@@ -1387,7 +1366,6 @@ public class TextPainter
         )
             ? (offset - 2L)
             : (offset - 1L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _computePaintOffsetFraction(
@@ -1408,7 +1386,6 @@ public class TextPainter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset getOffsetForCaret(TextPosition position, Rect caretPrototype)
@@ -1455,7 +1432,6 @@ public class TextPainter
             layoutCache.contentWidth
         );
         return new Offset(adjustedDx, rawOffset.dy + layoutCache.paintOffset.dy);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _strutDisabled =>
@@ -1490,7 +1466,6 @@ public class TextPainter
             return preferredLineHeight;
         }
         return boxes.Single().toRect().height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isNewlineAtOffset(long offset) =>
@@ -1577,7 +1552,6 @@ public class TextPainter
         );
         cachedLayout._previousCaretPositionKey = caretPositionCacheKey;
         return _caretMetrics = metrics;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<TextBox> getBoxesForSelection(
@@ -1604,7 +1578,6 @@ public class TextPainter
         return offset == Offset.zero
             ? boxes
             : boxes.map((box) => _shiftTextBox(box, offset)).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal SemanticsTextGeometry? CaptureHostTextGeometry(string sourceText, long revision, Offset offset)
@@ -1631,7 +1604,6 @@ public class TextPainter
             rawGlyphInfo.graphemeClusterCodeUnitRange,
             rawGlyphInfo.writingDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextPosition getPositionForOffset(Offset offset)
@@ -1640,14 +1612,12 @@ public class TextPainter
         DartRuntimePrimitives.Assert(() => !_debugNeedsRelayout);
         _TextPainterLayoutCacheWithOffset__text_painter cachedLayout = _layoutCache!;
         return cachedLayout.paragraph.getPositionForOffset(offset - cachedLayout.paintOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextRange getWordBoundary(TextPosition position)
     {
         DartRuntimePrimitives.Assert(() => _debugAssertTextLayoutIsValid);
         return _layoutCache!.paragraph.getWordBoundary(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual WordBoundary wordBoundaries => new WordBoundary(text!, _layoutCache!.paragraph);
@@ -1656,7 +1626,6 @@ public class TextPainter
     {
         DartRuntimePrimitives.Assert(() => _debugAssertTextLayoutIsValid);
         return _layoutCache!.paragraph.getLineBoundary(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static LineMetrics _shiftLineMetrics(LineMetrics metrics, Offset offset)
@@ -1674,7 +1643,6 @@ public class TextPainter
             baseline: metrics.baseline + offset.dy,
             lineNumber: metrics.lineNumber
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static TextBox _shiftTextBox(TextBox box, Offset offset)
@@ -1688,7 +1656,6 @@ public class TextPainter
             box.bottom + offset.dy,
             box.direction
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<LineMetrics> computeLineMetrics()
@@ -1705,7 +1672,6 @@ public class TextPainter
         return offset == Offset.zero
             ? rawMetrics
             : rawMetrics.map((metrics) => _shiftLineMetrics(metrics, offset)).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugDisposed

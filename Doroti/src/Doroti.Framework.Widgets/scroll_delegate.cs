@@ -37,7 +37,6 @@ public abstract class SliverChildDelegate
         var description = new List<string>();
         debugFillDescription(description);
         return $"{DiagnosticsLibrary.describeIdentity(this)}({string.Join(", ", description)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void debugFillDescription(List<string> description)
@@ -127,7 +126,6 @@ public class SliverChildBuilderDelegate : SliverChildDelegate
             childKey = key;
         }
         return findChildIndexCallback!(childKey);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget? build(BuildContext context, long index)
@@ -200,7 +198,6 @@ public class SliverChildBuilderDelegate : SliverChildDelegate
             );
         }
         return (Widget?)new KeyedSubtree(key: keyLocal, child: childLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? estimatedChildCount => childCount;
@@ -311,7 +308,6 @@ public class SliverChildListDelegate : SliverChildDelegate
             return DartCollectionRuntime.NullableMapValue<long>(_keyToIndex, key);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? findIndexByKey(Key key)
@@ -328,7 +324,6 @@ public class SliverChildListDelegate : SliverChildDelegate
             childKey = key;
         }
         return _findChildIndex(childKey);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget? build(BuildContext context, long index)
@@ -374,7 +369,6 @@ public class SliverChildListDelegate : SliverChildDelegate
             );
         }
         return (Widget?)new KeyedSubtree(key: keyLocal, child: childLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? estimatedChildCount => checked(children.Count);
@@ -383,7 +377,6 @@ public class SliverChildListDelegate : SliverChildDelegate
     {
         var __oldDelegate = (SliverChildListDelegate)oldDelegate;
         return !Equals(children, __oldDelegate.children);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -438,7 +431,6 @@ internal class _SelectionKeepAliveState__scroll_delegate
                 _updateSelectablesWithSelections(selectable, add: false);
             }
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateSelectablesWithSelections(Selectable selectable, bool add)
@@ -535,7 +527,6 @@ internal class _SelectionKeepAliveState__scroll_delegate
             return widget.child;
         }
         return new SelectionRegistrarScope(registrar: this, child: widget.child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _ensureKeepAlive()
@@ -603,7 +594,6 @@ public static partial class Scroll_delegateLibrary
         );
         FlutterError.reportError(details);
         return ErrorWidget.builder(details);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -739,7 +729,6 @@ public class TwoDimensionalChildBuilderDelegate : TwoDimensionalChildDelegate
             );
         }
         return childLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRebuild(TwoDimensionalChildDelegate oldDelegate) => true;
@@ -791,13 +780,11 @@ public class TwoDimensionalChildListDelegate : TwoDimensionalChildDelegate
             );
         }
         return childLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRebuild(TwoDimensionalChildDelegate oldDelegate)
     {
         var __oldDelegate = (TwoDimensionalChildListDelegate)oldDelegate;
         return !Equals(children, __oldDelegate.children);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

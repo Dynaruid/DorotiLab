@@ -179,7 +179,6 @@ public class NavigationRail : StatefulWidget
         return context
             .dependOnInheritedWidgetOfExactType<_ExtendedNavigationRailAnimation__navigation_rail>()!
             .animation;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -544,9 +543,6 @@ internal class _NavigationRailState__navigation_rail
                             }
                         )
                     )();
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -616,7 +612,6 @@ internal class _NavigationRailState__navigation_rail
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1215,9 +1210,6 @@ internal class _IndicatorInkWell__navigation_rail : InkResponse
                             Navigation_railLibrary._kCircularIndicatorDiameter,
                             Navigation_barLibrary._kIndicatorHeight
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }
@@ -1290,7 +1282,6 @@ internal class _AddIndicator__navigation_rail : StatelessWidget
                 DartRuntimePrimitives.ConvertValue<Widget>(child),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

@@ -76,7 +76,6 @@ public class SnapshotWidget : SingleChildRenderObjectWidget
             painter: painter,
             autoresize: autoresize
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

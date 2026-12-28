@@ -117,7 +117,6 @@ public abstract class BoxBorder : ShapeBorder
         }
         ShapeBorder? result = b?.lerpFrom(a, t) ?? a?.lerpTo(b, t);
         return ((BoxBorder?)(object?)result)! ?? ((t < 0.5) ? a : b);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -133,7 +132,6 @@ public abstract class BoxBorder : ShapeBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -149,13 +147,11 @@ public abstract class BoxBorder : ShapeBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Rect rect, Offset position, TextDirection? textDirection = null)
     {
         return rect.contains(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintInterior(
@@ -383,7 +379,6 @@ public class Border : BoxBorder
             bottom: BorderSide.merge(a.bottom, b.bottom),
             left: BorderSide.merge(a.left, b.left)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override EdgeInsetsGeometry dimensions
@@ -472,7 +467,6 @@ public class Border : BoxBorder
             return merge(this, other__as19873);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Border scale(double t)
@@ -483,7 +477,6 @@ public class Border : BoxBorder
             bottom: bottom.scale(t),
             left: left.scale(t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpFrom(ShapeBorder? a, double t)
@@ -494,7 +487,6 @@ public class Border : BoxBorder
             return lerp(a__as20414, this, t);
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -505,7 +497,6 @@ public class Border : BoxBorder
             return lerp(this, b__as20581, t);
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Border? lerp(Border? a, Border? b, double t)
@@ -528,7 +519,6 @@ public class Border : BoxBorder
             bottom: BorderSide.lerp(a.bottom, b.bottom, t),
             left: BorderSide.lerp(a.left, b.left, t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -723,7 +713,6 @@ public class Border : BoxBorder
             arguments.Add($"left: {left}");
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "Border")}({string.Join(", ", arguments)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -771,7 +760,6 @@ public class BorderDirectional : BoxBorder
             end: BorderSide.merge(a.end, b.end),
             bottom: BorderSide.merge(a.bottom, b.bottom)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override EdgeInsetsGeometry dimensions
@@ -902,7 +890,6 @@ public class BorderDirectional : BoxBorder
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override BorderDirectional scale(double t)
@@ -913,7 +900,6 @@ public class BorderDirectional : BoxBorder
             end: end.scale(t),
             bottom: bottom.scale(t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpFrom(ShapeBorder? a, double t)
@@ -924,7 +910,6 @@ public class BorderDirectional : BoxBorder
             return lerp(a__as33516, this, t);
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -935,7 +920,6 @@ public class BorderDirectional : BoxBorder
             return lerp(this, b__as33705, t);
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static BorderDirectional? lerp(BorderDirectional? a, BorderDirectional? b, double t)
@@ -958,7 +942,6 @@ public class BorderDirectional : BoxBorder
             bottom: BorderSide.lerp(a.bottom, b.bottom, t),
             start: BorderSide.lerp(a.start, b.start, t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -1115,6 +1098,5 @@ public class BorderDirectional : BoxBorder
             arguments.Add($"bottom: {bottom}");
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "BorderDirectional")}({string.Join(", ", arguments)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

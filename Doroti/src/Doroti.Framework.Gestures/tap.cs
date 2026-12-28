@@ -397,7 +397,6 @@ public class TapGestureRecognizer : BaseTapGestureRecognizer
             }
         }
         return base.isPointerAllowed(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void handleTapDown(PointerDownEvent down)

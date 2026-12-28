@@ -272,7 +272,6 @@ public class Chip : StatelessWidget, ChipAttributes, DeletableChipAttributes
             chipAnimationStyle: chipAnimationStyle,
             mouseCursor: mouseCursor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -655,7 +654,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
         return (!Equals(resolvedShape.side, BorderSide.none))
             ? resolvedShape
             : resolvedShape.copyWith(side: chipDefaults.side);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Color? resolveColor(
@@ -672,7 +670,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
                 backgroundColor: backgroundColor,
                 disabledColor: disabledColor
             ).resolve(statesController.value) ?? (defaultColor?.resolve(statesController.value));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color? _getBackgroundColor(
@@ -783,7 +780,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
             return child;
         }
         return (Widget?)new Tooltip(message: tooltip, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget? _buildDeleteIcon(
@@ -860,7 +856,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
                     )
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -979,9 +974,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
                             ),
                             child: child
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     },
                     child: _wrapWithTooltip(
                         tooltip: widget.tooltip,
@@ -1098,7 +1090,6 @@ internal class _RawChipState__chip : State<RawChip>, TickerProviderStateMixin<Ra
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1196,7 +1187,6 @@ internal class _IndividualOverrides__chip : WidgetStateProperty<Color?>
             return selectedColor;
         }
         return backgroundColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1216,7 +1206,6 @@ internal class _ChipRedirectingHitDetectionWidget__chip : SingleChildRenderObjec
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderChipRedirectingHitDetection__chip(constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1245,12 +1234,8 @@ public class _RenderChipRedirectingHitDetection__chip : RenderConstrainedBox
             {
                 DartRuntimePrimitives.Assert(() => position == offset);
                 return child!.hitTest(result, position: offset);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1310,7 +1295,6 @@ internal class _ChipRenderWidget__chip
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1355,7 +1339,6 @@ internal class _ChipRenderWidget__chip
             avatarBoxConstraints: avatarBoxConstraints,
             deleteIconBoxConstraints: deleteIconBoxConstraints
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1628,7 +1611,6 @@ public class _RenderChip__chip
             + avatar.getMinIntrinsicWidth(height)
             + label.getMinIntrinsicWidth(height)
             + deleteIcon.getMinIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1638,7 +1620,6 @@ public class _RenderChip__chip
             + avatar.getMaxIntrinsicWidth(height)
             + label.getMaxIntrinsicWidth(height)
             + deleteIcon.getMaxIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -1649,7 +1630,6 @@ public class _RenderChip__chip
                 + theme.labelPadding.vertical
                 + label.getMinIntrinsicHeight(width)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width) => getMinIntrinsicHeight(width);
@@ -1659,7 +1639,6 @@ public class _RenderChip__chip
         return new BaselineOffset(label.getDistanceToActualBaseline(baseline))
             .op_Add(_boxParentData(label).offset.dy)
             .offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BoxConstraints _labelConstraintsFrom(
@@ -1680,7 +1659,6 @@ public class _RenderChip__chip
             maxHeight: contentSize,
             maxWidth: double.IsFinite(maxLabelWidth) ? maxLabelWidth : rawLabelSize.width
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _layoutAvatar(
@@ -1698,7 +1676,6 @@ public class _RenderChip__chip
         }
         double avatarFullWidth = theme.showAvatar ? avatarBoxSize.width : contentSize;
         return new Size(avatarFullWidth * avatarDrawerAnimation.value, avatarBoxSize.height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _layoutDeleteIcon(
@@ -1715,7 +1692,6 @@ public class _RenderChip__chip
             return new Size(0.0, contentSize);
         }
         return new Size(deleteDrawerAnimation.value * boxSize.width, boxSize.height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(BoxHitTestResult result, Offset position)
@@ -1741,18 +1717,13 @@ public class _RenderChip__chip
             {
                 DartRuntimePrimitives.Assert(() => position == centerLocal);
                 return hitTestChild.hitTest(result, position: centerLocal);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return _computeSizes(constraints, ChildLayoutHelper.dryLayoutChild).size;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1765,7 +1736,6 @@ public class _RenderChip__chip
             .op_Add(theme.padding.top)
             .op_Add(theme.labelPadding.top);
         return labelBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _ChipSizes__chip _computeSizes(
@@ -1810,7 +1780,6 @@ public class _RenderChip__chip
             label: labelSize,
             deleteIcon: deleteIconSize
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1836,9 +1805,6 @@ public class _RenderChip__chip
             return new Offset(
                 x,
                 (sizes.content - boxSize.height + sizes.densityAdjustment.dy) / 2.0
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         Offset avatarOffset = Offset.zero;
@@ -2292,9 +2258,6 @@ public class _RenderChip__chip
                             )()
                         );
                         return true;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )()
@@ -2356,7 +2319,6 @@ public class _RenderChip__chip
             );
         }
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _addDiagnostics(RenderBox child, List<DiagnosticsNode> value, string name)
@@ -2459,7 +2421,6 @@ internal class _UnconstrainedInkSplashFactory__chip : InteractiveInkFeatureFacto
             onRemoved: onRemoved,
             textDirection: textDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2495,7 +2456,6 @@ public static partial class ChipLibrary
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2512,7 +2472,6 @@ internal class _EnsureMinSemanticsSize__chip : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderEnsureMinSemanticsSize__chip(semanticSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

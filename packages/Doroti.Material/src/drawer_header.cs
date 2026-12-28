@@ -71,6 +71,5 @@ public class DrawerHeader : StatelessWidget
                     )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

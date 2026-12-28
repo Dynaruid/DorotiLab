@@ -127,9 +127,6 @@ public class SlottedRenderObjectElement<SlotType, ChildType> : RenderObjectEleme
                     _debugPreviousSlots,
                     slottedMultiChildRenderObjectWidgetMixin.slots.ToList()
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             () => (object?)$"{DartRuntimePrimitives.RuntimeType(widget)}.slots must not change."
         );
@@ -188,9 +185,6 @@ public class SlottedRenderObjectElement<SlotType, ChildType> : RenderObjectEleme
                                 .Add(newChild);
                         }
                         return true;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     });
                     _keyedChildren[DartRuntimePrimitives.RequireReference(newWidgetKey)] = newChild;
                 }
@@ -234,7 +228,6 @@ public class SlottedRenderObjectElement<SlotType, ChildType> : RenderObjectEleme
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void insertRenderObjectChild(RenderObject child, object? slot)

@@ -84,7 +84,6 @@ public abstract class ServicesBinding : SchedulerBinding
     public virtual BinaryMessenger createBinaryMessenger()
     {
         return new _DefaultBinaryMessenger();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void handleMemoryPressure()
@@ -150,7 +149,6 @@ public abstract class ServicesBinding : SchedulerBinding
             await controller.close();
         });
         return controller.stream;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static List<LicenseEntry> _parseLicenses(string rawLicenses)
@@ -233,7 +231,6 @@ public abstract class ServicesBinding : SchedulerBinding
             SystemChrome.handleAppLifecycleStateChanged(stateChange);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<AppLifecycleState> _generateStateTransitions(
@@ -312,7 +309,6 @@ public abstract class ServicesBinding : SchedulerBinding
             return true;
         });
         return stateChanges;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _debugVerifyLifecycleChange(
@@ -349,7 +345,6 @@ public abstract class ServicesBinding : SchedulerBinding
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual async Future _handleAccessibilityMessage(object accessibilityMessage)
@@ -442,13 +437,11 @@ public abstract class ServicesBinding : SchedulerBinding
                 AppLifecycleState.detached,
             _ => null,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<AppExitResponse> handleRequestAppExit()
     {
         return DorotiUiLibrary.AppExitResponse.exit;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<AppExitResponse> exitApplication(
@@ -486,7 +479,6 @@ public abstract class ServicesBinding : SchedulerBinding
     public virtual RestorationManager createRestorationManager()
     {
         return new RestorationManager();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void setSystemUiChangeCallback(Func<bool, Future>? callback)

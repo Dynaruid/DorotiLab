@@ -160,7 +160,6 @@ public class RawKeyEventDataAndroid : RawKeyEventData
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isModifierPressed(ModifierKey key, KeyboardSide side = KeyboardSide.any)
@@ -209,7 +208,6 @@ public class RawKeyEventDataAndroid : RawKeyEventData
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override KeyboardSide? getModifierSide(ModifierKey key)
@@ -241,9 +239,6 @@ public class RawKeyEventDataAndroid : RawKeyEventData
                 return KeyboardSide.all;
             }
             return null;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (key)
         {

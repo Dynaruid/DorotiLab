@@ -52,7 +52,6 @@ internal class _SliverFloatingHeaderState__sliver_floating_header
             snapMode: widget.snapMode,
             child: new _SnapTrigger__sliver_floating_header(widget.child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -92,7 +91,6 @@ internal class _SliverFloatingHeaderState__sliver_floating_header
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -259,7 +257,6 @@ internal class _SliverFloatingHeader__sliver_floating_header : SingleChildRender
             animationStyle: animationStyle,
             snapMode: snapMode
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -498,7 +495,6 @@ public class _RenderSliverFloatingHeader__sliver_floating_header : RenderSliverS
     public override double childMainAxisPosition(RenderObject child)
     {
         return (geometry is null) ? 0 : Math.Min(0, geometry!.paintExtent - childExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)

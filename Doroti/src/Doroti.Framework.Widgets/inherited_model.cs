@@ -50,9 +50,6 @@ public abstract class InheritedModel<T> : InheritedWidget, IInheritedModelAspect
             {
                 modelParent = ancestor;
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         if (modelParent is null)
@@ -86,7 +83,6 @@ public abstract class InheritedModel<T> : InheritedWidget, IInheritedModelAspect
         }
         DartRuntimePrimitives.Assert(() => false);
         return default;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

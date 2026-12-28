@@ -213,7 +213,6 @@ public class RenderCustomPaint : RenderProxyBox
             return double.IsFinite(preferredSize.width) ? preferredSize.width : 0;
         }
         return base.computeMinIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -223,7 +222,6 @@ public class RenderCustomPaint : RenderProxyBox
             return double.IsFinite(preferredSize.width) ? preferredSize.width : 0;
         }
         return base.computeMaxIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -233,7 +231,6 @@ public class RenderCustomPaint : RenderProxyBox
             return double.IsFinite(preferredSize.height) ? preferredSize.height : 0;
         }
         return base.computeMinIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -243,7 +240,6 @@ public class RenderCustomPaint : RenderProxyBox
             return double.IsFinite(preferredSize.height) ? preferredSize.height : 0;
         }
         return base.computeMaxIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(PipelineOwner owner)
@@ -267,13 +263,11 @@ public class RenderCustomPaint : RenderProxyBox
             return true;
         }
         return base.hitTestChildren(result, position: position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position)
     {
         return (_painter is not null) && (_painter!.hitTest(position) ?? true);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -285,7 +279,6 @@ public class RenderCustomPaint : RenderProxyBox
     public override Size computeSizeForNoChild(BoxConstraints constraints)
     {
         return constraints.constrain(preferredSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintWithPainter(Canvas canvas, Offset offset, CustomPainter painter)
@@ -600,7 +593,6 @@ public class RenderCustomPaint : RenderProxyBox
             return true;
         });
         return newChildren.cast<SemanticsNode>().ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _canUpdateSemanticsChild(
@@ -609,7 +601,6 @@ public class RenderCustomPaint : RenderProxyBox
     )
     {
         return Equals(oldChild.key, newSemantics.key);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static SemanticsNode _updateSemanticsChild(
@@ -1000,7 +991,6 @@ public class RenderCustomPaint : RenderProxyBox
             )
         )();
         return newChild;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

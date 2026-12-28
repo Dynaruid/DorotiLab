@@ -707,7 +707,6 @@ public class CupertinoTextField : StatefulWidget
         return CupertinoAdaptiveTextSelectionToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Widget defaultSpellCheckSuggestionsToolbarBuilder(
@@ -718,7 +717,6 @@ public class CupertinoTextField : StatefulWidget
         return CupertinoSpellCheckSuggestionsToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -944,7 +942,6 @@ public class CupertinoTextField : StatefulWidget
             spellCheckSuggestionsToolbarBuilder: configuration.spellCheckSuggestionsToolbarBuilder
                 ?? defaultSpellCheckSuggestionsToolbarBuilder
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1119,7 +1116,6 @@ internal class _CupertinoTextFieldState__text_field
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleSelectionChanged(
@@ -1189,7 +1185,6 @@ internal class _CupertinoTextFieldState__text_field
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _hasDecoration
@@ -1247,7 +1242,6 @@ internal class _CupertinoTextFieldState__text_field
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _addTextDependentAttachments(
@@ -1366,13 +1360,9 @@ internal class _CupertinoTextFieldState__text_field
                             )
                         )()
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string autofillId => _editableText.autofillId;
@@ -1513,9 +1503,6 @@ internal class _CupertinoTextFieldState__text_field
                 return Equals(side, BorderSide.none)
                     ? side
                     : side.copyWith(color: CupertinoDynamicColor.resolve(side.color, context));
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             resolvedBorder =
                 (!Equals(DartRuntimePrimitives.RuntimeType(border__56361__as56449), typeof(Border)))
@@ -1693,7 +1680,6 @@ internal class _CupertinoTextFieldState__text_field
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RestorationBucket? bucket => _bucket;
@@ -1903,7 +1889,6 @@ internal class _CupertinoTextFieldState__text_field
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -1925,7 +1910,6 @@ internal class _CupertinoTextFieldState__text_field
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -2038,7 +2022,6 @@ internal class _BaselineAlignedStack__text_field
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -2048,7 +2031,6 @@ internal class _BaselineAlignedStack__text_field
             editableTextBaseline: editableTextBaseline,
             placeholderBaseline: placeholderBaseline
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2168,7 +2150,6 @@ public class _RenderBaselineAlignedStack__text_field
             _placeholderChild?.getMinIntrinsicHeight(width) ?? 0.0,
             _editableTextChild.getMinIntrinsicHeight(width)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -2177,7 +2158,6 @@ public class _RenderBaselineAlignedStack__text_field
             _placeholderChild?.getMaxIntrinsicHeight(width) ?? 0.0,
             _editableTextChild.getMaxIntrinsicHeight(width)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -2186,7 +2166,6 @@ public class _RenderBaselineAlignedStack__text_field
             _placeholderChild?.getMinIntrinsicWidth(height) ?? 0.0,
             _editableTextChild.getMinIntrinsicWidth(height)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -2195,7 +2174,6 @@ public class _RenderBaselineAlignedStack__text_field
             _placeholderChild?.getMaxIntrinsicWidth(height) ?? 0.0,
             _editableTextChild.getMaxIntrinsicWidth(height)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -2264,7 +2242,6 @@ public class _RenderBaselineAlignedStack__text_field
             layoutChild: ChildLayoutHelper.dryLayoutChild,
             getBaseline: ChildLayoutHelper.getDryBaseline
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeSize(
@@ -2313,7 +2290,6 @@ public class _RenderBaselineAlignedStack__text_field
         var size = new Size(widthLocal, heightLocal);
         DartRuntimePrimitives.Assert(() => size.isFinite);
         return constraints.constrain(size);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
@@ -2331,12 +2307,8 @@ public class _RenderBaselineAlignedStack__text_field
                     transformed == (position - editableTextParentData.offset)
                 );
                 return editableText.hitTest(result, position: transformed);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childForSlot(_BaselineAlignedStackSlot__text_field slot) =>
@@ -2347,7 +2319,6 @@ public class _RenderBaselineAlignedStack__text_field
     public virtual string debugNameForSlot(_BaselineAlignedStackSlot__text_field slot)
     {
         return slot.ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(PipelineOwner owner)
@@ -2411,7 +2382,6 @@ public class _RenderBaselineAlignedStack__text_field
             );
         }
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _addDiagnostics(RenderBox child, List<DiagnosticsNode> value, string name)

@@ -1102,7 +1102,6 @@ public class Typography : Diagnosticable
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Typography copyWith(
@@ -1120,7 +1119,6 @@ public class Typography : Diagnosticable
             dense ?? this.dense,
             tall ?? this.tall
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Typography lerp(Typography a, Typography b, double t)
@@ -1136,7 +1134,6 @@ public class Typography : Diagnosticable
             TextTheme.lerp(a.dense, b.dense, t),
             TextTheme.lerp(a.tall, b.tall, t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -1219,7 +1216,6 @@ public class Typography : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -1228,7 +1224,6 @@ public class Typography : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

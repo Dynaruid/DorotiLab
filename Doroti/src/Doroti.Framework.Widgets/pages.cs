@@ -63,7 +63,6 @@ public static partial class PagesLibrary
     )
     {
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -173,7 +172,6 @@ public class PageRouteBuilder<T> : PageRoute<T>
     )
     {
         return pageBuilder(context, animation, secondaryAnimation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -184,6 +182,5 @@ public class PageRouteBuilder<T> : PageRoute<T>
     )
     {
         return transitionsBuilder(context, animation, secondaryAnimation, child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

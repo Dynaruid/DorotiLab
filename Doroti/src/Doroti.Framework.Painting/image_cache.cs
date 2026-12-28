@@ -202,7 +202,6 @@ public class ImageCache : IDisposable
             );
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _touch(
@@ -425,7 +424,6 @@ public class ImageCache : IDisposable
         }
         result.addListener(streamListener);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ImageCacheStatus statusForKey(object key)
@@ -435,13 +433,11 @@ public class ImageCache : IDisposable
             keepAlive: _cache.ContainsKey(key),
             live: _liveImages.ContainsKey(key)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool containsKey(object key)
     {
         return _pendingImages.ContainsKey(key) || _cache.ContainsKey(key);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long liveImageCount => checked(_liveImages.Count);

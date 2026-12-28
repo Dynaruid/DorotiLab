@@ -54,7 +54,6 @@ public static partial class Ink_rippleLibrary
             return () => Offset.zero & referenceBox.size;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -71,7 +70,6 @@ public static partial class Ink_rippleLibrary
         double d1 = sizeLocal.bottomRight(Offset.zero).distance;
         double d2 = (sizeLocal.topRight(Offset.zero) - sizeLocal.bottomLeft(Offset.zero)).distance;
         return Math.Max(d1, d2) / 2.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -106,7 +104,6 @@ internal class _InkRippleFactory__ink_ripple : InteractiveInkFeatureFactory
             onRemoved: onRemoved,
             textDirection: textDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

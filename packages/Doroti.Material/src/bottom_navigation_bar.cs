@@ -301,7 +301,6 @@ internal class _BottomNavigationTile__bottom_navigation_bar : StatelessWidget
             )
         );
         return new Expanded(flex: sizeLocal, child: result);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -353,7 +352,6 @@ internal class _Tile__bottom_navigation_bar : StatelessWidget
                 DartRuntimePrimitives.ConvertValue<Widget>(label),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -400,7 +398,6 @@ internal class _TileIcon__bottom_navigation_bar : StatelessWidget
             heightFactor: 1.0,
             child: new IconTheme(data: iconThemeData, child: selected ? item.activeIcon : item.icon)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -511,7 +508,6 @@ internal class _Label__bottom_navigation_bar : StatelessWidget
             text = MediaQuery.withClampedTextScaling(maxScaleFactor: 1.0, child: text);
         }
         return text;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -562,9 +558,6 @@ public class _BottomNavigationBarState__bottom_navigation_bar
                             }
                         )
                     )();
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -577,9 +570,6 @@ public class _BottomNavigationBarState__bottom_navigation_bar
                         parent: _controllers[index],
                         curve: Curves.fastOutSlowIn,
                         reverseCurve: Curves.fastOutSlowIn.flipped
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             )
@@ -752,13 +742,11 @@ public class _BottomNavigationBarState__bottom_navigation_bar
     {
         textStyle ??= new TextStyle();
         return (textStyle.fontSize is null) ? textStyle.copyWith(fontSize: fontSize) : textStyle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static IconThemeData _effectiveIconTheme(IconThemeData? iconTheme, Color? itemColor)
     {
         return iconTheme ?? new IconThemeData(color: itemColor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<Widget> _createTiles(BottomNavigationBarLandscapeLayout layout)
@@ -949,7 +937,6 @@ public class _BottomNavigationBarState__bottom_navigation_bar
             );
         }
         return tiles;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1013,7 +1000,6 @@ public class _BottomNavigationBarState__bottom_navigation_bar
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1044,7 +1030,6 @@ public class _BottomNavigationBarState__bottom_navigation_bar
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1140,7 +1125,6 @@ internal class _Bar__bottom_navigation_bar : StatelessWidget
             );
         }
         return new Material(elevation: elevation, color: color, child: alignedChild);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1182,9 +1166,6 @@ public class _Circle__bottom_navigation_bar
                     (double)0.0,
                     (sum, value) => sum + value
                 );
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             double allWeights = weightSum(state._animations.Cast<Animation<double>>());
             double leadingWeights = weightSum(
@@ -1221,7 +1202,6 @@ internal class _RadialPainter__bottom_navigation_bar : CustomPainter
         double maxX = Math.Max(center.dx, size.width - center.dx);
         double maxY = Math.Max(center.dy, size.height - center.dy);
         return Math.Sqrt((maxX * maxX) + (maxY * maxY));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRepaint(CustomPainter oldDelegate)
@@ -1247,7 +1227,6 @@ internal class _RadialPainter__bottom_navigation_bar : CustomPainter
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(Canvas canvas, Size size)

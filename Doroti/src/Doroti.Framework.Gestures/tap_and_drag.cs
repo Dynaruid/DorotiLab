@@ -12,7 +12,6 @@ public static partial class Tap_and_dragLibrary
         DartRuntimePrimitives.Assert(() => originPosition is not null);
         Offset offset = @event.position - originPosition!.global;
         return offset.distance;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -445,7 +444,6 @@ public abstract class BaseTapAndDragGestureRecognizer
             }
         }
         return base.isPointerAllowed(((PointerDownEvent?)(object?)@event)!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addAllowedPointer(PointerDownEvent @event)
@@ -1059,7 +1057,6 @@ public abstract class BaseTapAndDragGestureRecognizer
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             );
         return difference.distance <= ConstantsLibrary.kDoubleTapSlop;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _representsSameSeries(PointerDownEvent @event)
@@ -1067,7 +1064,6 @@ public abstract class BaseTapAndDragGestureRecognizer
         return (_consecutiveTapTimer is not null)
             && _isWithinConsecutiveTapTolerance(@event.position)
             && _hasSameButton(@event.buttons);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _consecutiveTapTimerStart()
@@ -1114,7 +1110,6 @@ public class TapAndHorizontalDragGestureRecognizer : BaseTapAndDragGestureRecogn
     {
         return _globalDistanceMoved.abs()
             > EventsLibrary.computeHitSlop(pointerDeviceKind, gestureSettings);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Offset _getDeltaForDetails(Offset delta) => new Offset(delta.dx, 0.0);
@@ -1136,7 +1131,6 @@ public class TapAndPanGestureRecognizer : BaseTapAndDragGestureRecognizer
     {
         return _globalDistanceMoved.abs()
             > EventsLibrary.computePanSlop(pointerDeviceKind, gestureSettings);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Offset _getDeltaForDetails(Offset delta) => delta;
@@ -1158,7 +1152,6 @@ public class TapAndDragGestureRecognizer : BaseTapAndDragGestureRecognizer
     {
         return _globalDistanceMoved.abs()
             > EventsLibrary.computePanSlop(pointerDeviceKind, gestureSettings);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal override Offset _getDeltaForDetails(Offset delta) => delta;

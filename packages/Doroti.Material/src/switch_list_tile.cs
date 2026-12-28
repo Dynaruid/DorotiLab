@@ -464,6 +464,5 @@ public class SwitchListTile : StatelessWidget
                 internalAddSemanticForOnTap: internalAddSemanticForOnTap
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

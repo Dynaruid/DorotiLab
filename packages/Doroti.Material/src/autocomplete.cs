@@ -75,7 +75,6 @@ public class Autocomplete<T> : StatelessWidget
             textEditingController: textEditingController,
             onFieldSubmitted: () => onFieldSubmitted()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -99,14 +98,10 @@ public class Autocomplete<T> : StatelessWidget
                             openDirection: optionsViewOpenDirection,
                             optionsMaxHeight: optionsMaxHeight
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 ),
             onSelected: onSelected
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -137,7 +132,6 @@ internal class _AutocompleteField__autocomplete : StatelessWidget
                 onFieldSubmitted();
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -182,7 +176,6 @@ internal class _AutocompleteOptions__autocomplete<T> : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -289,18 +282,11 @@ internal class _AutocompleteOptionsListState__autocomplete<T>
                                     padding: EdgeInsets.CreateAll(16.0),
                                     child: new Text(widget.displayStringForOption(option))
                                 );
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             }
                         )
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

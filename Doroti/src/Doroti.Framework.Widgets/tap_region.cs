@@ -27,7 +27,6 @@ public static partial class Tap_regionLibrary
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -57,7 +56,6 @@ public interface TapRegionRegistry
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return registry!;
     }
@@ -75,7 +73,6 @@ public class TapRegionSurface : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderTapRegionSurface();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -224,7 +221,6 @@ public class RenderTapRegionSurface : RenderProxyBoxWithHitTestBehavior, TapRegi
             result.add(entry);
         }
         return hitTarget;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual (
@@ -260,7 +256,6 @@ public class RenderTapRegionSurface : RenderProxyBoxWithHitTestBehavior, TapRegi
             inside: insideRegions,
             outside: _registeredRegions.where((r) => !insideRegions.Contains(r)).ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void handleEvent(PointerEvent @event, HitTestEntry<HitTestTarget> entry)
@@ -277,9 +272,6 @@ public class RenderTapRegionSurface : RenderProxyBoxWithHitTestBehavior, TapRegi
                     }
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             () => (object?)"A RenderTapRegion was registered when it was disabled."
         );
@@ -393,7 +385,6 @@ public class RenderTapRegionSurface : RenderProxyBoxWithHitTestBehavior, TapRegi
             }
         }
         return regions;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -457,7 +448,6 @@ public class TapRegion : SingleChildRenderObjectWidget
             groupId: groupId,
             debugLabel: debugLabel
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

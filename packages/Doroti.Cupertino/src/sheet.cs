@@ -169,20 +169,11 @@ public static partial class SheetLibrary
                                             },
                                             child: builder(context)
                                         );
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     }
                                 ),
                             };
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
-                );
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
                 );
             }
             var routeLocal = new CupertinoSheetRoute<T>(
@@ -315,9 +306,6 @@ public class CupertinoSheetTransition : StatefulWidget
                                             : BorderRadius.zero,
                                         child: contrastedChild
                                     );
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                         )
@@ -325,7 +313,6 @@ public class CupertinoSheetTransition : StatefulWidget
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Widget _delegatedCoverSheetSecondaryTransition(
@@ -356,7 +343,6 @@ public class CupertinoSheetTransition : StatefulWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -481,7 +467,6 @@ internal class _CupertinoSheetTransitionState__sheet
         Animation<Offset> positionAnimation = curvedAnimation.drive(offsetTween);
         curvedAnimation.dispose();
         return new SlideTransition(position: positionAnimation, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _coverSheetSecondaryTransition(
@@ -499,7 +484,6 @@ internal class _CupertinoSheetTransitionState__sheet
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -525,14 +509,10 @@ internal class _CupertinoSheetTransitionState__sheet
                                 )
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -571,7 +551,6 @@ internal class _CupertinoSheetTransitionState__sheet
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -639,14 +618,12 @@ internal class _StretchDragControllerProvider__sheet : InheritedWidget
     public static _StretchDragControllerProvider__sheet? maybeOf(BuildContext context)
     {
         return context.getInheritedWidgetOfExactType<_StretchDragControllerProvider__sheet>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
     {
         var __oldWidget = (_StretchDragControllerProvider__sheet)oldWidget;
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -736,7 +713,6 @@ public class CupertinoSheetRoute<T> : PageRoute<T>, _CupertinoSheetRouteTransiti
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Widget buildContent(BuildContext context)
@@ -762,13 +738,11 @@ public class CupertinoSheetRoute<T> : PageRoute<T>, _CupertinoSheetRouteTransiti
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool hasParentSheet(BuildContext context)
     {
         return _CupertinoSheetScope__sheet.maybeOf(context) is not null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static void popSheet(BuildContext context)
@@ -811,13 +785,11 @@ public class CupertinoSheetRoute<T> : PageRoute<T>, _CupertinoSheetRouteTransiti
     )
     {
         return buildContent(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool canTransitionFrom(dynamic previousRoute)
     {
         return !_hasCustomTopGap;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool canTransitionTo(dynamic nextRoute)
@@ -827,7 +799,6 @@ public class CupertinoSheetRoute<T> : PageRoute<T>, _CupertinoSheetRouteTransiti
             return false;
         }
         return nextRoute is _CupertinoSheetRouteTransitionMixin__sheet<object>;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildTransitions(
@@ -846,7 +817,6 @@ public class CupertinoSheetRoute<T> : PageRoute<T>, _CupertinoSheetRouteTransiti
             enableDrag,
             topGap
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -858,7 +828,6 @@ internal class _CupertinoSheetScope__sheet : InheritedWidget
     public static _CupertinoSheetScope__sheet? maybeOf(BuildContext context)
     {
         return context.getInheritedWidgetOfExactType<_CupertinoSheetScope__sheet>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) => false;
@@ -1102,7 +1071,6 @@ internal class _CupertinoDragGestureDetectorState__sheet<T>
             behavior: HitTestBehavior.translucent,
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1151,7 +1119,6 @@ public class _CupertinoDragGestureController__sheet<T>
     public virtual bool isDragged()
     {
         return popDragController.value != 1.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void dragEnd(double velocity, AnimationController? upController)
@@ -1258,7 +1225,6 @@ internal class _CupertinoSheetScrollController__sheet : ScrollController
             onDragEnd: onDragEnd,
             sheetIsDraggedDown: sheetIsDraggedDown
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1366,7 +1332,6 @@ public class _CupertinoSheetScrollPosition__sheet : ScrollPositionWithSingleCont
     {
         _dragCancelCallback = dragCancelCallback;
         return base.drag(details, () => dragCancelCallback());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1494,6 +1459,5 @@ internal class _CupertinoDraggableScrollableSheetState__sheet<T>
     public override Widget build(BuildContext context)
     {
         return widget.builder(context, _scrollController);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -70,7 +70,6 @@ public class ScaffoldMessenger : StatefulWidget
         _ScaffoldMessengerScope__scaffold scope =
             context.dependOnInheritedWidgetOfExactType<_ScaffoldMessengerScope__scaffold>()!;
         return scope._scaffoldMessengerState;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ScaffoldMessengerState? maybeOf(BuildContext context)
@@ -78,7 +77,6 @@ public class ScaffoldMessenger : StatefulWidget
         _ScaffoldMessengerScope__scaffold? scope =
             context.dependOnInheritedWidgetOfExactType<_ScaffoldMessengerScope__scaffold>();
         return scope?._scaffoldMessengerState;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -151,7 +149,6 @@ public class ScaffoldMessengerState
     {
         ScaffoldState? parent = scaffold.context.findAncestorStateOfType<ScaffoldState>();
         return (parent is null) || !_scaffolds.contains(parent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackBar(
@@ -244,7 +241,6 @@ public class ScaffoldMessengerState
             throw;
         }
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _didUpdateAnimationStyle(AnimationStyle? snackBarAnimationStyle)
@@ -405,7 +401,6 @@ public class ScaffoldMessengerState
         });
         _updateScaffolds();
         return controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleMaterialBannerStatusChanged(AnimationStatus status)
@@ -536,7 +531,6 @@ public class ScaffoldMessengerState
             scaffoldMessengerState: this,
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -610,7 +604,6 @@ public class ScaffoldMessengerState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -756,13 +749,11 @@ internal class _TransitionSnapshotFabLocation__scaffold : FloatingActionButtonLo
             end: end.getOffset(scaffoldGeometry),
             progress: progress
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "_TransitionSnapshotFabLocation")}(begin: {begin}, end: {end}, progress: {progress})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -801,7 +792,6 @@ public class ScaffoldGeometry
             ) ?? throw new global::System.NullReferenceException("A required value was null.")
         );
         return copyWith(floatingActionButtonArea: scaledButton);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ScaffoldGeometry copyWith(
@@ -813,7 +803,6 @@ public class ScaffoldGeometry
             bottomNavigationBarTop: bottomNavigationBarTop ?? this.bottomNavigationBarTop,
             floatingActionButtonArea: floatingActionButtonArea ?? this.floatingActionButtonArea
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -964,12 +953,8 @@ internal class _BodyBuilder__scaffold : StatelessWidget
                     ),
                     child: body
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1347,7 +1332,6 @@ internal class _ScaffoldLayout__scaffold : MultiChildLayoutDelegate
             )
             || (__oldDelegate.extendBody != extendBody)
             || (__oldDelegate.extendBodyBehindAppBar != extendBodyBehindAppBar);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1606,7 +1590,6 @@ public class _FloatingActionButtonTransitionState__scaffold
     {
         return widget is FloatingActionButton floatingActionButton
             && floatingActionButton.isExtended;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1679,7 +1662,6 @@ public class _FloatingActionButtonTransitionState__scaffold
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _onProgressChanged()
@@ -1720,7 +1702,6 @@ public class _FloatingActionButtonTransitionState__scaffold
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1923,7 +1904,6 @@ public class Scaffold : StatefulWidget
     public static ScaffoldState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<ScaffoldState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ValueListenable<ScaffoldGeometry> geometryOf(BuildContext context)
@@ -1961,7 +1941,6 @@ public class Scaffold : StatefulWidget
             );
         }
         return scaffoldScope.geometryNotifier;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool hasDrawer(BuildContext context, bool registerForUpdates = true)
@@ -2001,12 +1980,8 @@ public class Scaffold : StatefulWidget
                     dismissible: false,
                     color: Colors.black.withOpacity(opacity)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -2222,9 +2197,6 @@ public class ScaffoldState
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             if (Enumerable.Any(_dismissedBottomSheets))
             {
@@ -2246,15 +2218,9 @@ public class ScaffoldState
                                 builder: (context, setState) =>
                                 {
                                     return widget.bottomSheet ?? SizedBox.CreateShrink();
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                         )
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 },
                 isPersistent: true,
@@ -2459,7 +2425,6 @@ public class ScaffoldState
             },
             !isPersistent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual PersistentBottomSheetController showBottomSheet(
@@ -2523,13 +2488,11 @@ public class ScaffoldState
             );
         });
         return _currentBottomSheet!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Scheduler.TickerFuture _showFloatingActionButton()
     {
         return _floatingActionButtonVisibilityController.forward();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _moveFloatingActionButton(FloatingActionButtonLocation newLocation)
@@ -3182,15 +3145,11 @@ public class ScaffoldState
                                     children: childrenLocal.Cast<Widget>().ToList()
                                 )
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -3221,7 +3180,6 @@ public class ScaffoldState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -3458,7 +3416,6 @@ public class ScaffoldState
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -3480,7 +3437,6 @@ public class ScaffoldState
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -3522,7 +3478,6 @@ internal class _DismissDrawerAction__scaffold : DismissAction
         ScaffoldState scaffold = Scaffold.of(this.context);
         return (scaffold.isDrawerOpen || scaffold.isEndDrawerOpen)
             && scaffold.isDrawerBarrierDismissible;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override object? invoke(DismissIntent intent, BuildContext? context = null)
@@ -3696,7 +3651,6 @@ public class _StandardBottomSheetState__scaffold : State<_StandardBottomSheet__s
             close();
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -3709,9 +3663,6 @@ public class _StandardBottomSheetState__scaffold : State<_StandardBottomSheet__s
                     alignment: AlignmentDirectional.topStart,
                     heightFactor: animationCurve.transform(widget.animationController.value),
                     child: child
-                );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
                 );
             },
             child: new Widgets.Semantics(
@@ -3736,7 +3687,6 @@ public class _StandardBottomSheetState__scaffold : State<_StandardBottomSheet__s
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3779,7 +3729,6 @@ internal class _ScaffoldScope__scaffold : InheritedWidget
     {
         var __oldWidget = (_ScaffoldScope__scaffold)oldWidget;
         return hasDrawer != __oldWidget.hasDrawer;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3811,7 +3760,6 @@ internal class _HitTestableAtOrigin__scaffold : StatelessWidget
         var result = new Gestures.HitTestResult();
         WidgetsBinding.instance.hitTestInView(result, Offset.zero, viewIdLocal);
         return result.path.any((entry) => Equals(entry.target, renderObjectLocal));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -3821,6 +3769,5 @@ internal class _HitTestableAtOrigin__scaffold : StatelessWidget
             behavior: HitTestBehavior.translucent,
             child: SizedBox.CreateExpand()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

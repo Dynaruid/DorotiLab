@@ -45,7 +45,6 @@ public abstract class RangeSliderValueIndicatorShape
     )
     {
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract void paint(
@@ -271,7 +270,6 @@ public class RectangularRangeSliderTrackShape : RangeSliderTrackShape, BaseRange
             Math.Max(trackLeft, trackRight),
             trackBottom
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -461,7 +459,6 @@ public class RoundedRectRangeSliderTrackShape : RangeSliderTrackShape, BaseRange
             Math.Max(trackLeft, trackRight),
             trackBottom
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -488,7 +485,6 @@ public class RoundRangeSliderTickMarkShape : RangeSliderTickMarkShape
                     ) / 4L
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(
@@ -584,7 +580,6 @@ public class RoundRangeSliderThumbShape : RangeSliderThumbShape
     public virtual Size getPreferredSize(bool isEnabled, bool isDiscrete)
     {
         return Size.fromRadius(isEnabled ? enabledThumbRadius : _disabledThumbRadius);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(
@@ -721,7 +716,6 @@ public class RangeValues
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "RangeValues")}({start}, {end})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -757,7 +751,6 @@ public class RangeLabels
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "RangeLabels")}({start}, {end})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1049,7 +1042,6 @@ public class GappedRangeSliderTrackShape : RangeSliderTrackShape, BaseRangeSlide
             Math.Max(trackLeft, trackRight),
             trackBottom
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1060,7 +1052,6 @@ public class HandleRangeSliderThumbShape : RangeSliderThumbShape
     public virtual Size getPreferredSize(bool isEnabled, bool isDiscrete)
     {
         return new Size(4.0, 44.0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(
@@ -1134,7 +1125,6 @@ public class RoundedRectRangeSliderValueIndicatorShape : RangeSliderValueIndicat
         DartRuntimePrimitives.Assert(() => labelPainter is not null);
         DartRuntimePrimitives.Assert(() => textScaleFactor >= 0L);
         return _pathPainter.getPreferredSize(labelPainter!, (textScaleFactor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -1195,7 +1185,6 @@ public class DropRangeSliderValueIndicatorShape : RangeSliderValueIndicatorShape
         DartRuntimePrimitives.Assert(() => labelPainter is not null);
         DartRuntimePrimitives.Assert(() => textScaleFactor >= 0L);
         return _pathPainter.getPreferredSize(labelPainter!, (textScaleFactor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -1252,7 +1241,6 @@ internal class _RoundedRectSliderValueIndicatorPathPainter__range_slider_parts
         double widthLocal =
             Math.Max(_minLabelWidth, labelPainter.width) + (_labelPadding * 2L * textScaleFactor);
         return new Size(widthLocal, _preferredHeight * textScaleFactor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getHorizontalShift(
@@ -1295,7 +1283,6 @@ internal class _RoundedRectSliderValueIndicatorPathPainter__range_slider_parts
     {
         double unscaledWidth = Math.Max(_minLabelWidth, labelPainter.width) + (_labelPadding * 2L);
         return unscaledWidth * scale;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(
@@ -1390,7 +1377,6 @@ internal class _DropSliderValueIndicatorPathPainter__range_slider_parts
         double widthLocal =
             Math.Max(_minLabelWidth, labelPainter.width) + (_labelPadding * 2L * textScaleFactor);
         return new Size(widthLocal, _preferredHeight * textScaleFactor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getHorizontalShift(
@@ -1433,7 +1419,6 @@ internal class _DropSliderValueIndicatorPathPainter__range_slider_parts
     {
         double unscaledWidth = Math.Max(_minLabelWidth, labelPainter.width) + _labelPadding;
         return unscaledWidth * scale;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BorderRadius _adjustBorderRadius(Rect rect)
@@ -1444,7 +1429,6 @@ internal class _DropSliderValueIndicatorPathPainter__range_slider_parts
             BorderRadius.CreateAll(Radius.circular(rect.shortestSide / 2.0)),
             1.0 - rectness
         )!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(

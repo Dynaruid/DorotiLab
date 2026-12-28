@@ -244,7 +244,6 @@ public class CupertinoButton : StatefulWidget
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -277,9 +276,6 @@ internal class _CupertinoButtonState__button
                 )
                     ? SystemMouseCursors.click
                     : MouseCursor.defer;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
     internal virtual bool _buttonHeldDown { get; set; } = false;
@@ -690,7 +686,6 @@ internal class _CupertinoButtonState__button
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -729,7 +724,6 @@ internal class _CupertinoButtonState__button
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()

@@ -156,13 +156,7 @@ internal class _SnackBarActionState__snack_bar : State<SnackBarAction>
                     }
                     return (widget.textColor ?? snackBarTheme.actionTextColor)
                         ?? defaults.actionTextColor!;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         WidgetStateColor? resolveBackgroundColor()
@@ -187,13 +181,7 @@ internal class _SnackBarActionState__snack_bar : State<SnackBarAction>
                     }
                     return (widget.backgroundColor ?? snackBarTheme.actionBackgroundColor)
                         ?? Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         return new TextButton(
@@ -295,7 +283,6 @@ public class SnackBar : StatefulWidget
             debugLabel: "SnackBar",
             vsync: vsync
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SnackBar withAnimation(Animation<double> newAnimation, Key? fallbackKey = null)
@@ -322,7 +309,6 @@ public class SnackBar : StatefulWidget
             dismissDirection: dismissDirection,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -788,9 +774,6 @@ internal class _SnackBarState__snack_bar : State<SnackBar>
                                         heightFactor: value,
                                         child: child
                                     );
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 },
                                 child: snackBar
                             )
@@ -808,9 +791,6 @@ internal class _SnackBarState__snack_bar : State<SnackBar>
                                     alignment: AlignmentDirectional.topStart,
                                     heightFactor: value,
                                     child: child
-                                );
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
                                 );
                             },
                             child: snackBar
@@ -888,9 +868,6 @@ internal class _SnackbarDefaultsM3__snack_bar : SnackBarThemeData
                         return _colors.inversePrimary;
                     }
                     return _colors.inversePrimary;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

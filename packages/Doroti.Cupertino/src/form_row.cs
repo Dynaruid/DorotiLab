@@ -129,6 +129,5 @@ public class CupertinoFormRow : StatelessWidget
                 )()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

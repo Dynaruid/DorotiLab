@@ -203,7 +203,6 @@ internal class _InputBorderPainter__input_decorator : CustomPainter
             || (!Equals(border, __oldPainter.border))
             || (!Equals(gap, __oldPainter.gap))
             || (textDirection != __oldPainter.textDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() => DiagnosticsLibrary.describeIdentity(this);
@@ -386,7 +385,6 @@ public class _BorderContainerState__input_decorator
                 hoverAnimation: _hoverAnimation
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -417,7 +415,6 @@ public class _BorderContainerState__input_decorator
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -658,7 +655,6 @@ public class _HelperErrorState__input_decorator
                     )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildError()
@@ -698,12 +694,8 @@ public class _HelperErrorState__input_decorator
                         )
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -770,7 +762,6 @@ public class _HelperErrorState__input_decorator
             );
         }
         return empty;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -809,7 +800,6 @@ public class _HelperErrorState__input_decorator
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -1415,14 +1405,12 @@ public class _RenderDecoration__input_decorator
     {
         return ChildLayoutHelper.getBaseline(box, boxConstraints, TextBaseline.alphabetic)
             ?? box.size.height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _getDryBaseline(RenderBox box, BoxConstraints boxConstraints)
     {
         return ChildLayoutHelper.getDryBaseline(box, boxConstraints, TextBaseline.alphabetic)
             ?? ChildLayoutHelper.dryLayoutChild(box, boxConstraints).height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static BoxParentData _boxParentData(RenderBox box) =>
@@ -1697,7 +1685,6 @@ public class _RenderDecoration__input_decorator
                 containerHeightLocal + (subtextSizeLocal?.subtextHeight ?? 0.0)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _interpolateThree(
@@ -1710,7 +1697,6 @@ public class _RenderDecoration__input_decorator
         double basis =
             (textAlignVertical.y <= 0L) ? Math.Max(middle - begin, 0) : Math.Max(end - middle, 0);
         return middle + (basis * textAlignVertical.y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -1738,7 +1724,6 @@ public class _RenderDecoration__input_decorator
                     ? inputToSuffixGap
                     : (contentPadding.end + decoration.inputGap)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1766,7 +1751,6 @@ public class _RenderDecoration__input_decorator
                     ? inputToSuffixGap
                     : (contentPadding.end + decoration.inputGap)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _lineHeight(double width, List<RenderBox?> boxes)
@@ -1781,7 +1765,6 @@ public class _RenderDecoration__input_decorator
             height = Math.Max(_minHeight(box, width), height);
         }
         return height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -1856,13 +1839,11 @@ public class _RenderDecoration__input_decorator
                 ? 0.0
                 : ConstantsLibrary.kMinInteractiveDimension;
         return Math.Max(containerHeight, minContainerHeight) + subtextHeight;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         return getMinIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
@@ -1874,7 +1855,6 @@ public class _RenderDecoration__input_decorator
         }
         return _boxParentData(inputLocal).offset.dy
             + (inputLocal.getDistanceToActualBaseline(baseline) ?? inputLocal.size.height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1919,7 +1899,6 @@ public class _RenderDecoration__input_decorator
             getBaseline: _getDryBaseline
         );
         return constraints.constrain(layout.size);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1963,9 +1942,6 @@ public class _RenderDecoration__input_decorator
         {
             _boxParentData(box).offset = new Offset(x, (heightLocal - box.size.height) / 2.0);
             return box.size.width;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         if (icon is not null)
         {
@@ -2042,9 +2018,6 @@ public class _RenderDecoration__input_decorator
                     )
             );
             return box.size.width;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (textDirection)
         {
@@ -2355,9 +2328,6 @@ public class _RenderDecoration__input_decorator
                 {
                     DartRuntimePrimitives.Assert(() => transformed == (position - offsetLocal));
                     return child.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -2366,7 +2336,6 @@ public class _RenderDecoration__input_decorator
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ChildSemanticsConfigurationsResult _childSemanticsConfigurationDelegate(
@@ -2403,7 +2372,6 @@ public class _RenderDecoration__input_decorator
                 ((Action<List<SemanticsConfiguration>>)builder.markAsSiblingMergeGroup)(__arg0)
         );
         return builder.build();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void describeSemanticsConfiguration(SemanticsConfiguration config)
@@ -2482,7 +2450,6 @@ public class _RenderDecoration__input_decorator
             );
         }
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _addDiagnostics(RenderBox child, List<DiagnosticsNode> value, string name)
@@ -2657,7 +2624,6 @@ internal class _AffixText__input_decorator : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2709,7 +2675,6 @@ public class InputDecorator : StatefulWidget
         _RenderDecoration__input_decorator? result =
             context.findAncestorRenderObjectOfType<_RenderDecoration__input_decorator>();
         return result?.container;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -2957,7 +2922,6 @@ internal class _InputDecoratorState__input_decorator
             return WidgetStateProperty.resolveAs(decoration.fillColor!, widgetState);
         }
         return WidgetStateProperty.resolveAs(defaults.fillColor!, widgetState);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _getHoverColor(ThemeData themeData)
@@ -2974,14 +2938,12 @@ internal class _InputDecoratorState__input_decorator
             return Colors.transparent;
         }
         return decoration.hoverColor ?? themeData.hoverColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _getIconColor(ThemeData themeData, InputDecorationThemeData defaults)
     {
         return WidgetStateProperty.resolveAs(decoration.iconColor, widgetState)
             ?? WidgetStateProperty.resolveAs(defaults.iconColor!, widgetState);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _getPrefixIconColor(
@@ -2993,7 +2955,6 @@ internal class _InputDecoratorState__input_decorator
                 WidgetStateProperty.resolveAs(decoration.prefixIconColor, widgetState)
                 ?? (iconButtonTheme.style?.foregroundColor?.resolve(widgetState))
             ) ?? WidgetStateProperty.resolveAs(defaults.prefixIconColor!, widgetState);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _getSuffixIconColor(
@@ -3005,7 +2966,6 @@ internal class _InputDecoratorState__input_decorator
                 WidgetStateProperty.resolveAs(decoration.suffixIconColor, widgetState)
                 ?? (iconButtonTheme.style?.foregroundColor?.resolve(widgetState))
             ) ?? WidgetStateProperty.resolveAs(defaults.suffixIconColor!, widgetState);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _hasInlineLabel
@@ -3031,7 +2991,6 @@ internal class _InputDecoratorState__input_decorator
             .merge(defaultStyle)
             .merge(style)
             .copyWith(height: 1);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextStyle _getInlineHintStyle(
@@ -3072,7 +3031,6 @@ internal class _InputDecoratorState__input_decorator
             .merge(defaultTextStyle)
             .merge(style)
             .copyWith(height: 1);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextStyle _getHelperStyle(
@@ -3083,7 +3041,6 @@ internal class _InputDecoratorState__input_decorator
         return WidgetStateProperty
             .resolveAs(defaults.helperStyle!, widgetState)
             .merge(WidgetStateProperty.resolveAs(decoration.helperStyle, widgetState));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextStyle _getErrorStyle(
@@ -3094,7 +3051,6 @@ internal class _InputDecoratorState__input_decorator
         return WidgetStateProperty
             .resolveAs(defaults.errorStyle!, widgetState)
             .merge(decoration.errorStyle);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HashSet<WidgetState> widgetState =>
@@ -3177,7 +3133,6 @@ internal class _InputDecoratorState__input_decorator
             );
         }
         return new FadeTransition(opacity: _curvedAnimation!, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Widget _topStartLayout(Widget? currentChild, List<Widget> previousChildren)
@@ -3203,7 +3158,6 @@ internal class _InputDecoratorState__input_decorator
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -3672,7 +3626,6 @@ internal class _InputDecoratorState__input_decorator
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -4144,7 +4097,6 @@ public class InputDecoration
             constraints: constraints ?? this.constraints,
             visualDensity: visualDensity ?? this.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual InputDecoration applyDefaults(object inputDecorationTheme)
@@ -4201,7 +4153,6 @@ public class InputDecoration
             constraints: constraints ?? theme.constraints,
             visualDensity: visualDensity ?? theme.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -4575,7 +4526,6 @@ public class InputDecoration
             )
         )();
         return $"InputDecoration({string.Join(", ", description)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -4929,7 +4879,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
         InputDecorationTheme? inputDecorationThemeLocal =
             context.dependOnInheritedWidgetOfExactType<InputDecorationTheme>();
         return inputDecorationThemeLocal?.data ?? Theme.of(context).inputDecorationTheme;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual InputDecorationTheme copyWith(
@@ -5011,7 +4960,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
             constraints: constraints ?? this.constraints,
             visualDensity: visualDensity ?? this.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual InputDecorationTheme merge(InputDecorationTheme? other)
@@ -5053,7 +5001,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
             constraints: constraints ?? other.constraints,
             visualDensity: visualDensity ?? other.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
@@ -5064,7 +5011,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
     public override Widget wrap(BuildContext context, Widget child)
     {
         return new InputDecorationTheme(data: data, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string toStringShort() => DiagnosticsLibrary.describeIdentity(this);
@@ -5080,7 +5026,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override DiagnosticsNode toDiagnosticsNode(
@@ -5089,7 +5034,6 @@ public class InputDecorationTheme : InheritedTheme, Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties) { }
@@ -5295,7 +5239,6 @@ public class InputDecorationThemeData : Diagnosticable
             constraints: constraints ?? this.constraints,
             visualDensity: visualDensity ?? this.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual InputDecorationThemeData merge(InputDecorationThemeData? other)
@@ -5337,7 +5280,6 @@ public class InputDecorationThemeData : Diagnosticable
             constraints: constraints ?? other.constraints,
             visualDensity: visualDensity ?? other.visualDensity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() =>
@@ -5697,7 +5639,6 @@ public class InputDecorationThemeData : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -5706,7 +5647,6 @@ public class InputDecorationThemeData : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5757,9 +5697,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return new TextStyle(color: _colors.onSurface.withOpacity(0.38));
                     }
                     return new TextStyle(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5773,9 +5710,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return _colors.onSurface.withOpacity(0.04);
                     }
                     return _colors.surfaceContainerHighest;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5809,9 +5743,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return new BorderSide(color: _colors.onSurface);
                     }
                     return new BorderSide(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5845,9 +5776,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return new BorderSide(color: _colors.onSurface);
                     }
                     return new BorderSide(color: _colors.outline);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5862,9 +5790,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return _colors.onSurface.withOpacity(0.38);
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5886,9 +5811,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return _colors.error;
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5923,9 +5845,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return textStyle.copyWith(color: _colors.onSurfaceVariant);
                     }
                     return textStyle.copyWith(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5960,9 +5879,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return textStyle.copyWith(color: _colors.onSurfaceVariant);
                     }
                     return textStyle.copyWith(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5977,9 +5893,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                         return textStyle.copyWith(color: _colors.onSurface.withOpacity(0.38));
                     }
                     return textStyle.copyWith(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -5990,9 +5903,6 @@ internal class _InputDecoratorDefaultsM3__input_decorator : InputDecorationTheme
                 {
                     TextStyle textStyle = _textTheme.bodySmall ?? new TextStyle();
                     return textStyle.copyWith(color: _colors.error);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

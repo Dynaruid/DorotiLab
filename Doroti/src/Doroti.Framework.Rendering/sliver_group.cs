@@ -38,7 +38,6 @@ public class RenderSliverCrossAxisGroup
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -188,7 +187,6 @@ public class RenderSliverCrossAxisGroup
             child = childBefore(child);
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimatePreviousSiblingOf(
@@ -204,7 +202,6 @@ public class RenderSliverCrossAxisGroup
             childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderSliver child, RenderSliver? equals = null)
@@ -217,7 +214,6 @@ public class RenderSliverCrossAxisGroup
             childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -260,7 +256,6 @@ public class RenderSliverCrossAxisGroup
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderSliver child, RenderSliver? after = null)
@@ -474,7 +469,6 @@ public class RenderSliverCrossAxisGroup
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderSliver? childAfter(RenderSliver child)
@@ -482,7 +476,6 @@ public class RenderSliverCrossAxisGroup
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -509,7 +502,6 @@ public class RenderSliverCrossAxisGroup
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -539,7 +531,6 @@ public static partial class Sliver_groupLibrary
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -647,7 +638,6 @@ public class RenderSliverMainAxisGroup
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double childCrossAxisPosition(RenderObject child) => 0.0;
@@ -899,7 +889,6 @@ public class RenderSliverMainAxisGroup
             child = childAfter(child);
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void visitChildrenForSemantics(Action<RenderObject> visitor)
@@ -922,7 +911,6 @@ public class RenderSliverMainAxisGroup
     internal static double _fixPrecisionError(double number)
     {
         return (number.abs() < Foundation.ConstantsLibrary.precisionErrorTolerance) ? 0.0 : number;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimatePreviousSiblingOf(
@@ -938,7 +926,6 @@ public class RenderSliverMainAxisGroup
             childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderSliver child, RenderSliver? equals = null)
@@ -951,7 +938,6 @@ public class RenderSliverMainAxisGroup
             childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -994,7 +980,6 @@ public class RenderSliverMainAxisGroup
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderSliver child, RenderSliver? after = null)
@@ -1208,7 +1193,6 @@ public class RenderSliverMainAxisGroup
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderSliver? childAfter(RenderSliver child)
@@ -1216,7 +1200,6 @@ public class RenderSliverMainAxisGroup
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((SliverPhysicalContainerParentData?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1243,6 +1226,5 @@ public class RenderSliverMainAxisGroup
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

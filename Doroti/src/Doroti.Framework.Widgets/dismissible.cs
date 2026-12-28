@@ -179,7 +179,6 @@ internal class _DismissibleClipper__dismissible : CustomClipper<Rect>
         var __oldClipper = (_DismissibleClipper__dismissible)oldClipper;
         return (__oldClipper.axis != axis)
             || (__oldClipper.moveAnimation.value != moveAnimation.value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -294,7 +293,6 @@ internal class _DismissibleState__dismissible
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -331,7 +329,6 @@ internal class _DismissibleState__dismissible
             };
         }
         return (extent > 0L) ? DismissDirection.down : DismissDirection.up;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual DismissDirection _dismissDirection => _extentToDirection(_dragExtent);
@@ -544,7 +541,6 @@ internal class _DismissibleState__dismissible
             return _FlingGestureKind__dismissible.forward;
         }
         return _FlingGestureKind__dismissible.reverse;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleDragEnd(DragEndDetails details)
@@ -656,7 +652,6 @@ internal class _DismissibleState__dismissible
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _startResizeAnimation()
@@ -755,9 +750,6 @@ internal class _DismissibleState__dismissible
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             return new SizeTransition(
                 sizeFactor: _resizeAnimation!,
@@ -804,7 +796,6 @@ internal class _DismissibleState__dismissible
             dragStartBehavior: widget.dragStartBehavior,
             child: content
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -835,7 +826,6 @@ internal class _DismissibleState__dismissible
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)

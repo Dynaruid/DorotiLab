@@ -352,9 +352,6 @@ internal class _CupertinoSwitchState__switch
                         return widget.thumbColor;
                     }
                     return widget.inactiveThumbColor;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -371,9 +368,6 @@ internal class _CupertinoSwitchState__switch
                         return widget.activeTrackColor;
                     }
                     return widget.inactiveTrackColor;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -389,9 +383,6 @@ internal class _CupertinoSwitchState__switch
                 return Foundation.ConstantsLibrary.kIsWeb
                     ? SystemMouseCursors.click
                     : MouseCursor.defer;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
 
@@ -403,7 +394,6 @@ internal class _CupertinoSwitchState__switch
             return WidgetStateProperty.resolveAs<Color?>(trackColor__as19180, states);
         }
         return trackColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color? _resolveThumbColor(Color? thumbColor, HashSet<WidgetState> states)
@@ -414,7 +404,6 @@ internal class _CupertinoSwitchState__switch
             return WidgetStateProperty.resolveAs<Color?>(thumbColor__as19402, states);
         }
         return thumbColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _trackInnerLength
@@ -741,7 +730,6 @@ internal class _CupertinoSwitchState__switch
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -772,7 +760,6 @@ internal class _CupertinoSwitchState__switch
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1004,7 +991,6 @@ internal class _CupertinoSwitchState__switch
             mouseCursor: mouseCursor,
             child: new CustomPaint(size: size, painter: painter)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Widget buildToggleableWithChild(
@@ -1033,7 +1019,6 @@ internal class _CupertinoSwitchState__switch
                 child: new Widgets.Semantics(enabled: isInteractive, child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1450,7 +1435,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
                 : new DecorationImage(image: image, onError: errorListener),
             shape: new StadiumBorder()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleDecorationChanged()
@@ -1661,7 +1645,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
         double horizontalOffset = (canvasSize.width - SwitchLibrary._kTrackWidth) / 2.0;
         double verticalOffset = (canvasSize.height - SwitchLibrary._kTrackHeight) / 2.0;
         return new Offset(horizontalOffset, verticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _computeThumbPaintOffset(
@@ -1694,7 +1677,6 @@ internal class _SwitchPainter__switch : ToggleablePainter
             + horizontalProgress;
         double thumbVerticalOffset = trackPaintOffset.dy - additionalThumbRadius;
         return new Offset(thumbHorizontalOffset, thumbVerticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintTrackWith(

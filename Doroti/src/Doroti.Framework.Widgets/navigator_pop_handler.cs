@@ -62,14 +62,10 @@ internal class _NavigatorPopHandlerState__navigator_pop_handler<T> : State<Navig
                         });
                     }
                     return false;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 child: widget.child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

@@ -176,6 +176,5 @@ internal class _DualTransitionBuilderState__dual_transition_builder : State<Dual
             _forwardAnimation,
             widget.reverseBuilder(context, _reverseAnimation, widget.child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

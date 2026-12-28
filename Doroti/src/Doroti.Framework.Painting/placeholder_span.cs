@@ -56,6 +56,5 @@ public abstract class PlaceholderSpan : InlineSpan
     {
         DartRuntimePrimitives.Assert(() => false);
         return base.debugAssertIsValid();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

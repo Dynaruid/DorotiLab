@@ -190,7 +190,6 @@ public abstract class RenderSliverPersistentHeader
             );
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -277,7 +276,6 @@ public abstract class RenderSliverPersistentHeader
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? child
@@ -334,7 +332,6 @@ public abstract class RenderSliverPersistentHeader
                 ((Diagnosticable)child!).toDiagnosticsNode(name: "child"),
             }
             : new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _getRightWayUp(SliverConstraints constraints)
@@ -348,7 +345,6 @@ public abstract class RenderSliverPersistentHeader
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestBoxChild(
@@ -397,7 +393,6 @@ public abstract class RenderSliverPersistentHeader
                 return child.hitTest(result, position: transformedPosition);
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void applyPaintTransformForBoxChild(RenderBox child, Matrix4 transform)
@@ -462,7 +457,6 @@ public abstract class RenderSliverScrollingPersistentHeader : RenderSliverPersis
             hasVisualOverflow: true
         );
         return (stretchOffset > 0L) ? 0.0 : Math.Min(0.0, paintExtentLocal - childExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -480,7 +474,6 @@ public abstract class RenderSliverScrollingPersistentHeader : RenderSliverPersis
             _childPosition
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -679,7 +672,6 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
             hasVisualOverflow: true
         );
         return (stretchOffset > 0L) ? 0.0 : Math.Min(0.0, paintExtentLocal - childExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateAnimation(Duration duration, double endValue, Curve curve)
@@ -935,7 +927,6 @@ public abstract class RenderSliverFloatingPersistentHeader : RenderSliverPersist
         var __child = (RenderBox)(object)child;
         DartRuntimePrimitives.Assert(() => Equals(__child, this.child));
         return _childPosition ?? 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -994,6 +985,5 @@ public abstract class RenderSliverFloatingPinnedPersistentHeader
             hasVisualOverflow: true
         );
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

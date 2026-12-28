@@ -28,7 +28,6 @@ public class DecoratedSliver : SingleChildRenderObjectWidget
             position: position,
             configuration: ImageLibrary.createLocalImageConfiguration(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

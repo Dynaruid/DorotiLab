@@ -106,16 +106,13 @@ public class AnimatedList : _AnimatedScrollView__animated_scroll_view
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static AnimatedListState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<AnimatedListState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static long _computeChildCountWithSeparators(long itemCount)
@@ -125,7 +122,6 @@ public class AnimatedList : _AnimatedScrollView__animated_scroll_view
             return 0L;
         }
         return (itemCount * 2L) - 1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -144,7 +140,6 @@ public class AnimatedListState : _AnimatedScrollViewState__animated_scroll_view<
             ),
             widget.scrollDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -213,16 +208,13 @@ public class AnimatedGrid : _AnimatedScrollView__animated_scroll_view
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static AnimatedGridState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<AnimatedGridState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -242,7 +234,6 @@ public class AnimatedGridState : _AnimatedScrollViewState__animated_scroll_view<
             ),
             widget.scrollDirection
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -467,7 +458,6 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         var isNewLastIndex = index == separatedItemsCount;
         long indexAdjustedForSeparators = index * 2L;
         return isNewLastIndex ? (indexAdjustedForSeparators - 1L) : indexAdjustedForSeparators;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Func<BuildContext, Animation<double>, Widget> _toRemovedItemBuilder(
@@ -478,9 +468,7 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         return (context, animation) =>
         {
             return builder(context, index, animation);
-            throw new InvalidOperationException("Callback completed without returning a value.");
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _wrap(Widget sliver, Axis direction)
@@ -529,7 +517,6 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
             scrollCacheExtent: widget.scrollCacheExtent,
             slivers: new List<Widget> { sliver }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -560,7 +547,6 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -636,7 +622,6 @@ public abstract class _AnimatedScrollViewState__animated_scroll_view<T>
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -764,16 +749,13 @@ public class SliverAnimatedList : _SliverAnimatedMultiBoxAdaptor__animated_scrol
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static SliverAnimatedListState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<SliverAnimatedListState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -783,7 +765,6 @@ public class SliverAnimatedListState
     public override Widget build(BuildContext context)
     {
         return new SliverList(@delegate: _createDelegate());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -835,16 +816,13 @@ public class SliverAnimatedGrid : _SliverAnimatedMultiBoxAdaptor__animated_scrol
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static SliverAnimatedGridState? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<SliverAnimatedGridState>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -854,7 +832,6 @@ public class SliverAnimatedGridState
     public override Widget build(BuildContext context)
     {
         return new SliverGrid(gridDelegate: widget.gridDelegate, @delegate: _createDelegate());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -962,7 +939,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -979,7 +955,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             _ActiveItem__animated_scroll_view.CreateIndex(itemIndex)
         );
         return (i == -1L) ? null : items.removeAt(i);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _ActiveItem__animated_scroll_view? _activeItemAt(
@@ -992,7 +967,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             _ActiveItem__animated_scroll_view.CreateIndex(itemIndex)
         );
         return (i == -1L) ? null : items[(int)i];
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _indexToItemIndex(long index)
@@ -1010,7 +984,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             }
         }
         return itemIndexLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _itemIndexToIndex(long itemIndex)
@@ -1029,7 +1002,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
             }
         }
         return index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual SliverChildDelegate _createDelegate()
@@ -1055,13 +1027,9 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
                                 )
                             )
                             : null;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _itemBuilder(BuildContext context, long itemIndex)
@@ -1075,7 +1043,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
         Animation<double> animation =
             incomingItem?.controller?.view ?? AnimationsLibrary.kAlwaysCompleteAnimation;
         return widget.itemBuilder(context, _itemIndexToIndex(itemIndex), animation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void insertItem(long index, Duration? duration = null)
@@ -1266,7 +1233,6 @@ public abstract class _SliverAnimatedMultiBoxAdaptorState__animated_scroll_view<
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)

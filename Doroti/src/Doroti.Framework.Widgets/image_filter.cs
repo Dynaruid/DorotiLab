@@ -110,6 +110,5 @@ internal class _ImageFilterRenderObject__image_filter : RenderProxyBox
         layer.imageFilter = imageFilter;
         layer.bounds = paintBounds;
         return layer;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

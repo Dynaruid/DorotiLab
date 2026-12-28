@@ -20,7 +20,6 @@ public static partial class ImageLibrary
             size: size,
             platform: PlatformLibrary.defaultTargetPlatform
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -80,7 +79,6 @@ public static partial class ImageLibrary
         );
         stream.addListener(listener);
         return completer.future;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -700,9 +698,6 @@ internal class _ImageState__image : State<Image>, WidgetsBindingObserver
                                     throw DartRuntimePrimitives.AsException(error);
                                 }
                                 return true;
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             });
                         }
                     )
@@ -711,7 +706,6 @@ internal class _ImageState__image : State<Image>, WidgetsBindingObserver
             );
         }
         return _imageStreamListener!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleImageFrame(ImageInfo imageInfo, bool synchronousCall)
@@ -850,7 +844,6 @@ internal class _ImageState__image : State<Image>, WidgetsBindingObserver
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -924,7 +917,6 @@ internal class _ImageState__image : State<Image>, WidgetsBindingObserver
             result = widget.loadingBuilder!(context, result, _loadingProgress);
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder description)

@@ -161,7 +161,6 @@ public abstract class RenderSliverFixedExtentBoxAdaptor : RenderSliverMultiBoxAd
             leadingScrollOffset: leadingScrollOffset,
             trailingScrollOffset: trailingScrollOffset
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double computeMaxScrollOffset(SliverConstraints constraints, double itemExtent)
@@ -243,7 +242,6 @@ public abstract class RenderSliverFixedExtentBoxAdaptor : RenderSliverMultiBoxAd
             ++index;
         }
         return index - 1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BoxConstraints _getChildConstraints(long index)
@@ -264,7 +262,6 @@ public abstract class RenderSliverFixedExtentBoxAdaptor : RenderSliverMultiBoxAd
             );
         }
         return constraints.asBoxConstraints(minExtent: extent, maxExtent: extent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SliverLayoutDimensions layoutDimensions
@@ -294,7 +291,6 @@ public abstract class RenderSliverFixedExtentBoxAdaptor : RenderSliverMultiBoxAd
             itemExtentBuilder!(indexOf(child), layoutDimensions)
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugAssertDoesMeetConstraints()

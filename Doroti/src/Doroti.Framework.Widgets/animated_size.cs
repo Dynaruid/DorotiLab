@@ -61,7 +61,6 @@ internal class _AnimatedSizeState__animated_size
             onEnd: widget.onEnd,
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -101,7 +100,6 @@ internal class _AnimatedSizeState__animated_size
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -235,7 +233,6 @@ internal class _AnimatedSize__animated_size : SingleChildRenderObjectWidget
             clipBehavior: clipBehavior,
             onEnd: onEnd
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

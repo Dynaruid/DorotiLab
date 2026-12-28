@@ -26,7 +26,6 @@ public class MouseCursorManager
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void handleDeviceCursorUpdate(
@@ -93,7 +92,6 @@ public abstract class MouseCursor : Diagnosticable
             return debugDescription;
         }
         return GetType().ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -120,7 +118,6 @@ internal class _DeferringMouseCursor : MouseCursor
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -182,7 +179,6 @@ internal class _SystemMouseCursorSession : MouseCursorSession
             )
             .SetCursor(cursorKind);
         return Future.value();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose() { }

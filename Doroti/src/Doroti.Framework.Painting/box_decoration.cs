@@ -61,14 +61,12 @@ public class BoxDecoration : Decoration
             backgroundBlendMode: backgroundBlendMode ?? this.backgroundBlendMode,
             shape: shape ?? this.shape
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool debugAssertIsValid()
     {
         DartRuntimePrimitives.Assert(() => (shape != BoxShape.circle) || (borderRadius is null));
         return base.debugAssertIsValid();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override EdgeInsetsGeometry padding => border?.dimensions ?? EdgeInsets.zero;
@@ -136,7 +134,6 @@ public class BoxDecoration : Decoration
             gradient: gradient?.scale(factor),
             shape: shape
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isComplex => boxShadow is not null;
@@ -188,7 +185,6 @@ public class BoxDecoration : Decoration
             gradient: Gradient.lerp(a.gradient, b.gradient, t),
             shape: (t < 0.5) ? a.shape : b.shape
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -298,7 +294,6 @@ public class BoxDecoration : Decoration
     {
         DartRuntimePrimitives.Assert(() => (onChanged is not null) || (image is null));
         return new _BoxDecorationPainter__box_decoration(this, onChanged);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -348,7 +343,6 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
             _cachedBackgroundPaint = paint;
         }
         return _cachedBackgroundPaint!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintBox(
@@ -445,7 +439,6 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
             return side.strokeInset;
         }
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Rect _adjustedRectOnOutlinedBorder(Rect rect, TextDirection? textDirection)
@@ -502,7 +495,6 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
             }
         }
         return rect;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintBackgroundImage(
@@ -593,6 +585,5 @@ internal class _BoxDecorationPainter__box_decoration : BoxPainter
     public override string ToString()
     {
         return $"BoxPainter for {_decoration}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

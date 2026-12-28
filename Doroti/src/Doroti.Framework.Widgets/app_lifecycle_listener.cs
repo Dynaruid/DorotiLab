@@ -60,7 +60,6 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
         {
             _debugDisposed = true;
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
     }
 
@@ -79,10 +78,8 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<AppExitResponse> didRequestAppExit()
@@ -93,7 +90,6 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
             return AppExitResponse.exit;
         }
         return await onExitRequested!();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didChangeAppLifecycleState(AppLifecycleState state)
@@ -240,10 +236,8 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
                 .toDiagnosticsNode()
                 .toStringDeep(minLevel: minLevel);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -252,6 +246,5 @@ public class AppLifecycleListener : WidgetsBindingObserver, Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -18,7 +18,6 @@ public abstract class Scribe
         return (
             result ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static async Future<bool> isStylusHandwritingAvailable()
@@ -31,12 +30,10 @@ public abstract class Scribe
         return (
             result ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future startStylusHandwriting()
     {
         return _channel.invokeMethod<object?>("Scribe.startStylusHandwriting");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

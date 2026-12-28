@@ -23,7 +23,6 @@ public static partial class SearchLibrary
             .push(
                 new _SearchPageRoute__search<T>(@delegate: @delegate, maintainState: maintainState)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -105,7 +104,6 @@ public abstract class SearchDelegate<T>
                     border: InputBorder.none
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string query
@@ -238,7 +236,6 @@ internal class _SearchPageRoute__search<T> : PageRoute<T>
     )
     {
         return new FadeTransition(opacity: animation, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Animation<double> createAnimation()
@@ -246,7 +243,6 @@ internal class _SearchPageRoute__search<T> : PageRoute<T>
         Animation<double> animation = base.createAnimation();
         @delegate._proxyAnimation.parent = animation;
         return animation;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildPage(
@@ -256,7 +252,6 @@ internal class _SearchPageRoute__search<T> : PageRoute<T>
     )
     {
         return new _SearchPage__search<T>(@delegate: @delegate, animation: animation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didComplete(T? result)
@@ -305,9 +300,6 @@ internal class _SearchPageState__search<T> : State<_SearchPage__search<T>>
                             return KeyEventResult.handled;
                         }
                         return KeyEventResult.ignored;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
                 __late_focusNode_initialized = true;
@@ -479,6 +471,5 @@ internal class _SearchPageState__search<T> : State<_SearchPage__search<T>>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

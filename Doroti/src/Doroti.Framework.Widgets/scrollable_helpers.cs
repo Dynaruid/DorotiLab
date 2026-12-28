@@ -84,7 +84,6 @@ public class ScrollableDetails
             physics: physics ?? this.physics,
             decorationClipBehavior: decorationClipBehavior ?? this.decorationClipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
@@ -102,7 +101,6 @@ public class ScrollableDetails
         addIfNonNull("scroll physics: ", physics);
         addIfNonNull("decorationClipBehavior: ", decorationClipBehavior);
         return $"{DiagnosticsLibrary.describeIdentity(this)}({string.Join(", ", description)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() =>
@@ -170,7 +168,6 @@ public class EdgeDraggingAutoScroller
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _sizeExtent(Size size, Axis scrollDirection)
@@ -183,7 +180,6 @@ public class EdgeDraggingAutoScroller
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual AxisDirection _axisDirection => scrollable.axisDirection;
@@ -401,7 +397,6 @@ public class ScrollAction : ContextAction<ScrollIntent>
         }
         ScrollController? primaryScrollController = PrimaryScrollController.maybeOf(context);
         return primaryScrollController is not null && primaryScrollController.hasClients;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _calculateScrollIncrement(
@@ -428,7 +423,6 @@ public class ScrollAction : ContextAction<ScrollIntent>
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static double getDirectionalIncrement(ScrollableState state, ScrollIntent intent)
@@ -442,7 +436,6 @@ public class ScrollAction : ContextAction<ScrollIntent>
             return intent.direction == state.axisDirection ? increment : -increment;
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override object? invoke(ScrollIntent intent, BuildContext? context = null)
@@ -484,9 +477,6 @@ public class ScrollAction : ContextAction<ScrollIntent>
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             BuildContext? notificationContextLocal = primaryScrollController
                 .position

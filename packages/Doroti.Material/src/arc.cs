@@ -50,9 +50,6 @@ public class MaterialPointArcTween : Tween<Offset>
                             )
                         )
                 );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         if ((deltaX > ArcLibrary._kOnAxisDelta) && (deltaY > ArcLibrary._kOnAxisDelta))
         {
@@ -238,13 +235,11 @@ public class MaterialPointArcTween : Tween<Offset>
                 _center
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) + new Offset(x, y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "MaterialPointArcTween")}({begin} → {end}; center={center}, radius={radius}, beginAngle={beginAngle}, endAngle={endAngle})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -308,7 +303,6 @@ public static partial class ArcLibrary
             }
         }
         return maxValue;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -389,7 +383,6 @@ public class MaterialRectArcTween : RectTween
             );
         double length = delta.distance;
         return (centersVector.dx * delta.dx / length) + (centersVector.dy * delta.dy / length);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _cornerFor(Rect rect, _CornerId__arc id)
@@ -405,7 +398,6 @@ public class MaterialRectArcTween : RectTween
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual MaterialPointArcTween? beginArc
@@ -483,13 +475,11 @@ public class MaterialRectArcTween : RectTween
             );
         }
         return Rect.fromPoints(_beginArc.lerp(t), _endArc.lerp(t));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "MaterialRectArcTween")}({begin} → {end}; beginArc={beginArc}, endArc={endArc})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -608,12 +598,10 @@ public class MaterialRectCenterArcTween : RectTween
             widthLocal,
             heightLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "MaterialRectCenterArcTween")}({begin} → {end}; centerArc={centerArc})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

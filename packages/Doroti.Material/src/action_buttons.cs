@@ -51,7 +51,6 @@ public abstract class _ActionButton__action_buttons : IconButton
                 }
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -118,7 +117,6 @@ internal class _ActionIcon__action_buttons : StatelessWidget
             }
         }
         return new Icon(data, semanticLabel: semanticsLabel);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -133,9 +131,6 @@ public class BackButtonIcon : StatelessWidget
             iconBuilderCallback: (actionIconTheme) =>
             {
                 return actionIconTheme?.backButtonIconBuilder;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             getIcon: (context) =>
             {
@@ -169,12 +164,8 @@ public class BackButtonIcon : StatelessWidget
             getAndroidSemanticsLabel: (materialLocalization) =>
             {
                 return materialLocalization.backButtonTooltip;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -201,7 +192,6 @@ public class BackButton : _ActionButton__action_buttons
     internal override string _getTooltip(BuildContext context)
     {
         return MaterialLocalizations.of(context).backButtonTooltip;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -216,20 +206,13 @@ public class CloseButtonIcon : StatelessWidget
             iconBuilderCallback: (actionIconTheme) =>
             {
                 return actionIconTheme?.closeButtonIconBuilder;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             getIcon: (context) => Icons.close,
             getAndroidSemanticsLabel: (materialLocalization) =>
             {
                 return materialLocalization.closeButtonTooltip;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -256,7 +239,6 @@ public class CloseButton : _ActionButton__action_buttons
     internal override string _getTooltip(BuildContext context)
     {
         return MaterialLocalizations.of(context).closeButtonTooltip;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -271,20 +253,13 @@ public class DrawerButtonIcon : StatelessWidget
             iconBuilderCallback: (actionIconTheme) =>
             {
                 return actionIconTheme?.drawerButtonIconBuilder;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             getIcon: (context) => Icons.menu,
             getAndroidSemanticsLabel: (materialLocalization) =>
             {
                 return materialLocalization.openAppDrawerTooltip;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -311,7 +286,6 @@ public class DrawerButton : _ActionButton__action_buttons
     internal override string _getTooltip(BuildContext context)
     {
         return MaterialLocalizations.of(context).openAppDrawerTooltip;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -326,20 +300,13 @@ public class EndDrawerButtonIcon : StatelessWidget
             iconBuilderCallback: (actionIconTheme) =>
             {
                 return actionIconTheme?.endDrawerButtonIconBuilder;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             getIcon: (context) => Icons.menu,
             getAndroidSemanticsLabel: (materialLocalization) =>
             {
                 return materialLocalization.openAppDrawerTooltip;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -365,6 +332,5 @@ public class EndDrawerButton : _ActionButton__action_buttons
     internal override string _getTooltip(BuildContext context)
     {
         return MaterialLocalizations.of(context).openAppDrawerTooltip;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

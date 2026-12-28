@@ -116,7 +116,6 @@ public class BoxConstraints : Constraints
             minHeight: minHeight ?? this.minHeight,
             maxHeight: maxHeight ?? this.maxHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints deflate(EdgeInsetsGeometry edges)
@@ -132,14 +131,12 @@ public class BoxConstraints : Constraints
             minHeight: deflatedMinHeight,
             maxHeight: Math.Max(deflatedMinHeight, maxHeight - verticalLocal)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints loosen()
     {
         DartRuntimePrimitives.Assert(() => debugAssertIsValid());
         return new BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints enforce(BoxConstraints constraints)
@@ -166,7 +163,6 @@ public class BoxConstraints : Constraints
                 constraints.maxHeight
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints tighten(double? width = null, double? height = null)
@@ -221,7 +217,6 @@ public class BoxConstraints : Constraints
                     maxHeight
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints flipped
@@ -247,14 +242,12 @@ public class BoxConstraints : Constraints
     {
         DartRuntimePrimitives.Assert(() => debugAssertIsValid());
         return DorotiUiLibrary.clampDouble((width), minWidth, maxWidth);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double constrainHeight(double height = double.PositiveInfinity)
     {
         DartRuntimePrimitives.Assert(() => debugAssertIsValid());
         return DorotiUiLibrary.clampDouble((height), minHeight, maxHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _debugPropagateDebugSize(Size size, Size result)
@@ -273,7 +266,6 @@ public class BoxConstraints : Constraints
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size constrain(Size size)
@@ -285,13 +277,11 @@ public class BoxConstraints : Constraints
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size constrainDimensions(double width, double height)
     {
         return new Size(constrainWidth(((width))), constrainHeight(((height))));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size constrainSizeAndAttemptToPreserveAspectRatio(Size size)
@@ -343,7 +333,6 @@ public class BoxConstraints : Constraints
             return true;
         });
         return resultLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size biggest => new Size(constrainWidth(), constrainHeight());
@@ -363,7 +352,6 @@ public class BoxConstraints : Constraints
             && size.width <= maxWidth
             && minHeight <= size.height
             && size.height <= maxHeight;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints op_Multiply(double factor)
@@ -374,7 +362,6 @@ public class BoxConstraints : Constraints
             minHeight: minHeight * factor,
             maxHeight: maxHeight * factor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints op_Divide(double factor)
@@ -385,7 +372,6 @@ public class BoxConstraints : Constraints
             minHeight: minHeight / factor,
             maxHeight: maxHeight / factor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints ___(double factor)
@@ -396,7 +382,6 @@ public class BoxConstraints : Constraints
             minHeight: checked((long)(minHeight / factor)).toDouble(),
             maxHeight: checked((long)(maxHeight / factor)).toDouble()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints __(double value)
@@ -407,7 +392,6 @@ public class BoxConstraints : Constraints
             minHeight: global::Doroti.Runtime.DartNumeric.Modulo(minHeight, value),
             maxHeight: global::Doroti.Runtime.DartNumeric.Modulo(maxHeight, value)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static BoxConstraints? lerp(BoxConstraints? a, BoxConstraints? b, double t)
@@ -472,7 +456,6 @@ public class BoxConstraints : Constraints
                 )
                 : double.PositiveInfinity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isNormalized
@@ -602,7 +585,6 @@ public class BoxConstraints : Constraints
             return true;
         });
         return isNormalized;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints normalize()
@@ -619,7 +601,6 @@ public class BoxConstraints : Constraints
             minHeight: (minHeightLocal),
             maxHeight: ((minHeightLocal) > maxHeight) ? (minHeightLocal) : maxHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -678,14 +659,10 @@ public class BoxConstraints : Constraints
                 return $"{dim}={min.toStringAsFixed(1L)}";
             }
             return $"{min.toStringAsFixed(1L)}<={dim}<={max.toStringAsFixed(1L)}";
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         string width = describe((minWidth), (maxWidth), "w");
         string height = describe((minHeight), (maxHeight), "h");
         return $"BoxConstraints({width}, {height}{annotation})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -720,7 +697,6 @@ public class BoxHitTestResult : HitTestResult
             }
         }
         return addWithRawTransform(transform: transform, position: position, hitTest: hitTest);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool addWithPaintOffset(
@@ -759,7 +735,6 @@ public class BoxHitTestResult : HitTestResult
             popTransform();
         }
         return isHit;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool addWithRawTransform(
@@ -780,7 +755,6 @@ public class BoxHitTestResult : HitTestResult
             popTransform();
         }
         return isHit;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool addWithOutOfBandPosition(
@@ -822,7 +796,6 @@ public class BoxHitTestResult : HitTestResult
         bool isHit = hitTest(this);
         popTransform();
         return isHit;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -893,7 +866,6 @@ public class BaselineOffset
                     ) + offset
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BaselineOffset minOf(BaselineOffset other)
@@ -904,7 +876,6 @@ public class BaselineOffset
             (double lhsLocal, null) => new BaselineOffset(lhsLocal),
             (null, var rhsLocal) => rhsLocal,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -941,7 +912,6 @@ public class _DryLayout__box : _CachedLayoutCalculation__box<BoxConstraints, Siz
         return (
             cacheStorage._cachedDryLayoutSizes ??= new DartMap<BoxConstraints, Size>()
         ).putIfAbsent(input, () => computer(input));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DartMap<string, string> debugFillTimelineArguments(
@@ -959,7 +929,6 @@ public class _DryLayout__box : _CachedLayoutCalculation__box<BoxConstraints, Siz
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string eventLabel(RenderBox renderBox) =>
@@ -993,12 +962,8 @@ public class _Baseline__box
         BaselineOffset ifAbsent()
         {
             return computer(input);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         return cache.putIfAbsent(input.Item1, ifAbsent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DartMap<string, string> debugFillTimelineArguments(
@@ -1017,7 +982,6 @@ public class _Baseline__box
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string eventLabel(RenderBox renderBox) =>
@@ -1048,7 +1012,6 @@ internal static class _IntrinsicDimension__boxMembers
             cacheStorage._cachedIntrinsicDimensions ??=
                 new DartMap<(_IntrinsicDimension__box, double), double>()
         ).putIfAbsent((value, input), () => computer(input));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DartMap<string, string> debugFillTimelineArguments(
@@ -1068,7 +1031,6 @@ internal static class _IntrinsicDimension__boxMembers
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static string eventLabel(this _IntrinsicDimension__box value, RenderBox renderBox) =>
@@ -1150,7 +1112,6 @@ public class _LayoutCacheStorage__box
             _cachedIdeoBaseline?.Clear();
         }
         return hasCache;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1188,7 +1149,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return shouldCache ? _computeWithTimeline(type, input, computer) : computer(input);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Output _computeWithTimeline<Input, Output>(
@@ -1225,7 +1185,6 @@ public abstract class RenderBox : RenderObject
             }
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getMinIntrinsicWidth(double height)
@@ -1258,13 +1217,11 @@ public abstract class RenderBox : RenderObject
             height,
             computeMinIntrinsicWidth
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double computeMinIntrinsicWidth(double height)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getMaxIntrinsicWidth(double height)
@@ -1297,13 +1254,11 @@ public abstract class RenderBox : RenderObject
             height,
             computeMaxIntrinsicWidth
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double computeMaxIntrinsicWidth(double height)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getMinIntrinsicHeight(double width)
@@ -1336,13 +1291,11 @@ public abstract class RenderBox : RenderObject
             width,
             computeMinIntrinsicHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double computeMinIntrinsicHeight(double width)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getMaxIntrinsicHeight(double width)
@@ -1375,13 +1328,11 @@ public abstract class RenderBox : RenderObject
             width,
             computeMaxIntrinsicHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double computeMaxIntrinsicHeight(double width)
     {
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size getDryLayout(BoxConstraints constraints)
@@ -1391,7 +1342,6 @@ public abstract class RenderBox : RenderObject
             constraints,
             (BoxConstraints __constraints) => _computeDryLayout(__constraints)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeDryLayout(
@@ -1413,7 +1363,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size computeDryLayout(BoxConstraints constraints)
@@ -1435,7 +1384,6 @@ public abstract class RenderBox : RenderObject
             )
         );
         return Size.zero;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? getDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1449,7 +1397,6 @@ public abstract class RenderBox : RenderObject
             debugCheckingIntrinsics || (baselineOffset == computeDryBaseline(constraints, baseline))
         );
         return baselineOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BaselineOffset _computeDryBaseline((BoxConstraints, TextBaseline) pair)
@@ -1468,7 +1415,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1490,7 +1436,6 @@ public abstract class RenderBox : RenderObject
             )
         );
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugCannotComputeDryLayout(
@@ -1523,7 +1468,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hasSize => _size is not null;
@@ -1733,7 +1677,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Rect semanticBounds => Offset.zero & size;
@@ -1747,7 +1690,6 @@ public abstract class RenderBox : RenderObject
     {
         _debugDoingBaseline = value;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? getDistanceToBaseline(TextBaseline baseline, bool onlyReal = false)
@@ -1788,7 +1730,6 @@ public abstract class RenderBox : RenderObject
             return size.height;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? getDistanceToActualBaseline(TextBaseline baseline)
@@ -1799,14 +1740,12 @@ public abstract class RenderBox : RenderObject
             (constraints, baseline),
             (pair) => new BaselineOffset(computeDistanceToActualBaseline(pair.Item2))
         ).offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         DartRuntimePrimitives.Assert(() => _debugDoingBaseline);
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override BoxConstraints constraints => ((BoxConstraints?)(object?)base.constraints)!;
@@ -1968,9 +1907,6 @@ public abstract class RenderBox : RenderObject
                         );
                     }
                     return result;
-                    throw new InvalidOperationException(
-                        "Control flow completed without returning a value."
-                    );
                 }
                 void testIntrinsicsForValues(
                     Func<double, double> getMin,
@@ -2266,7 +2202,6 @@ public abstract class RenderBox : RenderObject
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestSelf(Offset position) => false;
@@ -2327,13 +2262,11 @@ public abstract class RenderBox : RenderObject
         Vector3 localPoint =
             localScreenPoint - (localViewDirection * (localScreenPoint.z / localViewDirection.z));
         return new Offset(localPoint.x, localPoint.y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset localToGlobal(Offset point, RenderObject? ancestor = null)
     {
         return MatrixUtils.transformPoint(getTransformTo(ancestor), point);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Rect paintBounds => Offset.zero & size;
@@ -2369,7 +2302,6 @@ public abstract class RenderBox : RenderObject
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugPaint(PaintingContext context, Offset offset)

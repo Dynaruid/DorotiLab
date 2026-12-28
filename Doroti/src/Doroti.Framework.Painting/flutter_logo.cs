@@ -63,7 +63,6 @@ public class FlutterLogoDecoration : Decoration
             double.IsFinite(_position) && (_opacity >= 0.0) && (_opacity <= 1.0)
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isComplex => !_inTransition;
@@ -115,7 +114,6 @@ public class FlutterLogoDecoration : Decoration
             a._position + ((b._position - a._position) * t),
             DorotiUiLibrary.clampDouble(a._opacity + ((b._opacity - a._opacity) * t), 0.0, 1.0)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override FlutterLogoDecoration? lerpFrom(Decoration? a, double t)
@@ -130,7 +128,6 @@ public class FlutterLogoDecoration : Decoration
             return lerp((FlutterLogoDecoration?)a__as4619, this, t);
         }
         return ((FlutterLogoDecoration?)(object?)base.lerpFrom(a, t))!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override FlutterLogoDecoration? lerpTo(Decoration? b, double t)
@@ -145,7 +142,6 @@ public class FlutterLogoDecoration : Decoration
             return lerp(this, (FlutterLogoDecoration?)b__as4933, t);
         }
         return ((FlutterLogoDecoration?)(object?)base.lerpTo(b, t))!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Size size, Offset position, TextDirection? textDirection = null) =>
@@ -155,7 +151,6 @@ public class FlutterLogoDecoration : Decoration
     {
         DartRuntimePrimitives.Assert(() => debugAssertIsValid());
         return new _FlutterLogoPainter__flutter_logo(this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getClipPath(Rect rect, TextDirection textDirection)
@@ -170,7 +165,6 @@ public class FlutterLogoDecoration : Decoration
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)

@@ -305,7 +305,6 @@ public class _RangeSliderState__range_slider
     internal virtual RangeValues _lerpRangeValues(RangeValues values)
     {
         return new RangeValues(_lerp(values.start), _lerp(values.end));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _unlerp(double value)
@@ -313,13 +312,11 @@ public class _RangeSliderState__range_slider
         DartRuntimePrimitives.Assert(() => value <= widget.max);
         DartRuntimePrimitives.Assert(() => value >= widget.min);
         return (widget.max > widget.min) ? ((value - widget.min) / (widget.max - widget.min)) : 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual RangeValues _unlerpRangeValues(RangeValues values)
     {
         return new RangeValues(_unlerp(values.start), _unlerp(values.end));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Thumb? _defaultRangeThumbSelector(
@@ -426,9 +423,6 @@ public class _RangeSliderState__range_slider
                     (widget.overlayColor?.resolve(states) ?? widget.activeColor?.withOpacity(0.12))
                     ?? WidgetStateProperty.resolveAs(sliderThemeLocal.overlayColor, states)
                 ) ?? defaults.overlayColor;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         sliderThemeLocal = sliderThemeLocal.copyWith(
             trackHeight: sliderThemeLocal.trackHeight ?? defaults.trackHeight,
@@ -474,9 +468,6 @@ public class _RangeSliderState__range_slider
         Size screenSize()
         {
             return MediaQuery.sizeOf(context);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double fontSizeLocal =
             sliderThemeLocal.valueIndicatorTextStyle?.fontSize
@@ -498,9 +489,6 @@ public class _RangeSliderState__range_slider
                                 "A required value was null."
                             )
                         )
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 },
                 child: new _RangeSliderRenderObjectWidget__range_slider(
@@ -628,7 +616,6 @@ public class _RangeSliderState__range_slider
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -751,7 +738,6 @@ internal class _RangeSliderRenderObjectWidget__range_slider : LeafRenderObjectWi
             hovering: hovering,
             gestureSettings: MediaQuery.gestureSettingsOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1392,7 +1378,6 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
         double visualPosition =
             (globalToLocal(globalPosition).dx - _trackRect.left) / _trackRect.width;
         return _getValueFromVisualPosition(visualPosition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _discretize(double value)
@@ -1416,13 +1401,11 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
                 );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual RangeValues _discretizeRangeValues(RangeValues values)
     {
         return new RangeValues(_discretize(values.start), _discretize(values.end));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _startInteraction(Offset globalPosition)
@@ -1681,7 +1664,6 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
                     _maxSliderPartHeight
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -2158,7 +2140,6 @@ public class _RenderRangeSlider__range_slider : RenderBox, RelayoutWhenSystemFon
             config.decreasedValue = $"{(decreasedValue * 100L).round()}%";
         }
         return config;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void assembleSemanticsNode(
@@ -2344,7 +2325,6 @@ internal class _ValueIndicatorRenderObjectWidget__range_slider : LeafRenderObjec
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderValueIndicator__range_slider(state: state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2400,7 +2380,6 @@ public class _RenderValueIndicator__range_slider : RenderBox, RelayoutWhenSystem
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return constraints.smallest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -2626,9 +2605,6 @@ internal class _RangeSliderDefaultsM3__range_slider : SliderThemeData
                             return new Size(2.0, 44.0);
                         }
                         return new Size(4.0, 44.0);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }

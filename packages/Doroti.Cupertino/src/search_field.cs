@@ -358,7 +358,6 @@ internal class _CupertinoSearchTextFieldState__search_field
             _fadeExtent
         );
         return animatedInsets ?? insets;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -442,7 +441,6 @@ internal class _CupertinoSearchTextFieldState__search_field
             enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
             textInputAction: TextInputAction.search
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RestorationBucket? bucket => _bucket;
@@ -631,7 +629,6 @@ internal class _CupertinoSearchTextFieldState__search_field
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -653,7 +650,6 @@ internal class _CupertinoSearchTextFieldState__search_field
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)

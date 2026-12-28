@@ -66,7 +66,6 @@ internal class _CompositionCallback__editable_text : SingleChildRenderObjectWidg
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderCompositionCallback__editable_text(compositeCallback, enabled);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -246,7 +245,6 @@ public class TextEditingController : ValueNotifier<TextEditingValue>
                 .Cast<InlineSpan>()
                 .ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextSelection selection
@@ -281,7 +279,6 @@ public class TextEditingController : ValueNotifier<TextEditingValue>
     internal virtual bool _isSelectionWithinComposingRange(TextSelection selection)
     {
         return (selection.start >= value.composing.start) && (selection.end <= value.composing.end);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -389,9 +386,6 @@ internal class _DiscreteKeyFrameSimulation__editable_text : Physics.Simulation
                             }
                         }
                         return true;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )()
@@ -430,7 +424,6 @@ internal class _DiscreteKeyFrameSimulation__editable_text : Physics.Simulation
         }
         _lastKeyFrameIndex = searchIndex;
         return _keyFrames[(int)_lastKeyFrameIndex].value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -910,7 +903,6 @@ public class EditableText : StatefulWidget
             );
         }
         return resultButtonItem;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _inferAutocorrect(IEnumerable<string>? autofillHints)
@@ -949,7 +941,6 @@ public class EditableText : StatefulWidget
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static TextInputType _inferKeyboardType(
@@ -1094,7 +1085,6 @@ public class EditableText : StatefulWidget
             [AutofillHints.username] = TextInputType.text,
         };
         return inferKeyboardType.GetValueOrDefault(effectiveHint) ?? TextInputType.text;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -1939,7 +1929,6 @@ public class EditableTextState
                 )
             );
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _allowPaste
@@ -2171,7 +2160,6 @@ public class EditableTextState
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static SpellCheckConfiguration _inferSpellCheckConfiguration(
@@ -2218,9 +2206,6 @@ public class EditableTextState
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             return SpellCheckConfiguration.CreateDisabled();
         }
@@ -2229,7 +2214,6 @@ public class EditableTextState
                 spellCheckServiceLocal ?? new DefaultSpellCheckService()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _isPasswordInput(
@@ -2246,7 +2230,6 @@ public class EditableTextState
                         (hint == AutofillHints.password) || (hint == AutofillHints.newPassword)
                 ) ?? false
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<ContextMenuButtonItem>? buttonItemsForToolbarOptions(
@@ -2299,7 +2282,6 @@ public class EditableTextState
             );
         }
         return buttonItems;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual (double startGlyphHeight, double endGlyphHeight) getGlyphHeights()
@@ -2335,7 +2317,6 @@ public class EditableTextState
                 ?? (double)renderEditable.preferredLineHeight,
             endGlyphHeight: endCharacterRect?.height ?? (double)renderEditable.preferredLineHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextSelectionToolbarAnchors contextMenuAnchors
@@ -2881,7 +2862,6 @@ public class EditableTextState
             wordSpacing: wordSpacingOverride ?? _style.wordSpacing,
             lineHeight: renderEditable.preferredLineHeight
         ) { locale = widget.locale?.normalized() ?? Localizations.maybeLocaleOf(context) };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -2941,7 +2921,6 @@ public class EditableTextState
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -3027,7 +3006,6 @@ public class EditableTextState
             && (value.selection.isCollapsed == _value.selection.isCollapsed)
             && (value.selection.start == _value.selection.start)
             && (value.selection.affinity != _value.selection.affinity);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void performAction(TextInputAction action)
@@ -3455,7 +3433,6 @@ public class EditableTextState
         );
         double offsetDelta = _scrollController.offset - targetOffset;
         return new RevealedOffset(rect: rect.shift(unitOffset * offsetDelta), offset: targetOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _needsAutofill =>
@@ -3595,7 +3572,6 @@ public class EditableTextState
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void connectionClosed()
@@ -3655,7 +3631,6 @@ public class EditableTextState
         ScrollableState? scrollableState =
             notificationContext?.findAncestorStateOfType<ScrollableState>();
         return Equals(_scrollableKey.currentContext, scrollableState?.context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _scrollableNotificationIsFromSameSubtree(
@@ -3684,7 +3659,6 @@ public class EditableTextState
             currentContext = scrollableState?.context;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleContextMenuOnParentScroll(ScrollNotification notification)
@@ -3748,7 +3722,6 @@ public class EditableTextState
             visibleScreenSize.width,
             visibleScreenSize.height
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleContextMenuOnScroll(ScrollNotification notification)
@@ -3917,13 +3890,11 @@ public class EditableTextState
             closestViewport = RenderAbstractViewport.maybeOf(viewportObject.parent);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _contextMenuBuilder(BuildContext context)
     {
         return widget.contextMenuBuilder!(context, this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextSelectionOverlay _createSelectionOverlay()
@@ -3947,7 +3918,6 @@ public class EditableTextState
             magnifierConfiguration: widget.magnifierConfiguration
         );
         return selectionOverlay;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleSelectionChanged(
@@ -4551,7 +4521,6 @@ public class EditableTextState
             }
         }
         return selectionLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _compositeCallback(Layer layer)
@@ -4833,13 +4802,9 @@ public class EditableTextState
             (context) =>
             {
                 return _spellCheckConfiguration.spellCheckSuggestionsToolbarBuilder!(context, this);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void showMagnifier(Offset positionToShow)
@@ -4982,7 +4947,6 @@ public class EditableTextState
                 }
             )
             : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Action? _semanticsOnCut(TextSelectionControls? controls)
@@ -5004,7 +4968,6 @@ public class EditableTextState
                 }
             )
             : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Action? _semanticsOnPaste(TextSelectionControls? controls)
@@ -5033,7 +4996,6 @@ public class EditableTextState
                 )
                 : null
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextPosition _moveBeyondTextBoundary(
@@ -5047,7 +5009,6 @@ public class EditableTextState
             ? (textBoundary.getTrailingTextBoundaryAt(extent.offset) ?? _value.text.Length)
             : (textBoundary.getLeadingTextBoundaryAt(extent.offset - 1L) ?? 0L);
         return new TextPosition(offset: newOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextPosition _moveToTextBoundary(
@@ -5082,7 +5043,6 @@ public class EditableTextState
                 affinity: TextAffinity.upstream
             )
             : new TextPosition(offset: textBoundary.getLeadingTextBoundaryAt(caretOffset) ?? 0L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextBoundary _characterBoundary() =>
@@ -5106,7 +5066,6 @@ public class EditableTextState
         where T : Intent
     {
         return IntentAction<T>.CreateOverridable(context: context, defaultAction: defaultAction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _transposeCharacters(TransposeCharactersIntent intent)
@@ -5249,7 +5208,6 @@ public class EditableTextState
             return null;
         }
         return Actions.invoke(context, intent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _onTapOutside(BuildContext context, Gestures.PointerDownEvent @event)
@@ -5414,9 +5372,6 @@ public class EditableTextState
                                         }
                                         return (oldValue.text != newValue.text)
                                             || (!Equals(oldValue.composing, newValue.composing));
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     },
                                     undoStackModifier: (value) =>
                                     {
@@ -5425,9 +5380,6 @@ public class EditableTextState
                                             == TargetPlatform.android
                                             ? value.copyWith(composing: TextRange.empty)
                                             : value;
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     },
                                     focusNode: widget.focusNode,
                                     controller: widget.undoController,
@@ -5443,9 +5395,6 @@ public class EditableTextState
                                                 _handleContextMenuOnScroll(notification);
                                                 _scribbleCacheKey = null;
                                                 return false;
-                                                throw new InvalidOperationException(
-                                                    "Callback completed without returning a value."
-                                                );
                                             },
                                             child: new Scrollable(
                                                 key: _scrollableKey,
@@ -5560,9 +5509,6 @@ public class EditableTextState
                                                             )
                                                         )
                                                     );
-                                                    throw new InvalidOperationException(
-                                                        "Callback completed without returning a value."
-                                                    );
                                                 }
                                             )
                                         )
@@ -5570,14 +5516,10 @@ public class EditableTextState
                                 )
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextSpan buildTextSpan()
@@ -5686,7 +5628,6 @@ public class EditableTextState
             style: _style,
             withComposing: withComposingLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _ensureKeepAlive()
@@ -5757,7 +5698,6 @@ public class EditableTextState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -5986,7 +5926,6 @@ internal class _Editable__editable_text : MultiChildRenderObjectWidget
             promptRectColor: promptRectColor,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -6054,7 +5993,6 @@ internal class _NeverUserScrollableScrollPhysics__editable_text : ScrollPhysics
     )
     {
         return new _NeverUserScrollableScrollPhysics__editable_text(parent: buildParent(ancestor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool allowUserScrolling => false;
@@ -6116,7 +6054,6 @@ internal class _ScribbleCacheKey__editable_text
             || (placeholder != other.placeholder)
             || (!Equals(size, other.size));
         return needsLayout ? RenderComparison.layout : inlineSpan.compareTo(other.inlineSpan);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -6224,7 +6161,6 @@ public class _ScribbleFocusableState__editable_text
             checked((long)View.of(context).viewId)
         );
         return result.path.any((entry) => Equals(entry.target, renderEditable));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect bounds
@@ -6247,7 +6183,6 @@ public class _ScribbleFocusableState__editable_text
     public override Widget build(BuildContext context)
     {
         return widget.child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -6297,7 +6232,6 @@ internal class _CodePointBoundary__editable_text : TextBoundary
         );
         return TextPainter.isHighSurrogate(_text.codeUnitAt(position - 1L))
             && TextPainter.isLowSurrogate(_text.codeUnitAt(position));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? getLeadingTextBoundaryAt(long position)
@@ -6319,7 +6253,6 @@ internal class _CodePointBoundary__editable_text : TextBoundary
             return position;
         }
         return _breaksSurrogatePair(position) ? (position - 1L) : position;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long? getTrailingTextBoundaryAt(long position)
@@ -6341,7 +6274,6 @@ internal class _CodePointBoundary__editable_text : TextBoundary
             return position;
         }
         return _breaksSurrogatePair(position + 1L) ? (position + 2L) : (position + 1L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -6431,7 +6363,6 @@ internal class _DeleteTextAction__editable_text<T> : ContextAction<T>
         );
         _hideToolbarIfTextChanged(replaceTextIntentLocal);
         return Actions.invoke(context!, replaceTextIntentLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isActionEnabled =>
@@ -6481,7 +6412,6 @@ internal class _UpdateTextSelectionAction__editable_text<T> : ContextAction<T>
         return Equals(endLocal, position)
             && (endLocal.offset != state.textEditingValue.text.Length)
             && (state.textEditingValue.text.codeUnitAt(position.offset) != NEWLINE_CODE_UNIT);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isAtWordwrapDownstream(TextPosition position)
@@ -6492,7 +6422,6 @@ internal class _UpdateTextSelectionAction__editable_text<T> : ContextAction<T>
         return Equals(startLocal, position)
             && (startLocal.offset != 0L)
             && (state.textEditingValue.text.codeUnitAt(position.offset - 1L) != NEWLINE_CODE_UNIT);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override object? invoke(T intent, BuildContext? context = null)
@@ -6572,7 +6501,6 @@ internal class _UpdateTextSelectionAction__editable_text<T> : ContextAction<T>
             context!,
             new UpdateSelectionIntent(state._value, newRange, SelectionChangedCause.keyboard)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isActionEnabled
@@ -6744,7 +6672,6 @@ internal class _SelectAllAction__editable_text : ContextAction<SelectAllTextInte
                 intent.cause
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -6807,7 +6734,6 @@ internal class _WebClipboardStatusNotifier__editable_text : ClipboardStatusNotif
     public override Future update()
     {
         return Future.value();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -6901,7 +6827,6 @@ internal class _OverridingTextStyleTextSpanUtils__editable_text
             ),
             textSpan
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static TextSpan _applyTextStyleOverrides(
@@ -6926,9 +6851,6 @@ internal class _OverridingTextStyleTextSpanUtils__editable_text
                             return _applyTextStyleOverrides(overrideTextStyle, (TextSpan)child);
                         }
                         return child;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .ToList(),
@@ -6942,6 +6864,5 @@ internal class _OverridingTextStyleTextSpanUtils__editable_text
             locale: textSpan.locale,
             spellOut: textSpan.spellOut
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

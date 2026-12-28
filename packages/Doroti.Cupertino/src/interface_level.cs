@@ -56,7 +56,6 @@ public class CupertinoUserInterfaceLevel : InheritedWidget
         CupertinoUserInterfaceLevel? query =
             context.dependOnInheritedWidgetOfExactType<CupertinoUserInterfaceLevel>();
         return query?._data;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

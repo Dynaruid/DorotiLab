@@ -97,7 +97,6 @@ public class RawKeyEventDataIos : RawKeyEventData
         }
         long codeUnit = label.codeUnitAt(0L);
         return (codeUnit >= 63232L) && (codeUnit <= 63743L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isLeftRightModifierPressed(
@@ -126,7 +125,6 @@ public class RawKeyEventDataIos : RawKeyEventData
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isModifierPressed(ModifierKey key, KeyboardSide side = KeyboardSide.any)
@@ -191,7 +189,6 @@ public class RawKeyEventDataIos : RawKeyEventData
         }
         DartRuntimePrimitives.Assert(() => !result || (getModifierSide(key) is not null));
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override KeyboardSide? getModifierSide(ModifierKey key)
@@ -222,9 +219,6 @@ public class RawKeyEventDataIos : RawKeyEventData
                 }
             }
             return null;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (key)
         {

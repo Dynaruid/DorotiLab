@@ -195,9 +195,6 @@ public class AdaptiveTextSelectionToolbar : StatelessWidget
                         return CupertinoTextSelectionToolbarButton.CreateButtonItem(
                             buttonItem: buttonItem
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
             }
@@ -233,9 +230,6 @@ public class AdaptiveTextSelectionToolbar : StatelessWidget
                             onPressed: buttonItem.onPressed,
                             text: getButtonLabel(context, buttonItem)
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
             }
@@ -247,9 +241,6 @@ public class AdaptiveTextSelectionToolbar : StatelessWidget
                         return CupertinoDesktopTextSelectionToolbarButton.CreateText(
                             onPressed: buttonItem.onPressed,
                             text: getButtonLabel(context, buttonItem)
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 );

@@ -52,7 +52,6 @@ public static class AccessibilityFocusBlockTypeMembers
             return AccessibilityFocusBlockType.blockNode;
         }
         return AccessibilityFocusBlockType.none;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -115,7 +114,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return error;
         }
         return _semanticsGeneral(node);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _unimplemented(SemanticsNode node) =>
@@ -227,7 +225,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsTab(SemanticsNode node)
@@ -249,7 +246,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return new FlutterError("A tab must have a tap action");
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsTabBar(SemanticsNode node)
@@ -270,7 +266,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             }
         );
         return error;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsTable(SemanticsNode node)
@@ -287,7 +282,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             }
         );
         return error;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsRow(SemanticsNode node)
@@ -313,7 +307,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             }
         );
         return error;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsCell(SemanticsNode node)
@@ -323,7 +316,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return new FlutterError("A cell must be a child of a row or another cell");
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsColumnHeader(SemanticsNode node)
@@ -333,7 +325,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return new FlutterError("A columnHeader must be a child or another cell");
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsRadioGroup(SemanticsNode node)
@@ -365,13 +356,9 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             }
             DartRuntimePrimitives.Assert(() => error is null);
             return true;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         node.visitChildren(validateRadioGroupChildren);
         return error;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMenu(SemanticsNode node)
@@ -381,7 +368,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return new FlutterError("a menu cannot be empty");
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMenuBar(SemanticsNode node)
@@ -391,7 +377,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             return new FlutterError("a menu bar cannot be empty");
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMenuItem(SemanticsNode node)
@@ -409,7 +394,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             currentNode = currentNode?.parent;
         }
         return new FlutterError("A menu item must be a child of a menu or a menu bar");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMenuItemCheckbox(SemanticsNode node)
@@ -432,7 +416,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             currentNode = currentNode?.parent;
         }
         return new FlutterError("A menu item checkbox must be a child of a menu or a menu bar");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMenuItemRadio(SemanticsNode node)
@@ -455,7 +438,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             currentNode = currentNode?.parent;
         }
         return new FlutterError("A menu item radio must be a child of a menu or a menu bar");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _noLiveRegion(SemanticsNode node)
@@ -470,7 +452,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsListItem(SemanticsNode node)
@@ -493,7 +474,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static bool _isLandmarkRole(SemanticsData nodeData) =>
@@ -519,7 +499,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsComplementary(SemanticsNode node)
@@ -543,7 +522,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsContentInfo(SemanticsNode node)
@@ -567,7 +545,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsMain(SemanticsNode node)
@@ -591,7 +568,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsNavigation(SemanticsNode node)
@@ -604,7 +580,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsRegion(SemanticsNode node)
@@ -617,7 +592,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlutterError? _semanticsGeneral(SemanticsNode node)
@@ -657,7 +631,6 @@ internal abstract class _DebugSemanticsRoleChecks__semantics
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -716,7 +689,6 @@ public class ChildSemanticsConfigurationsResultBuilder
             return true;
         });
         return new ChildSemanticsConfigurationsResult(_mergeUp, _siblingMergeGroups);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -772,7 +744,6 @@ public class CustomSemanticsAction
     public override string ToString()
     {
         return $"CustomSemanticsAction({_ids.GetValueOrDefault(this)}, label:{label}, hint:{hint}, action:{action})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static long getIdentifier(CustomSemanticsAction action)
@@ -784,13 +755,11 @@ public class CustomSemanticsAction
             _actions[result] = action;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static CustomSemanticsAction? getAction(long id)
     {
         return _actions.GetValueOrDefault(id);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static void resetForTests()
@@ -863,7 +832,6 @@ public class AttributedString
             }
         }
         return new AttributedString(newString, attributes: newAttributes);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -885,7 +853,6 @@ public class AttributedString
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "AttributedString")}('{@string}', attributes: {attributes})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -934,7 +901,6 @@ public class AttributedStringProperty : DiagnosticsProperty<AttributedString>
             return $"\"{text}\"";
         }
         return $"\"{text}\" {value!.attributes}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1021,7 +987,6 @@ public class SemanticsLabelBuilder
             buffer.Append(processedText);
         }
         return buffer.ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void clear()
@@ -1382,7 +1347,6 @@ public class SemanticsData : Diagnosticable
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1940,7 +1904,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             _maxFrameworkAccessibilityIdentifier
         );
         return _lastIdentifier;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long id => _id;
@@ -2192,7 +2155,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SemanticsOwner? owner => _owner;
@@ -2402,7 +2364,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
                 _customSemanticsActions,
                 config._customSemanticsActions
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _effectiveActionsAsBits =>
@@ -2463,7 +2424,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
     {
         CustomSemanticsAction? customAction = CustomSemanticsAction.getAction(actionId);
         return (customAction is not null) && _customSemanticsActions.ContainsKey(customAction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _canHandleAction(SemanticsAction action, object? args)
@@ -2473,7 +2433,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             return (args is long) && _canPerformCustomAction(((long)args));
         }
         return _canPerformAction(action);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void updateWith(
@@ -2805,7 +2764,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             minValue: minValueLocal,
             maxValue: maxValueLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Matrix4 _computeTraversalTransform(SemanticsNode parent, SemanticsNode child)
@@ -2848,7 +2806,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             }
         }
         return traversalTransform;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual int[] _childrenIdInTraversalOrder()
@@ -2860,7 +2817,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             childrenInTraversalOrder[i] = checked((int)sortedChildren[(int)i].id);
         }
         return childrenInTraversalOrder;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<SemanticsNode> _childrenInHitTestOrder()
@@ -2885,19 +2841,14 @@ public class SemanticsNode : DiagnosticableTreeMixin
                 return traversalParent is not null;
             }
             return true;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         return _children!.where(shouldNotSkipInHitTest).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual int[] _childrenIdInHitTestOrder()
     {
         List<SemanticsNode> children = _childrenInHitTestOrder();
         return Enumerable.Reverse(children).Select(node => checked((int)node.id)).ToArray();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _addToUpdate(
@@ -3116,7 +3067,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             }
         }
         return updatedChildren;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<SemanticsNode> _childrenInTraversalOrder()
@@ -3191,7 +3141,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
         }
         everythingSorted.AddRange(sortNodes);
         return everythingSorted.map((sortNode) => sortNode.node).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void sendEvent(SemanticsEvent @event)
@@ -3233,7 +3182,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string toStringShort() =>
@@ -3464,7 +3412,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
                 minLevel: minLevel,
                 wrapWidth: wrapWidth
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -3479,7 +3426,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
             style: style,
             childOrder: childOrder
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren() =>
@@ -3490,7 +3436,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
         return debugListChildrenInOrder(childOrder)
             .map((node) => node.toDiagnosticsNode(childOrder: childOrder))
             .ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<SemanticsNode> debugListChildrenInOrder(DebugSemanticsDumpOrder childOrder)
@@ -3507,7 +3452,6 @@ public class SemanticsNode : DiagnosticableTreeMixin
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3528,7 +3472,6 @@ internal class _BoxEdge__semantics : IComparable<_BoxEdge__semantics>
     public virtual long compareTo(_BoxEdge__semantics other)
     {
         return offset.CompareTo(other.offset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public int CompareTo(_BoxEdge__semantics? other) => checked((int)compareTo(other!));
@@ -3549,7 +3492,6 @@ internal class _SemanticsSortGroup__semantics : IComparable<_SemanticsSortGroup_
     public virtual long compareTo(_SemanticsSortGroup__semantics other)
     {
         return startOffset.CompareTo(other.startOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<SemanticsNode> sortedWithinVerticalGroup()
@@ -3606,7 +3548,6 @@ internal class _SemanticsSortGroup__semantics : IComparable<_SemanticsSortGroup_
             horizontalGroups = Enumerable.Reverse(horizontalGroups).ToList();
         }
         return horizontalGroups.expand((group) => group.sortedWithinKnot()).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<SemanticsNode> sortedWithinKnot()
@@ -3702,7 +3643,6 @@ internal class _SemanticsSortGroup__semantics : IComparable<_SemanticsSortGroup_
         return Enumerable
             .Reverse(sortedIds.map((id) => nodeMap.GetValueOrDefault(id)!).ToList())
             .ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public int CompareTo(_SemanticsSortGroup__semantics? other) => checked((int)compareTo(other!));
@@ -3720,7 +3660,6 @@ public static partial class SemanticsLibrary
         var vector = new Vector3(point.dx, point.dy, 0.0);
         traversalTransform.transform3(vector);
         return new Offset(vector.x, vector.y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3778,7 +3717,6 @@ public static partial class SemanticsLibrary
         }
         verticalGroups.sort();
         return verticalGroups.expand((group) => group.sortedWithinVerticalGroup()).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3806,7 +3744,6 @@ internal class _TraversalSortNode__semantics : IComparable<_TraversalSortNode__s
             return position - other.position;
         }
         return sortKey!.compareTo(other.sortKey!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public int CompareTo(_TraversalSortNode__semantics? other) => checked((int)compareTo(other!));
@@ -3870,9 +3807,6 @@ public class SemanticsOwner : ChangeNotifier
                     }
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             SemanticsNode? rootSemanticsNodeLocal = rootSemanticsNode;
             if (rootSemanticsNodeLocal is not null)
@@ -3907,9 +3841,6 @@ public class SemanticsOwner : ChangeNotifier
                         style: DiagnosticsTreeStyle.errorProperty
                     ) ?? new ErrorDescription("which was added as the root SemanticsNode"),
                 };
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             throw new FlutterError([
                 new ErrorSummary("Invisible SemanticsNodes should not be added to the tree."),
@@ -4075,7 +4006,6 @@ public class SemanticsOwner : ChangeNotifier
             return null;
         }
         return result._actions.GetValueOrDefault(action);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void performAction(long id, SemanticsAction action, object? args = null)
@@ -4152,7 +4082,6 @@ public class SemanticsOwner : ChangeNotifier
             }
         }
         return node._actions.GetValueOrDefault(action);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void performActionAt(
@@ -5483,7 +5412,6 @@ public class SemanticsConfiguration
             return false;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void absorb(SemanticsConfiguration child)
@@ -5679,7 +5607,6 @@ public class SemanticsConfiguration
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5727,7 +5654,6 @@ public static partial class SemanticsLibrary
         return thisAttributedString
             .op_Add(new AttributedString("\n"))
             .op_Add(otherAttributedString);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5761,7 +5687,6 @@ public abstract class SemanticsSortKey : Diagnosticable, IComparable<SemanticsSo
             }
         }
         return name!.CompareTo(other.name!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract long doCompare(SemanticsSortKey other);
@@ -5795,7 +5720,6 @@ public class OrdinalSortKey : SemanticsSortKey
             return 0L;
         }
         return order.CompareTo(__other.order);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -5810,7 +5734,6 @@ public static partial class SemanticsLibrary
     internal static long _mergeHeadingLevels(long sourceLevel, long targetLevel)
     {
         return (targetLevel == 0L) ? sourceLevel : targetLevel;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5829,7 +5752,6 @@ public static partial class SemanticsLibrary
             return Tristate.isTrue;
         }
         return Tristate.isFalse;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5963,6 +5885,5 @@ public static partial class SemanticsLibrary
             bitmask |= 1L << (int)30L;
         }
         return bitmask;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

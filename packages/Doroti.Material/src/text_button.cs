@@ -191,7 +191,6 @@ public class TextButton : ButtonStyleButton
             backgroundBuilder: backgroundBuilder,
             foregroundBuilder: foregroundBuilder
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ButtonStyle defaultStyleOf(BuildContext context)
@@ -221,7 +220,6 @@ public class TextButton : ButtonStyleButton
     public override ButtonStyle? themeStyleOf(BuildContext context)
     {
         return TextButtonTheme.of(context).style;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -293,7 +291,6 @@ internal class _TextButtonWithIconChild__text_button : StatelessWidget
                     DartRuntimePrimitives.ConvertValue<Widget>(icon),
                 }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -343,9 +340,6 @@ internal class _TextButtonDefaultsM3__text_button : ButtonStyle
                         return _colors.onSurface.withOpacity(0.38);
                     }
                     return _colors.primary;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -367,9 +361,6 @@ internal class _TextButtonDefaultsM3__text_button : ButtonStyle
                         return _colors.primary.withOpacity(0.1);
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -424,9 +415,6 @@ internal class _TextButtonDefaultsM3__text_button : ButtonStyle
                             return _colors.primary;
                         }
                         return _colors.primary;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }

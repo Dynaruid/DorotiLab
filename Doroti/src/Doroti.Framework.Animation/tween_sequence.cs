@@ -32,7 +32,6 @@ public class TweenSequence<T> : Animatable<T>
         TweenSequenceItem<T> element = _items[(int)index];
         double tInterval = _intervals[(int)index].value(t);
         return element.tween.transform(tInterval);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override T transform(double t)

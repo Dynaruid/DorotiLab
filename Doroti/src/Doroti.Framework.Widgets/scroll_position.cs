@@ -157,9 +157,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             double oldPixels = pixels;
             _pixels = newPixels - overscroll;
@@ -179,7 +176,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             }
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void correctPixels(double value)
@@ -280,10 +276,8 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool applyViewportDimension(double viewportDimension)
@@ -294,7 +288,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             _didChangeViewportDimensionOrReceiveCorrection = true;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isMetricsChanged()
@@ -308,7 +301,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 && (currentMetrics.extentAfter == _lastMetrics!.extentAfter)
                 && currentMetrics.axisDirection == _lastMetrics!.axisDirection
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool applyContentDimensions(double minScrollExtent, double maxScrollExtent)
@@ -364,7 +356,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             _lastMetrics = copyWith();
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool correctForNewDimensions(
@@ -384,7 +375,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             return false;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void applyNewDimensions()
@@ -441,7 +431,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ScrollPositionAlignmentPolicy _applyAxisDirectionToAlignmentPolicy(
@@ -458,7 +447,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future ensureVisible(
@@ -556,7 +544,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             to = DorotiUiLibrary.clampDouble(to, minScrollExtent, maxScrollExtent);
         }
         return base.moveTo(to, duration: duration, curve: curve);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool allowImplicitScrolling => physics.allowImplicitScrolling;
@@ -678,7 +665,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             copyWith(),
             context
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -735,7 +721,6 @@ public abstract class ScrollPosition : ViewportOffset, ScrollMetrics
             axisDirection: axisDirection ?? this.axisDirection,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Axis axis => Basic_typesLibrary.axisDirectionToAxis((axisDirection));
@@ -780,7 +765,6 @@ public class ScrollMetricsNotification : Notification, ViewportNotificationMixin
     public virtual ScrollUpdateNotification asScrollUpdate()
     {
         return new ScrollUpdateNotification(metrics: metrics, context: context, depth: depth);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillDescription(List<string> description)

@@ -73,7 +73,6 @@ public static partial class DebugLibrary
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -98,10 +97,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -119,10 +116,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -156,10 +151,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -199,10 +192,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -255,10 +246,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -310,7 +299,6 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
     }
 }
@@ -350,10 +338,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -394,10 +380,8 @@ public static partial class DebugLibrary
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -421,9 +405,7 @@ public static partial class DebugLibrary
                 throw DartRuntimePrimitives.AsException(FlutterError.Create(reason));
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

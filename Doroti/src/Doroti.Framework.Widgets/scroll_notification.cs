@@ -186,6 +186,5 @@ public static partial class Scroll_notificationLibrary
     public static bool defaultScrollNotificationPredicate(ScrollNotification notification)
     {
         return notification.depth == 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

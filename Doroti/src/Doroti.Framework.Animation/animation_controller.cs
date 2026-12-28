@@ -223,7 +223,6 @@ public class AnimationController
             value = (from__value18454);
         }
         return _animateToInternal(upperBound);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture reverse(double? from = null)
@@ -251,7 +250,6 @@ public class AnimationController
             value = (from__value19811);
         }
         return _animateToInternal(lowerBound);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture toggle(double? from = null)
@@ -295,7 +293,6 @@ public class AnimationController
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture animateTo(
@@ -320,7 +317,6 @@ public class AnimationController
         DartRuntimePrimitives.Assert(() => _ticker is not null);
         _direction = _AnimationDirection__animation_controller.forward;
         return _animateToInternal(target, duration: duration, curve: curve);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture animateBack(
@@ -345,7 +341,6 @@ public class AnimationController
         DartRuntimePrimitives.Assert(() => _ticker is not null);
         _direction = _AnimationDirection__animation_controller.reverse;
         return _animateToInternal(target, duration: duration, curve: curve);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TickerFuture _animateToInternal(
@@ -441,7 +436,6 @@ public class AnimationController
                 scale
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture repeat(
@@ -505,7 +499,6 @@ public class AnimationController
                 count
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _directionSetter(_AnimationDirection__animation_controller direction)
@@ -553,7 +546,6 @@ public class AnimationController
         DartRuntimePrimitives.Assert(() => simulation.type != Physics.SpringType.underDamped);
         stop();
         return _startSimulation(simulation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture animateWith(Physics.Simulation simulation)
@@ -562,7 +554,6 @@ public class AnimationController
         stop();
         _direction = _AnimationDirection__animation_controller.forward;
         return _startSimulation(simulation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TickerFuture animateBackWith(Physics.Simulation simulation)
@@ -571,7 +562,6 @@ public class AnimationController
         stop();
         _direction = _AnimationDirection__animation_controller.reverse;
         return _startSimulation(simulation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TickerFuture _startSimulation(Physics.Simulation simulation)
@@ -587,7 +577,6 @@ public class AnimationController
                 : AnimationStatus.reverse;
         _checkStatusChanged();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void stop(bool canceled = true)
@@ -678,7 +667,6 @@ public class AnimationController
         });
         var more = $"{base.toStringDetails()} {value.toStringAsFixed(3L)}";
         return $"{more}{paused}{ticker}{label}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didRegisterListener() { }
@@ -843,14 +831,12 @@ internal class _InterpolationSimulation__animation_controller : Physics.Simulati
             1.0 => _end,
             _ => _begin + ((_end - _begin) * _curve.transform(t)),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double dx(double time)
     {
         double epsilon = tolerance.time;
         return (x(time + epsilon) - x(time - epsilon)) / (2L * epsilon);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isDone(double time) => time > _durationInSeconds;
@@ -967,6 +953,5 @@ internal class _RepeatingSimulation__animation_controller : Physics.Simulation
     public override bool isDone(double time)
     {
         return (count is not null) && time >= _exitTimeInSeconds;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

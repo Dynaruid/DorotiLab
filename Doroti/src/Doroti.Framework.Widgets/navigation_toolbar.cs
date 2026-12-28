@@ -64,7 +64,6 @@ public class NavigationToolbar : StatelessWidget
             ),
             children: children
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -185,6 +184,5 @@ internal class _ToolbarLayout__navigation_toolbar : MultiChildLayoutDelegate
         return (__oldDelegate.centerMiddle != centerMiddle)
             || (__oldDelegate.middleSpacing != middleSpacing)
             || (__oldDelegate.textDirection != textDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

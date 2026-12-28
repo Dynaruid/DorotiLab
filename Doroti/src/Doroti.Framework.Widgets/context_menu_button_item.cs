@@ -46,7 +46,6 @@ public class ContextMenuButtonItem
             type: type ?? this.type,
             label: label ?? this.label
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)

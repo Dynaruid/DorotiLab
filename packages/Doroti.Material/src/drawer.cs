@@ -155,7 +155,6 @@ internal class _DrawerControllerScope__drawer : InheritedWidget
     {
         var __old = (_DrawerControllerScope__drawer)oldWidget;
         return !Equals(controller, __old.controller);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -201,7 +200,6 @@ public class DrawerController : StatefulWidget
         return context
             .dependOnInheritedWidgetOfExactType<_DrawerControllerScope__drawer>()
             ?.controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DrawerController of(BuildContext context)
@@ -227,7 +225,6 @@ public class DrawerController : StatefulWidget
             return true;
         });
         return controller!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -653,7 +650,6 @@ public class DrawerControllerState
             DebugLibrary.debugCheckHasMaterialLocalizations(context)
         );
         return ListTileTheme.merge(style: ListTileStyle.drawer, child: _buildDrawer(context));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -692,7 +688,6 @@ public class DrawerControllerState
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()

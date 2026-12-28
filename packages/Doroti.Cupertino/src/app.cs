@@ -272,7 +272,6 @@ public class CupertinoScrollBehavior : ScrollBehavior
     )
     {
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollPhysics getScrollPhysics(BuildContext context)
@@ -282,7 +281,6 @@ public class CupertinoScrollBehavior : ScrollBehavior
             return new BouncingScrollPhysics(decelerationRate: ScrollDecelerationRate.fast);
         }
         return new BouncingScrollPhysics();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Gestures.MultitouchDragStrategy getMultitouchDragStrategy(
@@ -346,7 +344,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
             icon: CupertinoIcons.xmark,
             buttonKey: key
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _moveExitWidgetSelectionButtonBuilder(
@@ -361,7 +358,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
             semanticsLabel: semanticsLabel,
             icon: usesDefaultAlignment ? CupertinoIcons.arrow_right : CupertinoIcons.arrow_left
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _tapBehaviorButtonBuilder(
@@ -377,7 +373,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
             icon: new IconData(128842L),
             toggledOn: selectionOnTapEnabled
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual WidgetsApp _buildWidgetApp(BuildContext context)
@@ -425,9 +420,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
             pageRouteBuilder: (settings, builder) =>
             {
                 return new CupertinoPageRoute<object>(settings: settings, builder: builder);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             home: widget.home,
             routes: widget.routes!,
@@ -456,7 +448,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
             actions: widget.actions,
             restorationScopeId: widget.restorationScopeId
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -490,7 +481,6 @@ internal class _CupertinoAppState__app : State<CupertinoApp>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -567,7 +557,6 @@ internal class _CupertinoInspectorButton__app : InspectorButton
                     child: buttonIcon
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Color foregroundColor(BuildContext context)

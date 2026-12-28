@@ -227,7 +227,6 @@ public static partial class ScaleLibrary
         double speedSquared = velocity.pixelsPerSecond.distanceSquared;
         return speedSquared
             > (ConstantsLibrary.kMinFlingVelocity * ConstantsLibrary.kMinFlingVelocity);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -381,7 +380,6 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
         }
         factor -= _initialPanZoomRotationFactor;
         return factor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addAllowedPointer(PointerDownEvent @event)
@@ -736,7 +734,6 @@ public class ScaleGestureRecognizer : OneSequenceGestureRecognizer
         }
         _scaleVelocityTracker = new VelocityTracker(PointerDeviceKind.touch);
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _advanceStateMachine(bool shouldStartIfAccepted, PointerEvent @event)

@@ -114,9 +114,6 @@ public class Hero : StatefulWidget
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             var heroWidget = ((Hero?)hero.widget)!;
             var heroState = ((_HeroState__heroes?)hero.state)!;
@@ -163,7 +160,6 @@ public class Hero : StatefulWidget
         }
         context.visitChildElements(visitor);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -249,7 +245,6 @@ public class _HeroState__heroes : State<Hero>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -396,7 +391,6 @@ public class _HeroFlightManifest__heroes
         return createRectTweenLocal is null
             ? new RectTween(begin: begin, end: end)
             : createRectTweenLocal.Invoke(begin, end);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Rect _boundingBoxFor(BuildContext context, BuildContext? ancestorContext)
@@ -408,14 +402,12 @@ public class _HeroFlightManifest__heroes
             box.getTransformTo(ancestorContext?.findRenderObject()),
             Offset.zero & box.size
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"_HeroFlightManifest({type} tag: {tag} from route: {fromRoute.settings} "
             + $"to route: {toRoute.settings} with hero: {fromHero} to {toHero}){(isValid ? "" : ", INVALID")}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void dispose()
@@ -484,12 +476,8 @@ internal class _HeroFlight__heroes
                         child: new FadeTransition(opacity: _heroOpacity, child: child)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _performAnimationUpdate(AnimationStatus status)
@@ -776,7 +764,6 @@ internal class _HeroFlight__heroes
         RouteSettings to = manifest.toRoute.settings;
         object tagLocal = manifest.tag;
         return $"HeroFlight(for: {tagLocal}, from: {@from}, to: {to} {_proxyAnimation.parent})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -830,9 +817,6 @@ public class HeroController : NavigatorObserver
             return flight.manifest.isUserGestureTransition
                 && flight.manifest.type == HeroFlightDirection.pop
                 && flight._proxyAnimation.isDismissed;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         List<_HeroFlight__heroes> invalidFlights = _flights
             .Values.where(isInvalidFlight)
@@ -1075,12 +1059,8 @@ public class HeroController : NavigatorObserver
                     ),
                     child: toHero.child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void dispose()

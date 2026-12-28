@@ -48,7 +48,6 @@ public class _AxisSize__wrap
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double mainAxisExtent => _size.width;
@@ -67,7 +66,6 @@ public class _AxisSize__wrap
             ),
         };
         return Create_(effectiveConstraints.constrain(_size));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual _AxisSize__wrap flipped => Create_(_size.flipped);
@@ -131,7 +129,6 @@ public static class WrapAlignmentMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -563,7 +560,6 @@ public class RenderWrap
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         return defaultComputeDistanceToHighestActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getMainAxisExtent(Size childSize)
@@ -576,7 +572,6 @@ public class RenderWrap
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getCrossAxisExtent(Size childSize)
@@ -589,7 +584,6 @@ public class RenderWrap
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _getOffset(double mainAxisOffset, double crossAxisOffset)
@@ -602,7 +596,6 @@ public class RenderWrap
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual (bool, bool) _areAxesFlipped
@@ -670,9 +663,6 @@ public class RenderWrap
         Size getChildSize(RenderBox child)
         {
             return child.getDryLayout(childConstraints);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         _positionChildren(
             runMetrics,
@@ -682,13 +672,11 @@ public class RenderWrap
             getChildSize
         );
         return baselineOffset.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return _computeDryLayout(constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Dart library-private member: distinct from the same name in the base library.
@@ -751,7 +739,6 @@ public class RenderWrap
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Size _getChildSize(RenderBox child) => child.size;
@@ -846,7 +833,6 @@ public class RenderWrap
             )
         );
         return (childrenAxisSize.flipped, runMetrics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _positionChildren(
@@ -919,7 +905,6 @@ public class RenderWrap
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
     {
         return defaultHitTestChildren(result, position: position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -979,7 +964,6 @@ public class RenderWrap
             childParentData = ((WrapParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -992,7 +976,6 @@ public class RenderWrap
             childParentData = ((WrapParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -1035,7 +1018,6 @@ public class RenderWrap
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -1243,7 +1225,6 @@ public class RenderWrap
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((WrapParentData?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -1251,7 +1232,6 @@ public class RenderWrap
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((WrapParentData?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1276,7 +1256,6 @@ public class RenderWrap
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -1298,7 +1277,6 @@ public class RenderWrap
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -1316,7 +1294,6 @@ public class RenderWrap
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -1343,7 +1320,6 @@ public class RenderWrap
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -1368,6 +1344,5 @@ public class RenderWrap
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -132,9 +132,6 @@ public class CupertinoAdaptiveTextSelectionToolbar : StatelessWidget
                         return CupertinoTextSelectionToolbarButton.CreateButtonItem(
                             buttonItem: buttonItem
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
             }
@@ -147,9 +144,6 @@ public class CupertinoAdaptiveTextSelectionToolbar : StatelessWidget
                     {
                         return CupertinoDesktopTextSelectionToolbarButton.CreateButtonItem(
                             buttonItem: buttonItem
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 );

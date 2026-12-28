@@ -163,7 +163,6 @@ public class CircularNotchedRectangle : NotchedShape
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -191,6 +190,5 @@ public class AutomaticNotchedShape : NotchedShape
             return DorotiUiLibrary.Path.combine(PathOperation.difference, hostPath, guestPath);
         }
         return hostPath;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

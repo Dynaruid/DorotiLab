@@ -314,37 +314,31 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
     internal virtual bool _isFirst(long index)
     {
         return index == 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isLast(long index)
     {
         return (checked(widget.steps.Count) - 1L) == index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isCurrent(long index)
     {
         return widget.currentStep == index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isDark()
     {
         return Theme.brightnessOf(context) == Brightness.dark;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isLabel()
     {
         return widget.steps.any((step) => step.label is not null);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual StepStyle? _stepStyle(long index)
     {
         return widget.steps[(int)index].stepStyle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _connectorColor(bool isActive)
@@ -370,7 +364,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
         Color? resolvedConnectorColor = widget.connectorColor?.resolve(states);
         return resolvedConnectorColor
             ?? (isActive ? colorSchemeLocal.primary : Colors.grey.shade400);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildLine(bool visible, bool isActive)
@@ -382,7 +375,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 height: 16.0
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildCircleChild(long index, bool oldState)
@@ -429,7 +421,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _circleColor(long index)
@@ -499,7 +490,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildTriangle(long index, bool oldState)
@@ -538,7 +528,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildIcon(long index)
@@ -625,9 +614,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                                         ? colorSchemeLocal.onSurface
                                                         : colorSchemeLocal.onPrimary
                                                 );
-                                            throw new InvalidOperationException(
-                                                "Callback completed without returning a value."
-                                            );
                                         }
                                     ),
                                     backgroundColor: WidgetStateProperty.resolveWith(
@@ -638,9 +624,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                                             )
                                                 ? null
                                                 : colorSchemeLocal.primary;
-                                            throw new InvalidOperationException(
-                                                "Callback completed without returning a value."
-                                            );
                                         }
                                     ),
                                     padding: new WidgetStatePropertyAll<EdgeInsetsGeometry>(
@@ -814,7 +797,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildLabelText(long index)
@@ -828,7 +810,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
             );
         }
         return SizedBox.CreateShrink();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildVerticalHeader(long index)
@@ -865,7 +846,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildVerticalBody(long index)
@@ -950,7 +930,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildVertical()
@@ -1012,7 +991,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildHorizontal()
@@ -1241,7 +1219,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1274,7 +1251,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1305,7 +1281,6 @@ internal class _StepperState__stepper : State<Stepper>, TickerProviderStateMixin
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1418,7 +1393,6 @@ internal class _TrianglePainter__stepper : CustomPainter
     {
         var __oldPainter = (_TrianglePainter__stepper)oldDelegate;
         return !Equals(__oldPainter.color, color);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(Canvas canvas, Size size)
@@ -1510,7 +1484,6 @@ public class StepStyle : Diagnosticable
             gradient: gradient ?? this.gradient,
             indexStyle: indexStyle ?? this.indexStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual StepStyle merge(StepStyle? stepStyle)
@@ -1529,7 +1502,6 @@ public class StepStyle : Diagnosticable
             gradient: stepStyle.gradient,
             indexStyle: stepStyle.indexStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode()
@@ -1614,7 +1586,6 @@ public class StepStyle : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -1623,6 +1594,5 @@ public class StepStyle : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

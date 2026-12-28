@@ -205,9 +205,6 @@ public class TextFormField : FormField<string>
                         hintLocales: hintLocales
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         )
     {
@@ -292,7 +289,6 @@ public class TextFormField : FormField<string>
         return AdaptiveTextSelectionToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>

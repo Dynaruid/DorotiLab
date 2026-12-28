@@ -462,7 +462,6 @@ public class IconButton : StatelessWidget
             alignment: alignment,
             splashFactory: splashFactory
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -657,7 +656,6 @@ internal class _SelectableIconButtonState__icon_button : State<_SelectableIconBu
             tooltip: widget.tooltip,
             child: new Widgets.Semantics(selected: widget.isSelected, child: widget.child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -728,7 +726,6 @@ internal class _IconButtonM3__icon_button : ButtonStyleButton
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ButtonStyle? themeStyleOf(BuildContext context)
@@ -752,7 +749,6 @@ internal class _IconButtonM3__icon_button : ButtonStyleButton
             iconSize: isDefaultSize ? null : iconTheme.size
         );
         return IconButtonTheme.of(context).style?.merge(iconThemeStyle) ?? iconThemeStyle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -804,9 +800,6 @@ internal class _IconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.primary;
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -843,9 +836,6 @@ internal class _IconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onSurfaceVariant.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -940,9 +930,6 @@ internal class _FilledIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.surfaceContainerHighest;
                     }
                     return _colors.primary;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -964,9 +951,6 @@ internal class _FilledIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.primary;
                     }
                     return _colors.onPrimary;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1018,9 +1002,6 @@ internal class _FilledIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onPrimary.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1115,9 +1096,6 @@ internal class _FilledTonalIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.surfaceContainerHighest;
                     }
                     return _colors.secondaryContainer;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1139,9 +1117,6 @@ internal class _FilledTonalIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onSurfaceVariant;
                     }
                     return _colors.onSecondaryContainer;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1193,9 +1168,6 @@ internal class _FilledTonalIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onSecondaryContainer.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1290,9 +1262,6 @@ internal class _OutlinedIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.inverseSurface;
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1310,9 +1279,6 @@ internal class _OutlinedIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onInverseSurface;
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -1349,9 +1315,6 @@ internal class _OutlinedIconButtonDefaultsM3__icon_button : ButtonStyle
                         return _colors.onSurfaceVariant.withOpacity(0.08);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

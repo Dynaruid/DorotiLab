@@ -374,7 +374,6 @@ public class RenderImage : RenderBox
         return constraints.constrainSizeAndAttemptToPreserveAspectRatio(
             new Size(_image!.width.toDouble() / _scale, _image!.height.toDouble() / _scale)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -385,14 +384,12 @@ public class RenderImage : RenderBox
             return 0.0;
         }
         return _sizeForConstraints(BoxConstraints.CreateTightForFinite(height: (height))).width;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
     {
         DartRuntimePrimitives.Assert(() => height >= 0.0);
         return _sizeForConstraints(BoxConstraints.CreateTightForFinite(height: (height))).width;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -403,14 +400,12 @@ public class RenderImage : RenderBox
             return 0.0;
         }
         return _sizeForConstraints(BoxConstraints.CreateTightForFinite(width: (width))).height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => width >= 0.0);
         return _sizeForConstraints(BoxConstraints.CreateTightForFinite(width: (width))).height;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) => true;
@@ -418,7 +413,6 @@ public class RenderImage : RenderBox
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return _sizeForConstraints(constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()

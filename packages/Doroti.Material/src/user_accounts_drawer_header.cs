@@ -57,9 +57,6 @@ internal class _AccountPictures__user_accounts_drawer_header : StatelessWidget
                                                 )
                                             )
                                         );
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     }
                                 )
                                 .ToList()
@@ -80,7 +77,6 @@ internal class _AccountPictures__user_accounts_drawer_header : StatelessWidget
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -305,7 +301,6 @@ public class _AccountDetailsState__user_accounts_drawer_header
             height: User_accounts_drawer_headerLibrary._kAccountDetailsHeight,
             child: accountDetails
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -344,7 +339,6 @@ public class _AccountDetailsState__user_accounts_drawer_header
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -507,7 +501,6 @@ internal class _AccountDetailsLayout__user_accounts_drawer_header : MultiChildLa
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _offsetForBottomLine(Size size, Size iconSize, Size bottomLineSize)
@@ -522,7 +515,6 @@ internal class _AccountDetailsLayout__user_accounts_drawer_header : MultiChildLa
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _offsetForName(Size size, Size nameSize, Offset bottomLineOffset)
@@ -537,7 +529,6 @@ internal class _AccountDetailsLayout__user_accounts_drawer_header : MultiChildLa
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -654,6 +645,5 @@ internal class _UserAccountsDrawerHeaderState__user_accounts_drawer_header
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

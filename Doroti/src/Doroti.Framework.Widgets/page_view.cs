@@ -59,7 +59,6 @@ public class PageController : ScrollController
             () => (object?)"Multiple PageViews are attached to " + "the same PageController."
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Future animateToPage(long page, Duration duration, Curve curve)
@@ -81,7 +80,6 @@ public class PageController : ScrollController
             duration: duration,
             curve: curve
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void jumpToPage(long page)
@@ -111,7 +109,6 @@ public class PageController : ScrollController
             duration: duration,
             curve: curve
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Future previousPage(Duration duration, Curve curve)
@@ -124,7 +121,6 @@ public class PageController : ScrollController
             duration: duration,
             curve: curve
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollPosition createScrollPosition(
@@ -141,7 +137,6 @@ public class PageController : ScrollController
             viewportFraction: viewportFraction,
             oldPosition: oldPosition
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(ScrollPosition position)
@@ -206,7 +201,6 @@ public class PageMetrics : FixedScrollMetrics
             viewportFraction: viewportFraction ?? this.viewportFraction,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? page
@@ -267,7 +261,6 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
             curve: curve,
             alignmentPolicy: alignmentPolicy
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double viewportFraction
@@ -306,13 +299,11 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
             return round;
         }
         return actual;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getPixelsFromPage(double page)
     {
         return (page * viewportDimension * viewportFraction) + _initialPageOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? page
@@ -436,7 +427,6 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
             return false;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void absorb(ScrollPosition other)
@@ -460,7 +450,6 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
             newMinScrollExtent,
             Math.Max(newMinScrollExtent, (maxScrollExtent) - _initialPageOffset)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override PageMetrics copyWith(
@@ -489,7 +478,6 @@ internal class _PagePosition__page_view : ScrollPositionWithSingleContext
             viewportFraction: viewportFraction ?? this.viewportFraction,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -516,7 +504,6 @@ internal class _ForceImplicitScrollPhysics__page_view : ScrollPhysics
             allowImplicitScrolling: allowImplicitScrolling,
             parent: buildParent(ancestor)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -528,7 +515,6 @@ public class PageScrollPhysics : ScrollPhysics
     public override PageScrollPhysics applyTo(ScrollPhysics? ancestor)
     {
         return new PageScrollPhysics(parent: buildParent(ancestor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getPage(ScrollMetrics position)
@@ -542,7 +528,6 @@ public class PageScrollPhysics : ScrollPhysics
             );
         }
         return position.pixels / position.viewportDimension;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getPixels(ScrollMetrics position, double page)
@@ -553,7 +538,6 @@ public class PageScrollPhysics : ScrollPhysics
             return position__as18946.getPixelsFromPage(page);
         }
         return page * position.viewportDimension;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getTargetPixels(
@@ -575,7 +559,6 @@ public class PageScrollPhysics : ScrollPhysics
             }
         }
         return _getPixels(position, page.roundToDouble());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Physics.Simulation? createBallisticSimulation(
@@ -604,7 +587,6 @@ public class PageScrollPhysics : ScrollPhysics
                 );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool allowImplicitScrolling => false;
@@ -906,9 +888,6 @@ internal class _PageViewState__page_view : State<PageView>
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new Scrollable(
                 dragStartBehavior: widget.dragStartBehavior,
@@ -936,13 +915,9 @@ internal class _PageViewState__page_view : State<PageView>
                             ),
                         }
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder description)

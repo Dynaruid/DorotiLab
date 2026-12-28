@@ -40,7 +40,6 @@ public class SliverFillViewport : StatelessWidget
                 @delegate: @delegate
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -69,7 +68,6 @@ internal class _SliverFillViewportRenderObjectWidget__sliver_fill : SliverMultiB
             viewportFraction: viewportFraction,
             allowImplicitScrolling: allowImplicitScrolling
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -198,7 +196,6 @@ public class SliverFillRemaining : StatelessWidget
             return new _SliverFillRemainingWithoutScrollable__sliver_fill(child: child);
         }
         return new _SliverFillRemainingAndOverscroll__sliver_fill(child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

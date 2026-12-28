@@ -405,9 +405,6 @@ internal class _FilterChipDefaultsM3__filter_chip : ChipThemeData
                     return _chipVariant == _ChipVariant__filter_chip.flat
                         ? null
                         : _colors.surfaceContainerLow;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

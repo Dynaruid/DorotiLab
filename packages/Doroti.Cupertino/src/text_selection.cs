@@ -128,7 +128,6 @@ public class CupertinoTextSelectionControls : TextSelectionControls
                 + (Text_selectionLibrary._kSelectionHandleRadius * 2L)
                 - Text_selectionLibrary._kSelectionHandleOverlap
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildToolbar(
@@ -181,7 +180,6 @@ public class CupertinoTextSelectionControls : TextSelectionControls
             selectionMidpoint: selectionMidpoint,
             textLineHeight: textLineHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildHandle(
@@ -444,6 +442,5 @@ public class _CupertinoTextSelectionControlsToolbarState__text_selection
             anchorBelow: anchorBelowLocal,
             children: items
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

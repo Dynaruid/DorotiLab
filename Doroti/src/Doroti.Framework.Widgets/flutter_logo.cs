@@ -44,6 +44,5 @@ public class FlutterLogo : StatelessWidget
             curve: curve,
             decoration: new FlutterLogoDecoration(style: style, textColor: textColor)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

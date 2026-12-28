@@ -25,7 +25,6 @@ public class TextButtonThemeData : Diagnosticable
             return a;
         }
         return new TextButtonThemeData(style: ButtonStyle.lerp(a?.style, b?.style, t));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() => style?.GetHashCode() ?? 0;
@@ -69,7 +68,6 @@ public class TextButtonThemeData : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -78,7 +76,6 @@ public class TextButtonThemeData : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -101,13 +98,11 @@ public class TextButtonTheme : InheritedTheme
         TextButtonTheme? buttonTheme =
             context.dependOnInheritedWidgetOfExactType<TextButtonTheme>();
         return buttonTheme?.data ?? Theme.of(context).textButtonTheme;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget wrap(BuildContext context, Widget child)
     {
         return new TextButtonTheme(data: data, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>

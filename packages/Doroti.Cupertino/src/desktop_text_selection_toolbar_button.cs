@@ -140,6 +140,5 @@ internal class _CupertinoDesktopTextSelectionToolbarButtonState__desktop_text_se
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

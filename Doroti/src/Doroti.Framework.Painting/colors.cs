@@ -39,7 +39,6 @@ public static partial class ColorsLibrary
         }
         hue = double.IsNaN(hue) ? 0.0 : hue;
         return hue;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -68,7 +67,6 @@ public static partial class ColorsLibrary
             ((green + match) * 255L).round(),
             ((blue + match) * 255L).round()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -112,25 +110,21 @@ public class HSVColor
     public virtual HSVColor withAlpha(double alpha)
     {
         return new HSVColor(alpha, hue, saturation, value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSVColor withHue(double hue)
     {
         return new HSVColor(alpha, hue, saturation, value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSVColor withSaturation(double saturation)
     {
         return new HSVColor(alpha, hue, saturation, value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSVColor withValue(double value)
     {
         return new HSVColor(alpha, hue, saturation, value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Color toColor()
@@ -141,13 +135,11 @@ public class HSVColor
             * (1.0 - ((global::Doroti.Runtime.DartNumeric.Modulo(hue / 60.0, 2.0)) - 1.0).abs());
         double match = value - chroma;
         return ColorsLibrary._colorFromHue(alpha, hue, chroma, secondary, match);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual HSVColor _scaleAlpha(double factor)
     {
         return withAlpha(alpha * factor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static HSVColor? lerp(HSVColor? a, HSVColor? b, double t)
@@ -197,7 +189,6 @@ public class HSVColor
                 1.0
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -274,25 +265,21 @@ public class HSLColor
     public virtual HSLColor withAlpha(double alpha)
     {
         return new HSLColor(alpha, hue, saturation, lightness);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSLColor withHue(double hue)
     {
         return new HSLColor(alpha, hue, saturation, lightness);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSLColor withSaturation(double saturation)
     {
         return new HSLColor(alpha, hue, saturation, lightness);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual HSLColor withLightness(double lightness)
     {
         return new HSLColor(alpha, hue, saturation, lightness);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Color toColor()
@@ -303,13 +290,11 @@ public class HSLColor
             * (1.0 - ((global::Doroti.Runtime.DartNumeric.Modulo(hue / 60.0, 2.0)) - 1.0).abs());
         double match = lightness - (chroma / 2.0);
         return ColorsLibrary._colorFromHue(alpha, hue, chroma, secondary, match);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual HSLColor _scaleAlpha(double factor)
     {
         return withAlpha(alpha * factor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static HSLColor? lerp(HSLColor? a, HSLColor? b, double t)
@@ -359,7 +344,6 @@ public class HSLColor
                 1.0
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -470,7 +454,6 @@ public class ColorSwatch<T> : Color
             }
         }
         return new ColorSwatch<TKey>(DorotiUiLibrary.Color.lerp(a, b, t)!.value, swatch);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -509,6 +492,5 @@ public class ColorProperty : DiagnosticsProperty<Color>
             };
         }
         return json;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

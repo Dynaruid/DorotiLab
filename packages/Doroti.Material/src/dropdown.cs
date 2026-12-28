@@ -118,7 +118,6 @@ internal class _DropdownMenuPainter__dropdown : CustomPainter
             || (__oldPainter.selectedIndex != selectedIndex)
             || (!Equals(__oldPainter.borderRadius, borderRadius))
             || (!Equals(__oldPainter.resize, resize));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -309,7 +308,6 @@ public class _DropdownMenuItemButtonState__dropdown<T> : State<_DropdownMenuItem
             );
         }
         return new Widgets.Semantics(role: SemanticsRole.menuItem, child: childLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -473,7 +471,6 @@ internal class _DropdownMenuState__dropdown<T> : State<_DropdownMenu__dropdown<T
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -524,7 +521,6 @@ internal class _DropdownMenuRouteLayout__dropdown<T> : SingleChildLayoutDelegate
             maxWidth: widthLocal,
             maxHeight: maxHeightLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Offset getPositionForChild(Size size, Size childSize)
@@ -565,7 +561,6 @@ internal class _DropdownMenuRouteLayout__dropdown<T> : SingleChildLayoutDelegate
                 ),
         };
         return new Offset(leftLocal, menuLimits.top);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRelayout(SingleChildLayoutDelegate oldDelegate)
@@ -573,7 +568,6 @@ internal class _DropdownMenuRouteLayout__dropdown<T> : SingleChildLayoutDelegate
         var __oldDelegate = (_DropdownMenuRouteLayout__dropdown<T>)oldDelegate;
         return (buttonRect != __oldDelegate.buttonRect)
             || (textDirection != __oldDelegate.textDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -717,12 +711,8 @@ public class _DropdownRoute__dropdown<T> : PopupRoute<_DropdownRouteResult__drop
                     menuWidth: menuWidth,
                     mouseCursor: dropdownMenuItemMouseCursor
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _dismiss()
@@ -744,7 +734,6 @@ public class _DropdownRoute__dropdown<T> : PopupRoute<_DropdownRouteResult__drop
             offset += itemHeights.GetRange(0L, index).reduce((total, height) => total + height);
         }
         return offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual _MenuLimits__dropdown getMenuLimits(
@@ -817,7 +806,6 @@ public class _DropdownRoute__dropdown<T> : PopupRoute<_DropdownRouteResult__drop
             < Foundation.ConstantsLibrary.precisionErrorTolerance
         );
         return new _MenuLimits__dropdown(menuTop, menuBottom, menuHeight, scrollOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -927,13 +915,9 @@ internal class _DropdownRoutePageState__dropdown<T> : State<_DropdownRoutePage__
                         ),
                         child: widget.capturedThemes.wrap(menu)
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -962,7 +946,6 @@ public class _MenuItem__dropdown<T> : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderMenuItem__dropdown(onLayout);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1015,7 +998,6 @@ public class _DropdownMenuItemContainer__dropdown : StatelessWidget
                 child: new Align(alignment: alignment, child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1050,7 +1032,6 @@ public class DropdownButtonHideUnderline : InheritedWidget
     {
         return context.dependOnInheritedWidgetOfExactType<DropdownButtonHideUnderline>()
             is not null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) => false;
@@ -1170,9 +1151,6 @@ public class DropdownButton<T> : StatefulWidget
                             (item) =>
                             {
                                 return EqualityComparer<T>.Default.Equals(item.value, value);
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             }
                         )
                         .Count() == 1L
@@ -1310,7 +1288,6 @@ internal class _DropdownButtonState__dropdown<T> : State<DropdownButton<T>>, Wid
     internal virtual FocusNode _createFocusNode()
     {
         return new FocusNode(debugLabel: $"{DartRuntimePrimitives.RuntimeType(widget)}");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void initState()
@@ -1602,7 +1579,6 @@ internal class _DropdownButtonState__dropdown<T> : State<DropdownButton<T>>, Wid
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1701,9 +1677,6 @@ internal class _DropdownButtonState__dropdown<T> : State<DropdownButton<T>>, Wid
                                                 ),
                                             }
                                         );
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                             .Cast<Widget>()
@@ -1909,7 +1882,6 @@ internal class _DropdownButtonState__dropdown<T> : State<DropdownButton<T>>, Wid
             expanded: _isMenuExpanded,
             child: new Actions(actions: _actionMap, child: result)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2061,9 +2033,6 @@ public class DropdownButtonFormField<T> : FormField<T>
                             dropdownMenuItemMouseCursor: dropdownMenuItemMouseCursor
                         )
                     )
-                );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
                 );
             }
         )

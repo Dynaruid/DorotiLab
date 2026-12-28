@@ -98,7 +98,6 @@ public class IconDataProperty : DiagnosticsProperty<IconData>
             };
         }
         return json;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

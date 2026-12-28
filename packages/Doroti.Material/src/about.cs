@@ -69,7 +69,6 @@ public class AboutListTile : StatelessWidget
                 );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -105,9 +104,6 @@ public static partial class AboutLibrary
                         applicationIcon: applicationIcon,
                         applicationLegalese: applicationLegalese,
                         children: children
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 },
                 routeSettings: routeSettings,
@@ -149,9 +145,6 @@ public static partial class AboutLibrary
                         applicationIcon: applicationIcon,
                         applicationLegalese: applicationLegalese,
                         children: children
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 },
                 routeSettings: routeSettings,
@@ -573,7 +566,6 @@ internal class _AdaptiveAboutDialog__about : AboutDialog
             actions: actionsLocal,
             scrollable: true
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -622,7 +614,6 @@ internal class _LicensePageState__about : State<LicensePage>
             detailPageBuilder: _packageLicensePage,
             masterViewBuilder: _packagesView
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _packageLicensePage(
@@ -638,7 +629,6 @@ internal class _LicensePageState__about : State<LicensePage>
             licenseEntries: detailArguments.licenseEntries,
             scrollController: scrollController
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _packagesView(BuildContext __unused0, bool isLateral)
@@ -654,7 +644,6 @@ internal class _LicensePageState__about : State<LicensePage>
             isLateral: isLateral,
             selectedId: selectedId
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -760,7 +749,6 @@ internal class _AboutProgram__about : StatelessWidget
                 )()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -839,9 +827,6 @@ internal class _PackagesViewState__about : State<_PackagesView__about>
                                                 )
                                             )
                                         );
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     }
                                 );
                             }
@@ -874,12 +859,8 @@ internal class _PackagesViewState__about : State<_PackagesView__about>
                         );
                     }
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _initDefaultDetailPage(_LicenseData__about data, BuildContext context)
@@ -945,12 +926,8 @@ internal class _PackagesViewState__about : State<_PackagesView__about>
                             );
                     }
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -990,7 +967,6 @@ internal class _PackageListTile__about : StatelessWidget
                 onTap: onTap
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1038,9 +1014,6 @@ public class _LicenseData__about
                             return 1L;
                         }
                         return a.toLowerCase().CompareTo(b.toLowerCase());
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
         );
@@ -1311,9 +1284,6 @@ internal class _PackageLicensePageState__about : State<_PackageLicensePage__abou
                                             context: context,
                                             child: listWidgets[(int)index]
                                         );
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     }
                                 )
                             )
@@ -1368,7 +1338,6 @@ internal class _PackageLicensePageTitle__about : StatelessWidget
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1379,7 +1348,6 @@ public static partial class AboutLibrary
         Title? ancestorTitle = context.findAncestorWidgetOfExactType<Title>();
         return ancestorTitle?.title
             ?? Platform.resolvedExecutable.split(Platform.pathSeparator).Last();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1388,7 +1356,6 @@ public static partial class AboutLibrary
     internal static string _defaultApplicationVersion(BuildContext context)
     {
         return "";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1397,7 +1364,6 @@ public static partial class AboutLibrary
     internal static Widget? _defaultApplicationIcon(BuildContext context)
     {
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1513,7 +1479,6 @@ internal class _MasterDetailFlow__about : StatefulWidget
             return true;
         });
         return new _MasterDetailFlowProxy__about(pageOpener!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1590,12 +1555,8 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
                     return _lateralUI(context);
                 }
                 return _nestedUI(context);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _nestedUI(BuildContext context)
@@ -1625,9 +1586,6 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
                                 "Switch expression did not handle the supplied value."
                             ),
                     };
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 onGenerateRoute: (settings) =>
                 {
@@ -1657,7 +1615,6 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual MaterialPageRoute<object?> _masterPageRoute(BuildContext context)
@@ -1677,12 +1634,8 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
                         masterViewBuilder: widget.masterViewBuilder
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual MaterialPageRoute<object?> _detailPageRoute(object? arguments)
@@ -1699,12 +1652,8 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
                         child: widget.detailPageBuilder(context, arguments, null)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _lateralUI(BuildContext context)
@@ -1719,7 +1668,6 @@ internal class _MasterDetailFlowState__about : State<_MasterDetailFlow__about>, 
             masterViewBuilder: (context, isLateral) => widget.masterViewBuilder(context, isLateral),
             title: widget.title
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1746,7 +1694,6 @@ internal class _MasterPage__about : StatelessWidget
             appBar: new AppBar(title: title, leading: leading, actions: new List<Widget>()),
             body: masterViewBuilder!(context, false)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1938,9 +1885,6 @@ internal class _MasterDetailScaffoldState__about
                                             )
                                         )
                                     );
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                         )
@@ -1948,7 +1892,6 @@ internal class _MasterDetailScaffoldState__about
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ConstrainedBox _masterPanel(BuildContext context, bool needsScaffold = false)
@@ -1965,7 +1908,6 @@ internal class _MasterDetailScaffoldState__about
                 )
                 : widget.masterViewBuilder(context, true)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2018,11 +1960,7 @@ internal class _DetailView__about : StatelessWidget
                         child: _builder(context, _arguments, controller)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -233,7 +233,6 @@ public class TextStyle : Diagnosticable
             package: package ?? _package,
             overflow: overflow ?? this.overflow
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextStyle apply(
@@ -383,7 +382,6 @@ public class TextStyle : Diagnosticable
             package: package ?? _package,
             debugLabel: modifiedDebugLabel
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextStyle merge(TextStyle? other)
@@ -433,7 +431,6 @@ public class TextStyle : Diagnosticable
             package: other._package,
             overflow: other.overflow
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TextStyle? lerp(TextStyle? a, TextStyle? b, double t)
@@ -712,7 +709,6 @@ public class TextStyle : Diagnosticable
             package: (t < 0.5) ? a._package : b._package,
             overflow: (t < 0.5) ? a.overflow : b.overflow
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Ui.TextStyle getTextStyle(
@@ -768,7 +764,6 @@ public class TextStyle : Diagnosticable
             fontFeatures: fontFeatures,
             fontVariations: fontVariations
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ParagraphStyle getParagraphStyle(
@@ -853,7 +848,6 @@ public class TextStyle : Diagnosticable
             ellipsis: ellipsis,
             locale: locale
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderComparison compareTo(TextStyle other)
@@ -897,7 +891,6 @@ public class TextStyle : Diagnosticable
             return RenderComparison.paint;
         }
         return RenderComparison.identical;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -1210,6 +1203,5 @@ public static partial class Text_styleLibrary
             }
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

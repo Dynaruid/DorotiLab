@@ -76,7 +76,6 @@ public class TextSelectionPoint
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() => FoundationRuntimePorts.ObjectHash(point, direction);
@@ -144,7 +143,6 @@ public class VerticalCaretMovementRun : IEnumerator<TextPosition>
         var position = new MapEntry<Offset, TextPosition>(newOffset, closestPosition);
         _positionCache[lineNumber] = position;
         return position;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextPosition current
@@ -168,7 +166,6 @@ public class VerticalCaretMovementRun : IEnumerator<TextPosition>
         _currentOffset = position.key;
         _currentTextPosition = position.value;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool movePrevious()
@@ -183,7 +180,6 @@ public class VerticalCaretMovementRun : IEnumerator<TextPosition>
         _currentOffset = position.key;
         _currentTextPosition = position.value;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool moveByOffset(double offset)
@@ -210,7 +206,6 @@ public class VerticalCaretMovementRun : IEnumerator<TextPosition>
             }
         }
         return initialOffset != _currentOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     TextPosition IEnumerator<TextPosition>.Current => current;
@@ -577,7 +572,6 @@ public class RenderEditable
             painters.Add(_caretPainter);
         }
         return new _CompositeRenderEditablePainter__editable(painters: painters);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _CompositeRenderEditablePainter__editable _builtInPainters =>
@@ -595,7 +589,6 @@ public class RenderEditable
             painters.Add(_caretPainter);
         }
         return new _CompositeRenderEditablePainter__editable(painters: painters);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextHeightBehavior? textHeightBehavior
@@ -699,7 +692,6 @@ public class RenderEditable
         Offset caretOffset = _textPainter.getOffsetForCaret(position, _caretPrototype);
         Offset caretOffsetTranslated = caretOffset.translate(0.0, verticalOffset);
         return _textPainter.getPositionForOffset(caretOffsetTranslated);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextSelection getLineAtOffset(TextPosition position)
@@ -710,13 +702,11 @@ public class RenderEditable
             return new TextSelection(baseOffset: 0L, extentOffset: plainText.Length);
         }
         return new TextSelection(baseOffset: line.start, extentOffset: line.end);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextRange getWordBoundary(TextPosition position)
     {
         return _textPainter.getWordBoundary(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextPosition getTextPositionAbove(TextPosition position)
@@ -724,7 +714,6 @@ public class RenderEditable
         double preferredLineHeightLocal = _textPainter.preferredLineHeight;
         double verticalOffset = -0.5 * preferredLineHeightLocal;
         return _getTextPositionVertical(position, verticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextPosition getTextPositionBelow(TextPosition position)
@@ -732,7 +721,6 @@ public class RenderEditable
         double preferredLineHeightLocal = _textPainter.preferredLineHeight;
         double verticalOffset = 1.5 * preferredLineHeightLocal;
         return _getTextPositionVertical(position, verticalOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateSelectionExtentsVisibility(Offset effectiveOffset)
@@ -1298,7 +1286,6 @@ public class RenderEditable
                     )
             )
             .ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void describeSemanticsConfiguration(SemanticsConfiguration config)
@@ -1625,7 +1612,6 @@ public class RenderEditable
             SemanticsNode node = _cachedChildNodes!.GetValueOrDefault(key)!;
             showOnScreen(descendant: this, rect: node.rect);
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleSetSelection(TextSelection selection)
@@ -1751,7 +1737,6 @@ public class RenderEditable
             offset = range.start - 1L;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _onlyWhitespace(TextRange range)
@@ -1768,7 +1753,6 @@ public class RenderEditable
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(PipelineOwner owner)
@@ -1909,7 +1893,6 @@ public class RenderEditable
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _hasVisualOverflow =>
@@ -1985,14 +1968,12 @@ public class RenderEditable
                 (accum, incoming) => accum?.expandToInclude(incoming.toRect()) ?? incoming.toRect()
             )
             ?.shift(_paintOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextPosition getPositionForPoint(Offset globalPosition)
     {
         _computeTextMetricsIfNeeded();
         return _textPainter.getPositionForOffset(globalToLocal(globalPosition) - _paintOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect getLocalRectForCaret(TextPosition caretPosition)
@@ -2041,7 +2022,6 @@ public class RenderEditable
         }
         caretRect = caretRect.shift(_paintOffset);
         return caretRect.shift(_snapToPhysicalPixel(caretRect.topLeft));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -2064,7 +2044,6 @@ public class RenderEditable
                 }
             )
         )().minIntrinsicWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -2087,7 +2066,6 @@ public class RenderEditable
                     }
                 )
             )().maxIntrinsicWidth + _caretMargin;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double preferredLineHeight => _textPainter.preferredLineHeight;
@@ -2122,7 +2100,6 @@ public class RenderEditable
         }
         _cachedLineBreakCount = count;
         return count;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _preferredHeight(double width)
@@ -2206,7 +2183,6 @@ public class RenderEditable
             minHeight,
             maxHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width) => getMaxIntrinsicHeight(width);
@@ -2221,14 +2197,12 @@ public class RenderEditable
             )
         );
         return _preferredHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         _computeTextMetricsIfNeeded();
         return _textPainter.computeDistanceToActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) => true;
@@ -2529,7 +2503,6 @@ public class RenderEditable
             }
         }
         return new TextSelection(baseOffset: word.start, extentOffset: word.end);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual (double, double) _adjustConstraints(
@@ -2543,7 +2516,6 @@ public class RenderEditable
             forceLine ? availableMaxWidth : availableMinWidth,
             _isMultiline ? availableMaxWidth : double.PositiveInfinity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _computeTextMetricsIfNeeded()
@@ -2593,7 +2565,6 @@ public class RenderEditable
                 ? (((globalOffset.dy / pixelMultiple).round() * pixelMultiple) - globalOffset.dy)
                 : 0
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -2626,7 +2597,6 @@ public class RenderEditable
             widthLocal,
             constraints.constrainHeight(_preferredHeight(constraints.maxWidth))
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -2653,7 +2623,6 @@ public class RenderEditable
             )
         )();
         return _textIntrinsics.computeDistanceToActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -2719,7 +2688,6 @@ public class RenderEditable
             boundingRects.bottom
         );
         return new Offset(adjustedX, adjustedY);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset calculateBoundedFloatingCursorOffset(
@@ -2826,7 +2794,6 @@ public class RenderEditable
         }
         _previousOffset = rawCursorOffset;
         return adjustedOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void setFloatingCursor(
@@ -2904,7 +2871,6 @@ public class RenderEditable
                     : 0.0
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual VerticalCaretMovementRun startVerticalCaretMovement(TextPosition startPosition)
@@ -2918,7 +2884,6 @@ public class RenderEditable
             currentLine.key,
             currentLine.value
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintContents(PaintingContext context, Offset offset)
@@ -3103,7 +3068,6 @@ public class RenderEditable
             childParentData = ((TextParentData?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -3116,7 +3080,6 @@ public class RenderEditable
             childParentData = ((TextParentData?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -3159,7 +3122,6 @@ public class RenderEditable
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -3321,7 +3283,6 @@ public class RenderEditable
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((TextParentData?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -3329,7 +3290,6 @@ public class RenderEditable
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((TextParentData?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void setupParentData(RenderObject child)
@@ -3482,7 +3442,6 @@ public class RenderEditable
             child = childAfter(child);
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3690,7 +3649,6 @@ internal class _TextHighlightPainter__editable : RenderEditablePainter
                 ((_TextHighlightPainter__editable)oldDelegate).selectionWidthStyle
                 != selectionWidthStyle
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3928,7 +3886,6 @@ internal class _CaretPainter__editable : RenderEditablePainter
                 )
             )
             || (((_CaretPainter__editable)oldDelegate).floatingCursorRect != floatingCursorRect);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3993,6 +3950,5 @@ internal class _CompositeRenderEditablePainter__editable : RenderEditablePainter
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

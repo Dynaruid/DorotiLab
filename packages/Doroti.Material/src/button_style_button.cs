@@ -102,7 +102,6 @@ public abstract class ButtonStyleButton : StatefulWidget
                     [WidgetStateMembers.any] = enabled,
                 }.cast<WidgetStatesConstraint, Color?>()
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static EdgeInsetsGeometry scaledPadding(
@@ -119,7 +118,6 @@ public abstract class ButtonStyleButton : StatefulWidget
             < 3L => EdgeInsetsGeometry.lerp(geometry2x, geometry3x, fontSizeMultiplier - 2L)!,
             _ => geometry3x,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -238,9 +236,6 @@ internal class _ButtonStyleState__button_style_button
             P? themeValue = getProperty(themeStyle);
             P? defaultValue = getProperty(defaultStyle);
             return (widgetValue ?? themeValue) ?? defaultValue;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         P? resolve<P>(Func<ButtonStyle?, WidgetStateProperty<P>?> getProperty)
         {
@@ -250,13 +245,7 @@ internal class _ButtonStyleState__button_style_button
                     return getProperty(style) is { } property
                         ? property.resolve(statesController.value)
                         : default;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         Color? effectiveIconColor()
@@ -548,7 +537,6 @@ internal class _ButtonStyleState__button_style_button
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -579,7 +567,6 @@ internal class _ButtonStyleState__button_style_button
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -669,7 +656,6 @@ internal class _InputPadding__button_style_button : SingleChildRenderObjectWidge
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderInputPadding__button_style_button(minSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -711,7 +697,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             return Math.Max(child!.getMinIntrinsicWidth(height), minSize.width);
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -721,7 +706,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             return Math.Max(child!.getMinIntrinsicHeight(width), minSize.height);
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -731,7 +715,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             return Math.Max(child!.getMaxIntrinsicWidth(height), minSize.width);
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -741,7 +724,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             return Math.Max(child!.getMaxIntrinsicHeight(width), minSize.height);
         }
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeSize(
@@ -757,7 +739,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             return constraints.constrain(new Size(widthLocal, heightLocal));
         }
         return Size.zero;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -766,7 +747,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             constraints: constraints,
             layoutChild: ChildLayoutHelper.dryLayoutChild
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -786,7 +766,6 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
                 result
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) + Alignment.center.alongOffset(getDryLayout(constraints) - childSize).dy;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -813,11 +792,7 @@ public class _RenderInputPadding__button_style_button : RenderShiftedBox
             {
                 DartRuntimePrimitives.Assert(() => position == centerLocal);
                 return child!.hitTest(result, position: centerLocal);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

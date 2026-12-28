@@ -159,7 +159,6 @@ public class Viewport : MultiChildRenderObjectWidget
             paintOrder: paintOrder,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -341,9 +340,6 @@ internal class _ViewportElement__viewport
                 {
                     var renderSliver = ((RenderSliver?)e.renderObject!)!;
                     return renderSliver.geometry!.visible;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
             .forEach((__arg0) => visitor(__arg0));
@@ -361,7 +357,6 @@ internal class _ViewportElement__viewport
             ((ViewportNotificationMixin)notification)._depth += 1L;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -460,7 +455,6 @@ public class ShrinkWrappingViewport : MultiChildRenderObjectWidget
             clipBehavior: clipBehavior,
             scrollCacheExtent: _effectiveScrollCacheExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

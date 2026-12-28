@@ -83,7 +83,6 @@ public class AnimatedSwitcher : StatefulWidget
             opacity: animation,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Widget defaultLayoutBuilder(Widget? currentChild, List<Widget> previousChildren)
@@ -244,7 +243,6 @@ internal class _AnimatedSwitcherState__animated_switcher
             }
         );
         return entry;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _markChildWidgetCacheAsDirty()
@@ -318,7 +316,6 @@ internal class _AnimatedSwitcherState__animated_switcher
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -335,7 +332,6 @@ internal class _AnimatedSwitcherState__animated_switcher
                 .toSet()
                 .ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -366,7 +362,6 @@ internal class _AnimatedSwitcherState__animated_switcher
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)

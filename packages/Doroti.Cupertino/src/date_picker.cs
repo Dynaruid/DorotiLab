@@ -86,7 +86,6 @@ public static partial class Date_pickerLibrary
             : style.copyWith(
                 color: CupertinoDynamicColor.resolve(CupertinoColors.inactiveGray, context)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -202,7 +201,6 @@ internal class _DatePickerLayoutDelegate__date_picker : MultiChildLayoutDelegate
         var __oldDelegate = (_DatePickerLayoutDelegate__date_picker)oldDelegate;
         return (!Equals(columnWidths, __oldDelegate.columnWidths))
             || (textDirectionFactor != __oldDelegate.textDirectionFactor);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -402,7 +400,6 @@ public class CupertinoDatePicker : StatefulWidget
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _getColumnWidth(
@@ -500,7 +497,6 @@ public class CupertinoDatePicker : StatefulWidget
             () => (object?)"column type is not appropriate"
         );
         return getColumnWidth(texts: longTexts, context: context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static double getColumnWidth(
@@ -521,7 +517,6 @@ public class CupertinoDatePicker : StatefulWidget
                     )
             )
             .reduce(Math.Max);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -594,7 +589,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
         return _isHourRegionFlipped(selectedAmPm)
             ? (global::Doroti.Runtime.DartNumeric.Modulo((selectedHour + 12L), 24L))
             : selectedHour;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long selectedMinute
@@ -704,7 +698,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                 FoundationRuntimePorts.EnumIndex(columnType)
             ) ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DateTime selectedDateTime
@@ -745,7 +738,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
         return widget.selectableDayPredicate is null
             ? true
             : widget.selectableDayPredicate.Invoke(date);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMediumDatePicker(
@@ -770,9 +762,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: CupertinoPicker.CreateBuilder(
                 scrollController: dateController,
@@ -822,14 +811,10 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                         )
                     );
                     return isDisabled ? new ExcludeSemantics(child: childLocal) : childLocal;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 selectionOverlay: selectionOverlay
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isValidHour(long meridiemIndex, long hourIndex)
@@ -843,7 +828,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
         DateTime rangeEnd = rangeStart.add(Duration.Create(hours: 1L));
         return (widget.minimumDate?.isBefore(rangeEnd) ?? true)
             && !(widget.maximumDate?.isBefore(rangeStart) ?? false);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildHourPicker(
@@ -868,9 +852,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: hourController,
@@ -939,15 +920,11 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                             return isDisabled
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMinutePicker(
@@ -972,9 +949,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: minuteController,
@@ -1020,15 +994,11 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                             return isInvalidMinute
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildAmPmPicker(
@@ -1053,9 +1023,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: meridiemController,
@@ -1096,15 +1063,11 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                             return isDisabled
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildTimeSeparatorWidget(
@@ -1132,15 +1095,11 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                                 context,
                                 new Text(":", style: Date_pickerLibrary._themeTextStyle(context))
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _scrollToFirstSelectableDate()
@@ -1401,9 +1360,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                                         child: (firstColumn || lastColumn) ? constrained : child
                                     )
                                 );
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             },
                             selectionOverlay
                         )
@@ -1427,7 +1383,6 @@ internal class _CupertinoDatePickerDateTimeState__date_picker : State<CupertinoD
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1555,9 +1510,6 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: dayController,
@@ -1648,15 +1600,11 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                             return isInvalidDay
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMonthPicker(
@@ -1681,9 +1629,6 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: monthController,
@@ -1756,15 +1701,11 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                             return isInvalidMonth
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildYearPicker(
@@ -1789,9 +1730,6 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: CupertinoPicker.CreateBuilder(
                 scrollController: yearController,
@@ -1868,14 +1806,10 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                         )
                     );
                     return isValidYear ? childLocal : new ExcludeSemantics(child: childLocal);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 selectionOverlay: selectionOverlay
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isCurrentDateValid
@@ -2211,9 +2145,6 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                                         )
                                     )
                                 );
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             },
                             selectionOverlay
                         )
@@ -2237,7 +2168,6 @@ internal class _CupertinoDatePickerDateState__date_picker : State<CupertinoDateP
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2346,9 +2276,6 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new CupertinoPicker(
                 scrollController: monthController,
@@ -2417,15 +2344,11 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                             return isInvalidMonth
                                 ? new ExcludeSemantics(child: childLocal)
                                 : childLocal;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildYearPicker(
@@ -2450,9 +2373,6 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                     }
                 }
                 return false;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: CupertinoPicker.CreateBuilder(
                 scrollController: yearController,
@@ -2524,14 +2444,10 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                         )
                     );
                     return isValidYear ? childLocal : new ExcludeSemantics(child: childLocal);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 selectionOverlay: selectionOverlay
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isCurrentDateValid
@@ -2741,9 +2657,6 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                                         : paddingLocal,
                                     child: contents
                                 );
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             },
                             selectionOverlay
                         )
@@ -2767,7 +2680,6 @@ internal class _CupertinoDatePickerMonthYearState__date_picker : State<Cupertino
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3014,7 +2926,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
             }
         }
         return maxWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildLabel(string text, EdgeInsetsDirectional pickerPadding)
@@ -3048,7 +2959,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildPickerNumberLabel(string text, EdgeInsetsDirectional padding)
@@ -3074,7 +2984,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildHourPicker(
@@ -3134,14 +3043,10 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 additionalPadding
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildHourColumn(
@@ -3165,9 +3070,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 lastSelectedHour = selectedHour;
                             });
                             return false;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         },
                         child: _buildHourPicker(additionalPadding, selectionOverlay)
                     )
@@ -3188,7 +3090,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMinutePicker(
@@ -3245,14 +3146,10 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 additionalPadding
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildMinuteColumn(
@@ -3276,9 +3173,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 lastSelectedMinute = selectedMinute;
                             });
                             return false;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         },
                         child: _buildMinutePicker(additionalPadding, selectionOverlay)
                     )
@@ -3292,7 +3186,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildSecondPicker(
@@ -3359,14 +3252,10 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 additionalPadding
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildSecondColumn(
@@ -3390,9 +3279,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                                 lastSelectedSecond = selectedSecond;
                             });
                             return false;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         },
                         child: _buildSecondPicker(additionalPadding, selectionOverlay)
                     )
@@ -3413,7 +3299,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 ),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TextStyle _textStyleFrom(BuildContext context, double magnification = 1.0)
@@ -3426,7 +3311,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) * magnification
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _calculateOffAxisFraction(double paddingStart, long position)
@@ -3436,7 +3320,6 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
         double timerPickerOffAxisFraction =
             0.5 - ((centerPoint + (pickerColumnWidth * position)) / totalWidth);
         return (pickerColumnOffAxisFraction - timerPickerOffAxisFraction) * textDirectionFactor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -3716,11 +3599,7 @@ internal class _CupertinoTimerPickerState__date_picker : State<CupertinoTimerPic
                         child: new Align(alignment: widget.alignment, child: contents)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

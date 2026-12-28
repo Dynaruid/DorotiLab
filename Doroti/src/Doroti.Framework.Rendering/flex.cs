@@ -42,7 +42,6 @@ public class _AxisSize__flex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double mainAxisExtent => _size.width;
@@ -61,7 +60,6 @@ public class _AxisSize__flex
             ),
         };
         return Create_(effectiveConstraints.constrain(_size));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual _AxisSize__flex op_Add(_AxisSize__flex other) =>
@@ -224,7 +222,6 @@ public static class MainAxisAlignmentMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -259,7 +256,6 @@ public static class CrossAxisAlignmentMembers
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -586,9 +582,6 @@ public class RenderFlex
                 return isHorizontal
                     ? new Size(maxMainAxisSize, childSize(child, maxMainAxisSize))
                     : new Size(childSize(child, maxMainAxisSize), maxMainAxisSize);
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             return _computeSizes(
                 constraints: isHorizontal
@@ -608,7 +601,6 @@ public class RenderFlex
             extent: height,
             childSize: (child, extent) => child.getMinIntrinsicWidth(extent)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -618,7 +610,6 @@ public class RenderFlex
             extent: height,
             childSize: (child, extent) => child.getMaxIntrinsicWidth(extent)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -628,7 +619,6 @@ public class RenderFlex
             extent: width,
             childSize: (child, extent) => child.getMinIntrinsicHeight(extent)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -638,7 +628,6 @@ public class RenderFlex
             extent: width,
             childSize: (child, extent) => child.getMaxIntrinsicHeight(extent)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
@@ -651,21 +640,18 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static long _getFlex(RenderBox child)
     {
         var childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         return childParentData.flex ?? 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static FlexFit _getFit(RenderBox child)
     {
         var childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         return childParentData.fit ?? FlexFit.tight;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isBaselineAligned
@@ -702,7 +688,6 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getMainSize(Size size)
@@ -715,7 +700,6 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _flipMainAxis =>
@@ -797,7 +781,6 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BoxConstraints _constraintsForFlexChild(
@@ -844,7 +827,6 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -866,7 +848,6 @@ public class RenderFlex
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double? _computeDryDistanceToHighestBaseline(
@@ -893,9 +874,6 @@ public class RenderFlex
                         )
                 )
                 : nonFlexConstraints;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         bool flipMainAxis = _flipMainAxis;
         bool flipCrossAxis = _flipCrossAxis;
@@ -979,7 +957,6 @@ public class RenderFlex
             }
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double? _computeDryDistanceToFirstBaseline(
@@ -1006,9 +983,6 @@ public class RenderFlex
                         )
                 )
                 : nonFlexConstraints;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double remainingSpace = Math.Max(0.0, sizes.mainAxisFreeSpace);
         bool flipMainAxis = _flipMainAxis;
@@ -1053,7 +1027,6 @@ public class RenderFlex
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -1080,7 +1053,6 @@ public class RenderFlex
             getBaseline: ChildLayoutHelper.getDryBaseline
         )
             .axisSize.toSize(direction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual FlutterError? _debugCheckConstraints(
@@ -1216,7 +1188,6 @@ public class RenderFlex
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _LayoutSizes__flex _computeSizes(
@@ -1364,7 +1335,6 @@ public class RenderFlex
             baselineOffset: accumulatedAscentDescent.baselineOffset,
             spacePerFlex: (firstFlexChild is null) ? null : spacePerFlexLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1480,7 +1450,6 @@ public class RenderFlex
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
     {
         return defaultHitTestChildren(result, position: position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -1585,7 +1554,6 @@ public class RenderFlex
             }
         }
         return header;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -1623,7 +1591,6 @@ public class RenderFlex
             childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -1636,7 +1603,6 @@ public class RenderFlex
             childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -1679,7 +1645,6 @@ public class RenderFlex
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -1887,7 +1852,6 @@ public class RenderFlex
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -1895,7 +1859,6 @@ public class RenderFlex
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((FlexParentData?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1920,7 +1883,6 @@ public class RenderFlex
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -1942,7 +1904,6 @@ public class RenderFlex
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -1960,7 +1921,6 @@ public class RenderFlex
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -1987,7 +1947,6 @@ public class RenderFlex
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -2012,7 +1971,6 @@ public class RenderFlex
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string _formatPixels(double value)
@@ -2024,7 +1982,6 @@ public class RenderFlex
             > 1.0 => value.toStringAsFixed(1L),
             _ => value.toStringAsPrecision(3L),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<_OverflowRegionData__debug_overflow_indicator> _calculateOverflowRegions(
@@ -2120,7 +2077,6 @@ public class RenderFlex
             );
         }
         return regions;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _reportOverflow(RelativeRect overflow, List<DiagnosticsNode>? overflowHints)

@@ -32,7 +32,6 @@ public static partial class Platform_viewLibrary
             return false;
         }
         return CollectionsLibrary.setEquals(_factoriesTypeSet(a), _factoriesTypeSet(b));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -41,7 +40,6 @@ public static partial class Platform_viewLibrary
     internal static HashSet<Type> _factoriesTypeSet<T>(HashSet<Factory<T>> factories)
     {
         return factories.map((factory) => factory.type).toSet();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -159,7 +157,6 @@ public class RenderAndroidView : PlatformViewRenderBox
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return constraints.biggest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performResize()
@@ -350,7 +347,6 @@ public abstract class RenderDarwinPlatformView<T> : RenderBox
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return constraints.biggest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -369,7 +365,6 @@ public abstract class RenderDarwinPlatformView<T> : RenderBox
         }
         result.add(new BoxHitTestEntry(this, (position)));
         return hitTestBehavior == PlatformViewHitTestBehavior.opaque;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) =>
@@ -742,7 +737,6 @@ public class PlatformViewRenderBox : RenderBox, _PlatformViewGestureMixin__platf
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return constraints.biggest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -808,7 +802,6 @@ public class PlatformViewRenderBox : RenderBox, _PlatformViewGestureMixin__platf
         }
         result.add(new BoxHitTestEntry(this, position));
         return _hitTestBehavior == PlatformViewHitTestBehavior.opaque;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) =>

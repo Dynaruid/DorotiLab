@@ -73,7 +73,6 @@ public class Tab : StatelessWidget, PreferredSizeWidget
     internal virtual Widget _buildLabelText()
     {
         return child ?? new Text(text!, softWrap: false, overflow: TextOverflow.fade);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -238,9 +237,6 @@ internal class _TabStyle__tabs : AnimatedWidget
                     )!;
                 }
                 return DorotiUiLibrary.Color.lerp(unselectedColor, selectedColor, animation.value)!;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
     }
@@ -289,7 +285,6 @@ internal class _TabStyle__tabs : AnimatedWidget
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -406,7 +401,6 @@ internal class _TabLabelBar__tabs : Flex
             verticalDirection: verticalDirection,
             onPerformLayout: onPerformLayout
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -429,7 +423,6 @@ public static partial class TabsLibrary
             return DorotiUiLibrary.clampDouble((currentIndex - controllerValue).abs(), 0.0, 1.0);
         }
         return (controllerValue - currentIndex).abs() / (currentIndex - previousIndexLocal).abs();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -473,7 +466,6 @@ internal class _DividerPainter__tabs : CustomPainter
         var __oldDelegate = (_DividerPainter__tabs)oldDelegate;
         return (!Equals(__oldDelegate.dividerColor, dividerColor))
             || (__oldDelegate.dividerHeight != dividerHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -620,7 +612,6 @@ internal class _IndicatorPainter__tabs : CustomPainter
         DartRuntimePrimitives.Assert(() => tabIndex <= maxTabIndex);
         return (_currentTabOffsets![(int)tabIndex] + _currentTabOffsets![(int)(tabIndex + 1L)])
             / 2.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect indicatorRect(Size tabBarSize, long tabIndex)
@@ -676,7 +667,6 @@ internal class _IndicatorPainter__tabs : CustomPainter
             );
         }
         return insetsLocal.deflateRect(rect);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(Canvas canvas, Size size)
@@ -751,19 +741,16 @@ internal class _IndicatorPainter__tabs : CustomPainter
         Rect fromRect = indicatorRect(size, @from);
         Rect toRect = indicatorRect(size, to);
         return DorotiUiLibrary.Rect.lerp(fromRect, toRect, (value - @from).abs());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double decelerateInterpolation(double fraction)
     {
         return Math.Sin(fraction * Math.PI / 2.0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double accelerateInterpolation(double fraction)
     {
         return 1.0 - Math.Cos(fraction * Math.PI / 2.0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Rect? _applyElasticEffect(Size size, double value)
@@ -898,7 +885,6 @@ internal class _IndicatorPainter__tabs : CustomPainter
             };
         }
         return Rect.fromLTRB(lerpRectLeft, rect.top, lerpRectRight, rect.bottom);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRepaint(CustomPainter oldDelegate)
@@ -910,7 +896,6 @@ internal class _IndicatorPainter__tabs : CustomPainter
             || (checked(tabKeys.Count) != checked((long)__old.tabKeys.Count))
             || (!CollectionsLibrary.listEquals(_currentTabOffsets, __old._currentTabOffsets))
             || (_currentTextDirection != __old._currentTextDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1038,7 +1023,6 @@ internal class _TabBarScrollPosition__tabs : ScrollPositionWithSingleContext
             result = false;
         }
         return base.applyContentDimensions(minScrollExtent, maxScrollExtent) && result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void markNeedsPixelsCorrection()
@@ -1058,7 +1042,6 @@ public class TabBarScrollController : ScrollController
             () => (object?)"This TabBarScrollController is not attached to any TabBar."
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollPosition createScrollPosition(
@@ -1074,7 +1057,6 @@ public class TabBarScrollController : ScrollController
             oldPosition: oldPosition,
             tabBar: _tabBarState!
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -1664,7 +1646,6 @@ internal class _TabBarState__tabs : State<TabBar>
             minExtent,
             maxExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _tabCenteredScrollOffset(long index)
@@ -1676,7 +1657,6 @@ internal class _TabBarState__tabs : State<TabBar>
             positionLocal.minScrollExtent,
             positionLocal.maxScrollExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _initialScrollOffset(
@@ -1694,7 +1674,6 @@ internal class _TabBarState__tabs : State<TabBar>
             minExtent,
             maxExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _scrollToCurrentIndex()
@@ -1853,7 +1832,6 @@ internal class _TabBarState__tabs : State<TabBar>
             defaults: defaults,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugScheduleCheckHasValidTabsCount()
@@ -1888,7 +1866,6 @@ internal class _TabBarState__tabs : State<TabBar>
         );
         _debugHasScheduledValidTabsCountCheck = true;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugTabAlignmentIsValid(TabAlignment tabAlignment)
@@ -1915,7 +1892,6 @@ internal class _TabBarState__tabs : State<TabBar>
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1976,9 +1952,6 @@ internal class _TabBarState__tabs : State<TabBar>
                             padding: _labelPaddings[index],
                             child: new KeyedSubtree(key: _tabKeys[index], child: widget.tabs[index])
                         )
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             )
@@ -2124,9 +2097,6 @@ internal class _TabBarState__tabs : State<TabBar>
                         )
                     )();
                     return _defaults.overlayColor?.resolve(effectiveStates);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             wrappedTabs[(int)indexLocal] = DartRuntimePrimitives.ConvertValue<Widget>(
@@ -2480,9 +2450,6 @@ internal class _TabBarViewState__tabs : State<TabBarView>
                     (child) =>
                     {
                         return new Widgets.Semantics(role: SemanticsRole.tabPanel, child: child);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .ToList()
@@ -2695,7 +2662,6 @@ internal class _TabBarViewState__tabs : State<TabBarView>
         }
         _scrollUnderwayCount -= 1L;
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugScheduleCheckHasValidChildrenCount()
@@ -2730,7 +2696,6 @@ internal class _TabBarViewState__tabs : State<TabBarView>
         );
         _debugHasScheduledValidChildrenCountCheck = true;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -2748,7 +2713,6 @@ internal class _TabBarViewState__tabs : State<TabBarView>
                 children: _childrenWithKey
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2786,7 +2750,6 @@ public class TabPageSelectorIndicator : StatelessWidget
                 shape: BoxShape.circle
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2954,7 +2917,6 @@ internal class _TabPageSelectorState__tabs : State<TabPageSelector>
             size: widget.indicatorSize,
             borderStyle: widget.borderStyle ?? BorderStyle.solid
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -2986,20 +2948,13 @@ internal class _TabPageSelectorState__tabs : State<TabPageSelector>
                                         selectedColorTween,
                                         previousColorTween
                                     );
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                         ).ToList()
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3090,9 +3045,6 @@ internal class _TabsPrimaryDefaultsM3__tabs : TabBarThemeData
                         return _colors.onSurface.withOpacity(0.1);
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -3112,7 +3064,6 @@ internal class _TabsPrimaryDefaultsM3__tabs : TabBarThemeData
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3204,9 +3155,6 @@ internal class _TabsSecondaryDefaultsM3__tabs : TabBarThemeData
                         return _colors.onSurface.withOpacity(0.1);
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }

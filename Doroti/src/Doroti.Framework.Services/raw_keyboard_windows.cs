@@ -101,7 +101,6 @@ public class RawKeyEventDataWindows : RawKeyEventData
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isModifierPressed(ModifierKey key, KeyboardSide side = KeyboardSide.any)
@@ -173,7 +172,6 @@ public class RawKeyEventDataWindows : RawKeyEventData
         }
         DartRuntimePrimitives.Assert(() => !result || (getModifierSide(key) is not null));
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override KeyboardSide? getModifierSide(ModifierKey key)
@@ -204,9 +202,6 @@ public class RawKeyEventDataWindows : RawKeyEventData
                 }
             }
             return null;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (key)
         {
@@ -241,7 +236,6 @@ public class RawKeyEventDataWindows : RawKeyEventData
     public override bool shouldDispatchEvent()
     {
         return keyCode != Raw_keyboard_windowsLibrary._vkProcessKey;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)

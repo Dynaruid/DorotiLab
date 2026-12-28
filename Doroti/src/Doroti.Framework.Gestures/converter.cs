@@ -410,7 +410,6 @@ public abstract class PointerEventConverter
                 }
             )
             .OfType<PointerEvent>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _toLogicalPixels(double physicalPixels, double devicePixelRatio) =>

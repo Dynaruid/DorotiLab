@@ -29,7 +29,6 @@ internal class _NoSplashFactory__no_splash : InteractiveInkFeatureFactory
             color: color,
             onRemoved: onRemoved
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

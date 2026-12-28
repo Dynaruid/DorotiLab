@@ -177,7 +177,6 @@ internal class _ExpandIconState__expand_icon
                 icon: new RotationTransition(turns: _iconTurns, child: new Icon(Icons.expand_more))
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -216,7 +215,6 @@ internal class _ExpandIconState__expand_icon
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()

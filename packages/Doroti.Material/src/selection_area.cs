@@ -47,7 +47,6 @@ public class SelectionArea : StatefulWidget
         return AdaptiveTextSelectionToolbar.CreateSelectableRegion(
             selectableRegionState: selectableRegionState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -101,6 +100,5 @@ public class SelectionAreaState : State<SelectionArea>
             onSelectionChanged: widget.onSelectionChanged,
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

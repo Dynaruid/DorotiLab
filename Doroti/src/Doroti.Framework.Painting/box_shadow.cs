@@ -45,7 +45,6 @@ public class BoxShadow : Shadow
             return true;
         });
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override BoxShadow scale(double factor)
@@ -57,7 +56,6 @@ public class BoxShadow : Shadow
             spreadRadius: spreadRadius * factor,
             blurStyle: blurStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxShadow copyWith(
@@ -75,7 +73,6 @@ public class BoxShadow : Shadow
             spreadRadius: spreadRadius ?? this.spreadRadius,
             blurStyle: blurStyle ?? this.blurStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static BoxShadow? lerp(BoxShadow? a, BoxShadow? b, double t)
@@ -108,7 +105,6 @@ public class BoxShadow : Shadow
             ),
             blurStyle: a.blurStyle == BlurStyle.normal ? b.blurStyle : a.blurStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static List<BoxShadow>? lerpList(List<BoxShadow>? a, List<BoxShadow>? b, double t)

@@ -121,7 +121,6 @@ public class TableBorder
             && EqualityComparer<T>.Default.Equals(selector(left), topValue)
             && EqualityComparer<T>.Default.Equals(selector(horizontalInside), topValue)
             && EqualityComparer<T>.Default.Equals(selector(verticalInside), topValue);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _outerSidesMatch<T>(Func<BorderSide, T> selector)
@@ -130,7 +129,6 @@ public class TableBorder
         return EqualityComparer<T>.Default.Equals(selector(right), topValue)
             && EqualityComparer<T>.Default.Equals(selector(bottom), topValue)
             && EqualityComparer<T>.Default.Equals(selector(left), topValue);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual HashSet<Color> _distinctVisibleOuterColors()
@@ -237,7 +235,6 @@ public class TableBorder
             horizontalInside: horizontalInside.scale(t),
             verticalInside: verticalInside.scale(t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TableBorder? lerp(TableBorder? a, TableBorder? b, double t)
@@ -262,7 +259,6 @@ public class TableBorder
             horizontalInside: BorderSide.lerp(a.horizontalInside, b.horizontalInside, t),
             verticalInside: BorderSide.lerp(a.verticalInside, b.verticalInside, t)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paint(

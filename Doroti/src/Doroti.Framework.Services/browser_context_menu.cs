@@ -26,7 +26,6 @@ public class BrowserContextMenu
                     _instance._enabled = false;
                 }
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future enableContextMenu()
@@ -40,6 +39,5 @@ public class BrowserContextMenu
                     _instance._enabled = true;
                 }
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

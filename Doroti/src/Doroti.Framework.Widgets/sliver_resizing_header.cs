@@ -27,7 +27,6 @@ public class SliverResizingHeader : StatelessWidget
     internal virtual Widget? _excludeFocus(Widget? extentPrototype)
     {
         return (extentPrototype is not null) ? new ExcludeFocus(child: extentPrototype) : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -41,7 +40,6 @@ public class SliverResizingHeader : StatelessWidget
                 child: child ?? SizedBox.CreateShrink()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -86,13 +84,11 @@ internal class _SliverResizingHeader__sliver_resizing_header
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderSliverResizingHeader__sliver_resizing_header();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -123,7 +119,6 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double childExtent => (child is null) ? 0 : boxExtent(child!);
@@ -252,7 +247,6 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
             );
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void describeSemanticsConfiguration(SemanticsConfiguration config)
@@ -270,7 +264,6 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
     public virtual string debugNameForSlot(_Slot__sliver_resizing_header slot)
     {
         return slot.ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(PipelineOwner owner)
@@ -334,7 +327,6 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
             );
         }
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _addDiagnostics(RenderBox child, List<DiagnosticsNode> value, string name)
@@ -383,7 +375,6 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestBoxChild(
@@ -430,12 +421,8 @@ internal class _RenderSliverResizingHeader__sliver_resizing_header
             hitTest: (result) =>
             {
                 return child.hitTest(result, position: transformedPosition);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void applyPaintTransformForBoxChild(RenderBox child, Matrix4 transform)

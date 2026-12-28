@@ -240,7 +240,6 @@ internal class _SemanticsDebuggerState__semantics_debugger
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -307,7 +306,6 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
         return (!Equals(owner, __oldDelegate.owner))
             || (generation != __oldDelegate.generation)
             || (pointerPosition != __oldDelegate.pointerPosition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string getMessage(SemanticsNode node)
@@ -405,7 +403,6 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
             }
         }
         return message.Trim();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintMessage(Canvas canvas, SemanticsNode node)
@@ -448,13 +445,9 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
             {
                 childrenDepth = Math.Max(childrenDepth, _findDepth(child));
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         return childrenDepth + 1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paint(
@@ -535,9 +528,6 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
                     _paint(canvas, child, childRank, childIndex, childLevel);
                     childIndex += 1L;
                     return true;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -552,13 +542,11 @@ internal class _SemanticsDebuggerPainter__semantics_debugger : CustomPainter
             1.0,
             0.7
         ).toColor();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static long _getColorSeed(long level, long index)
     {
         return (level * 10000L) + index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -570,7 +558,6 @@ internal class _IgnorePointerWithSemantics__semantics_debugger : SingleChildRend
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderIgnorePointerWithSemantics__semantics_debugger();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

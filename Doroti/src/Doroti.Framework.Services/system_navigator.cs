@@ -43,7 +43,6 @@ public abstract class SystemNavigator
         if (!ConstantsLibrary.kIsWeb && ServicesBinding.instance.platformDispatcher.implicitView?.applicationNavigation is not null)
             return Future.value();
         return SystemChannels.navigation.invokeMethod<object?>("selectSingleEntryHistory");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future selectMultiEntryHistory()
@@ -51,7 +50,6 @@ public abstract class SystemNavigator
         if (!ConstantsLibrary.kIsWeb && ServicesBinding.instance.platformDispatcher.implicitView?.applicationNavigation is not null)
             return Future.value();
         return SystemChannels.navigation.invokeMethod<object?>("selectMultiEntryHistory");
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future routeInformationUpdated(
@@ -77,6 +75,5 @@ public abstract class SystemNavigator
                 ["replace"] = replace,
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

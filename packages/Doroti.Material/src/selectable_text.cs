@@ -33,7 +33,6 @@ internal class _TextSpanEditingController__selectable_text : TextEditingControll
                 .Cast<InlineSpan>()
                 .ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string text
@@ -342,7 +341,6 @@ public class SelectableText : StatefulWidget
         return AdaptiveTextSelectionToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -584,7 +582,6 @@ internal class _SelectableTextState__selectable_text
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -759,6 +756,5 @@ internal class _SelectableTextState__selectable_text
                 child: childLocal
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

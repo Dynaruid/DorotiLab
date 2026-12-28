@@ -24,7 +24,6 @@ public static partial class Viewport_offsetLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -89,7 +88,6 @@ public abstract class ViewportOffset : ChangeNotifier
         var description = new List<string>();
         debugFillDescription(description);
         return $"{DiagnosticsLibrary.describeIdentity(this)}({string.Join(", ", description)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void debugFillDescription(List<string> description)

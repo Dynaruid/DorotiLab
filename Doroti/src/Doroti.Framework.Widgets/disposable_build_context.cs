@@ -39,7 +39,6 @@ public class DisposableBuildContext<T> : IDisposableBuildContext
                 + "DisposableBuildContext fails to call dispose when it is disposed."
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void dispose()

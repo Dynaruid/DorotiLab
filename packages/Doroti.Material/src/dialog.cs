@@ -767,7 +767,6 @@ internal class _AdaptiveAlertDialog__dialog : AlertDialog
                 );
         }
         return base.build(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -799,7 +798,6 @@ public class SimpleDialogOption : StatelessWidget
                 child: child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1020,7 +1018,6 @@ public static partial class DialogLibrary
     )
     {
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1061,7 +1058,6 @@ internal class _FullWindowDialogWrapper__dialog : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1091,13 +1087,9 @@ internal class _DialogPopScope__dialog : StatelessWidget
                 builder: (context) =>
                 {
                     return new _NavigatorShim__dialog(onPop: onPop, child: child);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1123,13 +1115,9 @@ internal class _NavigatorShim__dialog : StatelessWidget
                 {
                     onPop?.Invoke(result);
                     return false;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1149,14 +1137,10 @@ internal class _DialogContentPage__dialog : Page<object?>
             pageBuilder: (context, animation, secondaryAnimation) =>
             {
                 return child;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             transitionDuration: Duration.zero,
             reverseTransitionDuration: Duration.zero
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1218,9 +1202,6 @@ public static partial class DialogLibrary
                     animationStyle: animationStyle,
                     fullscreenDialog: fullscreenDialog
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             builder: (routeContext) =>
             {
@@ -1235,9 +1216,6 @@ public static partial class DialogLibrary
                             return new _FullWindowDialogWrapper__dialog(
                                 child: builder(innerContext)
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                 );
@@ -1248,12 +1226,8 @@ public static partial class DialogLibrary
                         child: new MediaQuery(data: mediaQuery, child: dialogContent)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1345,7 +1319,6 @@ public static partial class DialogLibrary
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1394,9 +1367,6 @@ public class DialogRoute<T> : RawDialogRoute<T>
                     )
                 );
                 return dialog;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             barrierLabel: barrierLabel
                 ?? MaterialLocalizations.of(context).modalBarrierDismissLabel,
@@ -1432,7 +1402,6 @@ public class DialogRoute<T> : RawDialogRoute<T>
             opacity: _curvedAnimation!,
             child: base.buildTransitions(context, animation, secondaryAnimation, child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -1451,7 +1420,6 @@ public static partial class DialogLibrary
             DorotiUiLibrary.lerpDouble(1.0, 1.0 / 3.0, clampedTextScaleFactor - 1.0)
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

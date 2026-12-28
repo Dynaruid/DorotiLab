@@ -164,7 +164,6 @@ public class SegmentedButton<T> : StatefulWidget
                 ),
                 overlayColor: overlayColorProp
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static WidgetStateProperty<Color?>? _defaultColor(
@@ -186,7 +185,6 @@ public class SegmentedButton<T> : StatefulWidget
                     [WidgetStateMembers.any] = enabled,
                 }.cast<WidgetStatesConstraint, Color?>()
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -306,9 +304,6 @@ public class SegmentedButtonState<T> : State<SegmentedButton<T>>
             P? themeValue = getProperty(theme.style);
             P? defaultValue = getProperty(defaults.style);
             return (widgetValue ?? themeValue) ?? defaultValue;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         P? resolve<P>(
             Func<ButtonStyle?, WidgetStateProperty<P>?> getProperty,
@@ -326,9 +321,6 @@ public class SegmentedButtonState<T> : State<SegmentedButton<T>>
                                         _states
                             )
                     )
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         ButtonStyle segmentStyleFor(ButtonStyle? style)
@@ -351,9 +343,6 @@ public class SegmentedButtonState<T> : State<SegmentedButton<T>>
                 enableFeedback: style?.enableFeedback,
                 alignment: style?.alignment,
                 splashFactory: style?.splashFactory
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         ButtonStyle segmentStyle = segmentStyleFor(widget.style);
@@ -583,7 +572,6 @@ internal class _SegmentedButtonRenderWidget__segmented_button<T> : MultiChildRen
             tapTargetVerticalPadding: tapTargetVerticalPadding,
             isExpanded: isExpanded
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -764,7 +752,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return minWidth * childCount;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -781,7 +768,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return maxWidth * childCount;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -798,7 +784,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return minHeight;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -815,13 +800,11 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return maxHeight;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         return defaultComputeDistanceToHighestActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void setupParentData(RenderObject child)
@@ -876,7 +859,6 @@ public class _RenderSegmentedButton__segmented_button<T>
         return direction == Axis.horizontal
             ? _calculateHorizontalChildSize(constraints)
             : _calculateVerticalChildSize(constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _calculateHorizontalChildSize(BoxConstraints constraints)
@@ -909,7 +891,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childAfter(child);
         }
         return new Size(childWidth, maxHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _calculateVerticalChildSize(BoxConstraints constraints)
@@ -947,7 +928,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             childSize = new Size(constraints.maxWidth, childSize.height);
         }
         return childSize;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeOverallSizeFromChildSize(Size childSize)
@@ -957,14 +937,12 @@ public class _RenderSegmentedButton__segmented_button<T>
             return constraints.constrain(new Size(childSize.width, childSize.height * childCount));
         }
         return constraints.constrain(new Size(childSize.width * childCount, childSize.height));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         Size childSize = _calculateChildSize(constraints);
         return _computeOverallSizeFromChildSize(childSize);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -979,7 +957,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             );
         }
         return baselineOffset.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1213,16 +1190,12 @@ public class _RenderSegmentedButton__segmented_button<T>
                             localOffset == (position - childParentData.offset)
                         );
                         return child!.hitTest(result, position: localOffset);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
             }
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimatePreviousSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -1235,7 +1208,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             childParentData = ((ContainerBoxParentData<RenderBox>?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -1248,7 +1220,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             childParentData = ((ContainerBoxParentData<RenderBox>?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -1293,7 +1264,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -1521,7 +1491,6 @@ public class _RenderSegmentedButton__segmented_button<T>
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((ContainerBoxParentData<RenderBox>?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -1529,7 +1498,6 @@ public class _RenderSegmentedButton__segmented_button<T>
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((ContainerBoxParentData<RenderBox>?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1554,7 +1522,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -1576,7 +1543,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -1594,7 +1560,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -1612,9 +1577,6 @@ public class _RenderSegmentedButton__segmented_button<T>
                         transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -1624,7 +1586,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -1649,7 +1610,6 @@ public class _RenderSegmentedButton__segmented_button<T>
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1710,9 +1670,6 @@ internal class _SegmentedButtonDefaultsM3__segmented_button : SegmentedButtonThe
                             return _colors.secondaryContainer;
                         }
                         return null;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 ),
                 foregroundColor: WidgetStateProperty.resolveWith(
@@ -1793,9 +1750,6 @@ internal class _SegmentedButtonDefaultsM3__segmented_button : SegmentedButtonThe
                             }
                         }
                         return null;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 ),
                 surfaceTintColor: new WidgetStatePropertyAll<Color>(Colors.transparent),
@@ -1809,9 +1763,6 @@ internal class _SegmentedButtonDefaultsM3__segmented_button : SegmentedButtonThe
                             return new BorderSide(color: _colors.onSurface.withOpacity(0.12));
                         }
                         return new BorderSide(color: _colors.outline);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 ),
                 shape: new WidgetStatePropertyAll<OutlinedBorder>(new StadiumBorder()),
@@ -1854,6 +1805,5 @@ internal class _SegmentedButtonDefaultsM3__segmented_button : SegmentedButtonThe
                 [WidgetStateMembers.any] = Colors.transparent,
             }.cast<WidgetStatesConstraint, Color?>()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -202,7 +202,6 @@ internal class _InputDatePickerFormFieldState__input_date_picker_form_field
     {
         MaterialLocalizations localizations = MaterialLocalizations.of(context);
         return widget.calendarDelegate.parseCompactDate(text, localizations);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isValidAcceptableDate(DateTime? date)
@@ -227,7 +226,6 @@ internal class _InputDatePickerFormFieldState__input_date_picker_form_field
                     )
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual string? _validateDate(string? text)
@@ -260,7 +258,6 @@ internal class _InputDatePickerFormFieldState__input_date_picker_form_field
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateDate(string? text, Action<DateTime>? callback)

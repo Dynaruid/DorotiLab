@@ -336,7 +336,6 @@ public abstract class SchedulerBinding : BindingBase
             _ensureEventLoopCallback();
         }
         return entry.completer.future;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Future<T> scheduleTask<T>(
@@ -427,7 +426,6 @@ public abstract class SchedulerBinding : BindingBase
             return _taskQueue.Count != 0;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long transientCallbackCount => _transientCallbacks.Count;
@@ -448,7 +446,6 @@ public abstract class SchedulerBinding : BindingBase
             rescheduling: rescheduling
         );
         return _nextFrameCallbackId;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void cancelFrameCallbackWithId(long id)
@@ -493,7 +490,6 @@ public abstract class SchedulerBinding : BindingBase
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugAssertNoPendingPerformanceModeRequests(string reason)
@@ -507,7 +503,6 @@ public abstract class SchedulerBinding : BindingBase
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugAssertNoTimeDilation(string reason)
@@ -521,7 +516,6 @@ public abstract class SchedulerBinding : BindingBase
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static void debugPrintTransientCallbackRegistrationStack()
@@ -802,7 +796,6 @@ public abstract class SchedulerBinding : BindingBase
                 rawDurationSinceEpoch.inMicroseconds / BindingLibrary.timeDilation
             ).round() + _epochStart.inMicroseconds
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Duration currentFrameTimeStamp
@@ -971,7 +964,6 @@ public abstract class SchedulerBinding : BindingBase
             }
         }
         return new PerformanceModeRequestHandle(_disposePerformanceModeRequest);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _disposePerformanceModeRequest()
@@ -1189,6 +1181,5 @@ public static partial class BindingLibrary
             return priority >= Priority.animation.value;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

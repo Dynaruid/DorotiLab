@@ -66,7 +66,6 @@ public class ScrollBehavior
             platform: platform,
             keyboardDismissBehavior: keyboardDismissBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TargetPlatform getPlatform(BuildContext context) =>
@@ -280,7 +279,6 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
     public override MultitouchDragStrategy getMultitouchDragStrategy(BuildContext context)
     {
         return multitouchDragStrategy ?? @delegate.getMultitouchDragStrategy(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildOverscrollIndicator(
@@ -294,7 +292,6 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
             return @delegate.buildOverscrollIndicator(context, child, details);
         }
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildScrollbar(
@@ -308,7 +305,6 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
             return @delegate.buildScrollbar(context, child, details);
         }
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollBehavior copyWith(
@@ -332,19 +328,16 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
             platform: platform ?? this.platform,
             keyboardDismissBehavior: keyboardDismissBehavior ?? this.keyboardDismissBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override TargetPlatform getPlatform(BuildContext context)
     {
         return platform ?? @delegate.getPlatform(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollPhysics getScrollPhysics(BuildContext context)
     {
         return physics ?? @delegate.getScrollPhysics(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollViewKeyboardDismissBehavior getKeyboardDismissBehavior(
@@ -352,7 +345,6 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
     )
     {
         return keyboardDismissBehavior ?? @delegate.getKeyboardDismissBehavior(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldNotify(ScrollBehavior oldDelegate)
@@ -375,13 +367,11 @@ internal class _WrappedScrollBehavior__scroll_configuration : ScrollBehavior
             || (!Equals(__oldDelegate.physics, physics))
             || (__oldDelegate.platform != platform)
             || @delegate.shouldNotify(__oldDelegate.@delegate);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Func<PointerEvent, VelocityTracker> velocityTrackerBuilder(BuildContext context)
     {
         return @delegate.velocityTrackerBuilder(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -407,7 +397,6 @@ public class ScrollConfiguration : InheritedWidget
         ScrollConfiguration? configuration =
             context.dependOnInheritedWidgetOfExactType<ScrollConfiguration>();
         return configuration?.behavior ?? new ScrollBehavior();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
@@ -423,7 +412,6 @@ public class ScrollConfiguration : InheritedWidget
                 (!Equals(behavior, __oldWidget.behavior))
                 && behavior.shouldNotify(__oldWidget.behavior)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

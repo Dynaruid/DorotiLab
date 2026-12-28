@@ -360,7 +360,6 @@ public class TextField : StatefulWidget
         return AdaptiveTextSelectionToolbar.CreateEditableText(
             editableTextState: editableTextState
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Widget defaultSpellCheckSuggestionsToolbarBuilder(
@@ -410,7 +409,6 @@ public class TextField : StatefulWidget
             spellCheckSuggestionsToolbarBuilder: configuration.spellCheckSuggestionsToolbarBuilder
                 ?? defaultSpellCheckSuggestionsToolbarBuilder
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -1016,7 +1014,6 @@ internal class _TextFieldState__text_field
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleFocusChanged()
@@ -1474,9 +1471,6 @@ internal class _TextFieldState__text_field
                             expands: widget.expands,
                             child: child
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     },
                     child: childLocal
                 )
@@ -1577,9 +1571,6 @@ internal class _TextFieldState__text_field
                                     )
                                     : null,
                                 child: child
-                            );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
                             );
                         },
                         child: _selectionGestureDetectorBuilder.buildGestureDetector(
@@ -1778,7 +1769,6 @@ internal class _TextFieldState__text_field
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -1800,7 +1790,6 @@ internal class _TextFieldState__text_field
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -1840,9 +1829,6 @@ public static partial class Text_fieldLibrary
                     return new TextStyle(color: theme.disabledColor);
                 }
                 return new TextStyle(color: theme.textTheme.titleMedium?.color);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
 }
@@ -1866,9 +1852,6 @@ public static partial class Text_fieldLibrary
                     );
                 }
                 return new TextStyle(color: Theme.of(context).textTheme.bodyLarge!.color);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
 }

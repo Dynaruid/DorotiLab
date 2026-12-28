@@ -47,9 +47,6 @@ public class IndexedStack : StatelessWidget
                         isVisible: isSelected,
                         child: new ExcludeFocus(excluding: !isSelected, child: children[i])
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -61,7 +58,6 @@ public class IndexedStack : StatelessWidget
             index: index,
             children: wrappedChildren
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -130,7 +126,6 @@ public class _RawIndexedStack__indexed_stack : Stack
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -143,7 +138,6 @@ public class _RawIndexedStack__indexed_stack : Stack
             alignment: alignment,
             textDirection: textDirection ?? Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -171,7 +165,6 @@ public class _RawIndexedStack__indexed_stack : Stack
     public override MultiChildRenderObjectElement createElement()
     {
         return new _IndexedStackElement__indexed_stack(this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -287,16 +280,12 @@ public class Visibility : StatelessWidget
                 {
                     ancestorContext = DartRuntimePrimitives.ConvertValue<BuildContext>(parent);
                     return false;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             ancestor =
                 ancestorContext.getElementForInheritedWidgetOfExactType<_VisibilityScope__indexed_stack>();
         }
         return isVisibleLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -343,7 +332,6 @@ public class Visibility : StatelessWidget
             }
         }
         return new _VisibilityScope__indexed_stack(isVisible: visible, child: result);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -396,7 +384,6 @@ internal class _VisibilityScope__indexed_stack : InheritedWidget
     {
         var __old = (_VisibilityScope__indexed_stack)oldWidget;
         return isVisible != __old.isVisible;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -503,7 +490,6 @@ public class SliverVisibility : StatelessWidget
         DartRuntimePrimitives.Assert(() => !maintainAnimation);
         DartRuntimePrimitives.Assert(() => !maintainState);
         return visible ? sliver : replacementSliver;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -557,7 +543,6 @@ internal class _Visibility__indexed_stack : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderVisibility__indexed_stack(visible, maintainSemantics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -656,7 +641,6 @@ internal class _SliverVisibility__indexed_stack : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderSliverVisibility__indexed_stack(visible, maintainSemantics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

@@ -69,7 +69,6 @@ public static class ListTileTitleAlignmentMembers
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -216,9 +215,6 @@ public class ListTile : StatelessWidget
                 ),
                 child: tile
             );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         return (
             (Func<List<Widget>>)(
@@ -231,13 +227,11 @@ public class ListTile : StatelessWidget
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isDenseLayout(ThemeData theme, ListTileThemeData tileTheme)
     {
         return ((dense ?? tileTheme.dense) ?? theme.listTileTheme.dense) ?? false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -297,9 +291,6 @@ public class ListTile : StatelessWidget
                 enabledColor: enabledColor,
                 disabledColor: disabledColor
             ).resolve(states);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         Color? effectiveIconColor =
             (
@@ -705,7 +696,6 @@ public class ListTile : StatelessWidget
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget? _findIntermediateWidget(BuildContext context)
@@ -740,13 +730,9 @@ public class ListTile : StatelessWidget
                     return false;
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         return intermediateWidget;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -786,7 +772,6 @@ internal class _IndividualOverrides__list_tile : WidgetStateProperty<Color?>
             return selectedColor;
         }
         return enabledColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -870,7 +855,6 @@ internal class _ListTile__list_tile
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -888,7 +872,6 @@ internal class _ListTile__list_tile
             minTileHeight: minTileHeight,
             titleAlignment: titleAlignment
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1170,13 +1153,11 @@ public class _RenderListTile__list_tile
     internal static double _minWidth(RenderBox? box, double height)
     {
         return (box is null) ? 0.0 : box.getMinIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _maxWidth(RenderBox? box, double height)
     {
         return (box is null) ? 0.0 : box.getMaxIntrinsicWidth(height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -1191,7 +1172,6 @@ public class _RenderListTile__list_tile
         return leadingWidth
             + Math.Max(_minWidth(title, height), _minWidth(subtitle, height))
             + _maxWidth(trailing, height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1206,7 +1186,6 @@ public class _RenderListTile__list_tile
         return leadingWidth
             + Math.Max(_maxWidth(title, height), _maxWidth(subtitle, height))
             + _maxWidth(trailing, height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _defaultTileHeight
@@ -1238,13 +1217,11 @@ public class _RenderListTile__list_tile
             + (subtitleMinHeight ?? 0.0)
             + (topAndBottomPaddingMultiplier * _minVerticalPadding);
         return Math.Max(_targetTileHeight, contentHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         return getMinIntrinsicHeight(width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
@@ -1254,7 +1231,6 @@ public class _RenderListTile__list_tile
             title.getDistanceToActualBaseline(baseline)
         ).op_Add(parentDataLocal.offset.dy);
         return offsetLocal.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints maxIconHeightConstraint =>
@@ -1491,7 +1467,6 @@ public class _RenderListTile__list_tile
             tileSize: new Size(tileWidth, tileHeight),
             titleY: titleYLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1505,7 +1480,6 @@ public class _RenderListTile__list_tile
             title.getDryBaseline(sizes.textConstraints, baseline)
         ).op_Add(sizes.titleY);
         return titleBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -1517,7 +1491,6 @@ public class _RenderListTile__list_tile
                 constraints
             ).tileSize
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1569,9 +1542,6 @@ public class _RenderListTile__list_tile
                         transformed == (position - parentDataLocal.offset)
                     );
                     return child.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -1580,7 +1550,6 @@ public class _RenderListTile__list_tile
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childForSlot(_ListTileSlot__list_tile slot) =>
@@ -1654,7 +1623,6 @@ public class _RenderListTile__list_tile
             );
         }
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _addDiagnostics(RenderBox child, List<DiagnosticsNode> value, string name)

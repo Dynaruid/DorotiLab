@@ -449,7 +449,6 @@ internal class _InkSparkleFactory__ink_sparkle : InteractiveInkFeatureFactory
             onRemoved: onRemoved,
             turbulenceSeed: turbulenceSeed
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -471,7 +470,6 @@ public static partial class Ink_sparkleLibrary
             return () => Offset.zero & referenceBox.size;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -488,6 +486,5 @@ public static partial class Ink_sparkleLibrary
         double d1 = sizeLocal.bottomRight(Offset.zero).distance;
         double d2 = (sizeLocal.topRight(Offset.zero) - sizeLocal.bottomLeft(Offset.zero)).distance;
         return Math.Max(d1, d2) / 2.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

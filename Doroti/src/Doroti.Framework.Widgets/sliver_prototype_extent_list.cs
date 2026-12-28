@@ -70,7 +70,6 @@ public class SliverPrototypeExtentList : SliverMultiBoxAdaptorWidget
         return new _RenderSliverPrototypeExtentList__sliver_prototype_extent_list(
             childManager: element
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SliverMultiBoxAdaptorElement createElement() =>

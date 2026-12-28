@@ -26,7 +26,6 @@ public class Priority
             offset = kMaxOffset * Math.Sign(offset);
         }
         return new Priority(_value + offset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Priority op_Subtract(long offset) => op_Add(-offset);

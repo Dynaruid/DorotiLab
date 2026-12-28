@@ -103,7 +103,6 @@ public class FixedScrollMetrics : ScrollMetrics
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "FixedScrollMetrics")}({extentBefore.toStringAsFixed(1L)}..[{extentInside.toStringAsFixed(1L)}]..{extentAfter.toStringAsFixed(1L)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ScrollMetrics copyWith(
@@ -131,7 +130,6 @@ public class FixedScrollMetrics : ScrollMetrics
             axisDirection: axisDirection ?? this.axisDirection,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Axis axis => Basic_typesLibrary.axisDirectionToAxis((axisDirection));

@@ -39,14 +39,12 @@ public class ListWheelChildListDelegate : ListWheelChildDelegate
             return null;
         }
         return (Widget?)new IndexedSemantics(index: index, child: children[(int)index]);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRebuild(ListWheelChildDelegate oldDelegate)
     {
         var __oldDelegate = (ListWheelChildListDelegate)oldDelegate;
         return !Equals(children, __oldDelegate.children);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -79,14 +77,12 @@ public class ListWheelChildLoopingListDelegate : ListWheelChildDelegate
                     (int)(global::Doroti.Runtime.DartNumeric.Modulo(index, checked(children.Count)))
                 ]
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRebuild(ListWheelChildDelegate oldDelegate)
     {
         var __oldDelegate = (ListWheelChildLoopingListDelegate)oldDelegate;
         return !Equals(children, __oldDelegate.children);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -129,7 +125,6 @@ public class ListWheelChildBuilderDelegate : ListWheelChildDelegate
             return null;
         }
         return (Widget?)new IndexedSemantics(index: index, child: builder(context, index));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldRebuild(ListWheelChildDelegate oldDelegate)
@@ -137,7 +132,6 @@ public class ListWheelChildBuilderDelegate : ListWheelChildDelegate
         var __oldDelegate = (ListWheelChildBuilderDelegate)oldDelegate;
         return (!Equals(builder, __oldDelegate.builder))
             || (childCount != __oldDelegate.childCount);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -228,7 +222,6 @@ public class FixedExtentScrollController : ScrollController
             keepScrollOffset: keepScrollOffset,
             debugLabel: debugLabel
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -286,7 +279,6 @@ public class FixedExtentMetrics : FixedScrollMetrics
             itemIndex: itemIndex ?? this.itemIndex,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -302,7 +294,6 @@ public static partial class List_wheel_scroll_viewLibrary
         return (
             _clipOffsetToScrollableRange(offset, minScrollExtent, maxScrollExtent) / itemExtent
         ).round();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -315,7 +306,6 @@ public static partial class List_wheel_scroll_viewLibrary
     )
     {
         return Math.Min(Math.Max(offset, minScrollExtent), maxScrollExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -347,7 +337,6 @@ internal class _FixedExtentScrollPosition__list_wheel_scroll_view : ScrollPositi
     {
         var scrollable = ((_FixedExtentScrollableState__list_wheel_scroll_view?)context)!;
         return scrollable.itemExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double itemExtent => _getItemExtentFromScrollContext(context);
@@ -390,7 +379,6 @@ internal class _FixedExtentScrollPosition__list_wheel_scroll_view : ScrollPositi
             itemIndex: itemIndex ?? this.itemIndex,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -445,7 +433,6 @@ public class FixedExtentScrollPhysics : ScrollPhysics
     public override FixedExtentScrollPhysics applyTo(ScrollPhysics? ancestor)
     {
         return new FixedExtentScrollPhysics(parent: buildParent(ancestor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Physics.Simulation? createBallisticSimulation(
@@ -526,7 +513,6 @@ public class FixedExtentScrollPhysics : ScrollPhysics
                 toleranceFor((_FixedExtentScrollPosition__list_wheel_scroll_view)position).velocity
                     * Math.Sign(velocity)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -758,7 +744,6 @@ internal class _ListWheelScrollViewState__list_wheel_scroll_view : State<ListWhe
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -790,13 +775,9 @@ internal class _ListWheelScrollViewState__list_wheel_scroll_view : State<ListWhe
                         childDelegate: widget.childDelegate,
                         clipBehavior: widget.clipBehavior
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -880,7 +861,6 @@ public class ListWheelElement : RenderObjectElement, ListWheelChildManager
             index,
             () => ((ListWheelViewport?)widget)!.childDelegate.build(this, index)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool childExistsAt(long index) =>
@@ -943,7 +923,6 @@ public class ListWheelElement : RenderObjectElement, ListWheelChildManager
             }
         }
         return newChild;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void insertRenderObjectChild(RenderObject child, object? slot)
@@ -1071,7 +1050,6 @@ public class ListWheelViewport : RenderObjectWidget
             renderChildrenOutsideViewport: renderChildrenOutsideViewport,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

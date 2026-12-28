@@ -139,7 +139,6 @@ public class SpringSimulation : Simulation
     {
         return UtilsLibrary.nearZero(_solution.x(time), tolerance.distance)
             && UtilsLibrary.nearZero(_solution.dx(time), tolerance.velocity);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -221,14 +220,12 @@ internal class _CriticalSolution__spring_simulation : _SpringSolution__spring_si
     public virtual double x(double time)
     {
         return (_c1 + (_c2 * time)) * Math.Pow(Math.E, _r * time);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double dx(double time)
     {
         var power = (double)Math.Pow(Math.E, _r * time);
         return (_r * (_c1 + (_c2 * time)) * power) + (_c2 * power);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SpringType type => SpringType.criticallyDamped;
@@ -267,14 +264,12 @@ internal class _OverdampedSolution__spring_simulation : _SpringSolution__spring_
     {
         return (_c1 * Math.Pow(Math.E, _r1 * time))
             + (_c2 * Math.Pow(Math.E, _r2 * time));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double dx(double time)
     {
         return (_c1 * _r1 * Math.Pow(Math.E, _r1 * time))
             + (_c2 * _r2 * Math.Pow(Math.E, _r2 * time));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SpringType type => SpringType.overDamped;
@@ -315,7 +310,6 @@ internal class _UnderdampedSolution__spring_simulation : _SpringSolution__spring
     {
         return (double)Math.Pow(Math.E, _r * time)
             * ((_c1 * Math.Cos(_w * time)) + (_c2 * Math.Sin(_w * time)));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double dx(double time)
@@ -325,7 +319,6 @@ internal class _UnderdampedSolution__spring_simulation : _SpringSolution__spring
         double sine = Math.Sin(_w * time);
         return (power * ((_c2 * _w * cosine) - (_c1 * _w * sine)))
             + (_r * power * ((_c2 * sine) + (_c1 * cosine)));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SpringType type => SpringType.underDamped;

@@ -108,7 +108,6 @@ public class Scrollable : StatefulWidget
                 context.getElementForInheritedWidgetOfExactType<_ScrollableScope__scrollable>();
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ScrollableState of(BuildContext context, Axis? axis = null)
@@ -148,10 +147,8 @@ public class Scrollable : StatefulWidget
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return scrollableState!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool recommendDeferredLoadingForContext(BuildContext context, Axis? axis = null)
@@ -177,7 +174,6 @@ public class Scrollable : StatefulWidget
             widget = context.getInheritedWidgetOfExactType<_ScrollableScope__scrollable>();
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future ensureVisible(
@@ -219,7 +215,6 @@ public class Scrollable : StatefulWidget
             return futures.Single();
         }
         return DartAsyncRuntime.wait<object?>(futures).then((_) => { });
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -243,7 +238,6 @@ internal class _ScrollableScope__scrollable : InheritedWidget
     {
         var __old = (_ScrollableScope__scrollable)oldWidget;
         return !Equals(position, __old.position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -428,7 +422,6 @@ public class ScrollableState
             DartRuntimePrimitives.RuntimeType(widget.controller),
             DartRuntimePrimitives.RuntimeType(oldWidget.controller)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didUpdateWidget(Scrollable oldWidget)
@@ -703,7 +696,6 @@ public class ScrollableState
             Math.Max(position.pixels + delta, position.minScrollExtent),
             position.maxScrollExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _pointerSignalEventDelta(PointerScrollEvent @event)
@@ -722,7 +714,6 @@ public class ScrollableState
             ),
         };
         return Basic_typesLibrary.axisDirectionIsReversed(widget.axisDirection) ? -delta : delta;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _receivedPointerSignal(PointerSignalEvent @event)
@@ -788,7 +779,6 @@ public class ScrollableState
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildChrome(BuildContext context, Widget child)
@@ -803,7 +793,6 @@ public class ScrollableState
             _configuration.buildOverscrollIndicator(context, child, details),
             details
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -860,7 +849,6 @@ public class ScrollableState
             );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual (List<Future>, ScrollableState) _performEnsureVisible(
@@ -881,7 +869,6 @@ public class ScrollableState
             targetRenderObject: targetRenderObject
         );
         return (new List<Future> { ensureVisibleFuture }, this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -929,7 +916,6 @@ public class ScrollableState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1025,7 +1011,6 @@ public class ScrollableState
         {
             _debugPropertiesWaitingForReregistration?.Remove(property);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
     }
 
@@ -1084,7 +1069,6 @@ public class ScrollableState
         {
             _debugPropertiesWaitingForReregistration = _properties.Keys.ToList();
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         restoreState(oldBucket, _firstRestorePending);
         _firstRestorePending = false;
@@ -1109,7 +1093,6 @@ public class ScrollableState
             }
             _debugPropertiesWaitingForReregistration = null;
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
     }
 
@@ -1140,7 +1123,6 @@ public class ScrollableState
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -1162,7 +1144,6 @@ public class ScrollableState
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -1184,7 +1165,6 @@ public class ScrollableState
         {
             _debugPropertiesWaitingForReregistration?.Remove(property);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         property.removeListener(listener);
         property._unregister();
@@ -1254,7 +1234,6 @@ public class _ScrollableSelectionHandlerState__scrollable
             @delegate: _selectionDelegate,
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1348,7 +1327,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
         _currentDragEndRelatedToOrigin = null;
         _selectionStartsInScrollable = false;
         return base.handleClearSelection(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleSelectionEdgeUpdate(SelectionEdgeUpdateEvent @event)
@@ -1398,7 +1376,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             }
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _inferPositionRelatedToOrigin(Offset globalPosition)
@@ -1418,7 +1395,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
         }
         Offset deltaToOrigin = ScrollableLibrary._getDeltaToScrollOrigin(state);
         return box.localToGlobal(localPosition.translate(deltaToOrigin.dx, deltaToOrigin.dy));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateDragLocationsFromGeometries(
@@ -1481,7 +1457,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             _updateDragLocationsFromGeometries();
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleSelectWord(SelectWordSelectionEvent @event)
@@ -1490,7 +1465,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
         SelectionResult result = base.handleSelectWord(@event);
         _updateDragLocationsFromGeometries();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleGranularlyExtendSelection(
@@ -1507,7 +1481,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             _jumpToEdge(@event.isEnd);
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult handleDirectionallyExtendSelection(
@@ -1524,7 +1497,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             _jumpToEdge(@event.isEnd);
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _jumpToEdge(bool isExtent)
@@ -1669,7 +1641,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
         Offset localPosition = box.globalToLocal(globalPosition);
         var rect = Rect.fromLTWH(0, 0, box.size.width, box.size.height);
         return rect.contains(localPosition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Rect _dragTargetFromEvent(SelectionEdgeUpdateEvent @event)
@@ -1679,7 +1650,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             width: _kDefaultDragTargetSize,
             height: _kDefaultDragTargetSize
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override SelectionResult dispatchSelectionEventToChild(
@@ -1725,7 +1695,6 @@ internal class _ScrollableSelectionContainerDelegate__scrollable
             }
         }
         return base.dispatchSelectionEventToChild(selectable, @event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void ensureChildUpdated(Selectable selectable)
@@ -1821,7 +1790,6 @@ public static partial class ScrollableLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1857,7 +1825,6 @@ internal class _ScrollSemantics__scrollable : SingleChildRenderObjectWidget
             semanticChildCount: semanticChildCount,
             axis: axis
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2082,13 +2049,11 @@ internal class _RestorableScrollOffset__scrollable : RestorableValue<double?>
     public override double? fromPrimitives(object? data)
     {
         return (double)data!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override object? toPrimitives()
     {
         return value;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool enabled => DartRuntimePrimitives.ConvertValue<bool>(value is not null);
@@ -2151,7 +2116,6 @@ public class TwoDimensionalScrollable : StatefulWidget
         _TwoDimensionalScrollableScope__scrollable? widget =
             context.dependOnInheritedWidgetOfExactType<_TwoDimensionalScrollableScope__scrollable>();
         return widget?.twoDimensionalScrollable;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TwoDimensionalScrollableState of(BuildContext context)
@@ -2182,10 +2146,8 @@ public class TwoDimensionalScrollable : StatefulWidget
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return scrollableState!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2334,13 +2296,7 @@ public class TwoDimensionalScrollableState : State<TwoDimensionalScrollable>
                                 verticalOffset,
                                 horizontalOffset
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             )
@@ -2349,7 +2305,6 @@ public class TwoDimensionalScrollableState : State<TwoDimensionalScrollable>
             twoDimensionalScrollable: this,
             child: result
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -2451,7 +2406,6 @@ internal class _VerticalOuterDimensionState__scrollable : ScrollableState
                 + "scrollable handles both axes."
         );
         return (new List<Future>(), this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _evaluateLockedAxis(Offset offset)
@@ -2730,7 +2684,6 @@ internal class _VerticalOuterDimensionState__scrollable : ScrollableState
             clipBehavior: widget.clipBehavior
         );
         return _configuration.buildOverscrollIndicator(context, child, details);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2825,7 +2778,6 @@ internal class _HorizontalInnerDimensionState__scrollable : ScrollableState
             ),
         };
         return (newFutures, verticalScrollable);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void setCanDrag(bool value)
@@ -2872,6 +2824,5 @@ internal class _HorizontalInnerDimensionState__scrollable : ScrollableState
             clipBehavior: widget.clipBehavior
         );
         return _configuration.buildOverscrollIndicator(context, child, details);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

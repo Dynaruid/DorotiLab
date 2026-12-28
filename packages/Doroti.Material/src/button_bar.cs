@@ -86,9 +86,6 @@ public class ButtonBar : StatelessWidget
                                 padding: EdgeInsets.CreateSymmetric(horizontal: paddingUnit),
                                 child: child
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                     .ToList()
@@ -162,7 +159,6 @@ internal class _ButtonBarRow__button_bar : Flex
             textBaseline: textBaseline,
             overflowButtonSpacing: overflowButtonSpacing
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -261,7 +257,6 @@ public class _RenderButtonBarRow__button_bar : RenderFlex
             }
         }
         return constraints.constrain(new Size(constraints.maxWidth, currentHeight));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()

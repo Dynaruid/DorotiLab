@@ -60,7 +60,6 @@ public class ImageConfiguration
             size: size ?? this.size,
             platform: platform ?? this.platform
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -162,7 +161,6 @@ public class ImageConfiguration
         }
         result.Append(")");
         return result.ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -273,13 +271,11 @@ public abstract class ImageProvider<T> : IImageProvider
             }
         );
         return stream;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ImageStream createStream(ImageConfiguration configuration)
     {
         return new ImageStream();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Future<ImageCacheStatus?> obtainCacheStatus(
@@ -332,7 +328,6 @@ public abstract class ImageProvider<T> : IImageProvider
             }
         );
         return completer.future;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _createErrorHandlerAndKey(
@@ -455,7 +450,6 @@ public abstract class ImageProvider<T> : IImageProvider
         cache ??= BindingLibrary.imageCache;
         T key = await obtainKey(configuration);
         return cache.evict(key);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract Future<T> obtainKey(ImageConfiguration configuration);
@@ -466,7 +460,6 @@ public abstract class ImageProvider<T> : IImageProvider
     )
     {
         return new _AbstractImageStreamCompleter__image_provider();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ImageStreamCompleter loadBuffer(T key, DecoderBufferCallback decode)
@@ -487,7 +480,6 @@ public abstract class ImageProvider<T> : IImageProvider
     )
     {
         return new _AbstractImageStreamCompleter__image_provider();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ImageStreamCompleter loadImage(T key, ImageDecoderCallback decode)
@@ -570,7 +562,6 @@ public abstract class AssetBundleImageProvider : ImageProvider<AssetBundleImageK
             debugLabel: key.name,
             informationCollector: collector
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadBuffer(
@@ -598,7 +589,6 @@ public abstract class AssetBundleImageProvider : ImageProvider<AssetBundleImageK
             debugLabel: key.name,
             informationCollector: collector
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual async Future<Codec> _loadAsync(
@@ -617,7 +607,6 @@ public abstract class AssetBundleImageProvider : ImageProvider<AssetBundleImageK
             throw;
         }
         return await decode(buffer);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -715,7 +704,6 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
             return new ResizeImage(provider, width: cacheWidth, height: cacheHeight);
         }
         return provider;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadBuffer(
@@ -734,9 +722,6 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
                 (cacheWidth is null) && (cacheHeight is null) && (allowUpscaling is not true)
             );
             return decode(buffer, this.allowUpscaling, height, width);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         ImageStreamCompleter completer = imageProvider.loadBufferObject(
             key._providerCacheKey,
@@ -749,7 +734,6 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
         }
         _configureErrorListener(completer, key);
         return completer;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadImage(
@@ -886,9 +870,6 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
                     );
                 }
             );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         ImageStreamCompleter completer = imageProvider.loadImageObject(
             key._providerCacheKey,
@@ -900,7 +881,6 @@ public class ResizeImage : ImageProvider<ResizeImageKey>
         }
         _configureErrorListener(completer, key);
         return completer;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _configureErrorListener(
@@ -1011,7 +991,6 @@ public class FileImage : ImageProvider<FileImage>
     public override Future<FileImage> obtainKey(ImageConfiguration configuration)
     {
         return new SynchronousFuture<FileImage>(this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadBuffer(
@@ -1029,7 +1008,6 @@ public class FileImage : ImageProvider<FileImage>
             informationCollector: () =>
                 new List<DiagnosticsNode> { new ErrorDescription($"Path: {file.FullName}") }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadImage(
@@ -1044,7 +1022,6 @@ public class FileImage : ImageProvider<FileImage>
             informationCollector: () =>
                 new List<DiagnosticsNode> { new ErrorDescription($"Path: {file.FullName}") }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual async Future<Codec> _loadAsync(
@@ -1062,7 +1039,6 @@ public class FileImage : ImageProvider<FileImage>
             );
         }
         return await decode(await DorotiUiLibrary.ImmutableBuffer.fromFilePath(file.FullName));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -1102,7 +1078,6 @@ public class MemoryImage : ImageProvider<MemoryImage>
     public override Future<MemoryImage> obtainKey(ImageConfiguration configuration)
     {
         return new SynchronousFuture<MemoryImage>(this);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadBuffer(
@@ -1119,7 +1094,6 @@ public class MemoryImage : ImageProvider<MemoryImage>
             scale: key.scale,
             debugLabel: $"MemoryImage({DiagnosticsLibrary.describeIdentity(key.bytes)})"
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ImageStreamCompleter loadImage(
@@ -1132,7 +1106,6 @@ public class MemoryImage : ImageProvider<MemoryImage>
             scale: key.scale,
             debugLabel: $"MemoryImage({DiagnosticsLibrary.describeIdentity(key.bytes)})"
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual async Future<Codec> _loadAsync(
@@ -1142,7 +1115,6 @@ public class MemoryImage : ImageProvider<MemoryImage>
     {
         DartRuntimePrimitives.Assert(() => Equals(key, this));
         return await decode(await DorotiUiLibrary.ImmutableBuffer.fromUint8List(bytes));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -1199,7 +1171,6 @@ public class ExactAssetImage : AssetBundleImageProvider
                 scale: scale
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)

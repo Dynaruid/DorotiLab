@@ -164,7 +164,6 @@ internal class _CupertinoSliderState__slider
             onChangeEnd: (widget.onChangeEnd is not null) ? _handleDragEnd : null,
             vsync: this
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -195,7 +194,6 @@ internal class _CupertinoSliderState__slider
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -345,7 +343,6 @@ internal class _CupertinoSliderRenderObjectWidget__slider : LeafRenderObjectWidg
                 ? SystemMouseCursors.click
                 : MouseCursor.defer
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -730,7 +727,6 @@ public class _RenderCupertinoSlider__slider : RenderConstrainedBox
     {
         return (position.dx - _thumbCenter).abs()
             < (CupertinoThumbPainter.radius + SliderLibrary._kPadding);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void handleEvent(

@@ -369,9 +369,6 @@ internal class _ChoiceChipDefaultsM3__choice_chip : ChipThemeData
                     return _chipVariant == _ChipVariant__choice_chip.flat
                         ? null
                         : _colors.surfaceContainerLow;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );

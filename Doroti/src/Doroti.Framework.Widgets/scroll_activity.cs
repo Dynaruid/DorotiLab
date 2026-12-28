@@ -496,7 +496,6 @@ public class DragScrollActivity : ScrollActivity
     public override string ToString()
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}({_controller})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -565,7 +564,6 @@ public class BallisticScrollActivity : ScrollActivity
     {
         return @delegate.setPixels(value).abs()
             < Foundation.ConstantsLibrary.precisionErrorTolerance;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _end()
@@ -602,7 +600,6 @@ public class BallisticScrollActivity : ScrollActivity
     public override string ToString()
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}({_controller})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -689,7 +686,6 @@ public class DrivenScrollActivity : ScrollActivity
     {
         return @delegate.setPixels(value).abs()
             < Foundation.ConstantsLibrary.precisionErrorTolerance;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _end()
@@ -728,6 +724,5 @@ public class DrivenScrollActivity : ScrollActivity
     public override string ToString()
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}({_controller})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

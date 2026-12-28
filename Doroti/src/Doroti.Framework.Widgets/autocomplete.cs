@@ -104,7 +104,6 @@ public class RawAutocomplete<T> : StatefulWidget
     public static string defaultStringForOption(object? option)
     {
         return option!.ToString()!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -581,7 +580,6 @@ internal class _RawAutocompleteState__autocomplete<T> : State<RawAutocomplete<T>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void initState()
@@ -659,7 +657,6 @@ internal class _RawAutocompleteState__autocomplete<T> : State<RawAutocomplete<T>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -727,6 +724,5 @@ public class AutocompleteHighlightedOption : InheritedNotifier<ValueNotifier<lon
                 .dependOnInheritedWidgetOfExactType<AutocompleteHighlightedOption>()
                 ?.notifier?.value
             ?? 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

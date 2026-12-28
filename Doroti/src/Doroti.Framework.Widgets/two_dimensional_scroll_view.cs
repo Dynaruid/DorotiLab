@@ -147,14 +147,10 @@ public abstract class TwoDimensionalScrollView : StatelessWidget
                         FocusManager.instance.primaryFocus?.unfocus();
                     }
                     return false;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
         return scrollableResult;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

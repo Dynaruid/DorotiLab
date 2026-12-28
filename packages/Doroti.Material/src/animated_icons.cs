@@ -75,7 +75,6 @@ public class AnimatedIcon : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -131,7 +130,6 @@ internal class _AnimatedIconPainter__animated_icons : CustomPainter
             || (!Equals(__oldDelegate.paths, paths))
             || (__oldDelegate.scale != scale)
             || (!Equals(__oldDelegate.uiPathFactory, uiPathFactory));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool? hitTest(Offset position) => null;
@@ -317,7 +315,6 @@ public static partial class Animated_iconsLibrary
         long highIdx = targetIdx.ceil();
         double t = targetIdx - lowIdx;
         return interpolator(values[(int)lowIdx], values[(int)highIdx], t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

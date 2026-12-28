@@ -172,7 +172,6 @@ public static partial class AppLibrary
         Locale resolvedLocale =
             (matchesLanguageCode ?? matchesCountryCode) ?? supportedLocales.First().normalized();
         return resolvedLocale;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -839,7 +838,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
             return widget.onGenerateRoute!(settings);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual dynamic _onUnknownRoute(RouteSettings settings)
@@ -865,7 +863,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         dynamic result =
             widget.onUnknownRoute!(settings)
@@ -886,10 +883,8 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<bool> didPopRoute()
@@ -905,7 +900,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
             return false;
         }
         return await navigator.maybePop<object>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<bool> didPushRouteInformation(RouteInformation routeInformation)
@@ -935,7 +929,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
             )
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _shouldUpdateLocalizations(WidgetsApp oldWidget)
@@ -947,7 +940,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
             || (!Equals(widget.localeResolutionCallback, oldWidget.localeResolutionCallback))
             || (!Equals(widget.supportedLocales, oldWidget.supportedLocales))
             || (!Equals(widget.localizationsDelegates, oldWidget.localizationsDelegates));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateLocalizations(WidgetsApp oldWidget)
@@ -999,9 +991,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                                     (navigator, initialRouteName) =>
                                     {
                                         return widget.onGenerateInitialRoutes!(initialRouteName);
-                                        throw new InvalidOperationException(
-                                            "Callback completed without returning a value."
-                                        );
                                     }
                                 ),
                             onUnknownRoute: _onUnknownRoute,
@@ -1032,9 +1021,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                     builder: (context) =>
                     {
                         return widget.builder!(context, routing);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -1094,9 +1080,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                                 );
                             }
                             return child!;
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         },
                         child: result
                     )
@@ -1109,7 +1092,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         result = DartRuntimePrimitives.ConvertValue<Widget>(
             new Focus(
@@ -1126,9 +1108,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                     return RawTooltip.dismissAllToolTips()
                         ? KeyEventResult.handled
                         : KeyEventResult.ignored;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 child: result
             )
@@ -1145,9 +1124,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                             title: titleAlternate,
                             color: widget.color.withOpacity(1.0),
                             child: result
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 )
@@ -1197,9 +1173,6 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                                                         delegates: _localizationsResolver.localizationsDelegates.ToList(),
                                                         child: titleLocal ?? result
                                                     );
-                                                    throw new InvalidOperationException(
-                                                        "Callback completed without returning a value."
-                                                    );
                                                 }
                                             )
                                         )
@@ -1211,6 +1184,5 @@ internal class _WidgetsAppState__app : State<WidgetsApp>, WidgetsBindingObserver
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

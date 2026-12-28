@@ -851,7 +851,6 @@ public class DefaultTextEditingShortcuts : StatelessWidget
             shortcuts: _shortcuts,
             child: result
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -981,6 +980,5 @@ public static partial class Default_text_editing_shortcutsLibrary
             ["insertBacktab:"] = new PreviousFocusIntent(),
         };
         return selectorToIntent.GetValueOrDefault(selectorName);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -285,9 +285,6 @@ internal class _CheckboxState__checkbox
                         return widget.activeColor;
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -305,7 +302,6 @@ internal class _CheckboxState__checkbox
             return side;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -404,9 +400,6 @@ internal class _CheckboxState__checkbox
                         WidgetStateProperty.resolveAs(widget.mouseCursor, states)
                         ?? (checkboxTheme.mouseCursor?.resolve(states))
                     ) ?? WidgetStateMouseCursor.adaptiveClickable.resolve(states);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         HashSet<WidgetState> activeStates = (
@@ -626,7 +619,6 @@ internal class _CheckboxState__checkbox
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -857,7 +849,6 @@ internal class _CheckboxState__checkbox
             mouseCursor: mouseCursor,
             child: new CustomPaint(size: size, painter: painter)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Widget buildToggleableWithChild(
@@ -886,7 +877,6 @@ internal class _CheckboxState__checkbox
                 child: new Widgets.Semantics(enabled: isInteractive, child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1000,7 +990,6 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
         double size = CheckboxLibrary._kEdgeSize - (inset * CheckboxLibrary._kStrokeWidth);
         var rect = Rect.fromLTWH(origin.dx + inset, origin.dy + inset, size, size);
         return rect;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _colorAt(double t)
@@ -1008,7 +997,6 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
         return (t >= 0.25)
             ? activeColor
             : DorotiUiLibrary.Color.lerp(inactiveColor, activeColor, t * 4.0)!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Paint _createStrokePaint()
@@ -1025,7 +1013,6 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _drawBox(Canvas canvas, Rect outer, Paint paint, BorderSide? side)
@@ -1236,9 +1223,6 @@ internal class _CheckboxDefaultsM3__checkbox : CheckboxThemeData
                         return new BorderSide(width: 2.0, color: _colors.onSurface);
                     }
                     return new BorderSide(width: 2.0, color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -1267,9 +1251,6 @@ internal class _CheckboxDefaultsM3__checkbox : CheckboxThemeData
                         return _colors.primary;
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -1298,9 +1279,6 @@ internal class _CheckboxDefaultsM3__checkbox : CheckboxThemeData
                         return _colors.onPrimary;
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -1356,9 +1334,6 @@ internal class _CheckboxDefaultsM3__checkbox : CheckboxThemeData
                         return _colors.onSurface.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }

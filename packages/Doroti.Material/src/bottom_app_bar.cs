@@ -167,7 +167,6 @@ internal class _BottomAppBarClipper__bottom_app_bar : CustomClipper<Path>
             bottomNavigationBarTop * -1.0
         );
         return shape.getOuterPath(Offset.zero & size, button?.inflate(notchMargin));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool shouldReclip(CustomClipper<Path> oldClipper)
@@ -176,7 +175,6 @@ internal class _BottomAppBarClipper__bottom_app_bar : CustomClipper<Path>
         return (!Equals(__oldClipper.geometry, geometry))
             || (!Equals(__oldClipper.shape, shape))
             || (__oldClipper.notchMargin != notchMargin);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

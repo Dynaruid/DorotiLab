@@ -39,7 +39,6 @@ public static partial class UtilsLibrary
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 )
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

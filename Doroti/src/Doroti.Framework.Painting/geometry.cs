@@ -37,6 +37,5 @@ public static partial class GeometryLibrary
                     flexibleSpace - margin
                 );
         return new Offset(x, y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

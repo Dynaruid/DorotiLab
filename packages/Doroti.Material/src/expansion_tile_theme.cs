@@ -84,7 +84,6 @@ public class ExpansionTileThemeData : Diagnosticable
             clipBehavior: clipBehavior ?? this.clipBehavior,
             expansionAnimationStyle: expansionAnimationStyle ?? this.expansionAnimationStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ExpansionTileThemeData? lerp(
@@ -130,7 +129,6 @@ public class ExpansionTileThemeData : Diagnosticable
                 ? a?.expansionAnimationStyle
                 : b?.expansionAnimationStyle
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode()
@@ -258,7 +256,6 @@ public class ExpansionTileThemeData : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -267,7 +264,6 @@ public class ExpansionTileThemeData : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -290,13 +286,11 @@ public class ExpansionTileTheme : InheritedTheme
         ExpansionTileTheme? inheritedTheme =
             context.dependOnInheritedWidgetOfExactType<ExpansionTileTheme>();
         return inheritedTheme?.data ?? Theme.of(context).expansionTileTheme;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget wrap(BuildContext context, Widget child)
     {
         return new ExpansionTileTheme(data: data, child: child);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>

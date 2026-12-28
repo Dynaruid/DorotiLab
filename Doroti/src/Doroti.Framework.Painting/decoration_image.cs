@@ -66,7 +66,6 @@ public class DecorationImage
     public virtual DecorationImagePainter createPainter(Action onChanged)
     {
         return new _DecorationImagePainter__decoration_image(this, onChanged);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -156,7 +155,6 @@ public class DecorationImage
             properties.Add("use anti-aliasing");
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "DecorationImage")}({string.Join(", ", properties)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DecorationImage? lerp(DecorationImage? a, DecorationImage? b, double t)
@@ -170,7 +168,6 @@ public class DecorationImage
             return b;
         }
         return new _BlendedDecorationImage__decoration_image(a, b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -321,7 +318,6 @@ internal class _DecorationImagePainter__decoration_image : DecorationImagePainte
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "DecorationImagePainter")}(stream: {_imageStream}, image: {_image}) for {_details}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -773,7 +769,6 @@ internal class _BlendedDecorationImage__decoration_image : DecorationImage
             b?.createPainter(onChanged),
             t
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -803,7 +798,6 @@ internal class _BlendedDecorationImage__decoration_image : DecorationImage
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "_BlendedDecorationImage")}({a}, {b}, {t})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -865,6 +859,5 @@ internal class _BlendedDecorationImagePainter__decoration_image : DecorationImag
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "_BlendedDecorationImagePainter")}({a}, {b}, {t})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

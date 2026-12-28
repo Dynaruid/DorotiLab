@@ -155,7 +155,6 @@ public class MaterialButton : StatelessWidget
             disabledElevation: disabledElevation ?? 0.0,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

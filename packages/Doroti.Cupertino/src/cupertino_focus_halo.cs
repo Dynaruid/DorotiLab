@@ -110,6 +110,5 @@ internal class _CupertinoFocusHaloState__cupertino_focus_halo : State<CupertinoF
                 child: widget.child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

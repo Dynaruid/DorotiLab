@@ -172,7 +172,6 @@ internal class _TwoDimensionalViewportElement__two_dimensional_viewport
         var aSlot = ((ChildVicinity?)a.slot!)!;
         var bSlot = ((ChildVicinity?)b.slot!)!;
         return aSlot.compareTo(bSlot);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugIsDoingLayout =>
@@ -244,7 +243,6 @@ internal class _TwoDimensionalViewportElement__two_dimensional_viewport
             return _vicinityToChild.remove(vicinity);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _reuseChild(ChildVicinity vicinity)
@@ -313,7 +311,6 @@ internal class _TwoDimensionalViewportElement__two_dimensional_viewport
             ((ViewportNotificationMixin)notification)._depth += 1L;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -352,9 +349,6 @@ public class TwoDimensionalViewportParentData : ParentData, KeepAliveParentDataM
                     );
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             });
             return (!Equals(_paintExtent, Size.zero))
                 || (
@@ -385,7 +379,6 @@ public class TwoDimensionalViewportParentData : ParentData, KeepAliveParentDataM
             + $"paintOffset={paintOffset}; "
             + $"{((_paintExtent is null) ? "not visible; " : $"{(!isVisible ? "not " : "")}visible - paintExtent={_paintExtent}; ")}"
             + $"{(keepAlive ? "keepAlive; " : "")}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -731,14 +724,12 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         return parentDataOf(child)._previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         return parentDataOf(child)._nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleDelegateNotification()
@@ -764,7 +755,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             || _debugOrphans!.Contains(child)
         );
         return ((TwoDimensionalViewportParentData?)child.parentData!)!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? getChildFor(ChildVicinity vicinity) =>
@@ -848,7 +838,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             )
             .ToList();
         return debugChildren;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -860,7 +849,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             Rendering.DebugLibrary.debugCheckHasBoundedAxis(Axis.horizontal, constraints)
         );
         return constraints.biggest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
@@ -890,9 +878,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                         )
                     );
                     return child.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -901,7 +886,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size viewportDimension
@@ -1029,7 +1013,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
         };
         var revealedOffset = new RevealedOffset(offset: targetOffset, rect: targetRect);
         return revealedOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void showOnScreen(
@@ -1105,9 +1088,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 duration: duration,
                 curve: curve
             );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         Rect? showHorizontal(Rect? rect)
         {
@@ -1118,9 +1098,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 rect: rect,
                 duration: duration,
                 curve: curve
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         switch (axisDirection)
@@ -1204,7 +1181,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             offsetLocal.moveTo(targetOffset.offset, duration: duration, curve: curve)
         );
         return targetOffset.rect;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool didResize => _didResize;
@@ -1250,9 +1226,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                             (child) =>
                             {
                                 return !parentDataOf(child).keepAlive;
-                                throw new InvalidOperationException(
-                                    "Callback completed without returning a value."
-                                );
                             }
                         )
                     )
@@ -1291,9 +1264,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                     return yComparison;
                 }
                 return a.xIndex.CompareTo(b.xIndex);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
     }
@@ -1359,7 +1329,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             return child;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugCheckContentDimensions()
@@ -1388,7 +1357,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         DartRuntimePrimitives.Assert(() =>
         {
@@ -1408,10 +1376,8 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? buildOrObtainChildFor(ChildVicinity vicinity)
@@ -1445,7 +1411,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
         parentDataOf(child).vicinity = vicinity;
         _currentChildVicinities.Add(vicinity);
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void updateChildPaintData(RenderBox child)
@@ -1559,7 +1524,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             }
         }
         return new Size(widthLocal, heightLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset computeAbsolutePaintOffsetFor(RenderBox child, Offset layoutOffset)
@@ -1587,7 +1551,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
             ),
         };
         return new Offset(xOffset, yOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -1673,7 +1636,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
         {
             _debugDanglingKeepAlives.Remove(child);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         DartRuntimePrimitives.Assert(() =>
         {
@@ -1684,7 +1646,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _keepAliveBucket[childParentData.vicinity] = child;
     }
@@ -1716,7 +1677,6 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
         {
             _debugDanglingKeepAlives.Remove(child);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _keepAliveBucket.remove(childParentData.vicinity);
         dropChild(child);
@@ -1739,10 +1699,8 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 _debugOrphans!.Remove(noLongerOrphan);
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugThrowIfNotCheckingIntrinsics()
@@ -1767,38 +1725,32 @@ public abstract class RenderTwoDimensionalViewport : RenderBox, RenderAbstractVi
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         DartRuntimePrimitives.Assert(() => debugThrowIfNotCheckingIntrinsics());
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -1863,13 +1815,11 @@ public class ChildVicinity : IComparable<ChildVicinity>
             return yIndex - other.yIndex;
         }
         return xIndex - other.xIndex;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"(xIndex: {xIndex}, yIndex: {yIndex})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public int CompareTo(ChildVicinity? other) => checked((int)compareTo(other!));

@@ -371,7 +371,6 @@ internal class _CarouselViewState__carousel : State<CarouselView>
             return Math.Max(_controller.initialItem - firstMaxWeightIndex, 0L);
         }
         return _controller.initialItem;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildCarouselItem(long index)
@@ -415,9 +414,6 @@ internal class _CarouselViewState__carousel : State<CarouselView>
                         return (Color?)colorScheme.onSurface.withOpacity(0.1);
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         Widget contents = widget.children[(int)index];
@@ -470,7 +466,6 @@ internal class _CarouselViewState__carousel : State<CarouselView>
                 child: contents
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildSliverCarousel(ThemeData theme)
@@ -505,9 +500,6 @@ internal class _CarouselViewState__carousel : State<CarouselView>
                     return widget.itemBuilder!(
                         context,
                         global::Doroti.Runtime.DartNumeric.Modulo(index, itemCountLocal)
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 };
             }
@@ -546,7 +538,6 @@ internal class _CarouselViewState__carousel : State<CarouselView>
             infinite: widget.infinite,
             @delegate: new SliverChildBuilderDelegate(effectiveBuilder, childCount: childCountLocal)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -592,12 +583,8 @@ internal class _CarouselViewState__carousel : State<CarouselView>
                         DartRuntimePrimitives.ConvertValue<Widget>(_buildSliverCarousel(theme)),
                     }
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -629,7 +616,6 @@ internal class _SliverFixedExtentCarousel__carousel : SliverMultiBoxAdaptorWidge
             maxExtent: itemExtent,
             infinite: infinite
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -735,7 +721,6 @@ public class _RenderSliverFixedExtentCarousel__carousel : RenderSliverFixedExten
             );
         }
         return maxExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double indexToLayoutOffset(double itemExtent, long index)
@@ -759,7 +744,6 @@ public class _RenderSliverFixedExtentCarousel__carousel : RenderSliverFixedExten
             return constraints.scrollOffset;
         }
         return maxExtent * index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long getMinChildIndexForScrollOffset(double scrollOffset, double itemExtent)
@@ -770,7 +754,6 @@ public class _RenderSliverFixedExtentCarousel__carousel : RenderSliverFixedExten
         }
         long firstVisibleIndex = (scrollOffset / maxExtent).floor();
         return Math.Max(firstVisibleIndex, 0L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long getMaxChildIndexForScrollOffset(double scrollOffset, double itemExtent)
@@ -789,7 +772,6 @@ public class _RenderSliverFixedExtentCarousel__carousel : RenderSliverFixedExten
             return Math.Max(0L, actual.ceil());
         }
         return 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? itemExtent => null;
@@ -829,7 +811,6 @@ internal class _SliverWeightedCarousel__carousel : SliverMultiBoxAdaptorWidget
             weights: weights,
             infinite: infinite
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -988,7 +969,6 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
             }
         }
         return extent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double extentUnit =>
@@ -1077,13 +1057,11 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
             visibleItemsTotalExtent += _buildItemExtent(i, layoutDimensions);
         }
         return constraints.scrollOffset + visibleItemsTotalExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long getMinChildIndexForScrollOffset(double scrollOffset, double itemExtent)
     {
         return Math.Max(_firstVisibleItemIndex, 0L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long getMaxChildIndexForScrollOffset(double scrollOffset, double itemExtent)
@@ -1128,7 +1106,6 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
             }
         }
         return childCount ?? 0L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxScrollOffset(SliverConstraints constraints, double itemExtent)
@@ -1138,7 +1115,6 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
             return double.PositiveInfinity;
         }
         return childManager.childCount * maxChildExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Dart library-private member: distinct from the same name in the base library.
@@ -1149,7 +1125,6 @@ public class _RenderSliverWeightedCarousel__carousel : RenderSliverFixedExtentBo
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
         return constraints.asBoxConstraints(minExtent: extent, maxExtent: extent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1438,7 +1413,6 @@ public class CarouselScrollPhysics : ScrollPhysics
     public override CarouselScrollPhysics applyTo(ScrollPhysics? ancestor)
     {
         return new CarouselScrollPhysics(parent: buildParent(ancestor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getTargetPixels(
@@ -1485,7 +1459,6 @@ public class CarouselScrollPhysics : ScrollPhysics
             }
         }
         return item.roundToDouble() * itemWidth;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Physics.Simulation? createBallisticSimulation(
@@ -1521,7 +1494,6 @@ public class CarouselScrollPhysics : ScrollPhysics
                 );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool allowImplicitScrolling => true;
@@ -1614,7 +1586,6 @@ public class _CarouselMetrics__carousel : FixedScrollMetrics
             consumeMaxWeight: consumeMaxWeight ?? this.consumeMaxWeight,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1809,7 +1780,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             return maxItem - smallerWeights;
         }
         return maxItem;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getItemFromPixels(double pixels, double viewportDimension)
@@ -1840,7 +1810,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             return round;
         }
         return actual;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getPixelsFromItem(
@@ -1873,7 +1842,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             fraction = (double)weights.First() / weights.sum();
         }
         return item * viewportDimension * fraction;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool applyViewportDimension(double viewportDimension)
@@ -1922,7 +1890,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             return false;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void absorb(ScrollPosition other)
@@ -1982,7 +1949,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             )
             * viewportDimension
             * fraction;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool applyContentDimensions(double minScrollExtent, double maxScrollExtent)
@@ -1998,7 +1964,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             }
         }
         return base.applyContentDimensions(infinite ? 0.0 : (minScrollExtent), ((maxScrollExtent)));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override _CarouselMetrics__carousel copyWith(
@@ -2054,7 +2019,6 @@ internal class _CarouselPosition__carousel : ScrollPositionWithSingleContext
             consumeMaxWeight: consumeMaxWeight ?? this.consumeMaxWeight,
             devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2222,7 +2186,6 @@ public class CarouselController : ScrollController
             return targetInFirstCycleLocal;
         }
         return _adjustForInfiniteCycle(position, targetInFirstCycleLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _adjustForInfiniteCycle(
@@ -2243,7 +2206,6 @@ public class CarouselController : ScrollController
             return sameCycleTarget;
         }
         return sameCycleTarget + cycleLength;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long? _getItemCount()
@@ -2257,7 +2219,6 @@ public class CarouselController : ScrollController
             return _carouselState!.widget.itemCount;
         }
         return checked(_carouselState!.widget.children.Count);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ScrollPosition createScrollPosition(
@@ -2278,7 +2239,6 @@ public class CarouselController : ScrollController
             itemCount: _getItemCount(),
             oldPosition: oldPosition
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(ScrollPosition position)

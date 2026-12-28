@@ -412,7 +412,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                         ),
                 }
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool selectOnly => widget.selectOnly;
@@ -472,7 +471,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
             return box.hasSize ? box.size.width : null;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<DropdownMenuEntry<T>> filter(
@@ -482,7 +480,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
     {
         string filterText = textEditingController.text.toLowerCase();
         return entries.where((entry) => entry.label.toLowerCase().contains(filterText)).ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _shouldUpdateCurrentHighlight(List<DropdownMenuEntry<T>> entries)
@@ -518,7 +515,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
             return false;
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long? search(
@@ -533,7 +529,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
         }
         long index = entries.indexWhere((entry) => entry.label.toLowerCase().contains(searchText));
         return (index != -1L) ? index : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<Widget> _buildButtons(
@@ -582,9 +577,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                 {
                     return colorStateProperty?.resolve(
                         new HashSet<WidgetState> { WidgetState.focused }
-                    );
-                    throw new InvalidOperationException(
-                        "Control flow completed without returning a value."
                     );
                 }
                 Color focusedForegroundColor = resolveFocusedColor(
@@ -964,9 +956,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                             ),
                             0.0
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -992,9 +981,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                                     effectiveMaximumWidthLocal ?? (anchorWidth__45717__value46193)
                                 ),
                                 0.0
-                            );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
                             );
                         }
                     )
@@ -1202,9 +1188,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                     shortcuts: selectOnly ? _selectOnlyShortcuts : _editableShortcuts,
                     child: body
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         if (widget.expandedInsets is EdgeInsetsGeometry paddingLocal)
@@ -1308,7 +1291,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
             prefixIcon: widget.leadingIcon,
             suffixIcon: _buildDefaultSuffixIcon(context, controller)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget? _buildDefaultSuffixIcon(
@@ -1341,7 +1323,6 @@ internal class _DropdownMenuState__dropdown_menu<T> : State<DropdownMenu<T>>
                 )
             )
             : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1376,7 +1357,6 @@ internal class _DropdownMenuBody__dropdown_menu : MultiChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderDropdownMenuBody__dropdown_menu(width: width);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1518,7 +1498,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
@@ -1551,7 +1530,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentDataLocal.nextSibling;
         }
         return Math.Max((width), Dropdown_menuLibrary._kMinimumWidth);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1584,7 +1562,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentDataLocal.nextSibling;
         }
         return Math.Max((width), Dropdown_menuLibrary._kMinimumWidth);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -1596,7 +1573,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             widthLocal = Math.Max((widthLocal), child.getMinIntrinsicHeight(((widthLocal))));
         }
         return ((widthLocal));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -1608,7 +1584,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             widthLocal = Math.Max((widthLocal), child.getMaxIntrinsicHeight(((widthLocal))));
         }
         return ((widthLocal));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
@@ -1626,9 +1601,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
                         transformed == (position - childParentData.offset)
                     );
                     return child.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -1637,7 +1609,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void visitChildrenForSemantics(Action<RenderObject> visitor)
@@ -1664,7 +1635,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             childParentData = ((_DropdownMenuBodyParentData__dropdown_menu?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -1677,7 +1647,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             childParentData = ((_DropdownMenuBodyParentData__dropdown_menu?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -1722,7 +1691,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -1954,7 +1922,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((_DropdownMenuBodyParentData__dropdown_menu?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -1962,7 +1929,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((_DropdownMenuBodyParentData__dropdown_menu?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1989,7 +1955,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -2011,7 +1976,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -2029,7 +1993,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -2047,9 +2010,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
                         transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -2059,7 +2019,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -2084,7 +2043,6 @@ public class _RenderDropdownMenuBody__dropdown_menu
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

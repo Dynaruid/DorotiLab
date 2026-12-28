@@ -220,15 +220,11 @@ public class PlatformSelectableRegionContextMenuIo : StatelessWidget
                         ).toJS
                     );
                     return htmlElement;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             ),
             isVisible: false
         );
         return _platform_selectable_region_context_menu_webLibrary._viewType;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -249,6 +245,5 @@ public class PlatformSelectableRegionContextMenuIo : StatelessWidget
                         }
                     )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

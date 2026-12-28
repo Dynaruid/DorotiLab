@@ -314,7 +314,6 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _restartAnimation()
@@ -434,7 +433,6 @@ public class RenderAnimatedSize : RenderAligningShiftedBox
                 result
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) + offset.dy;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()

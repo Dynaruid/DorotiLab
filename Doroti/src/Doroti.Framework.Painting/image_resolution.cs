@@ -74,7 +74,6 @@ public class AssetImage : AssetBundleImageProvider
         }
         completer = new Completer<AssetBundleImageKey>();
         return completer.future;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual AssetMetadata _chooseVariant(
@@ -104,7 +103,6 @@ public class AssetImage : AssetBundleImageProvider
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual AssetMetadata _findBestVariant(

@@ -38,7 +38,6 @@ public class View : StatefulWidget
     public static DorotiView? maybeOf(BuildContext context)
     {
         return LookupBoundary.dependOnInheritedWidgetOfExactType<_ViewScope__view>(context)?.view;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DorotiView of(BuildContext context)
@@ -75,10 +74,8 @@ public class View : StatefulWidget
                 throw DartRuntimePrimitives.AsException(new FlutterError(information));
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static PipelineOwner pipelineOwnerOf(BuildContext context)
@@ -87,7 +84,6 @@ public class View : StatefulWidget
                 .dependOnInheritedWidgetOfExactType<_PipelineOwnerScope__view>()
                 ?.pipelineOwner
             ?? RendererBinding.instance.rootPipelineOwner;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -233,7 +229,6 @@ internal class _ViewState__view : State<View>, WidgetsBindingObserver
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -279,12 +274,8 @@ public class RawView : StatelessWidget
                     view: view,
                     child: new _PipelineOwnerScope__view(pipelineOwner: owner, child: child)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -327,7 +318,6 @@ public class _RawViewInternal__view : RenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return _deprecatedRenderView ?? new RenderView(view: view);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -630,7 +620,6 @@ public class ViewAnchor : StatelessWidget
             views: view is null ? [] : [new LookupBoundary(child: view)],
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -656,7 +645,6 @@ internal class _MultiChildComponentElement__view : Element
             _childElement is null || !_viewElements.Contains(_childElement)
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attachRenderObject(object? newSlot)
@@ -706,9 +694,6 @@ internal class _MultiChildComponentElement__view : Element
                     return false;
                 }
                 return true;
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         if (hasAncestorRenderObjectElement && ancestorWantsRenderObject)
@@ -740,7 +725,6 @@ internal class _MultiChildComponentElement__view : Element
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void update(Widget newWidget)

@@ -101,7 +101,6 @@ public class TabController : ChangeNotifier
         _animationController = null;
         dispose();
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Animation<double>? animation => _animationController?.view;
@@ -217,7 +216,6 @@ internal class _TabControllerScope__tab_controller : InheritedWidget
     {
         var __old = (_TabControllerScope__tab_controller)oldWidget;
         return (enabled != __old.enabled) || (!Equals(controller, __old.controller));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -252,7 +250,6 @@ public class DefaultTabController : StatefulWidget
         return context
             .dependOnInheritedWidgetOfExactType<_TabControllerScope__tab_controller>()
             ?.controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TabController of(BuildContext context)
@@ -278,7 +275,6 @@ public class DefaultTabController : StatefulWidget
             return true;
         });
         return controller!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -347,7 +343,6 @@ internal class _DefaultTabControllerState__tab_controller
             enabled: TickerMode.of(context),
             child: widget.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didUpdateWidget(DefaultTabController oldWidget)
@@ -416,7 +411,6 @@ internal class _DefaultTabControllerState__tab_controller
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()

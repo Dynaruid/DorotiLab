@@ -50,7 +50,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             start: _getStartPadding(position),
             end: _getEndPadding(position)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _getStartPadding(
@@ -66,7 +65,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             return _kEndPadding;
         }
         return _kMiddlePadding;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _getEndPadding(
@@ -82,7 +80,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             return _kEndPadding;
         }
         return _kMiddlePadding;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button _getPosition(
@@ -101,7 +98,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             return _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.last;
         }
         return _TextSelectionToolbarItemPosition__text_selection_toolbar_text_button.middle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextSelectionToolbarTextButton copyWith(
@@ -117,7 +113,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             alignment: alignment ?? this.alignment,
             child: child ?? this.child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Color _getForegroundColor(ColorScheme colorScheme)
@@ -150,7 +145,6 @@ public class TextSelectionToolbarTextButton : StatelessWidget
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -172,6 +166,5 @@ public class TextSelectionToolbarTextButton : StatelessWidget
             onPressed: onPressed,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

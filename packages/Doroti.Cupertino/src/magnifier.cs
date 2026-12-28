@@ -243,7 +243,6 @@ internal class _CupertinoTextMagnifierState__magnifier
                 borderSide: new BorderSide(color: themeData.primaryColor, width: 2.0)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -282,7 +281,6 @@ internal class _CupertinoTextMagnifierState__magnifier
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -422,6 +420,5 @@ public class CupertinoMagnifier : StatelessWidget
                 magnificationScale: magnificationScale
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

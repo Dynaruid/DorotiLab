@@ -80,13 +80,11 @@ public class RawKeyEventDataLinux : RawKeyEventData
             keyCode: keyCode,
             isDown: isDown
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override KeyboardSide? getModifierSide(ModifierKey key)
     {
         return keyHelper.getModifierSide(key);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -219,7 +217,6 @@ public class GLFWKeyHelper : KeyHelper
             _ => 0L,
         };
         return isDown ? (modifiers | modifierChange) : (modifiers & ~modifierChange);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isModifierPressed(
@@ -258,25 +255,21 @@ public class GLFWKeyHelper : KeyHelper
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual KeyboardSide getModifierSide(ModifierKey key)
     {
         return KeyboardSide.all;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual LogicalKeyboardKey? numpadKey(long keyCode)
     {
         return Keyboard_maps_gLibrary.kGlfwNumpadMap.GetValueOrDefault(keyCode);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual LogicalKeyboardKey? logicalKey(long keyCode)
     {
         return Keyboard_maps_gLibrary.kGlfwToLogicalKey.GetValueOrDefault(keyCode);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long platformPlane => LogicalKeyboardKey.glfwPlane;
@@ -326,7 +319,6 @@ public class GtkKeyHelper : KeyHelper
             _ => 0L,
         };
         return isDown ? (modifiers | modifierChange) : (modifiers & ~modifierChange);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isModifierPressed(
@@ -365,25 +357,21 @@ public class GtkKeyHelper : KeyHelper
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual KeyboardSide getModifierSide(ModifierKey key)
     {
         return KeyboardSide.all;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual LogicalKeyboardKey? numpadKey(long keyCode)
     {
         return Keyboard_maps_gLibrary.kGtkNumpadMap.GetValueOrDefault(keyCode);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual LogicalKeyboardKey? logicalKey(long keyCode)
     {
         return Keyboard_maps_gLibrary.kGtkToLogicalKey.GetValueOrDefault(keyCode);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long platformPlane => LogicalKeyboardKey.gtkPlane;

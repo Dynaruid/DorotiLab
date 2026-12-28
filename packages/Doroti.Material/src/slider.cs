@@ -463,7 +463,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         DartRuntimePrimitives.Assert(() => value >= 0.0);
         DartRuntimePrimitives.Assert(() => value <= 1.0);
         return (value * (widget.max - widget.min)) + widget.min;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _discretize(double value)
@@ -475,7 +474,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
         return (value * divisionsLocal).round() / (double)divisionsLocal;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _convert(double value)
@@ -486,7 +484,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
             ret = _discretize(ret);
         }
         return ret;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _unlerp(double value)
@@ -494,7 +491,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         DartRuntimePrimitives.Assert(() => value <= widget.max);
         DartRuntimePrimitives.Assert(() => value >= widget.min);
         return (widget.max > widget.min) ? ((value - widget.min) / (widget.max - widget.min)) : 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -595,9 +591,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
                     (widget.overlayColor?.resolve(states) ?? widget.activeColor?.withOpacity(0.12))
                     ?? WidgetStateProperty.resolveAs(sliderThemeLocal.overlayColor, states)
                 ) ?? WidgetStateProperty.resolveAs(defaults.overlayColor, states);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         TextStyle valueIndicatorTextStyleLocal =
             sliderThemeLocal.valueIndicatorTextStyle ?? defaults.valueIndicatorTextStyle!;
@@ -658,9 +651,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         Size screenSize()
         {
             return MediaQuery.sizeOf(context);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         Action? handleDidGainAccessibilityFocus = default!;
         switch (theme.platform)
@@ -754,9 +744,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
                             )
                         )
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 },
                 child: result
             )
@@ -791,7 +778,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
                 thumbColor: widget.thumbColor ?? CupertinoColors.white
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildValueIndicator(ShowValueIndicator showValueIndicator)
@@ -854,7 +840,6 @@ public class _SliderState__slider : State<Slider>, TickerProviderStateMixin<Slid
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -994,7 +979,6 @@ internal class _SliderRenderObjectWidget__slider : LeafRenderObjectWidget
             gestureSettings: MediaQuery.gestureSettingsOf(context),
             allowedInteraction: allowedInteraction
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1644,7 +1628,6 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
         double visualPosition =
             (globalToLocal(globalPosition).dx - _trackRect.left) / _trackRect.width;
         return _getValueFromVisualPosition(visualPosition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _discretize(double value)
@@ -1668,7 +1651,6 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
                 );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _startInteraction(Offset globalPosition)
@@ -1815,7 +1797,6 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
             overlayRect
             ?? throw new global::System.NullReferenceException("A required value was null.")
         ).contains(globalToLocal(globalPosition));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestSelf(Offset position) => true;
@@ -1869,7 +1850,6 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
                 ? constraints.maxHeight
                 : Math.Max(_minPreferredTrackHeight, _maxSliderPartHeight)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -2153,7 +2133,6 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
             ),
             trackRect.center.dy
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _semanticThumbCenter
@@ -2294,13 +2273,11 @@ public class _RenderSlider__slider : RenderBox, RelayoutWhenSystemFontsChangeMix
     public virtual double increaseValue()
     {
         return DorotiUiLibrary.clampDouble(value + _semanticActionUnit, 0.0, 1.0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double decreaseValue()
     {
         return DorotiUiLibrary.clampDouble(value - _semanticActionUnit, 0.0, 1.0);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _scheduleSystemFontsUpdate()
@@ -2388,7 +2365,6 @@ internal class _ValueIndicatorRenderObjectWidget__slider : LeafRenderObjectWidge
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderValueIndicator__slider(state: state);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2441,7 +2417,6 @@ public class _RenderValueIndicator__slider : RenderBox, RelayoutWhenSystemFontsC
     public override Size computeDryLayout(BoxConstraints constraints)
     {
         return constraints.smallest;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -2549,9 +2524,6 @@ internal class _SliderDefaultsM3Year2023__slider : SliderThemeData
                         return _colors.primary.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -2638,9 +2610,6 @@ internal class _SliderDefaultsM3__slider : SliderThemeData
                         return _colors.primary.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
@@ -2687,9 +2656,6 @@ internal class _SliderDefaultsM3__slider : SliderThemeData
                             return new Size(2.0, 44.0);
                         }
                         return new Size(4.0, 44.0);
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }

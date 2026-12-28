@@ -78,7 +78,6 @@ public class AlwaysStoppedAnimation<T> : Animation<T>
     public override string toStringDetails()
     {
         return $"{base.toStringDetails()} {value}; paused";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -197,7 +196,6 @@ public class ProxyAnimation
             return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "ProxyAnimation")}(null; {base.toStringDetails()} {value.toStringAsFixed(3L)})";
         }
         return $"{parent}➩{objectRuntimeTypeFunctions.objectRuntimeType(this, "ProxyAnimation")}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didRegisterListener()
@@ -406,13 +404,11 @@ public class ReverseAnimation
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
     {
         return $"{parent}➪{objectRuntimeTypeFunctions.objectRuntimeType(this, "ReverseAnimation")}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didRegisterListener()
@@ -588,7 +584,6 @@ public class CurvedAnimation : Animation<double>, AnimationWithParentMixin<doubl
             return $"{parent}➩{curve}ₒₙ/{reverseCurve}";
         }
         return $"{parent}➩{curve}/{reverseCurve}ₒₙ";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addListener(Action listener) => parent.addListener(listener);
@@ -746,7 +741,6 @@ public class TrainHoppingAnimation
             return $"{currentTrain}➩{objectRuntimeTypeFunctions.objectRuntimeType(this, "TrainHoppingAnimation")}(next: {_nextTrain})";
         }
         return $"{currentTrain}➩{objectRuntimeTypeFunctions.objectRuntimeType(this, "TrainHoppingAnimation")}(no next)";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void didRegisterListener() { }
@@ -924,7 +918,6 @@ public abstract class CompoundAnimation<T>
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "CompoundAnimation")}({first}, {next})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _maybeNotifyStatusListeners(AnimationStatus __unused0)

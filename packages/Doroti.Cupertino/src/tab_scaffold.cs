@@ -239,7 +239,6 @@ internal class _CupertinoTabScaffoldState__tab_scaffold
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -470,7 +469,6 @@ internal class _CupertinoTabScaffoldState__tab_scaffold
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -492,7 +490,6 @@ internal class _CupertinoTabScaffoldState__tab_scaffold
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -657,23 +654,16 @@ public class _TabSwitchingViewState__tab_scaffold : State<_TabSwitchingView__tab
                                                 return shouldBuildTab[index]
                                                     ? widget.tabBuilder(context, index)
                                                     : SizedBox.CreateShrink();
-                                                throw new InvalidOperationException(
-                                                    "Callback completed without returning a value."
-                                                );
                                             }
                                         )
                                     )
                                 )
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -690,19 +680,16 @@ public class RestorableCupertinoTabController : RestorableChangeNotifier<Cuperti
     public override CupertinoTabController createDefaultValue()
     {
         return new CupertinoTabController(initialIndex: _initialIndex);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override CupertinoTabController fromPrimitives(object? data)
     {
         DartRuntimePrimitives.Assert(() => data is not null);
         return new CupertinoTabController(initialIndex: (long)data!);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override object? toPrimitives()
     {
         return value.index;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

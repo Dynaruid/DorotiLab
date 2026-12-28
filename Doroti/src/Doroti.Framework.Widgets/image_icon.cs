@@ -71,7 +71,6 @@ public class ImageIcon : StatelessWidget
                 excludeFromSemantics: true
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

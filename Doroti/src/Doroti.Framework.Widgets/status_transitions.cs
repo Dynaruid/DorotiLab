@@ -54,6 +54,5 @@ internal class _StatusTransitionState__status_transitions : State<StatusTransiti
     public override Widget build(BuildContext context)
     {
         return widget.build(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

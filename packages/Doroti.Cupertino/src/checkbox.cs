@@ -255,9 +255,6 @@ internal class _CupertinoCheckboxState__checkbox
                             );
                     }
                     return CupertinoColors.white;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -289,9 +286,6 @@ internal class _CupertinoCheckboxState__checkbox
                             );
                     }
                     return CupertinoColors.white;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -327,9 +321,6 @@ internal class _CupertinoCheckboxState__checkbox
                             context
                         )
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -347,7 +338,6 @@ internal class _CupertinoCheckboxState__checkbox
             return side;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -400,9 +390,6 @@ internal class _CupertinoCheckboxState__checkbox
                             ? SystemMouseCursors.click
                             : SystemMouseCursors.basic
                     );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         Size effectiveSize =
@@ -464,7 +451,6 @@ internal class _CupertinoCheckboxState__checkbox
                 )()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -495,7 +481,6 @@ internal class _CupertinoCheckboxState__checkbox
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -727,7 +712,6 @@ internal class _CupertinoCheckboxState__checkbox
             mouseCursor: mouseCursor,
             child: new CustomPaint(size: size, painter: painter)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Widget buildToggleableWithChild(
@@ -756,7 +740,6 @@ internal class _CupertinoCheckboxState__checkbox
                 child: new Widgets.Semantics(enabled: isInteractive, child: child)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -859,13 +842,11 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
         double size = CupertinoCheckbox.width;
         var rect = Rect.fromLTWH(origin.dx, origin.dy, size, size);
         return rect;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Color _colorAt(bool value)
     {
         return ((value) && isActive) ? activeColor : inactiveColor;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Paint _createStrokePaint()
@@ -883,7 +864,6 @@ internal class _CheckboxPainter__checkbox : ToggleablePainter
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _drawFillGradient(

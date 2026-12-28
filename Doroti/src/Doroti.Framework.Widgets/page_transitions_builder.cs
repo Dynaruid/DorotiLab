@@ -61,7 +61,6 @@ internal class _FadeUpwardsPageTransition__page_transitions_builder : StatelessW
             position: _positionAnimation,
             child: new FadeTransition(opacity: _opacityAnimation, child: child)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -81,7 +80,6 @@ public class FadeUpwardsPageTransitionsBuilder : PageTransitionsBuilder
             routeAnimation: animation,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -232,17 +230,10 @@ internal class _OpenUpwardsPageTransitionState__page_transitions_builder
                                 )
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
-                );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
                 );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -263,6 +254,5 @@ public class OpenUpwardsPageTransitionsBuilder : PageTransitionsBuilder
             secondaryAnimation: secondaryAnimation,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

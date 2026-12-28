@@ -90,16 +90,10 @@ public abstract class RenderSliverEdgeInsetsPadding
         double paintOffset(double from, double to)
         {
             return calculatePaintOffset(constraintsLocal, from: from, to: to);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double cacheOffset(double from, double to)
         {
             return calculateCacheOffset(constraintsLocal, from: from, to: to);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         DartRuntimePrimitives.Assert(() => resolvedPadding is not null);
         EdgeInsets resolvedPaddingLocal = resolvedPadding!;
@@ -242,7 +236,6 @@ public abstract class RenderSliverEdgeInsetsPadding
             );
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double childMainAxisPosition(RenderObject child)
@@ -250,7 +243,6 @@ public abstract class RenderSliverEdgeInsetsPadding
         var __child = (RenderSliver)(object)child;
         DartRuntimePrimitives.Assert(() => Equals(__child, this.child));
         return calculatePaintOffset(constraints, from: 0.0, to: beforePadding);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double childCrossAxisPosition(RenderObject child)
@@ -266,14 +258,12 @@ public abstract class RenderSliverEdgeInsetsPadding
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? childScrollOffset(RenderObject child)
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         return beforePadding;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -384,7 +374,6 @@ public abstract class RenderSliverEdgeInsetsPadding
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderSliver? child
@@ -441,7 +430,6 @@ public abstract class RenderSliverEdgeInsetsPadding
                 ((Diagnosticable)child!).toDiagnosticsNode(name: "child"),
             }
             : new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

@@ -48,7 +48,6 @@ internal class _SimpleTextInputFormatter : TextInputFormatter
     )
     {
         return formatFunction(oldValue, newValue);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -68,7 +67,6 @@ internal class _MutableTextRange
         return (range.isValid && !range.isCollapsed)
             ? new _MutableTextRange(range.start, range.end)
             : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static _MutableTextRange? fromTextSelection(TextSelection selection)
@@ -76,7 +74,6 @@ internal class _MutableTextRange
         return selection.isValid
             ? new _MutableTextRange(selection.baseOffset, selection.extentOffset)
             : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -116,7 +113,6 @@ internal class _TextEditingValueAccumulator
                     isDirectional: inputValue.selection.isDirectional
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -176,7 +172,6 @@ public class FilteringTextInputFormatter : TextInputFormatter
         _processRegion(allow, previousMatch?.end ?? 0L, newValue.text.Length, formatState);
         DartRuntimePrimitives.Assert(() => !formatState.debugFinalized);
         return formatState.finalize();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _processRegion(
@@ -202,9 +197,6 @@ public class FilteringTextInputFormatter : TextInputFormatter
                     : replacementString.Length;
             long removedLength = originalIndex.clamp(regionStart, regionEnd) - regionStart;
             return replacedLength - removedLength;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         state.selection?.@base += adjustIndex(state.inputValue.selection.baseOffset);
         state.selection?.extent += adjustIndex(state.inputValue.selection.extentOffset);
@@ -296,7 +288,6 @@ public class LengthLimitingTextInputFormatter : TextInputFormatter
                 )
                 : TextRange.empty
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual TextEditingValue formatEditUpdate(

@@ -119,7 +119,6 @@ public class MaterialTextSelectionControls : TextSelectionControls
                 )
                 : null
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildHandle(
@@ -153,7 +152,6 @@ public class MaterialTextSelectionControls : TextSelectionControls
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight)
@@ -171,7 +169,6 @@ public class MaterialTextSelectionControls : TextSelectionControls
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool canSelectAll(TextSelectionDelegate @delegate)
@@ -180,7 +177,6 @@ public class MaterialTextSelectionControls : TextSelectionControls
         return @delegate.selectAllEnabled
             && (value.text.Length != 0)
             && !((value.selection.start == 0L) && (value.selection.end == value.text.Length));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -420,16 +416,12 @@ public class _TextSelectionControlsToolbarState__text_selection
                             onPressed: () => entry.value.onPressed(),
                             child: new Text(entry.value.label)
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
                 .ToList()
                 .Cast<Widget>()
                 .ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -460,7 +452,6 @@ public class _TextSelectionControlsToolbarState__text_selection
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -564,7 +555,6 @@ internal class _TextSelectionHandlePainter__text_selection : CustomPainter
     {
         var __oldPainter = (_TextSelectionHandlePainter__text_selection)oldDelegate;
         return !Equals(color, __oldPainter.color);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

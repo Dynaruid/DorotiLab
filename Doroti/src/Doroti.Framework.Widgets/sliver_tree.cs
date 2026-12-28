@@ -68,7 +68,6 @@ public class TreeSliverNode<T> : ITreeSliverNode
     {
         return $"TreeSliverNode: {content}, depth: {((depth == 0L) ? "root" : depth)}, "
             + $"{(!Enumerable.Any(children) ? "leaf" : $"parent, expanded: {isExpanded}")}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -106,21 +105,18 @@ public class TreeSliverController
     {
         DartRuntimePrimitives.Assert(() => _state is not null);
         return _state!.isExpanded(node);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isActive(ITreeSliverNode node)
     {
         DartRuntimePrimitives.Assert(() => _state is not null);
         return _state!.isActive(node);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual ITreeSliverNode? getNodeFor(object? content)
     {
         DartRuntimePrimitives.Assert(() => _state is not null);
         return _state!.getNodeFor(content);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void toggleNode(ITreeSliverNode node)
@@ -164,7 +160,6 @@ public class TreeSliverController
     {
         DartRuntimePrimitives.Assert(() => _state is not null);
         return _state!.getActiveIndexFor(node);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TreeSliverController of(BuildContext context)
@@ -211,7 +206,6 @@ public class TreeSliverController
     public static TreeSliverController? maybeOf(BuildContext context)
     {
         return context.findAncestorStateOfType<ITreeSliverState>()?.controller;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -307,12 +301,8 @@ public class TreeSliver<T> : StatefulWidget
                     },
                     child: child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static double defaultTreeRowExtentBuilder(
@@ -321,7 +311,6 @@ public class TreeSliver<T> : StatefulWidget
     )
     {
         return Sliver_treeLibrary._kDefaultRowExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Widget defaultTreeNodeBuilder(
@@ -361,7 +350,6 @@ public class TreeSliver<T> : StatefulWidget
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -429,7 +417,6 @@ internal class _TreeSliverState__sliver_tree<T>
             return true;
         }
         return node.isExpanded;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _unpackActiveNodes(
@@ -554,7 +541,6 @@ internal class _TreeSliverState__sliver_tree<T>
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -610,28 +596,20 @@ internal class _TreeSliverState__sliver_tree<T>
                         ),
                         child: childLocal
                     );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             itemExtentBuilder: (index, dimensions) =>
             {
                 return widget.treeRowExtentBuilder(_activeNodes[(int)index], dimensions);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             addAutomaticKeepAlives: widget.addAutomaticKeepAlives,
             findChildIndexCallback: widget.findChildIndexCallback,
             indentation: widget.indentation.value
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isExpanded(TreeSliverNode<T> node)
     {
         return _getNode(node.content, widget.tree)?.isExpanded ?? false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isActive(TreeSliverNode<T> node) => _activeNodes.Contains(node);
@@ -657,7 +635,6 @@ internal class _TreeSliverState__sliver_tree<T>
             return _getNode(content, nextDepth);
         }
         return default;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long? getActiveIndexFor(TreeSliverNode<T> node)
@@ -667,7 +644,6 @@ internal class _TreeSliverState__sliver_tree<T>
             return _activeNodes.IndexOf(node);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void expandAll()
@@ -936,7 +912,6 @@ internal class _TreeSliverState__sliver_tree<T>
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1074,7 +1049,6 @@ internal class _SliverTree__sliver_tree : SliverVariedExtentList
             indentation: indentation,
             childManager: element
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

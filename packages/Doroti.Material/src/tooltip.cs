@@ -95,7 +95,6 @@ public class Tooltip : StatefulWidget
     public static bool dismissAllToolTips()
     {
         return RawTooltip.dismissAllToolTips();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -216,7 +215,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
     public virtual bool ensureTooltipVisible()
     {
         return _tooltipKey.currentState?.ensureTooltipVisible() ?? false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didChangeDependencies()
@@ -239,7 +237,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual EdgeInsets _getDefaultPadding()
@@ -261,7 +258,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double _getDefaultFontSize(TargetPlatform platform)
@@ -277,7 +273,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Offset _getDefaultPositionDelegate(TooltipPositionContext context)
@@ -303,7 +298,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
                 preferBelow: effectivePreferBelow
             )
             : widget.positionDelegate.Invoke(resolvedContext);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -400,7 +394,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
             );
         }
         return effectiveChild;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -439,7 +432,6 @@ public class TooltipState : State<Tooltip>, SingleTickerProviderStateMixin<Toolt
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -575,6 +567,5 @@ internal class _TooltipBox__tooltip : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

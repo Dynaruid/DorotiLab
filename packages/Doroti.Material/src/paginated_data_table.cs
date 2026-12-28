@@ -153,9 +153,6 @@ public class PaginatedDataTable : StatefulWidget
                             );
                         }
                         return true;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )()
@@ -248,7 +245,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
             index: index,
             cells: widget.columns.map((column) => DataCell.empty).ToList()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual DataRow _getProgressIndicatorRowFor(long index)
@@ -264,9 +260,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
                         return new DataCell(new CircularProgressIndicator());
                     }
                     return DataCell.empty;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
             .ToList()
@@ -277,7 +270,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
             cellsLocal[(int)0L] = new DataCell(new CircularProgressIndicator());
         }
         return DataRow.CreateByIndex(index: index, cells: cellsLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<DataRow> _getRows(long firstRowIndex, long rowsPerPage)
@@ -307,7 +299,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
             }
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleFirst()
@@ -371,9 +362,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
                                 ),
                                 child: action
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
                     )
                     .ToList()
@@ -394,9 +382,6 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
                         return new DropdownMenuItem<long>(
                             value: value,
                             child: new Text($"{value}")
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 )
@@ -648,12 +633,8 @@ public class PaginatedDataTableState : State<PaginatedDataTable>
                             )
                         )()
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

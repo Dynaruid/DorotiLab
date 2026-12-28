@@ -93,7 +93,6 @@ internal class _AssetManifestBin : AssetManifest
             _data.remove(key);
         }
         return _typeCastedData.GetValueOrDefault(key)!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual List<string> listAssets()

@@ -168,7 +168,6 @@ public class InteractiveViewer : StatefulWidget
         Vector3 l1L2 = l2 - l1;
         double fraction = DorotiUiLibrary.clampDouble(l1P.dot(l1L2) / lengthSquared, 0.0, 1.0);
         return l1 + (l1L2 * fraction);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Quad getAxisAlignedBoundingBox(Quad quad)
@@ -195,7 +194,6 @@ public class InteractiveViewer : StatefulWidget
             new Vector3(maxX, maxY, 0),
             new Vector3(minX, maxY, 0)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool pointIsInside(Vector3 point, Quad quad)
@@ -208,7 +206,6 @@ public class InteractiveViewer : StatefulWidget
         double aMAD = aM.dot(aD);
         double aDAD = aD.dot(aD);
         return (0L <= aMAB) && (aMAB <= aBAB) && (0L <= aMAD) && (aMAD <= aDAD);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Vector3 getNearestPointInside(Vector3 point, Quad quad)
@@ -239,7 +236,6 @@ public class InteractiveViewer : StatefulWidget
             }
         }
         return closestOverall;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -451,7 +447,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Matrix4 _matrixScale(Matrix4 matrix, double scale)
@@ -482,7 +477,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Matrix4 _matrixRotate(Matrix4 matrix, double rotation, Offset focalPoint)
@@ -504,7 +498,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _gestureIsSupported(_GestureType__interactive_viewer? gestureType)
@@ -519,7 +512,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual _GestureType__interactive_viewer _getGestureType(ScaleUpdateDetails details)
@@ -985,7 +977,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -1031,9 +1022,6 @@ internal class _InteractiveViewerState__interactive_viewer
                                 )
                             )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             );
@@ -1051,7 +1039,6 @@ internal class _InteractiveViewerState__interactive_viewer
                 child: childLocal
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1082,7 +1069,6 @@ internal class _InteractiveViewerState__interactive_viewer
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -1188,7 +1174,6 @@ internal class _InteractiveViewerBuilt__interactive_viewer : StatelessWidget
             );
         }
         return new ClipRect(clipBehavior: clipBehavior, child: childLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1204,7 +1189,6 @@ public class TransformationController : ValueNotifier<Matrix4>
             new Vector3(viewportPoint.dx, viewportPoint.dy, 0)
         );
         return new Offset(untransformed.x, untransformed.y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1225,7 +1209,6 @@ public static partial class Interactive_viewerLibrary
     {
         return Math.Log(effectivelyMotionless / velocity)
             / Math.Log(drag / 100L);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1235,7 +1218,6 @@ public static partial class Interactive_viewerLibrary
     {
         Vector3 nextTranslation = matrix.getTranslation();
         return new Offset(nextTranslation.x, nextTranslation.y);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1263,7 +1245,6 @@ public static partial class Interactive_viewerLibrary
                 new Vector3(viewport.bottomLeft.dx, viewport.bottomLeft.dy, 0.0)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1295,7 +1276,6 @@ public static partial class Interactive_viewerLibrary
             rotationMatrix.transform3(new Vector3(rect.left, rect.bottom, 0.0))
         );
         return InteractiveViewer.getAxisAlignedBoundingBox(boundariesRotated);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1325,7 +1305,6 @@ public static partial class Interactive_viewerLibrary
             }
         }
         return _round(largestExcess);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1343,7 +1322,6 @@ public static partial class Interactive_viewerLibrary
                 System.Globalization.CultureInfo.InvariantCulture
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1359,7 +1337,6 @@ public static partial class Interactive_viewerLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1374,7 +1351,6 @@ public static partial class Interactive_viewerLibrary
         double x = point2.dx - point1.dx;
         double y = point2.dy - point1.dy;
         return (x.abs() > y.abs()) ? Axis.horizontal : Axis.vertical;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

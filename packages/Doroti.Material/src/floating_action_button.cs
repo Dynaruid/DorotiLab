@@ -629,7 +629,6 @@ internal class _EffectiveMouseCursor__floating_action_button : WidgetStateMouseC
                 WidgetStateProperty.resolveAs(widgetCursor, states)
                 ?? (themeCursor?.resolve(states))
             ) ?? adaptiveClickable.resolve(states);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string debugDescription => "WidgetStateMouseCursor(FloatActionButton)";
@@ -645,7 +644,6 @@ internal class _ChildOverflowBox__floating_action_button : SingleChildRenderObje
         return new _RenderChildOverflowBox__floating_action_button(
             textDirection: Directionality.of(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

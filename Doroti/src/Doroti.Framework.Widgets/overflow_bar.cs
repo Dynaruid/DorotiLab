@@ -51,7 +51,6 @@ public class OverflowBar : MultiChildRenderObjectWidget
             overflowDirection: overflowDirection,
             textDirection: textDirection ?? Directionality.of(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -323,7 +322,6 @@ internal class _RenderOverflowBar__overflow_bar
             child = childAfter(child);
         }
         return width + (spacing * (childCount - 1L));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -340,13 +338,11 @@ internal class _RenderOverflowBar__overflow_bar
             child = childAfter(child);
         }
         return width + (spacing * (childCount - 1L));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         return defaultComputeDistanceToHighestActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -395,7 +391,6 @@ internal class _RenderOverflowBar__overflow_bar
         return ((childrenWidth + (spacing * (childCount - 1L))) > constraints.maxWidth)
             ? verticalBaseline.offset
             : minHorizontalBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -460,9 +455,6 @@ internal class _RenderOverflowBar__overflow_bar
                 return overflowDirection == VerticalDirection.down
                     ? childAfter(child!)
                     : childBefore(child!);
-                throw new InvalidOperationException(
-                    "Control flow completed without returning a value."
-                );
             }
             double y = 0;
             while (child is not null)
@@ -571,7 +563,6 @@ internal class _RenderOverflowBar__overflow_bar
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
     {
         return defaultHitTestChildren(result, position: position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)
@@ -613,7 +604,6 @@ internal class _RenderOverflowBar__overflow_bar
             childParentData = ((_OverflowBarParentData__overflow_bar?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -626,7 +616,6 @@ internal class _RenderOverflowBar__overflow_bar
             childParentData = ((_OverflowBarParentData__overflow_bar?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -669,10 +658,8 @@ internal class _RenderOverflowBar__overflow_bar
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -901,7 +888,6 @@ internal class _RenderOverflowBar__overflow_bar
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((_OverflowBarParentData__overflow_bar?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -909,7 +895,6 @@ internal class _RenderOverflowBar__overflow_bar
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((_OverflowBarParentData__overflow_bar?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -934,7 +919,6 @@ internal class _RenderOverflowBar__overflow_bar
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -956,7 +940,6 @@ internal class _RenderOverflowBar__overflow_bar
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -974,7 +957,6 @@ internal class _RenderOverflowBar__overflow_bar
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -992,9 +974,6 @@ internal class _RenderOverflowBar__overflow_bar
                         transformed == (position - childParentData.offset)
                     );
                     return child!.hitTest(result, position: transformed);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
             if (isHit)
@@ -1004,7 +983,6 @@ internal class _RenderOverflowBar__overflow_bar
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -1029,6 +1007,5 @@ internal class _RenderOverflowBar__overflow_bar
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

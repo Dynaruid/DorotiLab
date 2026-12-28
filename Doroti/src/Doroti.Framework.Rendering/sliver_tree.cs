@@ -29,7 +29,6 @@ public class TreeSliverIndentationType
     {
         DartRuntimePrimitives.Assert(() => value >= 0.0);
         return new TreeSliverIndentationType(value);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -146,13 +145,11 @@ public class RenderTreeSliver : RenderSliverVariedExtentList
     public override long getMinChildIndexForScrollOffset(double scrollOffset, double itemExtent)
     {
         return _getChildIndexForScrollOffset(scrollOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override long getMaxChildIndexForScrollOffset(double scrollOffset, double itemExtent)
     {
         return _getChildIndexForScrollOffset(scrollOffset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _getChildIndexForScrollOffset(double scrollOffset)
@@ -213,7 +210,6 @@ public class RenderTreeSliver : RenderSliverVariedExtentList
             ++index;
         }
         return index - 1L;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _computeAnimationOffsetFor(UniqueKey key, double position)
@@ -242,7 +238,6 @@ public class RenderTreeSliver : RenderSliverVariedExtentList
     {
         var parentDataLocal = ((TreeSliverNodeParentData?)child.parentData!)!;
         return parentDataLocal.depth * indentation;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double indexToLayoutOffset(double itemExtent, long index)
@@ -295,7 +290,6 @@ public class RenderTreeSliver : RenderSliverVariedExtentList
             currentIndex++;
         }
         return position - totalAnimationOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(PaintingContext context, Offset offset)

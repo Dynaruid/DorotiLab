@@ -425,7 +425,6 @@ internal class _CalendarDatePickerState__calendar_date_picker : State<CalendarDa
         return widget.selectableDayPredicate is null
             ? true
             : widget.selectableDayPredicate.Invoke(date);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildPicker()
@@ -718,7 +717,6 @@ public class _DatePickerModeToggleButtonState__calendar_date_picker
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -791,7 +789,6 @@ public class _DatePickerModeToggleButtonState__calendar_date_picker
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -1053,7 +1050,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleNextMonth()
@@ -1214,7 +1210,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
             DartCollectionRuntime.NullableMapValue<long>(_directionOffset, traversalDirection)
             ?? throw new global::System.NullReferenceException("A required value was null.")
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual DateTime? _nextDateInDirection(DateTime date, TraversalDirection direction)
@@ -1236,7 +1231,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _isSelectable(DateTime date)
@@ -1244,7 +1238,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
         return widget.selectableDayPredicate is null
             ? true
             : widget.selectableDayPredicate.Invoke(date);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildItems(BuildContext context, long index)
@@ -1261,7 +1254,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
             displayedMonth: month,
             selectableDayPredicate: widget.selectableDayPredicate
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1359,7 +1351,6 @@ internal class _MonthPickerState__calendar_date_picker : State<_MonthPicker__cal
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1383,7 +1374,6 @@ internal class _FocusedDate__calendar_date_picker : InheritedWidget
     {
         var __oldWidget = (_FocusedDate__calendar_date_picker)oldWidget;
         return !calendarDelegate.isSameDay(date, __oldWidget.date);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DateTime? maybeOf(BuildContext context)
@@ -1391,7 +1381,6 @@ internal class _FocusedDate__calendar_date_picker : InheritedWidget
         _FocusedDate__calendar_date_picker? focusedDate =
             context.dependOnInheritedWidgetOfExactType<_FocusedDate__calendar_date_picker>();
         return focusedDate?.date;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1519,7 +1508,6 @@ internal class _DayPickerState__calendar_date_picker : State<_DayPicker__calenda
             );
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1646,9 +1634,6 @@ internal class _DayState__calendar_date_picker : State<_Day__calendar_date_picke
         P? effectiveValue<P>(Func<DatePickerThemeData?, P?> getProperty)
         {
             return getProperty(datePickerTheme) ?? getProperty(defaultsLocal);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         P? resolve<P>(
             Func<DatePickerThemeData?, WidgetStateProperty<P>?> getProperty,
@@ -1659,13 +1644,7 @@ internal class _DayState__calendar_date_picker : State<_Day__calendar_date_picke
                 (theme) =>
                 {
                     return getProperty(theme) is { } property ? property.resolve(states) : default;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         MaterialLocalizations localizations = MaterialLocalizations.of(context);
@@ -1904,7 +1883,6 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
         return (_itemCount < minYears)
             ? 0
             : (centeredYearRow * Calendar_date_pickerLibrary._yearPickerRowHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Widget _buildYearItem(BuildContext context, long index)
@@ -1914,9 +1892,6 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
         P? effectiveValue<P>(Func<DatePickerThemeData?, P?> getProperty)
         {
             return getProperty(datePickerTheme) ?? getProperty(defaultsLocal);
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         P? resolve<P>(
             Func<DatePickerThemeData?, WidgetStateProperty<P>?> getProperty,
@@ -1927,13 +1902,7 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
                 (theme) =>
                 {
                     return getProperty(theme) is { } property ? property.resolve(states) : default;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
-            );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
             );
         }
         double textScaleFactor =
@@ -2050,7 +2019,6 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
             );
         }
         return yearItem;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long _itemCount
@@ -2086,7 +2054,6 @@ internal class _YearPickerState__calendar_date_picker : State<YearPicker>
                 DartRuntimePrimitives.ConvertValue<Widget>(new Divider()),
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2135,7 +2102,6 @@ internal class _YearPickerGridDelegate__calendar_date_picker : SliverGridDelegat
                 constraints.crossAxisDirection
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool shouldRelayout(SliverGridDelegate oldDelegate) => false;

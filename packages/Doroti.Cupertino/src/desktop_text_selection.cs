@@ -53,7 +53,6 @@ public class CupertinoDesktopTextSelectionControls : TextSelectionControls
     public override Size getHandleSize(double textLineHeight)
     {
         return Size.zero;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildToolbar(
@@ -107,7 +106,6 @@ public class CupertinoDesktopTextSelectionControls : TextSelectionControls
             lastSecondaryTapDownPosition: lastSecondaryTapDownPosition,
             textLineHeight: textLineHeight
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget buildHandle(
@@ -118,13 +116,11 @@ public class CupertinoDesktopTextSelectionControls : TextSelectionControls
     )
     {
         return SizedBox.CreateShrink();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Offset getHandleAnchor(TextSelectionHandleType type, double textLineHeight)
     {
         return Offset.zero;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void handleSelectAll(TextSelectionDelegate @delegate)
@@ -286,6 +282,5 @@ public class _CupertinoDesktopTextSelectionControlsToolbarState__desktop_text_se
             anchor: widget.lastSecondaryTapDownPosition ?? midpointAnchor,
             children: items
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

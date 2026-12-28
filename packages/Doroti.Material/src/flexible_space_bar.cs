@@ -73,7 +73,6 @@ public class FlexibleSpaceBar : StatefulWidget
             currentExtent: currentExtent,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -101,7 +100,6 @@ internal class _FlexibleSpaceBarState__flexible_space_bar : State<FlexibleSpaceB
                         ),
                 }
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Alignment _getTitleAlignment(bool effectiveCenterTitle)
@@ -119,7 +117,6 @@ internal class _FlexibleSpaceBarState__flexible_space_bar : State<FlexibleSpaceB
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getCollapsePadding(double t, FlexibleSpaceBarSettings settings)
@@ -300,9 +297,6 @@ internal class _FlexibleSpaceBarState__flexible_space_bar : State<FlexibleSpaceB
                                                             child: titleLocal
                                                         )
                                                     );
-                                                    throw new InvalidOperationException(
-                                                        "Callback completed without returning a value."
-                                                    );
                                                 }
                                             )
                                         )
@@ -363,7 +357,6 @@ public class FlexibleSpaceBarSettings : InheritedWidget
             || (currentExtent != __oldWidget.currentExtent)
             || (isScrolledUnder != __oldWidget.isScrolledUnder)
             || (hasLeading != __oldWidget.hasLeading);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -389,7 +382,6 @@ internal class _FlexibleSpaceHeaderOpacity__flexible_space_bar : SingleChildRend
             opacity: opacity,
             alwaysIncludeSemantics: alwaysIncludeSemantics
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

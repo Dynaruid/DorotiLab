@@ -34,7 +34,6 @@ internal class _DragBoundaryDelegateForRect__drag_boundary : DragBoundaryDelegat
                 boundary
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ).contains(draggedObject.bottomRight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect nearestPositionWithinBoundary(Rect draggedObject)
@@ -104,7 +103,6 @@ internal class _DragBoundaryDelegateForRect__drag_boundary : DragBoundaryDelegat
             ).bottom - draggedObject.height
         );
         return Rect.fromLTWH(leftLocal, topLocal, draggedObject.width, draggedObject.height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -120,7 +118,6 @@ public class DragBoundary : InheritedWidget
     {
         return forRectMaybeOf(context, useGlobalPosition: useGlobalPosition)
             ?? new _DragBoundaryDelegateForRect__drag_boundary(null);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DragBoundaryDelegate<Rect>? forRectMaybeOf(
@@ -146,12 +143,10 @@ public class DragBoundary : InheritedWidget
             : (Offset.zero & rb!.size);
         return (DragBoundaryDelegate<Rect>?)
             new _DragBoundaryDelegateForRect__drag_boundary(boundary);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
     {
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -40,7 +40,6 @@ public class CircleBorder : OutlinedBorder
             );
         }
         return base.lerpFrom(a, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override ShapeBorder? lerpTo(ShapeBorder? b, double t)
@@ -63,7 +62,6 @@ public class CircleBorder : OutlinedBorder
             );
         }
         return base.lerpTo(b, t);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getInnerPath(Rect rect, TextDirection? textDirection = null)
@@ -78,7 +76,6 @@ public class CircleBorder : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Path getOuterPath(Rect rect, TextDirection? textDirection = null)
@@ -93,7 +90,6 @@ public class CircleBorder : OutlinedBorder
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTest(Rect rect, Offset position, TextDirection? textDirection = null)
@@ -105,7 +101,6 @@ public class CircleBorder : OutlinedBorder
                 Radius.elliptical(adjustedRect.width / 2.0, adjustedRect.height / 2.0)
             )
             .contains(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintInterior(
@@ -149,7 +144,6 @@ public class CircleBorder : OutlinedBorder
             side: side ?? this.side,
             eccentricity: eccentricity ?? this.eccentricity
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paint(
@@ -236,6 +230,5 @@ public class CircleBorder : OutlinedBorder
             return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "CircleBorder")}({side}, eccentricity: {eccentricity})";
         }
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "CircleBorder")}({side})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

@@ -34,7 +34,6 @@ public static partial class Hardware_keyboardLibrary
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -346,7 +345,6 @@ public class HardwareKeyboard
             _modifiedHandlers = null;
         }
         return handled;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<string> _debugPressedKeysDetails()
@@ -437,7 +435,6 @@ public class HardwareKeyboard
             )
         );
         return _dispatchKeyEvent(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void clearState()
@@ -470,7 +467,6 @@ public class KeyMessage
     public override string ToString()
     {
         return $"KeyMessage({events})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -559,7 +555,6 @@ public class KeyEventManager
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     // Registered for "flutter/keyevent", which no Doroti host sends (see RawKeyboard).
@@ -623,7 +618,6 @@ public class KeyEventManager
             _keyEventsSinceLastMessage.Clear();
         }
         return new DartMap<string, object> { ["handled"] = handled };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual KeyEventDeviceType _convertDeviceType(RawKeyEvent rawEvent)
@@ -657,7 +651,6 @@ public class KeyEventManager
             }
         }
         return DorotiUiLibrary.KeyEventDeviceType.keyboard;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _convertRawEventAndStore(RawKeyEvent rawEvent)

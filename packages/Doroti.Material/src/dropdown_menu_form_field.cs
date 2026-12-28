@@ -92,9 +92,6 @@ public class DropdownMenuFormField<T> : FormField<T>
                             error: errorBuilder(state.context, errorTextLocal)
                         )
                         : decorationWithLabels.copyWith(errorText: errorTextLocal);
-                    throw new InvalidOperationException(
-                        "Control flow completed without returning a value."
-                    );
                 }
                 return new UnmanagedRestorationScope(
                     bucket: (
@@ -138,9 +135,6 @@ public class DropdownMenuFormField<T> : FormField<T>
                         cursorHeight: cursorHeight,
                         menuController: menuController
                     )
-                );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
                 );
             }
         )
@@ -270,7 +264,6 @@ internal class _DropdownMenuFormFieldState__dropdown_menu_form_field<T> : FormFi
             }
         }
         return default;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual string _findLabelByValue(T? value)
@@ -283,6 +276,5 @@ internal class _DropdownMenuFormFieldState__dropdown_menu_form_field<T> : FormFi
             }
         }
         return "";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

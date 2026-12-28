@@ -515,7 +515,6 @@ internal class _RadioListTileState__radio_list_tile<T> : State<RadioListTile<T>>
                 internalAddSemanticForOnTap: widget.internalAddSemanticForOnTap
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RadioGroupRegistry<T>? registry

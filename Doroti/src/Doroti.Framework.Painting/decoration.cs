@@ -49,7 +49,6 @@ public abstract class Decoration : Diagnosticable
                     ? (a.lerpTo(null, t * 2.0) ?? a)
                     : (b.lerpFrom(null, (t - 0.5) * 2.0) ?? b)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTest(Size size, Offset position, TextDirection? textDirection = null) =>

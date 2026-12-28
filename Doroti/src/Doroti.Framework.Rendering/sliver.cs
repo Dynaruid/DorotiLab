@@ -55,7 +55,6 @@ public class SliverLayoutDimensions
             + $" precedingScrollExtent: {precedingScrollExtent}"
             + $" viewportMainAxisExtent: {viewportMainAxisExtent}"
             + $" crossAxisExtent: {crossAxisExtent}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() =>
@@ -88,7 +87,6 @@ public static partial class SliverLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -107,7 +105,6 @@ public static partial class SliverLibrary
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -184,7 +181,6 @@ public class SliverConstraints : Constraints
             remainingCacheExtent: remainingCacheExtent ?? this.remainingCacheExtent,
             cacheOrigin: cacheOrigin ?? this.cacheOrigin
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Axis axis => Basic_typesLibrary.axisDirectionToAxis((axisDirection));
@@ -361,7 +357,6 @@ public class SliverConstraints : Constraints
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -432,7 +427,6 @@ public class SliverConstraints : Constraints
             properties.Insert(6, $"overlap: {overlap.toStringAsFixed(1L)}");
         }
         return $"SliverConstraints({string.Join(", ", properties)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -510,7 +504,6 @@ public class SliverGeometry : Diagnosticable
             hasVisualOverflow: hasVisualOverflow ?? this.hasVisualOverflow,
             cacheExtent: cacheExtent ?? this.cacheExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugAssertIsValid(InformationCollector? informationCollector = null)
@@ -583,7 +576,6 @@ public class SliverGeometry : Diagnosticable
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual string toStringShort() =>
@@ -693,7 +685,6 @@ public class SliverHitTestResult : HitTestResult
             popTransform();
         }
         return isHit;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -985,7 +976,6 @@ public abstract class RenderSliver : RenderObject
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestSelf(double mainAxisPosition, double crossAxisPosition) => false;
@@ -1010,7 +1000,6 @@ public abstract class RenderSliver : RenderObject
             0.0,
             constraints.remainingPaintExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double calculateCacheOffset(
@@ -1027,7 +1016,6 @@ public abstract class RenderSliver : RenderObject
             0.0,
             constraints.remainingCacheExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double childMainAxisPosition(RenderObject child)
@@ -1039,7 +1027,6 @@ public abstract class RenderSliver : RenderObject
             );
         });
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double childCrossAxisPosition(RenderObject child) => 0.0;
@@ -1048,7 +1035,6 @@ public abstract class RenderSliver : RenderObject
     {
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         return 0.0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -1078,7 +1064,6 @@ public abstract class RenderSliver : RenderObject
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size getAbsoluteSize()
@@ -1162,7 +1147,6 @@ public abstract class RenderSliver : RenderObject
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _debugDrawArrow(
@@ -1410,14 +1394,12 @@ public abstract class RenderSliverSingleBoxAdapter
             );
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double childMainAxisPosition(RenderObject child)
     {
         var __child = (RenderBox)(object)child;
         return -constraints.scrollOffset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyPaintTransform(RenderObject child, Matrix4 transform)
@@ -1474,7 +1456,6 @@ public abstract class RenderSliverSingleBoxAdapter
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? child
@@ -1531,7 +1512,6 @@ public abstract class RenderSliverSingleBoxAdapter
                 ((Diagnosticable)child!).toDiagnosticsNode(name: "child"),
             }
             : new List<DiagnosticsNode>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _getRightWayUp(SliverConstraints constraints)
@@ -1545,7 +1525,6 @@ public abstract class RenderSliverSingleBoxAdapter
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestBoxChild(
@@ -1594,7 +1573,6 @@ public abstract class RenderSliverSingleBoxAdapter
                 return child.hitTest(result, position: transformedPosition);
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void applyPaintTransformForBoxChild(RenderBox child, Matrix4 transform)

@@ -54,19 +54,14 @@ public class DefaultSelectionStyle : InheritedTheme
                     mouseCursor: mouseCursor ?? parent.mouseCursor,
                     child: child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static DefaultSelectionStyle of(BuildContext context)
     {
         return context.dependOnInheritedWidgetOfExactType<DefaultSelectionStyle>()
             ?? CreateFallback();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget wrap(BuildContext context, Widget child)
@@ -77,7 +72,6 @@ public class DefaultSelectionStyle : InheritedTheme
             mouseCursor: mouseCursor,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
@@ -86,7 +80,6 @@ public class DefaultSelectionStyle : InheritedTheme
         return (!Equals(cursorColor, __oldWidget.cursorColor))
             || (!Equals(selectionColor, __oldWidget.selectionColor))
             || (!Equals(mouseCursor, __oldWidget.mouseCursor));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

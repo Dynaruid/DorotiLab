@@ -21,7 +21,6 @@ public static partial class Friction_simulationLibrary
             guess = guess - ((f(guess) - target) / df(guess));
         }
         return guess;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -93,7 +92,6 @@ public class FrictionSimulation : Simulation
                 Math.E,
                 (startVelocity - endVelocity) / (startPosition - endPosition)
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double x(double time)
@@ -106,7 +104,6 @@ public class FrictionSimulation : Simulation
             + (_v * Math.Pow(_drag, time) / _dragLog)
             - (_v / _dragLog)
             - (_constantDeceleration / 2L * time * time);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double dx(double time)
@@ -116,7 +113,6 @@ public class FrictionSimulation : Simulation
             return 0;
         }
         return (_v * Math.Pow(_drag, time)) - (_constantDeceleration * time);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double finalX
@@ -148,13 +144,11 @@ public class FrictionSimulation : Simulation
             df: dx,
             iterations: 10L
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isDone(double time)
     {
         return dx(time).abs() < tolerance.velocity;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>
@@ -185,7 +179,6 @@ public class BoundedFrictionSimulation : FrictionSimulation
     public override double x(double time)
     {
         return DorotiUiLibrary.clampDouble(base.x(time), _minX, _maxX);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isDone(double time)
@@ -193,7 +186,6 @@ public class BoundedFrictionSimulation : FrictionSimulation
         return base.isDone(time)
             || ((x(time) - _minX).abs() < tolerance.distance)
             || ((x(time) - _maxX).abs() < tolerance.distance);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() =>

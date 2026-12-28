@@ -43,7 +43,6 @@ public abstract class Feedback
             DartRuntimePrimitives.Ignore(forTap(context));
             callback();
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Future forLongPress(BuildContext context)
@@ -91,6 +90,5 @@ public abstract class Feedback
             DartRuntimePrimitives.Ignore(forLongPress(context));
             callback();
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

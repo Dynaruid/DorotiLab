@@ -822,7 +822,6 @@ public class ThemeData : Diagnosticable
             adaptationMap[adaptation.type] = adaptation;
         }
         return adaptationMap;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Brightness brightness =>
@@ -1003,9 +1002,6 @@ public class ThemeData : Diagnosticable
                             }
                         }
                         return ((AppBarThemeData?)appBarTheme)! ?? this.appBarTheme;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 )
             )(),
@@ -1069,12 +1065,8 @@ public class ThemeData : Diagnosticable
                     primaryTextTheme: localTextGeometry.merge(baseTheme.primaryTextTheme),
                     textTheme: localTextGeometry.merge(baseTheme.textTheme)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Brightness estimateBrightnessForColor(Color color)
@@ -1086,7 +1078,6 @@ public class ThemeData : Diagnosticable
             return Brightness.light;
         }
         return Brightness.dark;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static DartMap<object, ThemeExtension> _lerpThemeExtensions(
@@ -1103,9 +1094,6 @@ public class ThemeData : Diagnosticable
                     id,
                     extensionA._lerp(extensionB, t)
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         newExtensions.addEntries(
@@ -1113,7 +1101,6 @@ public class ThemeData : Diagnosticable
                 .Cast<MapEntry<object, ThemeExtension>>()
         );
         return newExtensions;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static DartMap<object, ThemeExtension> _themeExtensionIterableToMap(
@@ -1126,7 +1113,6 @@ public class ThemeData : Diagnosticable
             extensions[extension.type] = extension;
         }
         return extensions;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ThemeData _overrideWithSystemColors()
@@ -1228,7 +1214,6 @@ public class ThemeData : Diagnosticable
             );
         }
         return theme;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static ThemeData lerp(ThemeData a, ThemeData b, double t)
@@ -2259,7 +2244,6 @@ public class ThemeData : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -2268,7 +2252,6 @@ public class ThemeData : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2346,7 +2329,6 @@ public class MaterialBasedCupertinoThemeData : CupertinoThemeData
                 applyThemeToAll: applyThemeToAll
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override CupertinoThemeData resolveFrom(BuildContext context)
@@ -2357,7 +2339,6 @@ public class MaterialBasedCupertinoThemeData : CupertinoThemeData
             _materialTheme,
             cupertinoOverrideThemeWithTextTheme.resolveFrom(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2437,7 +2418,6 @@ internal class _FifoCache__theme_data<K, V>
             _cache.remove(_cache.Keys.First());
         }
         return _cache[key] = loader();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2477,7 +2457,6 @@ public class VisualDensity : Diagnosticable
                     "Switch expression did not handle the supplied value."
                 ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual VisualDensity copyWith(double? horizontal = null, double? vertical = null)
@@ -2486,7 +2465,6 @@ public class VisualDensity : Diagnosticable
             horizontal: horizontal ?? this.horizontal,
             vertical: vertical ?? this.vertical
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Offset baseSizeAdjustment
@@ -2514,7 +2492,6 @@ public class VisualDensity : Diagnosticable
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual BoxConstraints effectiveConstraints(BoxConstraints constraints)
@@ -2532,7 +2509,6 @@ public class VisualDensity : Diagnosticable
                 constraints.maxHeight
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -2566,7 +2542,6 @@ public class VisualDensity : Diagnosticable
     public virtual string toStringShort()
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}(h: {Foundation.DebugLibrary.debugFormatDouble(horizontal)}, v: {Foundation.DebugLibrary.debugFormatDouble(vertical)})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() => ToString(DiagnosticLevel.info);
@@ -2582,7 +2557,6 @@ public class VisualDensity : Diagnosticable
             return true;
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -2591,7 +2565,6 @@ public class VisualDensity : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

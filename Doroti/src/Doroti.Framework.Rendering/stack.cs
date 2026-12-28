@@ -70,19 +70,16 @@ public class RelativeRect
             right - offset.dx,
             bottom - offset.dy
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RelativeRect inflate(double delta)
     {
         return new RelativeRect(left - delta, top - delta, right - delta, bottom - delta);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RelativeRect deflate(double delta)
     {
         return inflate(-delta);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RelativeRect intersect(RelativeRect other)
@@ -93,19 +90,16 @@ public class RelativeRect
             Math.Max(right, other.right),
             Math.Max(bottom, other.bottom)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect toRect(Rect container)
     {
         return Rect.fromLTRB(left, top, container.width - right, container.height - bottom);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Size toSize(Size container)
     {
         return new Size(container.width - left - right, container.height - top - bottom);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static RelativeRect? lerp(RelativeRect? a, RelativeRect? b, double t)
@@ -141,7 +135,6 @@ public class RelativeRect
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -272,7 +265,6 @@ public class StackParentData : ContainerBoxParentData<RenderBox>
                     )
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString()
@@ -297,7 +289,6 @@ public class StackParentData : ContainerBoxParentData<RenderBox>
         }
         values.Add(base.ToString());
         return string.Join("; ", values);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -433,37 +424,31 @@ public class RenderStack
             child = childParentData.nextSibling;
         }
         return extent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicWidth(double height)
     {
         return getIntrinsicDimension(firstChild, (child) => child.getMinIntrinsicWidth(height));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
     {
         return getIntrinsicDimension(firstChild, (child) => child.getMaxIntrinsicWidth(height));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
     {
         return getIntrinsicDimension(firstChild, (child) => child.getMinIntrinsicHeight(width));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
     {
         return getIntrinsicDimension(firstChild, (child) => child.getMaxIntrinsicHeight(width));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
     {
         return defaultComputeDistanceToHighestActualBaseline(baseline);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static bool layoutPositionedChild(
@@ -504,7 +489,6 @@ public class RenderStack
             || ((x + child.size.width) > size.width)
             || (y < 0.0)
             || ((y + child.size.height) > size.height);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static double? _baselineForChild(
@@ -541,7 +525,6 @@ public class RenderStack
                 baselineOffset
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) + y;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -573,7 +556,6 @@ public class RenderStack
             );
         }
         return baselineOffset.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -582,7 +564,6 @@ public class RenderStack
             constraints: constraints,
             layoutChild: ChildLayoutHelper.dryLayoutChild
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeSize(
@@ -636,7 +617,6 @@ public class RenderStack
         }
         DartRuntimePrimitives.Assert(() => size.isFinite);
         return size;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -670,7 +650,6 @@ public class RenderStack
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
     {
         return defaultHitTestChildren(result, position: position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void paintStack(PaintingContext context, Offset offset)
@@ -743,7 +722,6 @@ public class RenderStack
             childParentData = ((StackParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _debugUltimateNextSiblingOf(RenderBox child, RenderBox? equals = null)
@@ -756,7 +734,6 @@ public class RenderStack
             childParentData = ((StackParentData?)(object?)child.parentData!)!;
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual long childCount => _childCount;
@@ -799,7 +776,6 @@ public class RenderStack
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _insertIntoChildList(RenderBox child, RenderBox? after = null)
@@ -1007,7 +983,6 @@ public class RenderStack
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((StackParentData?)(object?)child.parentData!)!;
         return childParentData.previousSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual RenderBox? childAfter(RenderBox child)
@@ -1015,7 +990,6 @@ public class RenderStack
         DartRuntimePrimitives.Assert(() => Equals(child.parent, this));
         var childParentData = ((StackParentData?)(object?)child.parentData!)!;
         return childParentData.nextSibling;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -1040,7 +1014,6 @@ public class RenderStack
             }
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToFirstActualBaseline(TextBaseline baseline)
@@ -1062,7 +1035,6 @@ public class RenderStack
             child = childParentData.nextSibling;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double? defaultComputeDistanceToHighestActualBaseline(TextBaseline baseline)
@@ -1080,7 +1052,6 @@ public class RenderStack
             child = childParentData.nextSibling;
         }
         return minBaseline.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool defaultHitTestChildren(BoxHitTestResult result, Offset position)
@@ -1107,7 +1078,6 @@ public class RenderStack
             child = childParentData.previousSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void defaultPaint(PaintingContext context, Offset offset)
@@ -1132,7 +1102,6 @@ public class RenderStack
             child = childParentData.nextSibling;
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1206,7 +1175,6 @@ public class RenderIndexedStack : RenderStack
         }
         DartRuntimePrimitives.Assert(() => (firstChild is null) || (child is not null));
         return child;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDistanceToActualBaseline(TextBaseline baseline)
@@ -1221,7 +1189,6 @@ public class RenderIndexedStack : RenderStack
             displayedChild.getDistanceToActualBaseline(baseline)
         ).op_Add(childParentData.offset.dy);
         return offsetLocal.offset;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1249,7 +1216,6 @@ public class RenderIndexedStack : RenderStack
             alignment,
             baseline
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool hitTestChildren(BoxHitTestResult result, Offset position)
@@ -1271,7 +1237,6 @@ public class RenderIndexedStack : RenderStack
                 return displayedChild.hitTest(result, position: transformed);
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void paintStack(PaintingContext context, Offset offset)
@@ -1308,6 +1273,5 @@ public class RenderIndexedStack : RenderStack
             i += 1L;
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

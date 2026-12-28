@@ -262,7 +262,6 @@ public abstract class MultiDragGestureRecognizer : GestureRecognizer
             _removeState(pointer);
         }
         return drag;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void rejectGesture(long pointer)
@@ -341,7 +340,6 @@ public class ImmediateMultiDragGestureRecognizer : MultiDragGestureRecognizer
     public override MultiDragPointerState createNewPointerState(PointerDownEvent @event)
     {
         return new _ImmediatePointerState__multidrag(@event.position, @event.kind, gestureSettings);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string debugDescription => "multidrag";
@@ -396,7 +394,6 @@ public class HorizontalMultiDragGestureRecognizer : MultiDragGestureRecognizer
             @event.kind,
             gestureSettings
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string debugDescription => "horizontal multidrag";
@@ -447,7 +444,6 @@ public class VerticalMultiDragGestureRecognizer : MultiDragGestureRecognizer
     public override MultiDragPointerState createNewPointerState(PointerDownEvent @event)
     {
         return new _VerticalPointerState__multidrag(@event.position, @event.kind, gestureSettings);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string debugDescription => "vertical multidrag";
@@ -566,7 +562,6 @@ public class DelayedMultiDragGestureRecognizer : MultiDragGestureRecognizer
             @event.kind,
             gestureSettings
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string debugDescription => "long multidrag";

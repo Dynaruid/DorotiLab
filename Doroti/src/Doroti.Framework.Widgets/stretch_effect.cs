@@ -75,7 +75,6 @@ public class StretchEffect : StatelessWidget
             filterQuality: (stretchStrength == 0L) ? null : FilterQuality.medium,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -166,7 +165,6 @@ internal class _StretchOverscrollEffectState__stretch_effect
                 child: widget.child
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

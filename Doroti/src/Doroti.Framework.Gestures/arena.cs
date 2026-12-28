@@ -90,7 +90,6 @@ internal class _GestureArena__arena
             buffer.Append(" [hasPendingSweep]");
         }
         return buffer.ToString();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -114,7 +113,6 @@ public class GestureArenaManager
         state.add(member);
         DartRuntimePrimitives.Assert(() => _debugLogDiagnostic(pointer, $"Adding: {member}"));
         return new GestureArenaEntry(this, pointer, member);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void close(long pointer)
@@ -324,6 +322,5 @@ public class GestureArenaManager
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

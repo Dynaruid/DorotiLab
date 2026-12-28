@@ -437,15 +437,9 @@ public class ScrollbarPainter : ChangeNotifier
                 {
                     return orientation == ScrollbarOrientation.left
                         || orientation == ScrollbarOrientation.right;
-                    throw new InvalidOperationException(
-                        "Control flow completed without returning a value."
-                    );
                 }
                 return (_isVertical && isVerticalOrientation(orientation))
                     || (!_isVertical && !isVerticalOrientation(orientation));
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             () =>
                 (object?)$"The given ScrollbarOrientation: {orientation} is incompatible with the "
@@ -507,7 +501,6 @@ public class ScrollbarPainter : ChangeNotifier
                 (metrics.maxScrollExtent - metrics.minScrollExtent)
                 > Foundation.ConstantsLibrary.precisionErrorTolerance
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Paint _paintTrack(bool isBorder = false)
@@ -541,7 +534,6 @@ public class ScrollbarPainter : ChangeNotifier
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _paintScrollbar(Canvas canvas, Size size)
@@ -747,7 +739,6 @@ public class ScrollbarPainter : ChangeNotifier
         double scrollableExtent = _lastMetrics!.maxScrollExtent - _lastMetrics!.minScrollExtent;
         double thumbMovableExtent = _traversableTrackExtent - _thumbExtent;
         return scrollableExtent * thumbOffsetLocal / thumbMovableExtent;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double getThumbScrollOffset()
@@ -768,7 +759,6 @@ public class ScrollbarPainter : ChangeNotifier
                 )
                 : 0;
         return fractionPast * (_traversableTrackExtent - _thumbExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _getScrollToTrack(ScrollMetrics metrics, double thumbExtent)
@@ -784,7 +774,6 @@ public class ScrollbarPainter : ChangeNotifier
                 : 0;
         return (_isReversed ? (1L - fractionPast) : fractionPast)
             * (_traversableTrackExtent - thumbExtent);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool? hitTest(Offset? position)
@@ -806,7 +795,6 @@ public class ScrollbarPainter : ChangeNotifier
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool hitTestInteractive(
@@ -945,7 +933,6 @@ public class ScrollbarPainter : ChangeNotifier
             || (minOverscrollLength != oldDelegate.minOverscrollLength)
             || (scrollbarOrientation != oldDelegate.scrollbarOrientation)
             || (ignorePointer != oldDelegate.ignorePointer);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool shouldRebuildSemantics(CustomPainter oldDelegate) => false;
@@ -1151,7 +1138,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             debugLabel: "RawScrollbar.checkScrollPosition"
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _validateInteractions(AnimationStatus status)
@@ -1252,7 +1238,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         DartRuntimePrimitives.Assert(() =>
         {
@@ -1305,10 +1290,8 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void updateScrollbarPainter()
@@ -1542,7 +1525,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 : (positionLocal.pixels - newPosition);
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void handleThumbPress()
@@ -1762,7 +1744,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             return false;
         }
         return !scrollController.hasClients || scrollController.position.axis == notificationAxis;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _handleScrollMetricsNotification(ScrollMetricsNotification notification)
@@ -1795,7 +1776,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             });
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _handleScrollNotification(ScrollNotification notification)
@@ -1841,7 +1821,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleThumbDragDown(DragDownDetails details)
@@ -1853,7 +1832,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
     {
         var renderBox = ((RenderBox?)_scrollbarPainterKey.currentContext!.findRenderObject()!)!;
         return renderBox.globalToLocal(offset);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleThumbDragStart(DragStartDetails details)
@@ -1907,7 +1885,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                     - _effectiveScrollController!.position.minScrollExtent
                 ) > Foundation.ConstantsLibrary.precisionErrorTolerance
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual DartMap<Type, dynamic> _gestures
@@ -1983,7 +1960,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         Offset localOffset = ScrollbarLibrary._getLocalOffset(_scrollbarPainterKey, position);
         return scrollbarPainter.hitTestInteractive(localOffset, kind)
             && !scrollbarPainter.hitTestOnlyThumbInteractive(localOffset, kind);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isPointerOverThumb(Offset position, PointerDeviceKind kind)
@@ -1994,7 +1970,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         }
         Offset localOffset = ScrollbarLibrary._getLocalOffset(_scrollbarPainterKey, position);
         return scrollbarPainter.hitTestOnlyThumbInteractive(localOffset, kind);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool isPointerOverScrollbar(
@@ -2009,7 +1984,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         }
         Offset localOffset = ScrollbarLibrary._getLocalOffset(_scrollbarPainterKey, position);
         return scrollbarPainter.hitTestInteractive(localOffset, kind, forHover: true);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void handleHover(Gestures.PointerHoverEvent @event)
@@ -2048,7 +2022,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             delta *= -1L;
         }
         return delta;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual double _targetScrollOffsetForPointerScroll(double delta)
@@ -2061,7 +2034,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
             ),
             _cachedController!.position.maxScrollExtent
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handlePointerScroll(PointerEvent @event)
@@ -2158,7 +2130,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 }
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         _tickerModeNotifier?.removeListener(_updateTickers);
         _tickerModeNotifier = null;
@@ -2236,7 +2207,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -2267,7 +2237,6 @@ public class RawScrollbarState<T> : State<T>, TickerProviderStateMixin<T>
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)
@@ -2332,7 +2301,6 @@ public static partial class ScrollbarLibrary
     {
         var renderBox = ((RenderBox?)scrollbarPainterKey.currentContext!.findRenderObject()!)!;
         return renderBox.globalToLocal(position);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2348,7 +2316,6 @@ public static partial class ScrollbarLibrary
         var painter = _ScrollbarCustomPainterAdapter.Unwrap(customPaint.foregroundPainter!);
         Offset localOffset = _getLocalOffset(customPaintKey, @event.position);
         return painter.hitTestOnlyThumbInteractive(localOffset, @event.kind);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2366,7 +2333,6 @@ public static partial class ScrollbarLibrary
         PointerDeviceKind kindLocal = @event.kind;
         return painter.hitTestInteractive(localOffset, kindLocal)
             && !painter.hitTestOnlyThumbInteractive(localOffset, kindLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2387,7 +2353,6 @@ internal class _TrackTapGestureRecognizer__scrollbar : TapGestureRecognizer
     {
         return ScrollbarLibrary._isTrackEvent(_customPaintKey, @event)
             && base.isPointerAllowed(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2407,14 +2372,12 @@ internal class _VerticalThumbDragGestureRecognizer__scrollbar : VerticalDragGest
     public override bool isPointerPanZoomAllowed(PointerPanZoomStartEvent @event)
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isPointerAllowed(Gestures.PointerDownEvent @event)
     {
         return ScrollbarLibrary._isThumbEvent(_customPaintKey, @event)
             && base.isPointerAllowed(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2434,14 +2397,12 @@ internal class _HorizontalThumbDragGestureRecognizer__scrollbar : HorizontalDrag
     public override bool isPointerPanZoomAllowed(PointerPanZoomStartEvent @event)
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isPointerAllowed(Gestures.PointerDownEvent @event)
     {
         return ScrollbarLibrary._isThumbEvent(_customPaintKey, @event)
             && base.isPointerAllowed(@event);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

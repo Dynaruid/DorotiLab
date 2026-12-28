@@ -122,7 +122,6 @@ public class IconThemeData : Diagnosticable
             shadows: shadows ?? this.shadows,
             applyTextScaling: applyTextScaling ?? this.applyTextScaling
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual IconThemeData merge(IconThemeData? other)
@@ -142,7 +141,6 @@ public class IconThemeData : Diagnosticable
             shadows: other.shadows,
             applyTextScaling: other.applyTextScaling
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual IconThemeData resolve(BuildContext context) => this;
@@ -178,7 +176,6 @@ public class IconThemeData : Diagnosticable
             shadows: DorotiUiLibrary.Shadow.lerpList(a?.shadows, b?.shadows, t),
             applyTextScaling: (t < 0.5) ? a?.applyTextScaling : b?.applyTextScaling
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)
@@ -248,10 +245,8 @@ public class IconThemeData : Diagnosticable
                 .toDiagnosticsNode()
                 .toStringDeep(minLevel: minLevel);
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return fullString ?? toStringShort();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual DiagnosticsNode toDiagnosticsNode(
@@ -260,6 +255,5 @@ public class IconThemeData : Diagnosticable
     )
     {
         return new DiagnosticableNode<Diagnosticable>(name: name, value: this, style: style);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

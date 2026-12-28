@@ -89,7 +89,6 @@ public class CupertinoSpellCheckSuggestionsToolbar : StatelessWidget
             );
         }
         return buttonItems;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static void _replaceText(
@@ -133,14 +132,10 @@ public class CupertinoSpellCheckSuggestionsToolbar : StatelessWidget
                     return CupertinoTextSelectionToolbarButton.CreateButtonItem(
                         buttonItem: buttonItem
                     );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             )
             .Cast<Widget>()
             .ToList();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -160,6 +155,5 @@ public class CupertinoSpellCheckSuggestionsToolbar : StatelessWidget
                 ),
             children: childrenLocal
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

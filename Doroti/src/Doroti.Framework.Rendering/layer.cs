@@ -19,7 +19,6 @@ public class AnnotationEntry<T>
     public override string ToString()
     {
         return $"{objectRuntimeTypeFunctions.objectRuntimeType(this, "AnnotationEntry")}(annotation: {annotation}, localPosition: {localPosition})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -88,7 +87,6 @@ public abstract class Layer : DiagnosticableTreeMixin
     public virtual bool supportsRasterization()
     {
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Rect? describeClipBounds() => null;
@@ -117,7 +115,6 @@ public abstract class Layer : DiagnosticableTreeMixin
             _callbacks.remove(callbackId);
             _updateSubtreeCompositionObserverCount(-1L);
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugDisposed
@@ -295,7 +292,6 @@ public abstract class Layer : DiagnosticableTreeMixin
     )
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual S? find<S>(Offset localPosition)
@@ -303,7 +299,6 @@ public abstract class Layer : DiagnosticableTreeMixin
         var result = new AnnotationResult<S>();
         findAnnotations(result, localPosition, onlyFirst: true);
         return (result.entries.Count() == 0) ? default(S) : result.entries.First().annotation;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual AnnotationResult<S> findAllAnnotations<S>(Offset localPosition)
@@ -311,7 +306,6 @@ public abstract class Layer : DiagnosticableTreeMixin
         var result = new AnnotationResult<S>();
         findAnnotations(result, localPosition, onlyFirst: false);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public abstract void addToScene(SceneBuilder builder);
@@ -500,7 +494,6 @@ public class PictureLayer : Layer
     )
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -543,7 +536,6 @@ public class TextureLayer : Layer
     )
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -561,7 +553,6 @@ public class PlatformViewLayer : Layer
     public override bool supportsRasterization()
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -612,7 +603,6 @@ public class PerformanceOverlayLayer : Layer
     )
     {
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -652,7 +642,6 @@ public class ContainerLayer : Layer
             }
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scene buildScene(SceneBuilder builder)
@@ -666,7 +655,6 @@ public class ContainerLayer : Layer
         _needsAddToScene = false;
         Scene scene = builder.build();
         return scene;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugUltimatePreviousSiblingOf(Layer child, Layer? equals = null)
@@ -679,7 +667,6 @@ public class ContainerLayer : Layer
             DartRuntimePrimitives.Assert(() => child.attached == attached);
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugUltimateNextSiblingOf(Layer child, Layer? equals = null)
@@ -692,7 +679,6 @@ public class ContainerLayer : Layer
             DartRuntimePrimitives.Assert(() => child.attached == attached);
         }
         return Equals(child, equals);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void dispose()
@@ -733,7 +719,6 @@ public class ContainerLayer : Layer
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void attach(object owner)
@@ -968,7 +953,6 @@ public class ContainerLayer : Layer
             child = child.nextSibling;
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override List<DiagnosticsNode> debugDescribeChildren()
@@ -991,7 +975,6 @@ public class ContainerLayer : Layer
             child = child.nextSibling;
         }
         return children;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1025,7 +1008,6 @@ public class OffsetLayer : ContainerLayer
     )
     {
         return base.findAnnotations(result, localPosition - offset, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyTransform(Layer? child, Matrix4 transform)
@@ -1068,7 +1050,6 @@ public class OffsetLayer : ContainerLayer
         if (subtreeHasCompositionCallbacks) _fireCompositionCallbacks(includeChildren: true);
         _needsAddToScene = false;
         return builder.build();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual async Future<Image> toImage(Rect bounds, double pixelRatio = 1.0)
@@ -1165,7 +1146,6 @@ public class ClipRectLayer : ContainerLayer
             return false;
         }
         return base.findAnnotations(result, localPosition, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -1261,7 +1241,6 @@ public class ClipRRectLayer : ContainerLayer
             return false;
         }
         return base.findAnnotations(result, localPosition, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -1357,7 +1336,6 @@ public class ClipRSuperellipseLayer : ContainerLayer
             return false;
         }
         return base.findAnnotations(result, localPosition, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -1452,7 +1430,6 @@ public class ClipPathLayer : ContainerLayer
             return false;
         }
         return base.findAnnotations(result, localPosition, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -1700,7 +1677,6 @@ public class TransformLayer : OffsetLayer
             return null;
         }
         return MatrixUtils.transformPoint(_invertedTransform!, localPosition);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool findAnnotations<S>(
@@ -1724,7 +1700,6 @@ public class TransformLayer : OffsetLayer
             ),
             onlyFirst: onlyFirst
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void applyTransform(Layer? child, Matrix4 transform)
@@ -2063,7 +2038,6 @@ public class LayerLink
     public virtual string ToString(DiagnosticLevel minLevel = DiagnosticLevel.info)
     {
         return $"{DiagnosticsLibrary.describeIdentity(this)}({((_leader is not null) ? "<linked>" : "<dangling>")})";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2133,7 +2107,6 @@ public class LeaderLayer : ContainerLayer
     )
     {
         return base.findAnnotations(result, localPosition - offset, onlyFirst: onlyFirst);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void addToScene(SceneBuilder builder)
@@ -2226,7 +2199,6 @@ public class FollowerLayer : ContainerLayer
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ).dy
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool findAnnotations<S>(
@@ -2273,7 +2245,6 @@ public class FollowerLayer : ContainerLayer
             ),
             onlyFirst: onlyFirst
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Matrix4? getLastTransform()
@@ -2295,7 +2266,6 @@ public class FollowerLayer : ContainerLayer
         );
         result.multiply(_lastTransform!);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Matrix4 _collectTransformForLayerChain(List<ContainerLayer?> layers)
@@ -2306,7 +2276,6 @@ public class FollowerLayer : ContainerLayer
             layers[(int)index]?.applyTransform(layers[(int)(index - 1L)], result);
         }
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Layer? _pathsToCommonAncestor(
@@ -2340,7 +2309,6 @@ public class FollowerLayer : ContainerLayer
         ancestorsA.Add(a.parent);
         ancestorsB.Add(b.parent);
         return _pathsToCommonAncestor(a.parent, b.parent, ancestorsA, ancestorsB);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _debugCheckLeaderBeforeFollower(
@@ -2372,7 +2340,6 @@ public class FollowerLayer : ContainerLayer
             sibling = sibling.nextSibling;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _establishTransform()
@@ -2567,7 +2534,6 @@ public class AnnotatedRegionLayer<T> : ContainerLayer
             );
         }
         return isAbsorbed;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)

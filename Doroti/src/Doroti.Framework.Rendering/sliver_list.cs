@@ -211,9 +211,6 @@ public class RenderSliverList : RenderSliverMultiBoxAdaptor
                     ?? throw new global::System.NullReferenceException("A required value was null.")
                 ) + paintExtentOf(child!);
             return true;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         while (endScrollOffset < scrollOffsetLocal)
         {

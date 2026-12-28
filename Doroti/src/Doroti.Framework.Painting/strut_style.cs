@@ -129,7 +129,6 @@ public class StrutStyle : Diagnosticable
             return RenderComparison.layout;
         }
         return RenderComparison.identical;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual StrutStyle inheritFromTextStyle(TextStyle? other)
@@ -153,7 +152,6 @@ public class StrutStyle : Diagnosticable
                 ? (leadingDistribution ?? other.leadingDistribution)
                 : null
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual StrutStyle merge(StrutStyle? other)
@@ -175,7 +173,6 @@ public class StrutStyle : Diagnosticable
             debugLabel: other.debugLabel ?? debugLabel,
             package: other._package ?? _package
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool Equals(object? other)

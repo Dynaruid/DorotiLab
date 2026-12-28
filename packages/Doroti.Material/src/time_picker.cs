@@ -567,7 +567,6 @@ internal class _DialTimeSelectorControl__time_picker : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -665,7 +664,6 @@ internal class _DialHourControl__time_picker : StatelessWidget
                         .onHourDoubleTapped()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -804,7 +802,6 @@ internal class _DialMinuteControl__time_picker : StatelessWidget
                         .onMinuteDoubleTapped()
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1140,7 +1137,6 @@ internal class _AmPmButton__time_picker : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1163,7 +1159,6 @@ internal class _DayPeriodInputPadding__time_picker : SingleChildRenderObjectWidg
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderInputPadding__time_picker(minSize, orientation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1237,7 +1232,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             return Math.Max(child!.getMinIntrinsicWidth(height), minSize.width);
         }
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMinIntrinsicHeight(double width)
@@ -1247,7 +1241,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             return Math.Max(child!.getMinIntrinsicHeight(width), minSize.height);
         }
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicWidth(double height)
@@ -1257,7 +1250,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             return Math.Max(child!.getMaxIntrinsicWidth(height), minSize.width);
         }
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double computeMaxIntrinsicHeight(double width)
@@ -1267,7 +1259,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             return Math.Max(child!.getMaxIntrinsicHeight(width), minSize.height);
         }
         return 0;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual Size _computeSize(
@@ -1283,7 +1274,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             return constraints.constrain(new Size(widthLocal, heightLocal));
         }
         return Size.zero;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Size computeDryLayout(BoxConstraints constraints)
@@ -1292,7 +1282,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             constraints: constraints,
             layoutChild: ChildLayoutHelper.dryLayoutChild
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override double? computeDryBaseline(BoxConstraints constraints, TextBaseline baseline)
@@ -1314,7 +1303,6 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
                 result
                 ?? throw new global::System.NullReferenceException("A required value was null.")
             ) + childOffset.dy;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void performLayout()
@@ -1361,12 +1349,8 @@ public class _RenderInputPadding__time_picker : RenderShiftedBox
             {
                 DartRuntimePrimitives.Assert(() => position == newPosition);
                 return child!.hitTest(result, position: newPosition);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1497,9 +1481,6 @@ public class _DialPainter__time_picker : CustomPainter
                     radius * Math.Cos(theta),
                     -radius * Math.Sin(theta)
                 );
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         void paintLabels(List<_TappableLabel__time_picker> labels, double radius)
         {
@@ -1601,7 +1582,6 @@ public class _DialPainter__time_picker : CustomPainter
             || (!Equals(__oldPainter.backgroundColor, backgroundColor))
             || (!Equals(__oldPainter.handColor, handColor))
             || (__oldPainter.theta != theta);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1804,7 +1784,6 @@ public class _DialState__time_picker
     internal static double _nearest(double target, double a, double b)
     {
         return ((target - a).abs() < (target - b).abs()) ? a : b;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _animateTo(double targetTheta, double targetRadius)
@@ -1919,7 +1898,6 @@ public class _DialState__time_picker
         };
         var theta = (Math.PI / 2) - (fraction * Time_pickerLibrary._kTwoPi);
         return global::Doroti.Runtime.DartNumeric.Modulo(theta, Time_pickerLibrary._kTwoPi);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual TimeOfDay _getTimeForTheta(
@@ -2003,7 +1981,6 @@ public class _DialState__time_picker
             widget.onChanged!(current);
         }
         return current;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _updateThetaForPan(bool roundMinutes = false)
@@ -2150,9 +2127,6 @@ public class _DialState__time_picker
                         "Switch expression did not handle the supplied value."
                     ),
             };
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (widget.hourMinuteMode)
         {
@@ -2244,7 +2218,6 @@ public class _DialState__time_picker
             )(),
             onTap: onTap
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<_TappableLabel__time_picker> _build24HourRing(
@@ -2321,7 +2294,6 @@ public class _DialState__time_picker
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual List<_TappableLabel__time_picker> _buildMinutes(
@@ -2369,7 +2341,6 @@ public class _DialState__time_picker
                 }
             )
         )();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -2516,7 +2487,6 @@ public class _DialState__time_picker
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -2762,7 +2732,6 @@ internal class _TimePickerInputState__time_picker
             }
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual long? _parseMinute(string? value)
@@ -2794,7 +2763,6 @@ internal class _TimePickerInputState__time_picker
             );
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _handleHourSavedSubmitted(string? value)
@@ -2860,7 +2828,6 @@ internal class _TimePickerInputState__time_picker
             hourHasError.value = newHour is null;
         });
         return (newHour is null) ? "" : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual string? _validateMinute(string? value)
@@ -2871,7 +2838,6 @@ internal class _TimePickerInputState__time_picker
             minuteHasError.value = newMinute is null;
         });
         return (newMinute is null) ? "" : null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -3381,7 +3347,6 @@ internal class _TimePickerInputState__time_picker
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -3403,7 +3368,6 @@ internal class _TimePickerInputState__time_picker
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -3485,7 +3449,6 @@ internal class _HourTextField__time_picker : StatelessWidget
             emptyInitialTime: emptyInitialTime,
             onChanged: onChanged
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3539,7 +3502,6 @@ internal class _MinuteTextField__time_picker : StatelessWidget
             emptyInitialTime: emptyInitialTime,
             onSavedSubmitted: onSavedSubmitted
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -4006,7 +3968,6 @@ internal class _HourMinuteTextFieldState__time_picker
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -4028,7 +3989,6 @@ internal class _HourMinuteTextFieldState__time_picker
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -4637,9 +4597,6 @@ internal class _TimePickerDialogState__time_picker
                                                             return new Flexible(child: childLocal);
                                                         }
                                                         return childLocal;
-                                                        throw new InvalidOperationException(
-                                                            "Callback completed without returning a value."
-                                                        );
                                                     }
                                                 )
                                             ),
@@ -4648,9 +4605,6 @@ internal class _TimePickerDialogState__time_picker
                                     )
                                 )
                             )
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 )
@@ -4871,7 +4825,6 @@ internal class _TimePickerDialogState__time_picker
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -4893,7 +4846,6 @@ internal class _TimePickerDialogState__time_picker
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -5604,7 +5556,6 @@ internal class _TimePickerState__time_picker
         _bucket!.rename(restorationId!);
         parent.adoptChild(_bucket!);
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool _setNewBucketIfNecessary(RestorationBucket? newBucket, bool restorePending)
@@ -5626,7 +5577,6 @@ internal class _TimePickerState__time_picker
             didToggleBucket(oldBucket);
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _updateProperty(IRestorableProperty property)
@@ -5707,14 +5657,10 @@ public static partial class Time_pickerLibrary
             builder: (context) =>
             {
                 return (builder is null) ? dialog : builder(context, dialog);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             routeSettings: routeSettings,
             anchorPoint: anchorPoint
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5761,7 +5707,6 @@ public static partial class Time_pickerLibrary
     {
         TimePickerEntryMode entryMode = _TimePickerModel__time_picker.entryModeOf(context);
         return entryMode == TimePickerEntryMode.dial || entryMode == TimePickerEntryMode.dialOnly;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -5835,9 +5780,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                         return _colors.tertiaryContainer;
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -5899,9 +5841,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                         return _colors.onSurfaceVariant;
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -5946,9 +5885,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                         return _colors.onPrimary;
                     }
                     return _colors.onSurface;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -5974,9 +5910,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                 {
                     TextStyle textStyle = _textTheme.labelMedium!;
                     return textStyle.copyWith(color: _colors.onSurfaceVariant);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -6097,9 +6030,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                 (states) =>
                 {
                     return _hourMinuteTextColor.resolve(states);
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -6176,9 +6106,6 @@ internal class _TimePickerDefaultsM3__time_picker : _TimePickerDefaults__time_pi
                                 "Switch expression did not handle the supplied value."
                             ),
                     };
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }

@@ -83,7 +83,6 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool isModifierPressed(ModifierKey key, KeyboardSide side = KeyboardSide.any)
@@ -165,9 +164,6 @@ public class RawKeyEventDataFuchsia : RawKeyEventData
                 }
             }
             return null;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         switch (key)
         {

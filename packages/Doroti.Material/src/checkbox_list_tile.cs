@@ -437,6 +437,5 @@ public class CheckboxListTile : StatelessWidget
                 internalAddSemanticForOnTap: internalAddSemanticForOnTap
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

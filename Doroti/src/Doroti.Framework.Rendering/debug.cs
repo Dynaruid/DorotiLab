@@ -237,7 +237,6 @@ public static partial class DebugLibrary
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -334,6 +333,5 @@ public static partial class DebugLibrary
             return true;
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

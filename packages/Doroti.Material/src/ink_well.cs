@@ -168,7 +168,6 @@ internal class _ParentInkResponseProvider__ink_well : InheritedWidget
         return context
             .dependOnInheritedWidgetOfExactType<_ParentInkResponseProvider__ink_well>()
             ?.state;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -334,7 +333,6 @@ public class InkResponse : StatelessWidget
             hoverDuration: hoverDuration,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool debugCheckContext(BuildContext context)
@@ -344,7 +342,6 @@ public class InkResponse : StatelessWidget
             Widgets.DebugLibrary.debugCheckHasDirectionality(context)
         );
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -962,7 +959,6 @@ public class _InkResponseState__ink_well
             textDirection: Directionality.of(context)
         );
         return splash;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void handleFocusHighlightModeChange(FocusHighlightMode mode)
@@ -1169,7 +1165,6 @@ public class _InkResponseState__ink_well
     public virtual bool isWidgetEnabled(_InkResponseStateWidget__ink_well widget)
     {
         return _primaryButtonEnabled(widget) || _secondaryButtonEnabled(widget);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _primaryButtonEnabled(_InkResponseStateWidget__ink_well widget)
@@ -1180,7 +1175,6 @@ public class _InkResponseState__ink_well
             || (widget.onLongPressUp is not null)
             || (widget.onTapUp is not null)
             || (widget.onTapDown is not null);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _secondaryButtonEnabled(_InkResponseStateWidget__ink_well widget)
@@ -1188,7 +1182,6 @@ public class _InkResponseState__ink_well
         return (widget.onSecondaryTap is not null)
             || (widget.onSecondaryTapUp is not null)
             || (widget.onSecondaryTapDown is not null);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual bool enabled => isWidgetEnabled(widget);
@@ -1295,9 +1288,6 @@ public class _InkResponseState__ink_well
                         "Switch expression did not handle the supplied value."
                     ),
             };
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         foreach (_HighlightType__ink_well typeLocal in _highlights.Keys)
         {
@@ -1368,7 +1358,6 @@ public class _InkResponseState__ink_well
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _ensureKeepAlive()

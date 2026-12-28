@@ -142,7 +142,6 @@ public abstract class WidgetsLocalizations
     {
         DartRuntimePrimitives.Assert(() => DebugLibrary.debugCheckHasWidgetsLocalizations(context));
         return Localizations.of<WidgetsLocalizations>(context, typeof(WidgetsLocalizations))!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -189,7 +188,6 @@ public class DefaultWidgetsLocalizations : WidgetsLocalizations
     public static Future<WidgetsLocalizations> load(Locale locale)
     {
         return new SynchronousFuture<WidgetsLocalizations>(new DefaultWidgetsLocalizations());
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -217,7 +215,6 @@ internal class _LocalizationsScope__localizations : InheritedWidget
     {
         var __old = (_LocalizationsScope__localizations)oldWidget;
         return locale != __old.locale || !ReferenceEquals(typeToResources, __old.typeToResources);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -284,10 +281,8 @@ public class Localizations : StatefulWidget
                 );
             }
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return scope!.locale;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static Locale? maybeLocaleOf(BuildContext context)
@@ -295,7 +290,6 @@ public class Localizations : StatefulWidget
         _LocalizationsScope__localizations? scope =
             context.dependOnInheritedWidgetOfExactType<_LocalizationsScope__localizations>();
         return scope?.locale;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static List<object> _delegatesOf(BuildContext context)
@@ -307,7 +301,6 @@ public class Localizations : StatefulWidget
             () => (object?)"a Localizations ancestor was not found"
         );
         return new List<object>(scope!.delegates);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static T? of<T>(BuildContext context, Type type)
@@ -315,7 +308,6 @@ public class Localizations : StatefulWidget
         _LocalizationsScope__localizations? scope =
             context.dependOnInheritedWidgetOfExactType<_LocalizationsScope__localizations>();
         return scope is null ? default : (T?)scope.typeToResources.GetValueOrDefault(type);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override IState createState() =>
@@ -382,7 +374,6 @@ internal class _LocalizationsState__localizations : State<Localizations>
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void didUpdateWidget(Localizations old)
@@ -548,7 +539,6 @@ internal class _LocalizationsState__localizations : State<Localizations>
                 child: new Directionality(textDirection: _textDirection, child: widget.child!)
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -752,7 +742,6 @@ public class LocalizationsResolver : ChangeNotifier, WidgetsBindingObserver
             preferredLocales,
             supportedLocales.Cast<Locale>()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override string ToString() => $"{typeof(LocalizationsResolver)}";
@@ -824,9 +813,7 @@ public class LocalizationsResolver : ChangeNotifier, WidgetsBindingObserver
                 )
             );
             return true;
-            throw new InvalidOperationException("Callback completed without returning a value.");
         });
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }

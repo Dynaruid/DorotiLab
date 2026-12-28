@@ -267,7 +267,6 @@ public class StreamBuilder<T> : StreamBuilderBase<T, AsyncSnapshot<T>>
     public override AsyncSnapshot<T> afterData(AsyncSnapshot<T> current, T data)
     {
         return AsyncSnapshot<T>.CreateWithData(ConnectionState.active, data);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override AsyncSnapshot<T> afterError(
@@ -277,7 +276,6 @@ public class StreamBuilder<T> : StreamBuilderBase<T, AsyncSnapshot<T>>
     )
     {
         return AsyncSnapshot<T>.CreateWithError(ConnectionState.active, error, stackTrace);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override AsyncSnapshot<T> afterDone(AsyncSnapshot<T> current) =>
@@ -405,9 +403,6 @@ internal class _FutureBuilderState__async<T> : State<FutureBuilder<T>>
                             DartRuntimePrimitives.Ignore(new Future<object>(error, stackTrace));
                         }
                         return true;
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     });
                 }
             )

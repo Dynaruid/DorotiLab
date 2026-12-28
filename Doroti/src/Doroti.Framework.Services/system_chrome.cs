@@ -97,7 +97,6 @@ public class SystemUiOverlayStyle : Diagnosticable
             ["systemNavigationBarIconBrightness"] = systemNavigationBarIconBrightness?.ToString(),
             ["systemNavigationBarContrastEnforced"] = systemNavigationBarContrastEnforced,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual SystemUiOverlayStyle copyWith(
@@ -125,7 +124,6 @@ public class SystemUiOverlayStyle : Diagnosticable
             systemNavigationBarIconBrightness: systemNavigationBarIconBrightness
                 ?? this.systemNavigationBarIconBrightness
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override int GetHashCode() =>

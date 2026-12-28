@@ -368,7 +368,6 @@ public class RefreshIndicatorState
             )
             && (_status is null)
             && _start(notification.metrics.axisDirection);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _handleScrollNotification(ScrollNotification notification)
@@ -540,7 +539,6 @@ public class RefreshIndicatorState
             }
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _handleIndicatorNotification(OverscrollIndicatorNotification notification)
@@ -555,7 +553,6 @@ public class RefreshIndicatorState
             return true;
         }
         return false;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual bool _start(AxisDirection direction)
@@ -582,7 +579,6 @@ public class RefreshIndicatorState
         _scaleController.value = 0.0;
         _positionController.value = 0.0;
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual void _checkDragOffset(double containerExtent)
@@ -717,7 +713,6 @@ public class RefreshIndicatorState
             _show();
         }
         return _pendingRefreshFuture;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -894,7 +889,6 @@ public class RefreshIndicatorState
                 )
             )()
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -925,7 +919,6 @@ public class RefreshIndicatorState
         )();
         _tickers!.Add(result);
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual void _removeTicker(_WidgetTicker__ticker_provider ticker)

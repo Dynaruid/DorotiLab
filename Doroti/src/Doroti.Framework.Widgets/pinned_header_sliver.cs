@@ -31,7 +31,6 @@ internal class _PinnedHeaderSliver__pinned_header_sliver : SingleChildRenderObje
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderPinnedHeaderSliver__pinned_header_sliver();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 

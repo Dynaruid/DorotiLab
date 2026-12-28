@@ -281,9 +281,6 @@ internal class _RadioState__radio<T> : State<Radio<T>>
                         WidgetStateMouseCursor.adaptiveClickable,
                         states
                     );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
         return new RawRadio<T>(
@@ -310,12 +307,8 @@ internal class _RadioState__radio<T> : State<Radio<T>>
                     side: widget.side,
                     innerRadius: widget.innerRadius
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -412,9 +405,6 @@ internal class _RadioPaintState__radio : State<_RadioPaint__radio>
                         return widget.activeColor;
                     }
                     return null;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -434,7 +424,6 @@ internal class _RadioPaintState__radio : State<_RadioPaint__radio>
             return side;
         }
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -872,9 +861,6 @@ internal class _RadioDefaultsM3__radio : RadioThemeData
                         return _colors.onSurface;
                     }
                     return _colors.onSurfaceVariant;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }
@@ -915,9 +901,6 @@ internal class _RadioDefaultsM3__radio : RadioThemeData
                         return _colors.onSurface.withOpacity(0.1);
                     }
                     return Colors.transparent;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
         }

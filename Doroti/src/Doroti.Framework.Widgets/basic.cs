@@ -18,7 +18,6 @@ internal class _UbiquitousInheritedElement__basic : InheritedElement
     public override object? getDependencies(Element dependent)
     {
         return null;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void notifyClients(ProxyWidget oldWidget)
@@ -78,14 +77,12 @@ public class Directionality : _UbiquitousInheritedWidget__basic
         DartRuntimePrimitives.Assert(() => DebugLibrary.debugCheckHasDirectionality(context));
         Directionality widget = context.dependOnInheritedWidgetOfExactType<Directionality>()!;
         return widget.textDirection;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static TextDirection? maybeOf(BuildContext context)
     {
         Directionality? widget = context.dependOnInheritedWidgetOfExactType<Directionality>();
         return widget?.textDirection;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
@@ -121,7 +118,6 @@ public class Opacity : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderOpacity(opacity: opacity, alwaysIncludeSemantics: alwaysIncludeSemantics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -176,7 +172,6 @@ public class ShaderMask : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderShaderMask(shaderCallback: shaderCallback, blendMode: blendMode);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -212,13 +207,11 @@ public class BackdropGroup : InheritedWidget
     {
         var __oldWidget = (BackdropGroup)oldWidget;
         return !Equals(__oldWidget.backdropKey, backdropKey);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public static BackdropGroup? of(BuildContext context)
     {
         return context.dependOnInheritedWidgetOfExactType<BackdropGroup>();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -286,7 +279,6 @@ public class BackdropFilter : SingleChildRenderObjectWidget
             return BackdropGroup.of(context)?.backdropKey;
         }
         return backdropGroupKey;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual ImageFilterConfig _effectiveFilterConfig
@@ -302,7 +294,6 @@ public class BackdropFilter : SingleChildRenderObjectWidget
             enabled: enabled,
             backdropKey: _getBackdropGroupKey(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -401,7 +392,6 @@ public class CustomPaint : SingleChildRenderObjectWidget
             isComplex: isComplex,
             willChange: willChange
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -464,7 +454,6 @@ public class ClipRect : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderClipRect(clipper: clipper, clipBehavior: clipBehavior);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -529,7 +518,6 @@ public class ClipRRect : SingleChildRenderObjectWidget
             clipBehavior: clipBehavior,
             textDirection: Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -598,7 +586,6 @@ public class ClipRSuperellipse : SingleChildRenderObjectWidget
             clipper: clipper,
             textDirection: Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -662,7 +649,6 @@ public class ClipOval : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderClipOval(clipper: clipper, clipBehavior: clipBehavior);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -734,18 +720,13 @@ public class ClipPath : SingleChildRenderObjectWidget
                     clipBehavior: clipBehavior,
                     child: child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderClipPath(clipper: clipper, clipBehavior: clipBehavior);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -822,7 +803,6 @@ public class PhysicalModel : SingleChildRenderObjectWidget
             color: color,
             shadowColor: shadowColor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -895,7 +875,6 @@ public class PhysicalShape : SingleChildRenderObjectWidget
             color: color,
             shadowColor: shadowColor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1062,7 +1041,6 @@ public class Transform : SingleChildRenderObjectWidget
             return _createZRotation(0.0, -1.0);
         }
         return _createZRotation(sinLocal, cosLocal);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal static Matrix4 _createZRotation(double sin, double cos)
@@ -1075,7 +1053,6 @@ public class Transform : SingleChildRenderObjectWidget
         result.storage[10L] = 1.0;
         result.storage[15L] = 1.0;
         return result;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -1088,7 +1065,6 @@ public class Transform : SingleChildRenderObjectWidget
             transformHitTests: transformHitTests,
             filterQuality: filterQuality
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1131,7 +1107,6 @@ public class CompositedTransformTarget : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderLeaderLayer(link: link);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1178,7 +1153,6 @@ public class CompositedTransformFollower : SingleChildRenderObjectWidget
             leaderAnchor: targetAnchor,
             followerAnchor: followerAnchor
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1232,7 +1206,6 @@ public class FittedBox : SingleChildRenderObjectWidget
             textDirection: Directionality.maybeOf(context),
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1286,7 +1259,6 @@ public class FractionalTranslation : SingleChildRenderObjectWidget
             translation: translation,
             transformHitTests: transformHitTests
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1343,7 +1315,6 @@ public class Padding : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderPadding(padding: padding, textDirection: Directionality.maybeOf(context));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1402,7 +1373,6 @@ public class Align : SingleChildRenderObjectWidget
             heightFactor: heightFactor,
             textDirection: Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1462,7 +1432,6 @@ public class CustomSingleChildLayout : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderCustomSingleChildLayoutBox(@delegate: @delegate);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1519,7 +1488,6 @@ public class CustomMultiChildLayout : MultiChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderCustomMultiChildLayoutBox(@delegate: @delegate);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1585,7 +1553,6 @@ public class SizedBox : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderConstrainedBox(additionalConstraints: _additionalConstraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     internal virtual BoxConstraints _additionalConstraints
@@ -1612,7 +1579,6 @@ public class SizedBox : SingleChildRenderObjectWidget
             _ => objectRuntimeTypeFunctions.objectRuntimeType(this, "SizedBox"),
         };
         return (key is null) ? @type : $"{@type}-{key}";
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -1653,7 +1619,6 @@ public class ConstrainedBox : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderConstrainedBox(additionalConstraints: constraints);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1737,7 +1702,6 @@ public class ConstraintsTransformBox : SingleChildRenderObjectWidget
             constraintsTransform: constraintsTransform,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1817,7 +1781,6 @@ public class UnconstrainedBox : StatelessWidget
                 "Switch expression did not handle the supplied value."
             ),
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -1829,7 +1792,6 @@ public class UnconstrainedBox : StatelessWidget
             constraintsTransform: _axisToTransform(constrainedAxis),
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void debugFillProperties(DiagnosticPropertiesBuilder properties)
@@ -1876,7 +1838,6 @@ public class FractionallySizedBox : SingleChildRenderObjectWidget
             heightFactor: heightFactor,
             textDirection: Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -1930,7 +1891,6 @@ public class LimitedBox : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderLimitedBox(maxWidth: maxWidth, maxHeight: maxHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2004,7 +1964,6 @@ public class OverflowBox : SingleChildRenderObjectWidget
             fit: fit,
             textDirection: Directionality.maybeOf(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2067,7 +2026,6 @@ public class SizedOverflowBox : SingleChildRenderObjectWidget
             requestedSize: size,
             textDirection: Directionality.of(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2196,7 +2154,6 @@ public class IntrinsicWidth : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderIntrinsicWidth(stepWidth: _stepWidth, stepHeight: _stepHeight);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2247,7 +2204,6 @@ public class Baseline : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderBaseline(baseline: baseline, baselineType: baselineType);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2277,7 +2233,6 @@ public class IgnoreBaseline : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderIgnoreBaseline();
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2307,7 +2262,6 @@ public class SliverPadding : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderSliverPadding(padding: padding, textDirection: Directionality.of(context));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2566,7 +2520,6 @@ public abstract class _SemanticsBase__basic : SingleChildRenderObjectWidget
             return null;
         }
         return Directionality.maybeOf(context);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -2800,7 +2753,6 @@ public class SliverSemantics : _SemanticsBase__basic
             localeForSubtree: localeForSubtree,
             textDirection: _getTextDirection(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2887,13 +2839,11 @@ public class ListBody : MultiChildRenderObjectWidget
             mainAxis,
             reverse
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderListBody(axisDirection: _getDirection(context));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -2953,7 +2903,6 @@ public class Stack : MultiChildRenderObjectWidget
             );
         }
         return true;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -2965,7 +2914,6 @@ public class Stack : MultiChildRenderObjectWidget
             fit: fit,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -3233,7 +3181,6 @@ public class PositionedDirectional : StatelessWidget
             height: height,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -3305,7 +3252,6 @@ public class Flex : MultiChildRenderObjectWidget
     public virtual TextDirection? getEffectiveTextDirection(BuildContext context)
     {
         return textDirection ?? (_needTextDirection ? Directionality.maybeOf(context) : null);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override RenderObject createRenderObject(BuildContext context)
@@ -3321,7 +3267,6 @@ public class Flex : MultiChildRenderObjectWidget
             clipBehavior: clipBehavior,
             spacing: spacing
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -3542,7 +3487,6 @@ public class Wrap : MultiChildRenderObjectWidget
             verticalDirection: verticalDirection,
             clipBehavior: clipBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -3730,7 +3674,6 @@ public class RichText : MultiChildRenderObjectWidget
             ),
             (TextScaler scalerLocal, _) => scalerLocal,
         };
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual double textScaleFactor => textScaler.textScaleFactor;
@@ -3762,7 +3705,6 @@ public class RichText : MultiChildRenderObjectWidget
             selectionColor: selectionColor,
             devicePixelRatio: _getDevicePixelRatio(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -3949,7 +3891,6 @@ public class RawImage : LeafRenderObjectWidget
             filterQuality: filterQuality,
             blendMode: blendMode
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4059,7 +4000,6 @@ public class DefaultAssetBundle : InheritedWidget
         DefaultAssetBundle? result =
             context.dependOnInheritedWidgetOfExactType<DefaultAssetBundle>();
         return result?.bundle ?? Asset_bundleLibrary.rootBundle;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget) =>
@@ -4157,7 +4097,6 @@ public class Listener : SingleChildRenderObjectWidget
             onPointerSignal: onPointerSignal,
             behavior: behavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4273,7 +4212,6 @@ public class MouseRegion : SingleChildRenderObjectWidget
             opaque: opaque,
             hitTestBehavior: hitTestBehavior
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4359,7 +4297,6 @@ public class IgnorePointer : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderIgnorePointer(ignoring: ignoring, ignoringSemantics: ignoringSemantics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4414,7 +4351,6 @@ public class AbsorbPointer : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderAbsorbPointer(absorbing: absorbing, ignoringSemantics: ignoringSemantics);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4469,7 +4405,6 @@ public class MetaData : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new RenderMetaData(metaData: metaData, behavior: behavior);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4728,7 +4663,6 @@ public class Semantics : _SemanticsBase__basic
             localeForSubtree: localeForSubtree,
             textDirection: _getTextDirection(context)
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)
@@ -4882,7 +4816,6 @@ public class KeyedSubtree : StatelessWidget
             !DebugLibrary.debugItemsHaveDuplicateKeys(itemsWithUniqueKeys.Cast<Widget>())
         );
         return itemsWithUniqueKeys;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context) => child;
@@ -4941,7 +4874,6 @@ public class ColoredBox : SingleChildRenderObjectWidget
     public override RenderObject createRenderObject(BuildContext context)
     {
         return new _RenderColoredBox__basic(color: color, isAntiAlias: isAntiAlias);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void updateRenderObject(BuildContext context, RenderObject renderObject)

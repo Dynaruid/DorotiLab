@@ -93,7 +93,6 @@ public class NavigationBar : StatelessWidget
                 }
             )
             : (() => { });
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override Widget build(BuildContext context)
@@ -177,9 +176,6 @@ public class NavigationBar : StatelessWidget
                                                                                 (int)destinationIndex__g65
                                                                             ]
                                                                         );
-                                                                        throw new InvalidOperationException(
-                                                                            "Callback completed without returning a value."
-                                                                        );
                                                                     }
                                                                 )
                                                             )
@@ -197,7 +193,6 @@ public class NavigationBar : StatelessWidget
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -287,16 +282,10 @@ public class NavigationDestination : StatelessWidget
                                     return animationLocal.isForwardOrCompleted
                                         ? selectedIconWidget
                                         : unselectedIconWidget;
-                                    throw new InvalidOperationException(
-                                        "Callback completed without returning a value."
-                                    );
                                 }
                             )
                         ),
                     }
-                );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
                 );
             },
             buildLabel: (context) =>
@@ -333,12 +322,8 @@ public class NavigationDestination : StatelessWidget
                         child: new Text(label, style: textStyle)
                     )
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -410,7 +395,6 @@ internal class _NavigationDestinationBuilderState__navigation_bar
                 )
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -450,12 +434,8 @@ internal class _IndicatorInkWell__navigation_bar : InkResponse
                     var iconBox = ((RenderBox?)iconKey.currentContext!.findRenderObject()!)!;
                     Rect iconRect = iconBox.localToGlobal(Offset.zero) & iconBox.size;
                     return referenceBox.globalToLocal(iconRect.topLeft) & iconBox.size;
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
-                    );
                 }
             );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -514,7 +494,6 @@ internal class _NavigationDestinationInfo__navigation_bar : InheritedWidget
                 + "which is usually provided by NavigationBar."
         );
         return result!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override bool updateShouldNotify(InheritedWidget oldWidget)
@@ -525,7 +504,6 @@ internal class _NavigationDestinationInfo__navigation_bar : InheritedWidget
             || (!Equals(selectedAnimation, __oldWidget.selectedAnimation))
             || (labelBehavior != __oldWidget.labelBehavior)
             || (!Equals(onTap, __oldWidget.onTap));
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -578,9 +556,6 @@ public class NavigationIndicator : StatelessWidget
                     transform: Matrix4.diagonal3Values(scale, 1.0, 1.0),
                     child: child
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: new _StatusTransitionWidgetBuilder__navigation_bar(
                 animation: animation,
@@ -606,18 +581,11 @@ public class NavigationIndicator : StatelessWidget
                                     )
                                 )
                             );
-                            throw new InvalidOperationException(
-                                "Callback completed without returning a value."
-                            );
                         }
-                    );
-                    throw new InvalidOperationException(
-                        "Callback completed without returning a value."
                     );
                 }
             )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -667,12 +635,8 @@ internal class _NavigationBarDestinationLayout__navigation_bar : StatelessWidget
                         ),
                     }
                 );
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             }
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -741,9 +705,6 @@ internal class _NavigationBarDestinationSemantics__navigation_bar : StatelessWid
             builder: (context, child) =>
             {
                 return new Widgets.Semantics(enabled: enabled, button: true, child: child);
-                throw new InvalidOperationException(
-                    "Callback completed without returning a value."
-                );
             },
             child: Foundation.ConstantsLibrary.kIsWeb
                 ? child
@@ -763,7 +724,6 @@ internal class _NavigationBarDestinationSemantics__navigation_bar : StatelessWid
                     }
                 )
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -787,7 +747,6 @@ internal class _NavigationBarDestinationTooltip__navigation_bar : StatelessWidge
             preferBelow: false,
             child: child
         );
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -808,16 +767,10 @@ internal class _NavigationDestinationLayoutDelegate__navigation_bar : MultiChild
         double halfWidth(Size size)
         {
             return size.width / 2L;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         double halfHeight(Size size)
         {
             return size.height / 2L;
-            throw new InvalidOperationException(
-                "Control flow completed without returning a value."
-            );
         }
         Size iconSize = layoutChild(iconId, BoxConstraints.CreateLoose(size));
         Size labelSize = layoutChild(labelId, BoxConstraints.CreateLoose(size));
@@ -837,7 +790,6 @@ internal class _NavigationDestinationLayoutDelegate__navigation_bar : MultiChild
     {
         var __oldDelegate = (_NavigationDestinationLayoutDelegate__navigation_bar)oldDelegate;
         return !Equals(__oldDelegate.animation, animation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -961,7 +913,6 @@ public class _SelectableAnimatedBuilderState__navigation_bar
     public override Widget build(BuildContext context)
     {
         return widget.builder(context, _controller);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public virtual Scheduler.Ticker createTicker(Action<Duration> onTick)
@@ -1000,7 +951,6 @@ public class _SelectableAnimatedBuilderState__navigation_bar
         _updateTickerModeNotifier();
         _updateTicker();
         return _ticker!;
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 
     public override void activate()
@@ -1145,7 +1095,6 @@ internal class _CurvedAnimationBuilderState__navigation_bar
             curve: shouldUseForwardCurve ? widget.curve : widget.reverseCurve
         ).animate(widget.animation);
         return widget.builder(context, curvedAnimation);
-        throw new InvalidOperationException("Control flow completed without returning a value.");
     }
 }
 
@@ -1223,9 +1172,6 @@ internal class _NavigationBarDefaultsM3__navigation_bar : NavigationBarThemeData
                                         : _colors.onSurfaceVariant
                                 )
                         );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
-                        );
                     }
                 );
         }
@@ -1251,9 +1197,6 @@ internal class _NavigationBarDefaultsM3__navigation_bar : NavigationBarThemeData
                                         ? _colors.onSurface
                                         : _colors.onSurfaceVariant
                                 )
-                        );
-                        throw new InvalidOperationException(
-                            "Callback completed without returning a value."
                         );
                     }
                 );
