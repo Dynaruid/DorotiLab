@@ -142,7 +142,7 @@ def main():
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsAotCompatible>true</IsAotCompatible>
     <RestorePackagesPath>$(MSBuildThisFileDirectory).packages</RestorePackagesPath>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors></PropertyGroup>
-  <ItemGroup><PackageReference Include="Doroti.Intl" Version="0.4.1-beta" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Doroti.Intl" Version="0.4.2-beta" /></ItemGroup>
 </Project>
 ''', encoding="utf-8")
                 (consumer / "Program.cs").write_text("Console.WriteLine(Doroti.Intl.Tests.GlobalizationContract.Run());\n", encoding="utf-8")

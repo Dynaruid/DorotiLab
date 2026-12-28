@@ -15,7 +15,7 @@ The candidate packs the plugin in `Doroti/src/Doroti.Plugins`. Its `buildTransit
 From an empty directory outside the checkout, use the generated template and the candidate feed. Replace `$feed` with the absolute path to the candidate's `packages` directory.
 
 ```powershell
-dotnet new install "$feed/Doroti.Templates.0.4.1-beta.nupkg"
+dotnet new install "$feed/Doroti.Templates.0.4.2-beta.nupkg"
 dotnet new doroti-app -n PickerApp --design material --filePicker true
 Set-Location PickerApp
 dotnet new nugetconfig

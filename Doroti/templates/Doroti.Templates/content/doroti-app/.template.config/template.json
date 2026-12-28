@@ -65,13 +65,13 @@
     "displayVersion": {
       "type": "parameter",
       "datatype": "text",
-      "defaultValue": "0.4.1",
+      "defaultValue": "0.4.2",
       "replaces": "__DOROTI_DISPLAY_VERSION__"
     },
     "applicationVersion": {
       "type": "parameter",
       "datatype": "integer",
-      "defaultValue": "5",
+      "defaultValue": "6",
       "replaces": "__DOROTI_APPLICATION_VERSION__"
     },
     "nativeAndroidLanguage": {

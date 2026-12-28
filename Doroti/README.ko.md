@@ -116,7 +116,7 @@ Windows 빌드 호스트에서 독립 core/provider 패키지와 격리된 NuGet
 python Doroti/eng/run-with-timeout.py --timeout 1200 python Doroti/eng/release-candidate.py --targets windows web --design widgets
 ```
 
-기본 버전은 core `0.4.1-beta`, Material·Cupertino `1.0.0-alpha.1`, 선택한 provider manifest의 버전입니다. `--core-version`, `--material-version`, `--cupertino-version`, 반복 가능한 `--provider-version PROVIDER=VERSION`으로 지정합니다. `--workspace`는 workspace v2 manifest를 선택하며, 대상은 현재 호스트에서 게시 가능한 선언된 별칭이어야 합니다. provider마다 한 실행에 한 profile만 선택할 수 있습니다.
+기본 버전은 core `0.4.2-beta`, Material·Cupertino `1.0.0-alpha.1`, 선택한 provider manifest의 버전입니다. `--core-version`, `--material-version`, `--cupertino-version`, 반복 가능한 `--provider-version PROVIDER=VERSION`으로 지정합니다. `--workspace`는 workspace v2 manifest를 선택하며, 대상은 현재 호스트에서 게시 가능한 선언된 별칭이어야 합니다. provider마다 한 실행에 한 profile만 선택할 수 있습니다.
 
 기본 출력은 새 `Doroti/artifacts/release/<version>-<id>/`이며 `--output`으로 변경할 수 있습니다. `candidate.json`에 평가된 버전, 패키지·게시 파일 해시, 게시 profile과 runtime 결과를 기록합니다. `--build-root`는 `Doroti/artifacts` 아래여야 하고, 조사 로그·consumer는 `Doroti/artifacts/release-candidate/`에 생성합니다. 비어 있지 않은 후보 폴더는 덮어쓰지 않습니다. 로컬 출력은 [저장 공간 정책](eng/LOCAL_STORAGE.md)에 따른 삭제 가능 산출물입니다.
 

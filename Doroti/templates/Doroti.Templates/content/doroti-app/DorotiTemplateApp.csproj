@@ -1,14 +1,14 @@
-<Project Sdk="Doroti.App.Sdk/0.4.1-beta">
+<Project Sdk="Doroti.App.Sdk/0.4.2-beta">
   <PropertyGroup>
     <AssemblyName>DorotiTemplateApp</AssemblyName>
     <RootNamespace>DorotiTemplateApp</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Doroti.Hosting" Version="0.4.1-beta" />
-    <PackageReference Include="Doroti.Ui" Version="0.4.1-beta" />
-    <PackageReference Include="Doroti.Framework.Widgets" Version="0.4.1-beta" />
+    <PackageReference Include="Doroti.Hosting" Version="0.4.2-beta" />
+    <PackageReference Include="Doroti.Ui" Version="0.4.2-beta" />
+    <PackageReference Include="Doroti.Framework.Widgets" Version="0.4.2-beta" />
     <!--#if (withFilePicker)-->
-    <PackageReference Include="Doroti.Plugins" Version="0.4.1-beta" />
+    <PackageReference Include="Doroti.Plugins" Version="0.4.2-beta" />
     <!--#endif-->
     <!--#if (isMaterial)-->
     <PackageReference Include="Doroti.Material" Version="1.0.0-alpha.1" />

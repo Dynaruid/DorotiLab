@@ -1,6 +1,6 @@
 # Maui provider
 
-Native hosts for Android, iOS, AppKit macOS, Mac Catalyst and optional Windows MAUI applications. Version: `0.4.1-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
+Native hosts for Android, iOS, AppKit macOS, Mac Catalyst and optional Windows MAUI applications. Version: `0.4.2-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
 
 See the [platform prerequisites](../../../Doroti/README.md#platform-prerequisites) and [sample app guide](../../../samples/DorotiTestbedApp/README.md#run-by-platform) for setup and launch commands.
 

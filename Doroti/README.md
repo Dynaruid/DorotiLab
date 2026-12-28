@@ -115,7 +115,7 @@ From a Windows build host, create independent core/provider packages and an isol
 python Doroti/eng/run-with-timeout.py --timeout 1200 python Doroti/eng/release-candidate.py --targets windows web --design widgets
 ```
 
-The defaults are core `0.4.1-beta`, Material/Cupertino `1.0.0-alpha.1`, and each selected provider's manifest version. Override them with `--core-version`, `--material-version`, `--cupertino-version`, and repeated `--provider-version PROVIDER=VERSION`. `--workspace` selects a workspace v2 manifest; targets must be declared aliases available on the build host, with one profile per provider per run.
+The defaults are core `0.4.2-beta`, Material/Cupertino `1.0.0-alpha.1`, and each selected provider's manifest version. Override them with `--core-version`, `--material-version`, `--cupertino-version`, and repeated `--provider-version PROVIDER=VERSION`. `--workspace` selects a workspace v2 manifest; targets must be declared aliases available on the build host, with one profile per provider per run.
 
 Candidates go to a fresh `Doroti/artifacts/release/<version>-<id>/` directory unless `--output` is supplied. `candidate.json` records evaluated versions, package/payload hashes, publish profiles and runtime results. `--build-root` must stay under `Doroti/artifacts`; investigation logs/consumers live under `Doroti/artifacts/release-candidate/`. Existing nonempty candidate directories are rejected. These local outputs are disposable under the [storage policy](eng/LOCAL_STORAGE.md).
 

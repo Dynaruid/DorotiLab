@@ -2,7 +2,7 @@
   <Import Project="../../tools/Doroti.Localization.Generator/build/Doroti.Localization.Generator.props" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.4.1-beta</Version>
+    <Version>0.4.2-beta</Version>
     <IsDorotiProduct>true</IsDorotiProduct>
     <IsAotCompatible>true</IsAotCompatible>
     <Description>Opt-in Cupertino localization resources for Doroti with Flutter's locale coverage.</Description>

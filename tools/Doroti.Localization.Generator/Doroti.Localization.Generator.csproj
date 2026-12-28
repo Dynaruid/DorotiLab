@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <PackageId>Doroti.Localization.Generator</PackageId>
-    <Version>0.4.1-beta</Version>
+    <Version>0.4.2-beta</Version>
     <Description>Build-time ARB localization generator for Doroti applications.</Description>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
