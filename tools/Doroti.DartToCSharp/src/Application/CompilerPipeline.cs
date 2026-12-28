@@ -28,6 +28,7 @@ internal static partial class ConverterEngine
         DartResolvedDeclaration[] DartResolvedDeclarations,
         CoreResolvedDeclaration[] CoreResolvedDeclarations,
         string[] Enums,
+        IReadOnlyDictionary<string, string[]> ImportPrefixes,
         bool GraphOnly
     );
 
@@ -159,6 +160,9 @@ internal static partial class ConverterEngine
         }
         using (profiler.MeasureInvocation("analyze-and-core-lowering"))
         {
+            var selectedLibraries = new Lazy<Dictionary<string, string>>(() =>
+                SelectedLibraries(manifest, manifestDirectory, packageGraph.RootPackage)
+            );
             Parallel.For(
                 0,
                 orderedInputs.Length,
@@ -172,6 +176,7 @@ internal static partial class ConverterEngine
                         profile,
                         manifestDirectory,
                         packageGraph,
+                        selectedLibraries,
                         analyzerPayloads[index],
                         platformReferences,
                         CompilationContext.Empty,
@@ -197,6 +202,7 @@ internal static partial class ConverterEngine
             {
                 compilationContext = CompilationContext.Create(
                     results.SelectMany(result => result.CoreResolvedDeclarations),
+                    results.Select(result => result.IrInput.Library),
                     results
                         .Where(result => !result.GraphOnly)
                         .SelectMany(result => result.CoreResolvedDeclarations),
@@ -632,6 +638,7 @@ internal static partial class ConverterEngine
         CompilerProfile profile,
         string manifestDirectory,
         PackageGraph packageGraph,
+        Lazy<Dictionary<string, string>> selectedLibraries,
         string analyzerJson,
         IReadOnlyList<MetadataReference> platformReferences,
         CompilationContext compilationContext,
@@ -648,15 +655,21 @@ internal static partial class ConverterEngine
         {
             ir = AnalyzerProtocolReader.Read(input.Path, analyzerJson);
         }
-        var library =
-            input.Library
-            ?? CanonicalLibraryUri(
-                manifest,
-                manifestDirectory,
-                packageGraph.RootPackage,
-                inputPath,
-                input.Path
-            );
+        var library = SelectedLibrary(
+            input,
+            inputPath,
+            manifest,
+            manifestDirectory,
+            packageGraph.RootPackage
+        );
+        var names = new LibraryNames(
+            ir.LibraryUri,
+            library,
+            selectedLibraries,
+            manifest,
+            manifestDirectory,
+            packageGraph.RootPackage
+        );
         var sourcePackage = PackageNameFromLibrary(library, packageGraph.RootPackage);
         foreach (var item in ir.Diagnostics)
         {
@@ -810,25 +823,21 @@ internal static partial class ConverterEngine
         var migrationDeclarations = declarations
             .OrderBy(item => item.Offset)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => ToMigrationDeclaration(item, library))
+            .Select(item => ToMigrationDeclaration(item, library, names))
             .ToArray();
         var loweredMigrationDeclarations = declarationsForLowering
             .OrderBy(item => item.Offset)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => ToMigrationDeclaration(item, library))
+            .Select(item => ToMigrationDeclaration(item, library, names))
             .ToArray();
         var migrationLibraryGraph = ToMigrationLibraryGraph(
             ir.LibraryGraph,
             library,
             ir.Imports,
-            manifest,
-            manifestDirectory,
-            packageGraph.RootPackage
+            names
         );
         var normalizedImports = ir
-            .Imports.Select(item =>
-                NormalizeImport(item, manifest, manifestDirectory, packageGraph.RootPackage)
-            )
+            .Imports.Select(names.Of)
             .OrderBy(item => item, StringComparer.Ordinal)
             .ToArray();
         var irInput = new MigrationIrInput(
@@ -847,10 +856,11 @@ internal static partial class ConverterEngine
                 ? DartIrBuilder.Build(loweredMigrationDeclarations, input.Path)
                 : [];
         }
+        var importPrefixes = ImportedDefaults.Prefixes(migrationLibraryGraph.ImportDetails);
         CoreResolvedDeclaration[] coreDeclarations;
         using (profiler.MeasureLibrary("dart-to-core", input.Path))
         {
-            coreDeclarations = DartToCoreLowerer.Lower(dartDeclarations);
+            coreDeclarations = DartToCoreLowerer.Lower(dartDeclarations, importPrefixes);
         }
 
         if (input.EmissionMode == "graph-only")
@@ -893,6 +903,7 @@ internal static partial class ConverterEngine
                 dartDeclarations,
                 coreDeclarations,
                 ir.Enums ?? [],
+                importPrefixes,
                 GraphOnly: true
             );
         }
@@ -943,6 +954,7 @@ internal static partial class ConverterEngine
                     dartDeclarations,
                     coreDeclarations,
                     ir.Enums ?? [],
+                    importPrefixes,
                     GraphOnly: false
                 );
             }
@@ -950,10 +962,10 @@ internal static partial class ConverterEngine
                 compilationContext,
                 CompilationContext.Empty
             )
-                ? CompilationContext.Create(coreDeclarations, enums: ir.Enums)
+                ? CompilationContext.Create(coreDeclarations, [library], enums: ir.Enums)
                 : compilationContext;
             generated = new FrameworkCSharpLowerer(
-                new(effectiveCompilationContext, library, coreDeclarations)
+                new(effectiveCompilationContext, library, coreDeclarations, importPrefixes)
             ).Generate(
                 profile.IsFrameworkGraph
                     ? FrameworkNamespace(manifest.OutputNamespace, input.Path)
@@ -1081,6 +1093,7 @@ internal static partial class ConverterEngine
             dartDeclarations,
             coreDeclarations,
             ir.Enums ?? [],
+            importPrefixes,
             GraphOnly: false
         );
     }
@@ -1108,7 +1121,8 @@ internal static partial class ConverterEngine
             new LibraryCompilationContext(
                 compilationContext,
                 library,
-                resolved.CoreResolvedDeclarations
+                resolved.CoreResolvedDeclarations,
+                resolved.ImportPrefixes
             )
         ).Generate(
             FrameworkNamespace(manifest.OutputNamespace, inputPath),
@@ -1435,41 +1449,102 @@ internal static partial class ConverterEngine
         return $"selection:{ArtifactFiles.NormalizePath(logicalPath)}";
     }
 
-    private static string NormalizeImport(
-        string import,
+    private static string SelectedLibrary(
+        SelectionInput input,
+        string inputPath,
+        SelectionManifest manifest,
+        string manifestDirectory,
+        string packageName
+    ) =>
+        input.Library
+        ?? CanonicalLibraryUri(manifest, manifestDirectory, packageName, inputPath, input.Path);
+
+    /// <summary>The libraries of the selection by the path of their file.</summary>
+    private static Dictionary<string, string> SelectedLibraries(
         SelectionManifest manifest,
         string manifestDirectory,
         string packageName
     )
     {
-        if (!import.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+        var libraries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var input in manifest.Inputs)
         {
-            return import;
+            var path = ResolveInputPath(manifest, manifestDirectory, input.Path);
+            libraries.TryAdd(
+                ArtifactFiles.NormalizePath(path),
+                SelectedLibrary(input, path, manifest, manifestDirectory, packageName)
+            );
         }
-        var path = new Uri(import).LocalPath;
-        var normalizedPath = ArtifactFiles.NormalizePath(path);
-        const string flutterLibraryMarker = "/packages/flutter/lib/";
-        var flutterMarker = normalizedPath.IndexOf(
-            flutterLibraryMarker,
-            StringComparison.OrdinalIgnoreCase
-        );
-        if (flutterMarker >= 0)
+        return libraries;
+    }
+
+    /// <summary>
+    /// The names of the libraries that one input mentions. The analyzer names a library after its
+    /// file when no package holds it; the output uses the name that the selection gives it.
+    /// </summary>
+    private sealed class LibraryNames(
+        string inputUri,
+        string inputLibrary,
+        Lazy<Dictionary<string, string>> selectedLibraries,
+        SelectionManifest manifest,
+        string manifestDirectory,
+        string packageName
+    )
+    {
+        private readonly Dictionary<string, string> _files = new(StringComparer.Ordinal)
         {
-            return "package:flutter/"
-                + normalizedPath[(flutterMarker + flutterLibraryMarker.Length)..];
+            [inputUri] = inputLibrary,
+        };
+
+        public string Of(string uri)
+        {
+            if (!uri.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+            {
+                return uri;
+            }
+            if (!_files.TryGetValue(uri, out var name))
+            {
+                _files[uri] = name = OfFile(new Uri(uri).LocalPath);
+            }
+            return name;
         }
-        return CanonicalLibraryUri(
-            manifest,
-            manifestDirectory,
-            packageName,
-            path,
-            Path.GetFileName(path)
-        );
+
+        /// <summary>Renames the library in an element id: `library#Owner.member`.</summary>
+        public string OfElement(string elementId)
+        {
+            var marker = elementId.IndexOf('#');
+            return marker < 0 ? elementId : Of(elementId[..marker]) + elementId[marker..];
+        }
+
+        private string OfFile(string path)
+        {
+            var normalizedPath = ArtifactFiles.NormalizePath(path);
+            if (selectedLibraries.Value.TryGetValue(normalizedPath, out var selected))
+            {
+                return selected;
+            }
+            const string flutterLibraryMarker = "/packages/flutter/lib/";
+            var flutterMarker = normalizedPath.IndexOf(
+                flutterLibraryMarker,
+                StringComparison.OrdinalIgnoreCase
+            );
+            return flutterMarker >= 0
+                ? "package:flutter/"
+                    + normalizedPath[(flutterMarker + flutterLibraryMarker.Length)..]
+                : CanonicalLibraryUri(
+                    manifest,
+                    manifestDirectory,
+                    packageName,
+                    path,
+                    Path.GetFileName(path)
+                );
+        }
     }
 
     private static MigrationIrDeclaration ToMigrationDeclaration(
         AnalyzerDeclaration declaration,
-        string library
+        string library,
+        LibraryNames names
     ) =>
         new(
             declaration.Kind,
@@ -1493,7 +1568,7 @@ internal static partial class ConverterEngine
                             statement.Source
                         ))
                         .ToArray(),
-                    NormalizeNode(item.Ast, library),
+                    NormalizeNode(item.Ast, names),
                     item.IsStatic,
                     item.IsFinal,
                     item.IsConst,
@@ -1505,16 +1580,15 @@ internal static partial class ConverterEngine
                     item.IsFactory
                 ))
                 .ToArray(),
-            NormalizeNode(declaration.Ast, library)
+            NormalizeNode(declaration.Ast, names)
         );
 
-    private static MigrationIrNode? NormalizeNode(AnalyzerAstNode? node, string library)
+    private static MigrationIrNode? NormalizeNode(AnalyzerAstNode? node, LibraryNames names)
     {
         if (node is null)
         {
             return null;
         }
-        var elementId = node.ElementId is null ? null : NormalizeElementId(node.ElementId, library);
         return new(
             node.Kind,
             node.AnalyzerKind,
@@ -1522,29 +1596,17 @@ internal static partial class ConverterEngine
             node.Offset,
             node.Length,
             node.StaticType,
-            elementId,
+            node.ElementId is null ? null : names.OfElement(node.ElementId),
             new Dictionary<string, string?>(node.Properties, StringComparer.Ordinal),
-            node.Children.Select(child => NormalizeNode(child, library)!).ToArray()
+            node.Children.Select(child => NormalizeNode(child, names)!).ToArray()
         );
-    }
-
-    private static string NormalizeElementId(string elementId, string library)
-    {
-        var marker = elementId.IndexOf('#');
-        if (marker < 0 || !elementId.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
-        {
-            return elementId;
-        }
-        return library + elementId[marker..];
     }
 
     private static MigrationIrLibraryGraph ToMigrationLibraryGraph(
         AnalyzerLibraryGraph? graph,
         string library,
         string[] imports,
-        SelectionManifest manifest,
-        string manifestDirectory,
-        string packageName
+        LibraryNames names
     )
     {
         if (graph is null)
@@ -1561,61 +1623,33 @@ internal static partial class ConverterEngine
                 .Fragments.Select(fragment => new MigrationIrLibraryFragment(
                     string.Equals(fragment.Uri, graph.Library, StringComparison.Ordinal)
                         ? library
-                        : NormalizeImport(fragment.Uri, manifest, manifestDirectory, packageName),
+                        : names.Of(fragment.Uri),
                     fragment
-                        .Declarations.Select(item => NormalizeElementId(item, library))
+                        .Declarations.Select(names.OfElement)
                         .OrderBy(item => item, StringComparer.Ordinal)
                         .ToArray(),
                     fragment.IsDefining,
                     string.Equals(fragment.OwnerLibrary, graph.Library, StringComparison.Ordinal)
                             ? library
                         : fragment.OwnerLibrary is null ? library
-                        : NormalizeImport(
-                            fragment.OwnerLibrary,
-                            manifest,
-                            manifestDirectory,
-                            packageName
-                        )
+                        : names.Of(fragment.OwnerLibrary)
                 ))
                 .OrderBy(item => item.Uri, StringComparer.Ordinal)
                 .ToArray(),
             graph.Imports.OrderBy(item => item, StringComparer.Ordinal).ToArray(),
             graph
                 .ImportDetails?.Select(item => new MigrationIrLibraryImport(
-                    NormalizeImport(item.Uri, manifest, manifestDirectory, packageName),
+                    names.Of(item.Uri),
                     item.Prefix,
                     item.IsSynthetic
                 ))
                 .OrderBy(item => item.Uri, StringComparer.Ordinal)
                 .ToArray(),
             graph
-                .AccessibleExtensions?.Select(item =>
-                    NormalizeGraphElementId(item, library, manifest, manifestDirectory, packageName)
-                )
+                .AccessibleExtensions?.Select(names.OfElement)
                 .OrderBy(item => item, StringComparer.Ordinal)
                 .ToArray()
         );
-    }
-
-    private static string NormalizeGraphElementId(
-        string elementId,
-        string currentLibrary,
-        SelectionManifest manifest,
-        string manifestDirectory,
-        string packageName
-    )
-    {
-        var marker = elementId.IndexOf('#');
-        if (marker < 0)
-        {
-            return elementId;
-        }
-        var owner = elementId[..marker];
-        var normalizedOwner = owner.StartsWith("file:", StringComparison.OrdinalIgnoreCase)
-            ? NormalizeImport(owner, manifest, manifestDirectory, packageName)
-            : owner;
-        return (normalizedOwner == currentLibrary ? currentLibrary : normalizedOwner)
-            + elementId[marker..];
     }
 
     private static FrameworkCoverageInput CreateFrameworkCoverageInput(

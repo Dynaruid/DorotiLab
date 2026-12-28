@@ -10,10 +10,11 @@ internal sealed record CompilationContext(
 )
 {
     private static readonly CoreResolvedDeclaration[] NoDeclarations = [];
-    public static CompilationContext Empty { get; } = Create(NoDeclarations);
+    public static CompilationContext Empty { get; } = Create(NoDeclarations, []);
 
     public static CompilationContext Create(
         IEnumerable<CoreResolvedDeclaration> declarations,
+        IEnumerable<string> libraries,
         IEnumerable<CoreResolvedDeclaration>? generatedDeclarations = null,
         IEnumerable<string>? enums = null
     )
@@ -35,7 +36,7 @@ internal sealed record CompilationContext(
             );
         return new(
             new ReadOnlyDictionary<string, CoreResolvedDeclaration[]>(index),
-            new FrameworkSemanticIndex(materialized, enums ?? []),
+            new FrameworkSemanticIndex(materialized, libraries, enums ?? []),
             new FrameworkAstIndex(materialized),
             generatedIds
         );
@@ -45,7 +46,8 @@ internal sealed record CompilationContext(
 internal sealed record LibraryCompilationContext(
     CompilationContext Compilation,
     string Library,
-    CoreResolvedDeclaration[] Declarations
+    CoreResolvedDeclaration[] Declarations,
+    IReadOnlyDictionary<string, string[]> ImportPrefixes
 );
 
 internal sealed record PassResult<T>(T Value, ConverterDiagnostic[] Diagnostics);

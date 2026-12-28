@@ -337,7 +337,9 @@ internal sealed partial class FrameworkCSharpLowerer
             )
             {
                 var ownerName = symbol[..ownerSeparator];
-                var ownerDeclaration = FindDeclaration(elementLibrary + "#" + ownerName);
+                var ownerDeclaration = _semanticIndex.FindDeclarationByCanonicalId(
+                    elementLibrary + "#" + ownerName
+                );
                 if (
                     ownerDeclaration?.Ast.Kind
                     is CoreNodeKind.ClassDeclaration
@@ -360,7 +362,9 @@ internal sealed partial class FrameworkCSharpLowerer
                 && string.IsNullOrEmpty(prefixNode?.StaticType)
             )
             {
-                var referencedDeclaration = FindDeclaration(node.ElementId!);
+                var referencedDeclaration = _semanticIndex.FindDeclarationByCanonicalId(
+                    node.ElementId
+                );
                 if (
                     referencedDeclaration?.Ast.Kind
                     is CoreNodeKind.ClassDeclaration
@@ -369,7 +373,12 @@ internal sealed partial class FrameworkCSharpLowerer
                         or CoreNodeKind.ExtensionTypeDeclaration
                 )
                 {
-                    builder.Append(EmittedTypeName(elementLibrary, referencedDeclaration.Name));
+                    if (node.StaticType == "Type")
+                    {
+                        EmitTypeLiteral(builder, referencedDeclaration.Name);
+                        return;
+                    }
+                    builder.Append(MapStaticOwnerType(referencedDeclaration.Name, declaration));
                     return;
                 }
                 if (elementLibrary == "dart:ui" && symbol.Length > 0 && char.IsUpper(symbol[0]))
@@ -393,6 +402,19 @@ internal sealed partial class FrameworkCSharpLowerer
                 }
                 return;
             }
+        }
+
+        // The analyzer gives the target of an assignment no element.
+        if (
+            string.IsNullOrEmpty(node.ElementId)
+            && string.IsNullOrEmpty(prefixNode?.StaticType)
+            && _importPrefixes.TryGetValue(prefix, out var importedLibraries)
+            && prefixNode?.ElementId == _currentLibrary + "#" + prefix
+            && FindImportedTopLevel(name, importedLibraries) is { } assigned
+        )
+        {
+            builder.Append(TopLevelName(assigned, library));
+            return;
         }
 
         // Dart also uses PrefixedIdentifier for receiver.property (e.g. index.index).
@@ -1891,7 +1913,18 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append(").kind");
             return;
         }
-        if (name == "values" && target is not null && target.StaticType == "Type")
+        if (
+            name == "values"
+            && target is not null
+            && (
+                target.StaticType == "Type"
+                || (
+                    target.Kind == CoreNodeKind.PrefixedIdentifier
+                    && _semanticIndex.FindDeclarationByCanonicalId(target.ElementId)
+                        is { Ast.Kind: CoreNodeKind.EnumDeclaration }
+                )
+            )
+        )
         {
             var enumName = target.Text(CoreProperty.name) ?? "object";
             if (enumName == "FontWeight")

@@ -1387,24 +1387,15 @@ internal class _ContextMenuRouteStaticState__context_menu
 
     internal virtual void _setDragOffset(Offset dragOffset)
     {
-        double endX = SliderLibrary._kPadding * dragOffset.dx / _kDamping;
+        double endX = _kPadding * dragOffset.dx / _kDamping;
         double endY =
-            (dragOffset.dy >= 0.0)
-                ? dragOffset.dy
-                : (SliderLibrary._kPadding * dragOffset.dy / _kDamping);
+            (dragOffset.dy >= 0.0) ? dragOffset.dy : (_kPadding * dragOffset.dy / _kDamping);
         setState(() =>
         {
             _dragOffset = dragOffset;
             _moveAnimation = new Tween<Offset>(
                 begin: Offset.zero,
-                end: new Offset(
-                    DorotiUiLibrary.clampDouble(
-                        endX,
-                        -SliderLibrary._kPadding,
-                        SliderLibrary._kPadding
-                    ),
-                    endY
-                )
+                end: new Offset(DorotiUiLibrary.clampDouble(endX, -_kPadding, _kPadding), endY)
             ).animate(_moveCurvedAnimation);
             if (
                 (_lastScale <= _kSheetScaleThreshold)

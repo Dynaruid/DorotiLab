@@ -11,6 +11,7 @@ internal sealed partial class FrameworkCSharpLowerer
     private readonly FrameworkLoweringSession _session = new();
     private readonly CoreResolvedDeclaration[] _currentDeclarations;
     private readonly string _currentLibrary;
+    private readonly IReadOnlyDictionary<string, string[]> _importPrefixes;
     private readonly HashSet<string> _activeTypeMappings = new(StringComparer.Ordinal);
 
     public FrameworkCSharpLowerer(LibraryCompilationContext context)
@@ -20,6 +21,7 @@ internal sealed partial class FrameworkCSharpLowerer
         _generatedDeclarationIds = context.Compilation.GeneratedDeclarationIds;
         _currentDeclarations = context.Declarations;
         _currentLibrary = context.Library;
+        _importPrefixes = context.ImportPrefixes;
     }
 
     public GeneratedFile Generate(

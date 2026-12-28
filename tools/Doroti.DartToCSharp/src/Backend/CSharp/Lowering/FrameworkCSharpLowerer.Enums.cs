@@ -298,32 +298,8 @@ internal sealed partial class FrameworkCSharpLowerer
         return isVariable ? null : written;
     }
 
-    /// <summary>
-    /// The id of a member of an enum. The analyzer names a library that is imported by a relative
-    /// path after its file, and the pipeline then takes it for the importing library. An enum that
-    /// this library does not declare is looked up by its name.
-    /// </summary>
-    private string? EnumMemberId(string? elementId)
-    {
-        var marker = elementId?.LastIndexOf('#') ?? -1;
-        var dot = elementId?.LastIndexOf('.') ?? -1;
-        if (marker < 0 || dot < marker)
-        {
-            return elementId;
-        }
-        var library = elementId![..marker];
-        var owner = elementId[(marker + 1)..dot];
-        return
-            library == (_session.ActiveSourceLibrary ?? _currentLibrary)
-            && !_semanticIndex.HasDeclaration(library, owner)
-            && _semanticIndex.FindDeclaration(owner)
-                is { Ast.Kind: CoreNodeKind.EnumDeclaration } imported
-            ? imported.Element.CanonicalId + elementId[dot..]
-            : elementId;
-    }
-
     private CoreResolvedMember? EnumStatic(string? elementId) =>
-        FindGlobalMember(EnumMemberId(elementId))
+        FindGlobalMember(elementId)
             is { IsStatic: true, Kind: "field" or "method" } member
         && FindDeclaringDeclaration(member) is { Ast.Kind: CoreNodeKind.EnumDeclaration }
             ? member
@@ -411,7 +387,7 @@ internal sealed partial class FrameworkCSharpLowerer
             return false;
         }
         return IsCSharpConstant(initializer)
-            || _semanticIndex.IsEnumValue(EnumMemberId(NamedElementId(initializer)))
+            || _semanticIndex.IsEnumValue(NamedElementId(initializer))
             || (
                 EnumStatic(NamedElementId(initializer)) is { } other
                 && IsCSharpConstant(other)

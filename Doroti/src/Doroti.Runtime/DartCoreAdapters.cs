@@ -101,12 +101,18 @@ public sealed class StringBuffer
         }
     }
 
-    public void write(object? value) => _builder.Append(value);
+    public void write(object? value) => _builder.Append(DartRuntimePrimitives.Text(value));
 
     public void writeCharCode(long value) =>
         _builder.Append(char.ConvertFromUtf32(checked((int)value)));
 
-    public void writeln(object? value = null) => _builder.AppendLine(value?.ToString());
+    public void writeln() => _builder.Append('\n');
+
+    public void writeln(object? value)
+    {
+        write(value);
+        writeln();
+    }
 
     public override string ToString() => _builder.ToString();
 }

@@ -32,9 +32,11 @@ internal sealed class FrameworkSemanticIndex
 
     public FrameworkSemanticIndex(
         IEnumerable<CoreResolvedDeclaration> declarations,
+        IEnumerable<string> libraries,
         IEnumerable<string> enums
     )
     {
+        Libraries = libraries.ToHashSet(StringComparer.Ordinal);
         Enums = enums.ToHashSet(StringComparer.Ordinal);
         AllDeclarations = declarations
             .OrderBy(item => item.Element.CanonicalId, StringComparer.Ordinal)
@@ -182,6 +184,9 @@ internal sealed class FrameworkSemanticIndex
     public CoreResolvedDeclaration[] AllDeclarations { get; }
     public IReadOnlyDictionary<string, CoreResolvedDeclaration[]> DeclarationsBySimpleName { get; }
     public CoreResolvedDeclaration[] MixinDeclarations { get; }
+
+    /// <summary>The selected libraries, those without a declaration too.</summary>
+    public IReadOnlySet<string> Libraries { get; }
 
     /// <summary>The enums used by the inputs, those of libraries that are not selected too.</summary>
     public IReadOnlySet<string> Enums { get; }

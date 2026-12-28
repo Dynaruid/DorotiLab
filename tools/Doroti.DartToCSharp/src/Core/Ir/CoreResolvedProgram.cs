@@ -32,8 +32,15 @@ internal sealed record CoreResolvedParameter(
     string Kind,
     string? DefaultValue,
     bool IsInitializingFormal,
-    bool IsSuperFormal
+    bool IsSuperFormal,
+    CoreWrittenDefault? WrittenDefault = null
 );
+
+/// <summary>
+/// A default in the place where it is written: what it says there, import prefixes included, and
+/// the element ids of the names in it. A default that `super.x` takes over has none of this.
+/// </summary>
+internal sealed record CoreWrittenDefault(string Source, IReadOnlyDictionary<string, string> Names);
 
 internal sealed record CoreAstNode(
     CoreNodeKind Kind,

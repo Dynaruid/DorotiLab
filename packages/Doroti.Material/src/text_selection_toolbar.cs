@@ -52,12 +52,12 @@ public class TextSelectionToolbar : StatelessWidget
     public override Widget build(BuildContext context)
     {
         Offset anchorAbovePadded =
-            anchorAbove - new Offset(0.0, Text_selectionLibrary._kToolbarContentDistance);
+            anchorAbove - new Offset(0.0, Text_selection_toolbarLibrary._kToolbarContentDistance);
         Offset anchorBelowPadded = anchorBelow + new Offset(0.0, kToolbarContentDistanceBelow);
         double screenPadding = CupertinoTextSelectionToolbar.kToolbarScreenPadding;
         double paddingAbove = MediaQuery.paddingOf(context).top + screenPadding;
         double availableHeight =
-            anchorAbovePadded.dy - Text_selectionLibrary._kToolbarContentDistance - paddingAbove;
+            anchorAbovePadded.dy - Text_selection_toolbarLibrary._kToolbarContentDistance - paddingAbove;
         bool fitsAboveLocal = Text_selection_toolbarLibrary._kToolbarHeight <= availableHeight;
         var localAdjustment = new Offset(screenPadding, paddingAbove);
         return new Padding(

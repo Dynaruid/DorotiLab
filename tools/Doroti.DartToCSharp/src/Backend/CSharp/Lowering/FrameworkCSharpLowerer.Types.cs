@@ -135,7 +135,11 @@ internal sealed partial class FrameworkCSharpLowerer
         && !IsCompileTimeConstantDefault(parameter.DefaultValue, parameter.Type)
         && !string.IsNullOrEmpty(parameter.DefaultValue);
 
-    private string MapNonConstDefaultExpression(string value, string? library = null)
+    private string MapNonConstDefaultExpression(
+        string value,
+        string? library = null,
+        CoreWrittenDefault? written = null
+    )
     {
         var expression = value.StartsWith("const ", StringComparison.Ordinal)
             ? value["const ".Length..].Trim()
@@ -175,7 +179,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             var itemExpressions = SplitGenericArguments(populatedList.Groups["items"].Value)
                 .Where(item => !string.IsNullOrWhiteSpace(item))
-                .Select(item => MapNonConstDefaultExpression(item, library));
+                .Select(item => MapNonConstDefaultExpression(item, library, written));
             return $"new List<{MapType(populatedList.Groups["type"].Value)}> {{ {string.Join(", ", itemExpressions)} }}";
         }
         if (
@@ -283,6 +287,13 @@ internal sealed partial class FrameworkCSharpLowerer
             && Regex.IsMatch(expression, @"^[A-Za-z_]\w*$", RegexOptions.CultureInvariant)
         )
         {
+            if (
+                written?.Names.TryGetValue(expression, out var elementId) == true
+                && NameInDefault(expression, elementId, library) is { } name
+            )
+            {
+                return name;
+            }
             var currentOwner = _currentDeclarations?.FirstOrDefault(candidate =>
                 candidate.Ast.Kind
                     is CoreNodeKind.TopLevelVariableDeclaration
@@ -303,14 +314,45 @@ internal sealed partial class FrameworkCSharpLowerer
             var owner = currentOwner ?? requestedOwner ?? uniqueOwner;
             if (owner is not null)
             {
-                var ownerLibrary = LibraryUriFromElementId(owner.Element.CanonicalId);
-                return QualifiedLibraryStaticClassName(ownerLibrary, library ?? ownerLibrary)
-                    + "."
-                    + SafeIdentifier(expression);
+                return TopLevelName(owner, library);
             }
         }
         return expression.Replace('\'', '"');
     }
+
+    /// <summary>
+    /// The variable or function that a name after an import prefix stands for. The imported library
+    /// can export it from another one; then it is the only one of that name outside this file.
+    /// </summary>
+    private CoreResolvedDeclaration? FindImportedTopLevel(string name, string[] libraries)
+    {
+        var candidates = _semanticIndex
+            .FindDeclarations(name)
+            .Where(candidate =>
+                candidate.Ast.Kind
+                    is CoreNodeKind.TopLevelVariableDeclaration
+                        or CoreNodeKind.FunctionDeclaration
+            )
+            .Select(candidate =>
+                (Declaration: candidate, Library: LibraryUriFromElementId(candidate.Element.CanonicalId))
+            )
+            .ToArray();
+        var declared = candidates.FirstOrDefault(item => libraries.Contains(item.Library));
+        if (declared.Declaration is not null)
+        {
+            return declared.Declaration;
+        }
+        var others = candidates.Where(item => item.Library != _currentLibrary).Take(2).ToArray();
+        return others.Length == 1 ? others[0].Declaration : null;
+    }
+
+    private string TopLevelName(CoreResolvedDeclaration declaration, string currentLibrary) =>
+        QualifiedLibraryStaticClassName(
+            LibraryUriFromElementId(declaration.Element.CanonicalId),
+            currentLibrary
+        )
+        + "."
+        + SafeIdentifier(declaration.Name);
 
     private string MapParameterRuntimeDefault(
         CoreResolvedParameter parameter,
@@ -329,7 +371,85 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return EnumConstantName(enumConstant);
         }
-        return MapNonConstDefaultExpression(parameter.DefaultValue!, library);
+        var written = FindWrittenDefault(parameter);
+        return MapNonConstDefaultExpression(written.DefaultValue!, library, written.WrittenDefault);
+    }
+
+    /// <summary>
+    /// The parameter that writes the default: `super.x` takes it from a constructor above.
+    /// </summary>
+    private CoreResolvedParameter FindWrittenDefault(CoreResolvedParameter parameter)
+    {
+        if (parameter is not { WrittenDefault: null, IsSuperFormal: true })
+        {
+            return parameter;
+        }
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        for (
+            var owner = Superclass(_session.ActiveDeclaration);
+            owner is not null && visited.Add(owner.Element.CanonicalId);
+            owner = Superclass(owner)
+        )
+        {
+            var written = owner
+                .Members.Where(member => member.Kind == "constructor")
+                .SelectMany(member => member.Element.Parameters ?? [])
+                .FirstOrDefault(candidate =>
+                    candidate.WrittenDefault?.Source == parameter.DefaultValue
+                );
+            if (written is not null)
+            {
+                return written;
+            }
+        }
+        return parameter;
+
+        CoreResolvedDeclaration? Superclass(CoreResolvedDeclaration? declaration) =>
+            declaration?.Element.Supertype is { } supertype
+                ? FindGlobalDeclaration(supertype)
+                : null;
+    }
+
+    /// <summary>
+    /// What a name in a default stands for: a static member of the class around it, or a variable
+    /// or function of a library.
+    /// </summary>
+    private string? NameInDefault(string name, string elementId, string currentLibrary)
+    {
+        if (
+            FindGlobalMember(elementId) is { IsStatic: true } member
+            && FindDeclaringDeclaration(member) is { } owner
+        )
+        {
+            var isOwn =
+                _session.ActiveDonorDeclaration is null
+                && owner.Element.CanonicalId == _session.ActiveDeclaration?.Element.CanonicalId;
+            return isOwn
+                ? SafeIdentifier(name)
+                : EmittedTypeName(LibraryUriFromElementId(owner.Element.CanonicalId), owner.Name)
+                    + StaticSuffix(owner)
+                    + "."
+                    + SafeIdentifier(name);
+        }
+        var library = LibraryUriFromElementId(elementId);
+        if (library.StartsWith("dart:", StringComparison.Ordinal))
+        {
+            return null;
+        }
+        if (_semanticIndex.FindDeclarationByCanonicalId(elementId) is { } declaration)
+        {
+            return
+                declaration.Ast.Kind
+                    is CoreNodeKind.TopLevelVariableDeclaration
+                        or CoreNodeKind.FunctionDeclaration
+                ? TopLevelName(declaration, currentLibrary)
+                : null;
+        }
+        return
+            _semanticIndex.Libraries.Contains(library)
+            || elementId.IndexOf('.', elementId.LastIndexOf('#') + 1) >= 0
+            ? null
+            : QualifiedLibraryStaticClassName(library, currentLibrary) + "." + SafeIdentifier(name);
     }
 
     private IEnumerable<string> MapParameters(IEnumerable<CoreResolvedParameter> parameters)
@@ -753,6 +873,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 {
                     Kind = source.Kind,
                     DefaultValue = source.DefaultValue,
+                    WrittenDefault = source.WrittenDefault,
                 };
             }
             if (
@@ -920,7 +1041,14 @@ internal sealed partial class FrameworkCSharpLowerer
     private bool IsDescendantOf(
         CoreResolvedDeclaration declaration,
         CoreResolvedDeclaration ancestor
-    )
+    ) =>
+        Ancestors(declaration)
+            .Any(item => item.Element.CanonicalId == ancestor.Element.CanonicalId);
+
+    private bool InheritsMember(CoreResolvedDeclaration declaration, string name) =>
+        Ancestors(declaration).Any(item => item.Members.Any(member => member.Name == name));
+
+    private IEnumerable<CoreResolvedDeclaration> Ancestors(CoreResolvedDeclaration declaration)
     {
         var pending = new Queue<string>(DirectBaseNames(declaration));
         var visited = new HashSet<string>(StringComparer.Ordinal);
@@ -932,16 +1060,12 @@ internal sealed partial class FrameworkCSharpLowerer
             {
                 continue;
             }
-            if (baseDeclaration.Element.CanonicalId == ancestor.Element.CanonicalId)
-            {
-                return true;
-            }
+            yield return baseDeclaration;
             foreach (var parent in DirectBaseNames(baseDeclaration))
             {
                 pending.Enqueue(parent);
             }
         }
-        return false;
     }
 
     private string MapInheritanceType(string rawType)

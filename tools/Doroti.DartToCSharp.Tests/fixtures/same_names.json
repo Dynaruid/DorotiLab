@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerSameNamesFixture",
+  "outputAssemblyName": "CompilerSameNamesFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "same-names",
+  "inputs": [
+    {
+      "path": "flutter/lib/same_names_defs.dart",
+      "library": "package:flutter/same_names_defs.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/same_names_part.dart",
+      "library": "package:flutter/same_names_part.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/same_names_use.dart",
+      "library": "package:flutter/same_names_use.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

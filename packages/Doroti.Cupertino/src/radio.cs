@@ -386,12 +386,12 @@ internal class _RadioPaintState__radio : State<_RadioPaint__radio>
                     if (states.Contains(WidgetState.disabled))
                     {
                         return CupertinoDynamicColor.resolve(
-                            CheckboxLibrary._kDisabledBorderColor,
+                            RadioLibrary._kDisabledBorderColor,
                             context
                         );
                     }
                     return CupertinoDynamicColor.resolve(
-                        CheckboxLibrary._kDefaultBorderColor,
+                        RadioLibrary._kDefaultBorderColor,
                         context
                     );
                 }
@@ -552,10 +552,10 @@ internal class _RadioPainter__radio : ToggleablePainter
                     __cascade.color =
                         brightness == Brightness.light
                             ? CupertinoColors.black.withOpacity(
-                                CheckboxLibrary._kPressedOverlayOpacity
+                                RadioLibrary._kPressedOverlayOpacity
                             )
                             : CupertinoColors.white.withOpacity(
-                                CheckboxLibrary._kPressedOverlayOpacity
+                                RadioLibrary._kPressedOverlayOpacity
                             );
                     return __cascade;
                 }
@@ -679,13 +679,13 @@ internal class _RadioPainter__radio : ToggleablePainter
                         RadioLibrary._kOuterRadius,
                         outerPaint.color.withOpacity(
                             isActive
-                                ? CheckboxLibrary._kDarkGradientOpacities[(int)0L]
-                                : CheckboxLibrary._kDisabledDarkGradientOpacities[(int)0L]
+                                ? RadioLibrary._kDarkGradientOpacities[(int)0L]
+                                : RadioLibrary._kDisabledDarkGradientOpacities[(int)0L]
                         ),
                         outerPaint.color.withOpacity(
                             isActive
-                                ? CheckboxLibrary._kDarkGradientOpacities[(int)1L]
-                                : CheckboxLibrary._kDisabledDarkGradientOpacities[(int)1L]
+                                ? RadioLibrary._kDarkGradientOpacities[(int)1L]
+                                : RadioLibrary._kDisabledDarkGradientOpacities[(int)1L]
                         )
                     );
                 }
@@ -725,13 +725,13 @@ internal class _RadioPainter__radio : ToggleablePainter
                         RadioLibrary._kOuterRadius,
                         paintLocal.color.withOpacity(
                             isActive
-                                ? CheckboxLibrary._kDarkGradientOpacities[(int)0L]
-                                : CheckboxLibrary._kDisabledDarkGradientOpacities[(int)0L]
+                                ? RadioLibrary._kDarkGradientOpacities[(int)0L]
+                                : RadioLibrary._kDisabledDarkGradientOpacities[(int)0L]
                         ),
                         paintLocal.color.withOpacity(
                             isActive
-                                ? CheckboxLibrary._kDarkGradientOpacities[(int)1L]
-                                : CheckboxLibrary._kDisabledDarkGradientOpacities[(int)1L]
+                                ? RadioLibrary._kDarkGradientOpacities[(int)1L]
+                                : RadioLibrary._kDisabledDarkGradientOpacities[(int)1L]
                         )
                     );
                 }

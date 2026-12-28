@@ -38,6 +38,7 @@ internal static class ElementCases
         ("elements: a states controller starts with its states", States),
         ("elements: registered shortcuts are in the registry", Registry),
         ("elements: a key handler added by a key keeps the others", KeyHandlers),
+        ("elements: a lock key switches its lock", LockModes),
         ("elements: a raw keyboard knows every modifier", Modifiers),
         ("elements: a spell checker returns its suggestions", SpellCheck),
         ("elements: text deltas reach the client", TextDeltas),
@@ -225,6 +226,34 @@ internal static class ElementCases
         app.Key(PhysicalKeyboardKey.keyA, LogicalKeyboardKey.keyA);
         Check.Equal(4, first, "events of the first handler");
         Check.Equal(3, second, "events of the handler it added");
+    }
+
+    private static void LockModes()
+    {
+        (KeyboardLockMode Mode, LogicalKeyboardKey Key)[] locks =
+        [
+            (KeyboardLockMode.numLock, LogicalKeyboardKey.numLock),
+            (KeyboardLockMode.scrollLock, LogicalKeyboardKey.scrollLock),
+            (KeyboardLockMode.capsLock, LogicalKeyboardKey.capsLock),
+        ];
+        foreach (var (mode, key) in locks)
+        {
+            Check.Equal(key, mode.logicalKey(), $"key of {mode}");
+            // A key is found by its id, not by its object.
+            Check.Equal(mode, KeyboardLockModeMembers.findLockByLogicalKey(new LogicalKeyboardKey(key.keyId)), $"lock of {mode}");
+        }
+        Check.Equal(null, KeyboardLockModeMembers.findLockByLogicalKey(LogicalKeyboardKey.keyA), "lock of another key");
+        Check.Equal(SelectionChangedCause.stylusHandwriting, SelectionChangedCauseMembers.scribble, "the former name");
+
+        using var app = App.Material(new SizedBox());
+        KeyboardLockMode[] Enabled() => app.Run(() => HardwareKeyboard.instance.lockModesEnabled.ToArray());
+        Check.Sequence([], Enabled(), "locks at first");
+        app.Key(PhysicalKeyboardKey.keyA, LogicalKeyboardKey.keyA);
+        Check.Sequence([], Enabled(), "locks after another key");
+        app.Key(PhysicalKeyboardKey.capsLock, LogicalKeyboardKey.capsLock);
+        Check.Sequence([KeyboardLockMode.capsLock], Enabled(), "locks after Caps Lock");
+        app.Key(PhysicalKeyboardKey.capsLock, LogicalKeyboardKey.capsLock);
+        Check.Sequence([], Enabled(), "locks after Caps Lock again");
     }
 
     private static void Modifiers()

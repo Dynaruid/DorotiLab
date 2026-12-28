@@ -804,7 +804,7 @@ internal class _RailDestinationState__navigation_rail : State<_RailDestination__
                 (
                     widget.iconTheme.size
                     ?? throw new global::System.NullReferenceException("A required value was null.")
-                ) > Navigation_barLibrary._kIndicatorHeight
+                ) > Navigation_railLibrary._kIndicatorHeight
             );
         double indicatorVerticalOffset = isLargeIconSize
             ? (
@@ -814,7 +814,7 @@ internal class _RailDestinationState__navigation_rail : State<_RailDestination__
                         ?? throw new global::System.NullReferenceException(
                             "A required value was null."
                         )
-                    ) - Navigation_barLibrary._kIndicatorHeight
+                    ) - Navigation_railLibrary._kIndicatorHeight
                 ) / 2L
             )
             : 0;
@@ -1208,7 +1208,7 @@ internal class _IndicatorInkWell__navigation_rail : InkResponse
                                 - (Navigation_railLibrary._kCircularIndicatorDiameter / 2L),
                             indicatorOffset.dy,
                             Navigation_railLibrary._kCircularIndicatorDiameter,
-                            Navigation_barLibrary._kIndicatorHeight
+                            Navigation_railLibrary._kIndicatorHeight
                         );
                     }
                 );

@@ -136,10 +136,10 @@ internal sealed class App : IDisposable
         return SKBitmap.FromImage(image);
     }
 
-    internal void Down(Offset at, PointerDeviceKind kind = PointerDeviceKind.touch)
+    internal void Down(Offset at, PointerDeviceKind kind = PointerDeviceKind.touch, long buttons = 1)
     {
         Host.Pointer(_clock, PointerChange.add, at, 0, kind);
-        Host.Pointer(_clock, PointerChange.down, at, 1, kind);
+        Host.Pointer(_clock, PointerChange.down, at, buttons, kind);
         Pump();
     }
 

@@ -32,11 +32,7 @@ public class ImgElementPlatformViewIo : StatelessWidget
         DartRuntimePrimitives.Assert(() => !_registered);
         _registered = true;
         DorotiUiWebLibrary.platformViewRegistry.registerViewFactory(
-            global::Doroti
-                .Framework
-                .Widgets
-                ._platform_selectable_region_context_menu_webLibrary
-                ._viewType,
+            _viewType,
             (
                 (viewId, arg1) =>
                 {
@@ -77,11 +73,7 @@ public class ImgElementPlatformViewIo : StatelessWidget
             (Widget)
                 (object?)
                     new HtmlElementView(
-                        viewType: global::Doroti
-                            .Framework
-                            .Widgets
-                            ._platform_selectable_region_context_menu_webLibrary
-                            ._viewType,
+                        viewType: _viewType,
                         creationParams: new DartMap<string, string?> { ["src"] = this.src },
                         hitTestBehavior: global::Doroti
                             .Framework

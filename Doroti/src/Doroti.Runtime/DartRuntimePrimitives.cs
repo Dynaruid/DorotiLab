@@ -336,6 +336,9 @@ public static class DartRuntimePrimitives
         }
     }
 
+    /// <summary>The text of a value as Dart writes it: null has one too.</summary>
+    public static string Text(object? value) => value?.ToString() ?? "null";
+
     public static string RuntimeTypeName(object? value) =>
         value switch
         {

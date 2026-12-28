@@ -3,7 +3,8 @@ namespace Doroti.DartToCSharp;
 internal static class DartToCoreLowerer
 {
     public static CoreResolvedDeclaration[] Lower(
-        IEnumerable<DartResolvedDeclaration> declarations
+        IEnumerable<DartResolvedDeclaration> declarations,
+        IReadOnlyDictionary<string, string[]> importPrefixes
     ) =>
         declarations
             .Select(declaration => new CoreResolvedDeclaration(
@@ -11,7 +12,7 @@ internal static class DartToCoreLowerer
                 declaration.Name,
                 declaration.Offset,
                 declaration.Length,
-                LowerElement(declaration.Element),
+                LowerElement(declaration.Element, declaration.Ast, importPrefixes),
                 LowerNode(declaration.Ast),
                 declaration
                     .Members.Select(member => new CoreResolvedMember(
@@ -19,7 +20,7 @@ internal static class DartToCoreLowerer
                         member.Name,
                         member.Offset,
                         member.Length,
-                        LowerElement(member.Element),
+                        LowerElement(member.Element, member.Ast, importPrefixes),
                         LowerNode(member.Ast),
                         member.IsStatic,
                         member.IsFinal,
@@ -35,8 +36,14 @@ internal static class DartToCoreLowerer
             ))
             .ToArray();
 
-    private static CoreResolvedElement LowerElement(DartResolvedElement element) =>
-        new(
+    private static CoreResolvedElement LowerElement(
+        DartResolvedElement element,
+        DartAstNode ast,
+        IReadOnlyDictionary<string, string[]> importPrefixes
+    )
+    {
+        var written = WrittenParameters(ast);
+        return new(
             element.Kind,
             element.Name,
             element.CanonicalId,
@@ -57,19 +64,58 @@ internal static class DartToCoreLowerer
             element.ReturnType,
             LowerType(element.ResolvedReturnType),
             element
-                .Parameters?.Select(parameter => new CoreResolvedParameter(
-                    parameter.Name,
-                    parameter.Type,
-                    LowerType(parameter.ResolvedType)!,
-                    parameter.Kind,
-                    parameter.DefaultValue,
-                    parameter.IsInitializingFormal,
-                    parameter.IsSuperFormal
-                ))
+                .Parameters?.Select(
+                    (parameter, index) =>
+                        LowerParameter(
+                            parameter,
+                            written.Length == element.Parameters.Length ? written[index] : null,
+                            importPrefixes
+                        )
+                )
                 .ToArray(),
             element.IsAbstract,
             element.IsPrivate
         );
+    }
+
+    private static DartAstNode[] WrittenParameters(DartAstNode ast)
+    {
+        var owner =
+            ast.Kind == "FunctionDeclaration"
+                ? ast.Children.FirstOrDefault(child => child.Kind == "FunctionExpression")
+                : ast;
+        return owner
+                ?.Children.FirstOrDefault(child => child.Kind == "FormalParameterList")
+                ?.Children
+            ?? [];
+    }
+
+    private static CoreResolvedParameter LowerParameter(
+        DartResolvedParameter parameter,
+        DartAstNode? written,
+        IReadOnlyDictionary<string, string[]> importPrefixes
+    )
+    {
+        var value = parameter.DefaultValue;
+        // `super.x` without a default of its own has the text of another file.
+        var expression = written is { Kind: "DefaultFormalParameter", Children: [_, .., var last] }
+            ? last
+            : null;
+        return new(
+            parameter.Name,
+            parameter.Type,
+            LowerType(parameter.ResolvedType)!,
+            parameter.Kind,
+            value is null || expression is null
+                ? value
+                : ImportedDefaults.WithoutPrefixes(value, importPrefixes),
+            parameter.IsInitializingFormal,
+            parameter.IsSuperFormal,
+            value is null || expression is null
+                ? null
+                : new(value, ImportedDefaults.Names(expression, importPrefixes))
+        );
+    }
 
     private static CoreAstNode LowerNode(DartAstNode node)
     {

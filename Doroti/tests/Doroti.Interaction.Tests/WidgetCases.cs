@@ -33,6 +33,11 @@ internal static class WidgetCases
         ("widgets: a Material page moves in and out", MaterialPage),
         ("widgets: a Cupertino menu item can be built and chosen", CupertinoMenu),
         ("widgets: a disabled radio button is painted as disabled", RadioStates),
+        ("widgets: a Cupertino radio button has its own border colors", CupertinoRadioBorder),
+        ("widgets: a sliding segmented control has its own corners", SlidingControlCorners),
+        ("widgets: a drawer closes when it is flung at its own speed", DrawerFling),
+        ("widgets: an open context menu follows a drag within its own padding", ContextMenuDrag),
+        ("widgets: only the primary button makes a double tap", DoubleTapButton),
         ("widgets: a text field of one line drops line breaks and keeps its formatters", SingleLine),
         ("widgets: arrow keys choose an option of an autocomplete field", AutocompleteKeys),
         ("widgets: a wheel animates to an item", WheelAnimation),
@@ -363,6 +368,91 @@ internal static class WidgetCases
             fillColor: WidgetStateProperty.resolveWith<Color?>(states => { seen.Add([.. states]); return new Color(0xff000000); })));
         Check.That(seen.Any(states => states.SetEquals([WidgetState.disabled, WidgetState.selected])), "the fill color is asked for a disabled, selected button");
         App.CheckNoErrors("building the button");
+    }
+
+    // These once read a constant of another file, or of a base class, that has the same name.
+    private static void CupertinoRadioBorder()
+    {
+        foreach (var (brightness, enabled, border) in new[]
+        {
+            (Brightness.light, true, "ffd1d1d6"), (Brightness.light, false, "40000000"),
+            (Brightness.dark, true, "40000000"), (Brightness.dark, false, "40000000"),
+        })
+        {
+            using var app = new App(() => new C.CupertinoApp(theme: new C.CupertinoThemeData(brightness: brightness),
+                home: new Center(child: new C.CupertinoRadio<string>(value: "a", groupValue: "b", onChanged: enabled ? _ => { } : null))));
+            var state = app.Elements().OfType<StatefulElement>().Select(element => (object)element.state)
+                .Single(item => item.GetType().Name.StartsWith("_RadioPaintState", StringComparison.Ordinal));
+            var painter = Internal.Get(state, "_painter")!;
+            Check.Equal(border, $"{((Color)Internal.Get(painter, "borderColor")!).toARGB32():x8}", $"border of a button, {brightness}, enabled: {enabled}");
+        }
+    }
+
+    private static void SlidingControlCorners()
+    {
+        using var app = new App(() => new C.CupertinoApp(home: new Center(child: new C.CupertinoSlidingSegmentedControl<string>(
+            children: new() { ["a"] = new Text("one"), ["b"] = new Text("two") }, groupValue: "a", onValueChanged: _ => { }))));
+        var shape = app.All<Container>(app.One<C.CupertinoSlidingSegmentedControl<string>>())
+            .Select(element => ((element.widget as Container)!.decoration as ShapeDecoration)?.shape).OfType<RoundedSuperellipseBorder>().Single();
+        Check.Equal(BorderRadius.CreateCircular(9), shape.borderRadius, "corners");
+    }
+
+    private static void DrawerFling()
+    {
+        var scaffold = GlobalKey<M.ScaffoldState>.Create();
+        // A drawer does not follow a drag on a desktop.
+        using var app = App.Material(new SizedBox(), drawer: new M.Drawer(child: new Text("content")), platform: TargetPlatform.android, scaffold: scaffold);
+        var state = app.State(scaffold);
+        app.Run(state.openDrawer);
+        app.Settle();
+        // Neither drag reaches the middle of the drawer, so only the speed can close it.
+        void Fling(double speed, bool open)
+        {
+            const int steps = 10;
+            app.Drag(new Offset(250, 300), new Offset(-speed * steps / 60, 0), steps);
+            app.Settle();
+            Check.Equal(open, state.isDrawerOpen, $"the drawer is open after {speed} pixels per second");
+        }
+        Fling(360, open: true);
+        Fling(370, open: false);
+    }
+
+    private static void ContextMenuDrag()
+    {
+        using var app = new App(() => new C.CupertinoApp(home: new Center(child: new C.CupertinoContextMenu(
+            actions: [new C.CupertinoContextMenuAction(child: new Text("action"))], child: new SizedBox(width: 100, height: 100, child: new Text("child"))))));
+        app.Down(new Offset(400, 300));
+        app.Pump(90);
+        app.Up(new Offset(400, 300));
+        app.Settle();
+        var open = app.Elements().OfType<StatefulElement>()
+            .Single(element => element.state.GetType().Name.StartsWith("_ContextMenuRouteStaticState", StringComparison.Ordinal));
+        var child = app.Bounds(app.All<Text>(open).Single(element => ((Text)element.widget).data == "child")).center;
+        app.Down(child);
+        for (var x = 20; x <= 600; x += 20) app.Move(child + new Offset(x, 0));
+        Check.Equal(20, ((Animation<Offset>)Internal.Get(open.state, "_moveAnimation")!).value.dx, "horizontal offset of the menu");
+        app.Up(child + new Offset(600, 0));
+        app.Settle();
+    }
+
+    private static void DoubleTapButton()
+    {
+        var doubleTaps = 0;
+        using var app = App.Material(new GestureDetector(behavior: HitTestBehavior.opaque, onDoubleTap: () => doubleTaps++));
+        void Click(long button)
+        {
+            app.Down(new Offset(300, 300), PointerDeviceKind.mouse, button);
+            app.Up(new Offset(300, 300), PointerDeviceKind.mouse);
+        }
+        foreach (var (button, count) in new[] { (1, 1), (2, 1), (4, 1), (1, 2) })
+        {
+            // The second tap has to come 40 to 300 ms after the first.
+            Click(button);
+            app.Wait(60);
+            Click(button);
+            app.Wait(400);
+            Check.Equal(count, doubleTaps, $"double taps after two clicks of button {button}");
+        }
     }
 
     private static void SingleLine()

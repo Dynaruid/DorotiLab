@@ -1511,7 +1511,11 @@ internal sealed partial class FrameworkCSharpLowerer
                 var match = parameter.Kind.EndsWith("named", StringComparison.Ordinal)
                     ? targetParameters.FirstOrDefault(item => item.Name == parameter.Name)
                     : targetParameters.ElementAtOrDefault(index);
-                defaults[index] = parameter with { DefaultValue = match?.DefaultValue };
+                defaults[index] = parameter with
+                {
+                    DefaultValue = match?.DefaultValue,
+                    WrittenDefault = match?.WrittenDefault,
+                };
             }
 
             var next = constructor.IsFactory

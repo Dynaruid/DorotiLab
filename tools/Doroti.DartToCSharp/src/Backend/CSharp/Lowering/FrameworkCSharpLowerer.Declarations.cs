@@ -78,42 +78,18 @@ internal sealed partial class FrameworkCSharpLowerer
                 builder.Append(
                     $"    {visibility} static {returnType} {methodName}({string.Join(", ", new[] { receiver }.Concat(parameters))})"
                 );
-                if (expression is not null)
-                {
-                    builder.Append(" => ");
-                    LowerExpression(
-                        builder,
-                        expression,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics
-                    );
-                    builder.AppendLine(";");
-                }
-                else
-                {
-                    builder.AppendLine();
-                    builder.AppendLine("    {");
-                    EmitBlockBody(
-                        builder,
-                        block!,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics,
-                        2
-                    );
-                    if (returnType != "void" && !EndsWithReturn(block))
-                    {
-                        builder.AppendLine(
-                            "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
-                        );
-                    }
-                    builder.AppendLine("    }");
-                }
+                EmitReceiverMemberBody(
+                    builder,
+                    member,
+                    expression,
+                    block,
+                    returnType,
+                    declaration,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics
+                );
             }
             finally
             {
@@ -122,6 +98,79 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         builder.AppendLine("}");
         builder.AppendLine();
+    }
+
+    /// <summary>
+    /// The body of a member of an extension or an enum. As in a class, <c>=></c> becomes a block when
+    /// a default has to be restored: the body may assign the parameter or hide its name.
+    /// </summary>
+    private void EmitReceiverMemberBody(
+        CsSyntaxBuilder builder,
+        CoreResolvedMember member,
+        CoreAstNode? expression,
+        CoreAstNode? block,
+        string returnType,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var parameters = member.Element.Parameters ?? [];
+        if (expression is not null && !parameters.Any(NeedsRuntimeDefaultRestore))
+        {
+            builder.Append(" => ");
+            LowerExpression(
+                builder,
+                expression,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+            builder.AppendLine(";");
+            return;
+        }
+        builder.AppendLine();
+        builder.AppendLine("    {");
+        var body = new CsSyntaxBuilder();
+        if (expression is not null)
+        {
+            body.Append(returnType == "void" ? "        " : "        return ");
+            LowerExpression(
+                body,
+                expression,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            );
+            body.AppendLine(";");
+        }
+        else
+        {
+            EmitBlockBody(
+                body,
+                block!,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics,
+                2
+            );
+        }
+        builder.Append(WithRestoredDefaults(body.Build(), parameters, library));
+        if (block is not null && returnType != "void" && !EndsWithReturn(block))
+        {
+            builder.AppendLine(
+                "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
+            );
+        }
+        builder.AppendLine("    }");
     }
 
     /// <summary>
@@ -427,58 +476,18 @@ internal sealed partial class FrameworkCSharpLowerer
                         $"    {memberVisibility} static {returnType} {methodName}({receiverAndParameters})"
                     );
                 }
-                if (expression is not null)
-                {
-                    builder.Append(" => ");
-                    var emittedExpression = new CsSyntaxBuilder();
-                    LowerExpression(
-                        emittedExpression,
-                        expression,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics
-                    );
-                    builder.Append(
-                        WithParameterDefaults(
-                            emittedExpression.Build(),
-                            member.Element.Parameters ?? [],
-                            library
-                        )
-                    );
-                    builder.AppendLine(";");
-                }
-                else
-                {
-                    builder.AppendLine();
-                    builder.AppendLine("    {");
-                    var emittedBody = new CsSyntaxBuilder();
-                    EmitBlockBody(
-                        emittedBody,
-                        block!,
-                        declaration,
-                        package,
-                        library,
-                        inputPath,
-                        diagnostics,
-                        2
-                    );
-                    builder.Append(
-                        WithRestoredDefaults(
-                            emittedBody.Build(),
-                            member.Element.Parameters ?? [],
-                            library
-                        )
-                    );
-                    if (returnType != "void" && !EndsWithReturn(block))
-                    {
-                        builder.AppendLine(
-                            "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
-                        );
-                    }
-                    builder.AppendLine("    }");
-                }
+                EmitReceiverMemberBody(
+                    builder,
+                    member,
+                    expression,
+                    block,
+                    returnType,
+                    declaration,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics
+                );
             }
             finally
             {
@@ -2408,9 +2417,6 @@ internal sealed partial class FrameworkCSharpLowerer
         List<ConverterDiagnostic> diagnostics
     )
     {
-        var baseLibrary = baseDeclaration is null
-            ? library
-            : LibraryUriFromElementId(baseDeclaration.Element.CanonicalId);
         var superInvocation = DescendantsAndSelf(constructorAst)
             .FirstOrDefault(item => item.Kind == CoreNodeKind.SuperConstructorInvocation);
         if (superInvocation is not null)
@@ -2497,8 +2503,8 @@ internal sealed partial class FrameworkCSharpLowerer
                     .Where(item => item.IsSuperFormal)
                     .Select(item =>
                         item.Kind.EndsWith("-named", StringComparison.Ordinal)
-                            ? $"{SafeIdentifier(item.Name)}: {SuperFormalArgument(item, declaration, baseDeclaration, baseLibrary)}"
-                            : SuperFormalArgument(item, declaration, baseDeclaration, baseLibrary)
+                            ? $"{SafeIdentifier(item.Name)}: {SuperFormalArgument(item, declaration, baseDeclaration, library)}"
+                            : SuperFormalArgument(item, declaration, baseDeclaration, library)
                     )
                     .ToArray();
                 return $" : base({string.Join(", ", forwarded.Concat([explicitArguments]))})";
@@ -2506,15 +2512,15 @@ internal sealed partial class FrameworkCSharpLowerer
             var forwardedSuperParameters = parameters.Where(item => item.IsSuperFormal).ToArray();
             if (forwardedSuperParameters.Length > 0)
             {
-                return $" : base({string.Join(", ", forwardedSuperParameters.Select(item => SuperFormalArgument(item, declaration, baseDeclaration, baseLibrary)))})";
+                return $" : base({string.Join(", ", forwardedSuperParameters.Select(item => SuperFormalArgument(item, declaration, baseDeclaration, library)))})";
             }
         }
         var superParameters = parameters.Where(item => item.IsSuperFormal).ToArray();
         if (superParameters.Length > 0)
         {
             return $" : base({string.Join(", ", superParameters.Select(item => item.Kind.EndsWith("-named", StringComparison.Ordinal)
-                ? $"{SafeIdentifier(item.Name)}: {SuperFormalArgument(item, declaration, baseDeclaration, baseLibrary)}"
-                : SuperFormalArgument(item, declaration, baseDeclaration, baseLibrary)))})";
+                ? $"{SafeIdentifier(item.Name)}: {SuperFormalArgument(item, declaration, baseDeclaration, library)}"
+                : SuperFormalArgument(item, declaration, baseDeclaration, library)))})";
         }
         // A Dart generative constructor implicitly invokes the matching unnamed
         // super constructor. Preserve that forwarding when the analyzer exposes
@@ -2589,7 +2595,7 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (NeedsRuntimeDefaultRestore(parameter))
         {
-            return $"{name} ?? {MapInheritedDefaultExpression(parameter.DefaultValue!, baseDeclaration, library)}";
+            return $"{name} ?? {MapParameterRuntimeDefault(parameter, library)}";
         }
         if (parameter.Type.EndsWith("?", StringComparison.Ordinal))
         {
@@ -2628,37 +2634,5 @@ internal sealed partial class FrameworkCSharpLowerer
         // omissions such as FocusScope.canRequestFocus and Semantics.enabled
         // into startup null-assertion failures.
         return name;
-    }
-
-    private string MapInheritedDefaultExpression(
-        string value,
-        CoreResolvedDeclaration? baseDeclaration,
-        string fallbackLibrary
-    )
-    {
-        var expression = value.StartsWith("const ", StringComparison.Ordinal)
-            ? value["const ".Length..].Trim()
-            : value.Trim();
-        if (Regex.IsMatch(expression, @"^[A-Za-z_]\w*$", RegexOptions.CultureInvariant))
-        {
-            var visited = new HashSet<string>(StringComparer.Ordinal);
-            for (
-                var owner = baseDeclaration;
-                owner is not null && visited.Add(owner.Element.CanonicalId);
-                owner = owner.Element.Supertype is { } supertype
-                        ? FindGlobalDeclaration(supertype)
-                        : null
-            )
-            {
-                if (owner.Members.Any(member => member.IsStatic && member.Name == expression))
-                {
-                    var ownerLibrary = LibraryUriFromElementId(owner.Element.CanonicalId);
-                    return EmittedTypeName(ownerLibrary, owner.Name)
-                        + "."
-                        + SafeIdentifier(expression);
-                }
-            }
-        }
-        return MapNonConstDefaultExpression(value, fallbackLibrary);
     }
 }

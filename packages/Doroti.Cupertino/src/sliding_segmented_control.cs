@@ -1300,7 +1300,7 @@ public class _SegmentedControlState__sliding_segmented_control<T>
                         decoration: new ShapeDecoration(
                             shape: new RoundedSuperellipseBorder(
                                 borderRadius: BorderRadius.CreateAll(
-                                    Radius.circular(DialogLibrary._kCornerRadius)
+                                    Sliding_segmented_controlLibrary._kCornerRadius
                                 )
                             ),
                             color: CupertinoDynamicColor.resolve(widget.backgroundColor, context)
@@ -1706,7 +1706,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
     public override double computeMinIntrinsicHeight(double width)
     {
         RenderBox? child = firstChild;
-        double maxMinChildHeight = Segmented_controlLibrary._kMinSegmentedControlHeight;
+        double maxMinChildHeight = Sliding_segmented_controlLibrary._kMinSegmentedControlHeight;
         while (child is not null)
         {
             double childHeight = child.getMinIntrinsicHeight(width);
@@ -1719,7 +1719,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
     public override double computeMaxIntrinsicHeight(double width)
     {
         RenderBox? child = firstChild;
-        double maxMaxChildHeight = Segmented_controlLibrary._kMinSegmentedControlHeight;
+        double maxMaxChildHeight = Sliding_segmented_controlLibrary._kMinSegmentedControlHeight;
         while (child is not null)
         {
             double childHeight = child.getMaxIntrinsicHeight(width);
@@ -1766,7 +1766,7 @@ public class _RenderSegmentedControl__sliding_segmented_control<T>
 
     internal virtual double _getMaxChildHeight(BoxConstraints constraints, double childWidth)
     {
-        double maxHeight = Segmented_controlLibrary._kMinSegmentedControlHeight;
+        double maxHeight = Sliding_segmented_controlLibrary._kMinSegmentedControlHeight;
         RenderBox? child = firstChild;
         while (child is not null)
         {

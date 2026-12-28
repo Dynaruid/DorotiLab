@@ -605,6 +605,12 @@ public enum SelectionChangedCause
     stylusHandwriting,
 }
 
+public static class SelectionChangedCauseMembers
+{
+    /// <summary>The former name of <see cref="SelectionChangedCause.stylusHandwriting"/>.</summary>
+    public const SelectionChangedCause scribble = SelectionChangedCause.stylusHandwriting;
+}
+
 public interface TextSelectionDelegate
 {
     public TextEditingValue textEditingValue { get; }

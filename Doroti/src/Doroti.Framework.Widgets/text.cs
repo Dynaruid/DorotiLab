@@ -1105,24 +1105,18 @@ internal class _SelectableTextContainerDelegate__text : StaticSelectionContainer
     {
         if (
             (
-                ((a.top - b.top) < Selectable_regionLibrary._kSelectableVerticalComparingThreshold)
-                && (
-                    (a.bottom - b.bottom)
-                    > -Selectable_regionLibrary._kSelectableVerticalComparingThreshold
-                )
+                ((a.top - b.top) < TextLibrary._kSelectableVerticalComparingThreshold)
+                && ((a.bottom - b.bottom) > -TextLibrary._kSelectableVerticalComparingThreshold)
             )
             || (
-                ((b.top - a.top) < Selectable_regionLibrary._kSelectableVerticalComparingThreshold)
-                && (
-                    (b.bottom - a.bottom)
-                    > -Selectable_regionLibrary._kSelectableVerticalComparingThreshold
-                )
+                ((b.top - a.top) < TextLibrary._kSelectableVerticalComparingThreshold)
+                && ((b.bottom - a.bottom) > -TextLibrary._kSelectableVerticalComparingThreshold)
             )
         )
         {
             return 0L;
         }
-        if ((a.top - b.top).abs() > Selectable_regionLibrary._kSelectableVerticalComparingThreshold)
+        if ((a.top - b.top).abs() > TextLibrary._kSelectableVerticalComparingThreshold)
         {
             return (a.top > b.top) ? 1L : -1L;
         }

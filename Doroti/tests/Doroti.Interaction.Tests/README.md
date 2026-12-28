@@ -38,6 +38,8 @@ The cases cover:
 - widgets that need several of these to work together: nested scroll views,
   selection, reordering, draggable sheets, heroes and gesture recognizers;
 - durations, colors and sizes that an integer division cut off;
+- colors, corners, speeds and buttons that came from another file or a base class
+  with the same name;
 - lists, sets and maps that lost their spread, `for`, `if` and null-aware
   elements;
 - arguments that Dart leaves out or sets to null, which must neither throw nor

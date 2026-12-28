@@ -97,9 +97,13 @@ internal sealed partial class FrameworkCSharpLowerer
                     StringComparison.Ordinal
                 )
             )?.ElementId;
-        if (EnumStatic(invocationElementId) is not null)
-        {
+        if (
             // Named with or without the enum, the method is in another class.
+            EnumStatic(invocationElementId) is not null
+            // An import prefix is not a receiver: `p.add(1)` is the call `add(1)`.
+            || IsTopLevelFunction(node.ElementId)
+        )
+        {
             target = null;
         }
         var invocationArguments = node.Child(CoreChildRole.argumentsOffset);
@@ -1194,6 +1198,22 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append(')');
             return;
         }
+        if (
+            methodName == "toString"
+            && TryEmitNullableToString(
+                builder,
+                node,
+                target,
+                declaration,
+                package,
+                library,
+                inputPath,
+                diagnostics
+            )
+        )
+        {
+            return;
+        }
         if (methodName == "identical" && target is null)
         {
             builder.Append("DartRuntimePrimitives.Identical(");
@@ -1282,6 +1302,10 @@ internal sealed partial class FrameworkCSharpLowerer
                     inputPath,
                     diagnostics
                 );
+                if (CanBeNull(ElementType(target.StaticType), target, declaration))
+                {
+                    builder.Append(".Select(__item => DartRuntimePrimitives.Text(__item))");
+                }
                 builder.Append(')');
                 return;
             }
@@ -4627,6 +4651,10 @@ internal sealed partial class FrameworkCSharpLowerer
         var marker = elementId.LastIndexOf('#');
         return marker >= 0 ? elementId[..marker] : elementId;
     }
+
+    private bool IsTopLevelFunction(string? elementId) =>
+        _semanticIndex.FindDeclarationByCanonicalId(elementId)
+            is { Ast.Kind: CoreNodeKind.FunctionDeclaration };
 
     private CoreResolvedDeclaration? FindDeclaration(string? elementId) =>
         _currentDeclarations?.FirstOrDefault(declaration =>

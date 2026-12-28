@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerNullTextFixture",
+  "outputAssemblyName": "CompilerNullTextFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "null-text",
+  "inputs": [
+    {
+      "path": "flutter/lib/null_text.dart",
+      "library": "package:flutter/null_text.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

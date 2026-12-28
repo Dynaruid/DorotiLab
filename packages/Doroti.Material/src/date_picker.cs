@@ -611,7 +611,7 @@ internal class _DatePickerDialogState__date_picker
             child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: isLandscapeOrientation
                     ? 1.6
-                    : Calendar_date_pickerLibrary._kMaxTextScaleFactor,
+                    : Date_pickerLibrary._kMaxTextScaleFactor,
                 child: new Padding(
                     padding: EdgeInsets.CreateSymmetric(horizontal: 8),
                     child: new Align(
@@ -771,9 +771,8 @@ internal class _DatePickerDialogState__date_picker
         double textScaleFactor =
             MediaQuery
                 .textScalerOf(context)
-                .clamp(maxScaleFactor: Calendar_date_pickerLibrary._kMaxTextScaleFactor)
-                .scale(Calendar_date_pickerLibrary._fontSizeToScale)
-            / Calendar_date_pickerLibrary._fontSizeToScale;
+                .clamp(maxScaleFactor: Date_pickerLibrary._kMaxTextScaleFactor)
+                .scale(Date_pickerLibrary._fontSizeToScale) / Date_pickerLibrary._fontSizeToScale;
         Size dialogSize = _dialogSize(context) * textScaleFactor;
         DialogThemeData dialogThemeLocal = theme.dialogTheme;
         return new Dialog(
@@ -794,7 +793,7 @@ internal class _DatePickerDialogState__date_picker
                 duration: Date_pickerLibrary._dialogSizeAnimationDuration,
                 curve: Curves.easeIn,
                 child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: Calendar_date_pickerLibrary._kMaxTextScaleFactor,
+                    maxScaleFactor: Date_pickerLibrary._kMaxTextScaleFactor,
                     child: new LayoutBuilder(
                         builder: (context, constraints) =>
                         {
@@ -1284,8 +1283,8 @@ internal class _DatePickerHeader__date_picker : StatelessWidget
             datePickerTheme.headerHelpStyle ?? defaultsLocal.headerHelpStyle
         )?.copyWith(color: foregroundColor);
         double currentScale =
-            MediaQuery.textScalerOf(context).scale(Calendar_date_pickerLibrary._fontSizeToScale)
-            / Calendar_date_pickerLibrary._fontSizeToScale;
+            MediaQuery.textScalerOf(context).scale(Date_pickerLibrary._fontSizeToScale)
+            / Date_pickerLibrary._fontSizeToScale;
         double maxHeaderTextScaleFactor = Math.Min(
             currentScale,
             (entryModeButton is not null)
@@ -1296,8 +1295,7 @@ internal class _DatePickerHeader__date_picker : StatelessWidget
             MediaQuery
                 .textScalerOf(context)
                 .clamp(maxScaleFactor: maxHeaderTextScaleFactor)
-                .scale(Calendar_date_pickerLibrary._fontSizeToScale)
-            / Calendar_date_pickerLibrary._fontSizeToScale;
+                .scale(Date_pickerLibrary._fontSizeToScale) / Date_pickerLibrary._fontSizeToScale;
         double scaledFontSize = MediaQuery.textScalerOf(context).scale(titleStyle?.fontSize ?? 32);
         var headerScaleFactor = (textScaleFactor > 1L) ? textScaleFactor : 1.0;
         var help = new Text(
@@ -3709,7 +3707,7 @@ internal class _MonthItemState__date_picker : State<_MonthItem__date_picker>
                 DartRuntimePrimitives.Ignore(
                     Scrollable.ensureVisible(
                         Focus_managerLibrary.primaryFocus!.context!,
-                        duration: Calendar_date_pickerLibrary._monthScrollDuration,
+                        duration: Date_pickerLibrary._monthScrollDuration,
                         alignmentPolicy: policy
                     )
                 );
@@ -4414,8 +4412,7 @@ internal class _InputDateRangePickerDialog__date_picker : StatelessWidget
             MediaQuery
                 .textScalerOf(context)
                 .clamp(maxScaleFactor: Date_pickerLibrary._kMaxRangeTextScaleFactor)
-                .scale(Calendar_date_pickerLibrary._fontSizeToScale)
-            / Calendar_date_pickerLibrary._fontSizeToScale;
+                .scale(Date_pickerLibrary._fontSizeToScale) / Date_pickerLibrary._fontSizeToScale;
         Size dialogSize = Date_pickerLibrary._inputPortraitDialogSizeM3 * textScaleFactor;
         switch (orientationLocal)
         {

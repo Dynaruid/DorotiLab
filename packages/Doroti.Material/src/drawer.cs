@@ -441,7 +441,7 @@ public class DrawerControllerState
             return;
         }
         double xVelocity = details.velocity.pixelsPerSecond.dx;
-        if (xVelocity.abs() >= Bottom_sheetLibrary._kMinFlingVelocity)
+        if (xVelocity.abs() >= DrawerLibrary._kMinFlingVelocity)
         {
             double visualVelocity = xVelocity / _width * _directionFactor;
             _controller.fling(velocity: visualVelocity);

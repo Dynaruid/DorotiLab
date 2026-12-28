@@ -44,6 +44,31 @@ public enum KeyboardLockMode
     capsLock,
 }
 
+public static class KeyboardLockModeMembers
+{
+    public static LogicalKeyboardKey logicalKey(this KeyboardLockMode value) =>
+        value switch
+        {
+            KeyboardLockMode.numLock => LogicalKeyboardKey.numLock,
+            KeyboardLockMode.scrollLock => LogicalKeyboardKey.scrollLock,
+            KeyboardLockMode.capsLock => LogicalKeyboardKey.capsLock,
+            _ => throw new ArgumentOutOfRangeException(nameof(value)),
+        };
+
+    /// <summary>The lock that a key switches, or null for any other key.</summary>
+    public static KeyboardLockMode? findLockByLogicalKey(LogicalKeyboardKey logicalKey)
+    {
+        foreach (var mode in Enum.GetValues<KeyboardLockMode>())
+        {
+            if (mode.logicalKey().keyId == logicalKey.keyId)
+            {
+                return mode;
+            }
+        }
+        return null;
+    }
+}
+
 public abstract class KeyEvent : Diagnosticable
 {
     public virtual PhysicalKeyboardKey physicalKey { get; private set; } = default!;
@@ -371,14 +396,9 @@ public class HardwareKeyboard
         if (@event is KeyDownEvent @event__as27907)
         {
             _pressedKeys[physicalKey] = logicalKey;
-            KeyboardLockMode? lockMode = @event__as27907.logicalKey.keyId switch
-            {
-                var id when id == LogicalKeyboardKey.numLock.keyId => KeyboardLockMode.numLock,
-                var id when id == LogicalKeyboardKey.scrollLock.keyId =>
-                    KeyboardLockMode.scrollLock,
-                var id when id == LogicalKeyboardKey.capsLock.keyId => KeyboardLockMode.capsLock,
-                _ => null,
-            };
+            KeyboardLockMode? lockMode = KeyboardLockModeMembers.findLockByLogicalKey(
+                @event__as27907.logicalKey
+            );
             if (lockMode is not null)
             {
                 if (

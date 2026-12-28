@@ -111,8 +111,7 @@ public class DoubleTapGestureRecognizer : GestureRecognizer
         : base(
             debugOwner: debugOwner,
             supportedDevices: supportedDevices,
-            allowedButtonsFilter: allowedButtonsFilter
-                ?? GestureRecognizer._defaultButtonAcceptBehavior
+            allowedButtonsFilter: allowedButtonsFilter ?? _defaultButtonAcceptBehavior
         ) { }
 
     internal static new bool _defaultButtonAcceptBehavior(long buttons) =>

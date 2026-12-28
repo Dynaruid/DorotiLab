@@ -26,6 +26,10 @@ var nullSemantics = Translate("null_semantics");
 var modulo = Translate("modulo");
 var interop = Translate("interop");
 var lostValues = Translate("lost_values");
+var nullText = Translate("null_text");
+var extensionDefaults = Translate("extension_defaults");
+var prefixedNames = Translate("prefixed_names");
+var sameNames = Translate("same_names");
 var dispatch = Translate("dispatch");
 var missingBase = Translate("dispatch_missing_base");
 var semantics = Translate("semantics");
@@ -193,6 +197,28 @@ Require(
 );
 Console.WriteLine("PASS a null that a C# type parameter cannot hold and a second base class are reported");
 
+var nullTextTrees = Clean(await nullText);
+var asked = nullTextTrees
+    .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+    .Where(method => method.Identifier.Text.StartsWith("plain", StringComparison.Ordinal))
+    .Select(method => method.ToString())
+    .ToArray();
+Require(
+    asked.Length == 13 && !asked.Any(text => text.Contains(".Text(") || text.Contains("\"null\"")),
+    "A value that cannot be null is asked for null:\n  " + string.Join("\n  ", asked)
+);
+RunChecks("NullTextFixture", "NullTextChecks", nullTextTrees);
+Console.WriteLine("PASS null has a text, and values that cannot be null are written as they are");
+
+RunChecks("ExtensionDefaultsFixture", "ExtensionDefaultsChecks", Clean(await extensionDefaults));
+Console.WriteLine("PASS an extension method restores the defaults that C# cannot declare");
+
+RunChecks("PrefixedNamesFixture", "PrefixedNamesChecks", Clean(await prefixedNames));
+Console.WriteLine("PASS a name after an import prefix is the one that the import declares");
+
+RunChecks("SameNamesFixture", "SameNamesChecks", Clean(await sameNames));
+Console.WriteLine("PASS a name that several libraries or a class declare is the one in scope");
+
 // This file has to compile without the suppressed warnings at its top.
 var dispatchTrees = Clean(await dispatch)
     .Select(tree =>
@@ -279,6 +305,9 @@ foreach (
         modulo,
         interop,
         lostValues,
+        nullText,
+        extensionDefaults,
+        prefixedNames,
         dispatch,
         semantics,
     }

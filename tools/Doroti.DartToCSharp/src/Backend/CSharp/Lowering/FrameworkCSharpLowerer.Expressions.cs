@@ -1380,18 +1380,6 @@ internal sealed partial class FrameworkCSharpLowerer
             return;
         }
         if (
-            name == "window_impl"
-            && string.Equals(
-                currentLibrary,
-                "package:flutter/src/widgets/_window.dart",
-                StringComparison.Ordinal
-            )
-        )
-        {
-            builder.Append("_window_ioLibrary");
-            return;
-        }
-        if (
             name is "InheritedModel" or "ModalRoute"
             && (elementId is null || !elementId.Contains("@local", StringComparison.Ordinal))
         )
@@ -1714,19 +1702,9 @@ internal sealed partial class FrameworkCSharpLowerer
                 .Append(SafeIdentifier(name));
             return;
         }
-        if (
-            _semanticIndex.DeclarationsBySimpleName.TryGetValue(name, out var namedDeclarations)
-            && namedDeclarations.FirstOrDefault(candidate =>
-                candidate.Ast.Kind == CoreNodeKind.TopLevelVariableDeclaration
-            )
-                is { } topLevelVariable
-        )
+        if (FindTopLevelVariable(name, elementId, declaration, currentLibrary) is { } variable)
         {
-            var ownerLibrary = LibraryUriFromElementId(topLevelVariable.Element.CanonicalId);
-            builder
-                .Append(QualifiedLibraryStaticClassName(ownerLibrary, currentLibrary))
-                .Append('.')
-                .Append(SafeIdentifier(name));
+            builder.Append(TopLevelName(variable, currentLibrary));
             return;
         }
         if (name == "ui" && elementId?.EndsWith("#ui", StringComparison.Ordinal) == true)
@@ -1891,11 +1869,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 builder.Append(EmittedLocalIdentifier(node, name));
                 return;
             }
-            var literalType = MapType(name);
-            builder
-                .Append("typeof(")
-                .Append(literalType.TrimEnd('?') == "dynamic" ? "object" : literalType)
-                .Append(')');
+            EmitTypeLiteral(builder, name);
             return;
         }
         if (elementId is not null)
@@ -1945,6 +1919,69 @@ internal sealed partial class FrameworkCSharpLowerer
             }
         }
         builder.Append(SafeIdentifier(name));
+    }
+
+    /// <summary>
+    /// The top-level variable that a name without a prefix stands for. Libraries can have private
+    /// variables of the same name, and classes members of that name, so the name does not decide.
+    /// </summary>
+    private CoreResolvedDeclaration? FindTopLevelVariable(
+        string name,
+        string? elementId,
+        CoreResolvedDeclaration declaration,
+        string currentLibrary
+    )
+    {
+        static bool IsVariable(CoreResolvedDeclaration candidate) =>
+            candidate.Ast.Kind == CoreNodeKind.TopLevelVariableDeclaration;
+
+        if (elementId is not null)
+        {
+            if (_semanticIndex.FindDeclarationByCanonicalId(elementId) is { } element)
+            {
+                return IsVariable(element) ? element : null;
+            }
+            if (
+                elementId.IndexOf('.', elementId.LastIndexOf('#') + 1) >= 0
+                || !_semanticIndex.Libraries.Contains(LibraryUriFromElementId(elementId))
+            )
+            {
+                // A member of a class, or a variable of a library that is not selected.
+                return null;
+            }
+            // What remains is declared in a part, which is a library of its own here.
+        }
+        else
+        {
+            // The analyzer gives the target of an assignment no element, so Dart's scopes decide:
+            // the class, then its library, then what the class inherits.
+            var owner = _session.ActiveDonorDeclaration ?? declaration;
+            if (owner.Members.Any(member => member.Name == name))
+            {
+                return null;
+            }
+            var library = _session.ActiveSourceLibrary ?? currentLibrary;
+            if (_semanticIndex.FindDeclaration(library, name) is { } own)
+            {
+                return IsVariable(own) ? own : null;
+            }
+            if (InheritsMember(owner, name))
+            {
+                return null;
+            }
+        }
+        var candidates = _semanticIndex.FindDeclarations(name).Where(IsVariable).Take(2).ToArray();
+        return candidates.Length == 1 ? candidates[0] : null;
+    }
+
+    /// <summary>The name of a type as a value: Dart's `Foo` is C#'s `typeof(Foo)`.</summary>
+    private void EmitTypeLiteral(CsSyntaxBuilder builder, string name)
+    {
+        var type = MapType(name);
+        builder
+            .Append("typeof(")
+            .Append(type.TrimEnd('?') == "dynamic" ? "object" : type)
+            .Append(')');
     }
 
     private string EmittedLocalIdentifier(CoreAstNode node, string fallbackName)
@@ -2177,6 +2214,10 @@ internal sealed partial class FrameworkCSharpLowerer
                         diagnostics
                     );
                     var emitted = interpolatedExpression.Build();
+                    if (CanBeNull(expression.StaticType, expression, declaration))
+                    {
+                        emitted = NullableText(emitted, expression);
+                    }
                     if (emitted.Contains("global::"))
                     {
                         builder.Append('(').Append(emitted).Append(')');

@@ -64,8 +64,7 @@ public abstract class DragGestureRecognizer : OneSequenceGestureRecognizer
         : base(
             debugOwner: debugOwner,
             supportedDevices: supportedDevices,
-            allowedButtonsFilter: allowedButtonsFilter
-                ?? GestureRecognizer._defaultButtonAcceptBehavior
+            allowedButtonsFilter: allowedButtonsFilter ?? _defaultButtonAcceptBehavior
         )
     {
         Func<PointerEvent, VelocityTracker> __velocityTrackerBuilder =
