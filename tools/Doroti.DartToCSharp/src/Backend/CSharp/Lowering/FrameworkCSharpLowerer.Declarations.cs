@@ -37,11 +37,70 @@ internal sealed partial class FrameworkCSharpLowerer
         var extensionName = EmittedTypeName(library, declaration.Name) + "Extension";
         builder.AppendLine($"{visibility} static class {extensionName}");
         builder.AppendLine("{");
-        foreach (
-            var member in declaration
-                .Members.Where(item => item.Kind == "method")
-                .OrderBy(item => item.Offset)
-        )
+        foreach (var field in OrderedStaticFields(declaration))
+        {
+            EmitField(builder, declaration, field, package, library, inputPath, diagnostics);
+        }
+        var methods = declaration
+            .Members.Where(item => item.Kind == "method")
+            .OrderBy(item => item.Offset)
+            .ToArray();
+        foreach (var member in methods)
+        {
+            if (member.IsStatic)
+            {
+                EmitClassMethod(
+                    builder,
+                    declaration,
+                    member,
+                    methods,
+                    isInterface: false,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics
+                );
+                continue;
+            }
+            if (member.IsGetter && _semanticIndex.IsExtensionSetter(member.Element.CanonicalId))
+            {
+                // Written together with its setter below.
+                continue;
+            }
+            if (member.IsSetter)
+            {
+                var getter = methods.FirstOrDefault(item =>
+                    !item.IsStatic && item.IsGetter && item.Name == member.Name
+                );
+                var propertyType = MapType(member.Element.Parameters!.Single().Type);
+                var (generics, bounds) = ReceiverMemberTypeParameters(
+                    declaration,
+                    member,
+                    [receiverType, propertyType]
+                );
+                // A C# 14 extension property keeps assignment results, compound updates
+                // and single evaluation of the receiver without rewriting the caller.
+                builder.AppendLine($"    extension{generics}({receiverType} __receiver){bounds}");
+                builder.AppendLine("    {");
+                builder.AppendLine(
+                    $"        {visibility} {propertyType} {SafeIdentifier(member.Name)}"
+                );
+                builder.AppendLine("        {");
+                if (getter is not null)
+                {
+                    EmitInstanceMember(getter, property: true);
+                }
+                EmitInstanceMember(member, property: true);
+                builder.AppendLine("        }");
+                builder.AppendLine("    }");
+                continue;
+            }
+            EmitInstanceMember(member, property: false);
+        }
+        builder.AppendLine("}");
+        builder.AppendLine();
+
+        void EmitInstanceMember(CoreResolvedMember member, bool property)
         {
             var expressionBody = member.Ast.Children.FirstOrDefault(item =>
                 item.Kind == CoreNodeKind.ExpressionFunctionBody
@@ -63,21 +122,33 @@ internal sealed partial class FrameworkCSharpLowerer
                     "extension-member-body",
                     "Expose the typed extension member body."
                 );
-                continue;
+                return;
             }
 
             var returnType = MapType(member.Element.ReturnType ?? member.Element.Type ?? "object");
-            var methodName = MapMethodDeclarationName(member);
-            var parameters = MapParameters(member.Element.Parameters ?? []).ToArray();
-            var receiverName = ReceiverName(member);
-            var receiver = $"this {receiverType} {receiverName}";
+            var receiverName = property ? "__receiver" : ReceiverName(member);
             var previousThis = _session.ExplicitThisExpression;
             _session.ExplicitThisExpression = receiverName;
             try
             {
-                builder.Append(
-                    $"    {visibility} static {returnType} {methodName}({string.Join(", ", new[] { receiver }.Concat(parameters))})"
-                );
+                if (property)
+                {
+                    builder.Append(member.IsGetter ? "            get" : "            set");
+                }
+                else
+                {
+                    var methodName = MapMethodDeclarationName(member);
+                    var parameters = MapParameters(member.Element.Parameters ?? [], member.Element);
+                    var receiver = $"this {receiverType} {receiverName}";
+                    var (typeParameters, constraints) = ReceiverMemberTypeParameters(
+                        declaration,
+                        member,
+                        [receiverType, returnType]
+                    );
+                    builder.Append(
+                        $"    {visibility} static {returnType} {methodName}{typeParameters}({string.Join(", ", parameters.Prepend(receiver))}){constraints}"
+                    );
+                }
                 EmitReceiverMemberBody(
                     builder,
                     member,
@@ -88,7 +159,8 @@ internal sealed partial class FrameworkCSharpLowerer
                     package,
                     library,
                     inputPath,
-                    diagnostics
+                    diagnostics,
+                    indent: property ? 3 : 1
                 );
             }
             finally
@@ -96,8 +168,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 _session.ExplicitThisExpression = previousThis;
             }
         }
-        builder.AppendLine("}");
-        builder.AppendLine();
     }
 
     /// <summary>
@@ -114,11 +184,13 @@ internal sealed partial class FrameworkCSharpLowerer
         string package,
         string library,
         string inputPath,
-        List<ConverterDiagnostic> diagnostics
+        List<ConverterDiagnostic> diagnostics,
+        int indent = 1
     )
     {
         var parameters = member.Element.Parameters ?? [];
-        if (expression is not null && !parameters.Any(NeedsRuntimeDefaultRestore))
+        var alias = member.IsSetter && parameters is [{ Name: not "value" }];
+        if (expression is not null && !alias && !parameters.Any(NeedsRuntimeDefaultRestore))
         {
             builder.Append(" => ");
             LowerExpression(
@@ -134,11 +206,16 @@ internal sealed partial class FrameworkCSharpLowerer
             return;
         }
         builder.AppendLine();
-        builder.AppendLine("    {");
+        var margin = new string(' ', indent * 4);
+        builder.AppendLine(margin + "{");
         var body = new CsSyntaxBuilder();
+        if (alias)
+        {
+            body.AppendLine($"{margin}    var {SafeIdentifier(parameters[0].Name)} = value;");
+        }
         if (expression is not null)
         {
-            body.Append(returnType == "void" ? "        " : "        return ");
+            body.Append(margin).Append(returnType == "void" ? "    " : "    return ");
             LowerExpression(
                 body,
                 expression,
@@ -160,17 +237,246 @@ internal sealed partial class FrameworkCSharpLowerer
                 library,
                 inputPath,
                 diagnostics,
-                2
+                indent + 1
             );
         }
         builder.Append(WithRestoredDefaults(body.Build(), parameters, library));
         if (block is not null && returnType != "void" && !EndsWithReturn(block))
         {
             builder.AppendLine(
-                "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
+                margin + "    " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
             );
         }
-        builder.AppendLine("    }");
+        builder.AppendLine(margin + "}");
+    }
+
+    /// <summary>
+    /// The type parameters of a member of an extension or an enum, with their constraints. The C#
+    /// class of an extension has none, so those of the extension stand on each of its members,
+    /// before the member's own.
+    /// </summary>
+    private (string List, string Constraints) ReceiverMemberTypeParameters(
+        CoreResolvedDeclaration declaration,
+        CoreResolvedMember member,
+        string[] receiverAndReturnTypes
+    )
+    {
+        CoreResolvedTypeParameter[] typeParameters =
+        [
+            .. declaration.Ast.Kind == CoreNodeKind.ExtensionDeclaration
+                ? declaration.Element.TypeParameters ?? []
+                : [],
+            .. member.Element.TypeParameters ?? [],
+        ];
+        return (
+            FormatTypeParameters(typeParameters),
+            FormatTypeParameterConstraints(
+                typeParameters,
+                (member.Element.Parameters ?? [])
+                    .Select(item => MapType(item.Type))
+                    .Concat(receiverAndReturnTypes)
+            )
+        );
+    }
+
+    /// <summary>
+    /// In a member of an extension, a member of the extended type is read or called without
+    /// <c>this</c>; so is, in any type, a member that an extension gives it. This gives the same
+    /// tree with <c>this</c> in it, so that it is written as if Dart had said so; it gives null for
+    /// every other name.
+    /// </summary>
+    private CoreAstNode? WithExtensionReceiver(
+        CoreAstNode node,
+        CoreResolvedDeclaration declaration
+    )
+    {
+        if (node.Child(CoreChildRole.targetOffset) is not null)
+        {
+            return null;
+        }
+        var ofExtendedType =
+            _session.ExplicitThisExpression is not null
+            && declaration.Ast.Kind == CoreNodeKind.ExtensionDeclaration
+            && IsInstanceMemberOfAnotherType(node.ElementId, declaration);
+        var ofAnotherExtension =
+            FindGlobalMember(node.ElementId) is { IsStatic: false } member
+            && _semanticIndex.FindMemberOwner(member)
+                is { Ast.Kind: CoreNodeKind.ExtensionDeclaration } extension
+            && extension.Element.CanonicalId != declaration.Element.CanonicalId;
+        if (!ofExtendedType && !ofAnotherExtension)
+        {
+            return null;
+        }
+        var receiver = new CoreAstNode(
+            CoreNodeKind.ThisExpression,
+            "ThisExpression",
+            "ThisExpressionImpl",
+            "expression",
+            node.Origin,
+            null,
+            null,
+            null,
+            null,
+            new Dictionary<string, string?>(),
+            []
+        )
+        {
+            StaticType = declaration.Element.Type,
+        };
+        // The receiver is the first child at this offset, which is where a target is looked for.
+        var properties = new Dictionary<string, string?>(node.Properties)
+        {
+            [nameof(CoreChildRole.targetOffset)] = node.Offset.ToString(
+                System.Globalization.CultureInfo.InvariantCulture
+            ),
+            ["operator"] = ".",
+        };
+        return node.Kind == CoreNodeKind.MethodInvocation
+            ? node with
+            {
+                Properties = properties,
+                Children = [receiver, .. node.Children],
+            }
+            : node with
+            {
+                Kind = CoreNodeKind.PropertyAccess,
+                Properties = properties,
+                Children = [receiver, node],
+            };
+    }
+
+    /// <summary>
+    /// Whether the id is that of a member of a type, <c>library#Type.member</c>, that is not static
+    /// and not of <paramref name="declaration"/> itself. What an enum or an extension gives its
+    /// values has rules of its own and is left to them. A parameter of a closure or of a local
+    /// function has such an id too, with <c>&lt;unnamed&gt;</c> or the function in the place of the
+    /// type; in a library that is translated, a member is one that the index knows.
+    /// </summary>
+    private bool IsInstanceMemberOfAnotherType(
+        string? elementId,
+        CoreResolvedDeclaration declaration
+    )
+    {
+        if (elementId is null || elementId.Contains('@', StringComparison.Ordinal))
+        {
+            return false;
+        }
+        var hash = elementId.IndexOf('#');
+        var path = elementId.AsSpan(hash + 1);
+        var dot = path.IndexOf('.');
+        if (
+            hash < 0
+            || dot <= 0
+            || path[(dot + 1)..].Contains('.')
+            || path.StartsWith("<unnamed>.")
+        )
+        {
+            return false;
+        }
+        if (
+            _semanticIndex.DeclarationsOf(elementId[..hash]).Length > 0
+            && FindGlobalMember(elementId) is null
+        )
+        {
+            return false;
+        }
+        return !elementId.StartsWith(
+                declaration.Element.CanonicalId + ".",
+                StringComparison.Ordinal
+            )
+            && !elementId.StartsWith("dart:core#Object.", StringComparison.Ordinal)
+            && !elementId.StartsWith("dart:core#Enum.", StringComparison.Ordinal)
+            && !elementId.StartsWith("dart:core#EnumName.", StringComparison.Ordinal)
+            && !_semanticIndex.IsEnumGetter(elementId)
+            && !_semanticIndex.IsEnumValue(elementId)
+            && !_semanticIndex.IsExtensionGetter(elementId)
+            && FindGlobalMember(elementId) is not { IsStatic: true };
+    }
+
+    /// <summary>
+    /// Whether a name that is assigned to, in a member of an extension, is a field or a setter of
+    /// the extended type. The tree gives no id for such a name, so the name is looked up as Dart
+    /// does: first what the member itself declares, then the type and what it inherits.
+    /// </summary>
+    private bool IsAssignedMemberOfExtendedType(
+        CoreAstNode node,
+        string name,
+        CoreResolvedDeclaration declaration
+    )
+    {
+        if (
+            _session.ExplicitThisExpression is null
+            || declaration.Ast.Kind != CoreNodeKind.ExtensionDeclaration
+            || declaration.Element.Type is not { } extendedType
+            || _semanticIndex.FindDeclaration(extendedType) is not { } extended
+        )
+        {
+            return false;
+        }
+        var member = declaration.Members.FirstOrDefault(item =>
+            ContainsOffset(item.Ast, node.Offset)
+        );
+        if (
+            member is null
+            || DescendantsAndSelf(member.Ast)
+                .Any(item =>
+                    (
+                        item.Category == "parameter"
+                        || item.Kind
+                            is CoreNodeKind.VariableDeclaration
+                                or CoreNodeKind.FunctionDeclaration
+                    )
+                    && item.Text(CoreProperty.name) == name
+                )
+        )
+        {
+            return false;
+        }
+        return Ancestors(extended)
+            .Prepend(extended)
+            .SelectMany(item => item.Members)
+            .Any(item =>
+                !item.IsStatic && item.Name == name && (item.Kind == "field" || item.IsSetter)
+            );
+    }
+
+    /// <summary>
+    /// Only read-only getters are methods. A writable property is also read as a property.
+    /// </summary>
+    private bool TryEmitExtensionAccess(
+        CsSyntaxBuilder builder,
+        CoreAstNode node,
+        CoreAstNode? target,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var name = node.Text(CoreProperty.name);
+        var elementId = node.ElementId
+            ?? node.Children.LastOrDefault(item =>
+                item.Kind == CoreNodeKind.SimpleIdentifier && item.Text(CoreProperty.name) == name
+            )?.ElementId;
+        var writable = _semanticIndex.IsExtensionSetter(elementId);
+        if (
+            target is null
+            || name is null
+            || (!writable && !_semanticIndex.IsExtensionGetter(elementId))
+        )
+        {
+            return false;
+        }
+        LowerExpression(builder, target, declaration, package, library, inputPath, diagnostics);
+        builder
+            .Append(node.Text(CoreProperty.@operator) == "?." ? "?." : ".")
+            .Append(SafeIdentifier(name));
+        if (!writable)
+        {
+            builder.Append("()");
+        }
+        return true;
     }
 
     /// <summary>
@@ -330,7 +636,7 @@ internal sealed partial class FrameworkCSharpLowerer
         }
 
         var instanceFields = EnumInstanceFields(declaration);
-        var staticFields = EnumStaticFields(declaration);
+        var staticFields = OrderedStaticFields(declaration);
         var factories = declaration
             .Members.Where(member => member.Kind == "constructor" && member.IsFactory)
             .OrderBy(member => member.Offset)
@@ -454,11 +760,16 @@ internal sealed partial class FrameworkCSharpLowerer
             var memberVisibility = IsDartPrivate(member) ? "internal" : "public";
             var returnType = MapType(member.Element.ReturnType ?? member.Element.Type ?? "object");
             var methodName = MapMethodDeclarationName(member);
-            var parameters = MapParameters(member.Element.Parameters ?? []).ToArray();
+            var parameters = MapParameters(member.Element.Parameters ?? [], member.Element).ToArray();
             var receiverName = ReceiverName(member);
             var receiverAndParameters = string.Join(
                 ", ",
                 new[] { $"this {enumName} {receiverName}" }.Concat(parameters)
+            );
+            var (typeParameters, constraints) = ReceiverMemberTypeParameters(
+                declaration,
+                member,
+                [returnType]
             );
             var previousThis = _session.ExplicitThisExpression;
             _session.ExplicitThisExpression = receiverName;
@@ -473,7 +784,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 else
                 {
                     builder.Append(
-                        $"    {memberVisibility} static {returnType} {methodName}({receiverAndParameters})"
+                        $"    {memberVisibility} static {returnType} {methodName}{typeParameters}({receiverAndParameters}){constraints}"
                     );
                 }
                 EmitReceiverMemberBody(

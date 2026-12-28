@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerExposedTypesFixture",
+  "outputAssemblyName": "CompilerExposedTypesFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "exposed-types",
+  "inputs": [
+    {
+      "path": "flutter/lib/exposed_types.dart",
+      "library": "package:flutter/exposed_types.dart",
+      "symbols": [
+        "*"
+      ]
+    },
+    {
+      "path": "flutter/lib/exposed_types_use.dart",
+      "library": "package:flutter/exposed_types_use.dart",
+      "symbols": [
+        "*"
+      ]
+    }
+  ]
+}

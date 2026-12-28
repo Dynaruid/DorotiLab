@@ -178,10 +178,9 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (field.IsStatic)
         {
-            var isConstant =
-                declaration.Ast.Kind == CoreNodeKind.EnumDeclaration
-                    ? IsCSharpConstant(field)
-                    : field.IsConst && IsCSharpConstant(initializer);
+            var isConstant = HasCompanionClass(declaration)
+                ? IsCSharpConstant(field)
+                : field.IsConst && IsCSharpConstant(initializer);
             if (
                 field.IsConst
                 && !isConstant
@@ -2165,7 +2164,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         return;
                     }
                     builder.Append(
-                        $"    {visibility} {staticModifier}{asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}) => "
+                        $"    {visibility} {staticModifier}{asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}) => "
                     );
                     LowerExpressionWithExpectedType(
                         builder,
@@ -2205,7 +2204,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         return;
                     }
                     builder.AppendLine(
-                        $"    {visibility} {staticModifier}{asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))})"
+                        $"    {visibility} {staticModifier}{asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))})"
                     );
                     builder.AppendLine("    {");
                     EmitBlockBody(
@@ -2269,7 +2268,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (expression is not null)
                 {
                     builder.Append(
-                        $"    public {asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}) => "
+                        $"    public {asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}) => "
                     );
                     LowerExpressionWithExpectedType(
                         builder,
@@ -2285,7 +2284,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     return;
                 }
                 builder.AppendLine(
-                    $"    public {asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))})"
+                    $"    public {asyncModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))})"
                 );
                 builder.AppendLine("    {");
                 EmitBlockBody(
@@ -2342,7 +2341,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 else
                 {
                     builder.AppendLine(
-                        $"    {visibility} {staticModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))});"
+                        $"    {visibility} {staticModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))});"
                     );
                 }
                 return;
@@ -2487,7 +2486,7 @@ internal sealed partial class FrameworkCSharpLowerer
         if (method.IsAbstract)
         {
             builder.AppendLine(
-                $"    {visibility} abstract {staticModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints};"
+                $"    {visibility} abstract {staticModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}){overrideTypeParameterConstraints};"
             );
             return;
         }
@@ -2539,7 +2538,7 @@ internal sealed partial class FrameworkCSharpLowerer
         )
         {
             builder.AppendLine(
-                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints}"
+                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}){overrideTypeParameterConstraints}"
             );
             builder.AppendLine("    {");
             EmitRestoredLocals();
@@ -2609,7 +2608,7 @@ internal sealed partial class FrameworkCSharpLowerer
         if (expression is not null)
         {
             builder.Append(
-                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints} => "
+                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}){overrideTypeParameterConstraints} => "
             );
             if (renamedOverrideParameters.Length == 0)
             {
@@ -2653,7 +2652,7 @@ internal sealed partial class FrameworkCSharpLowerer
         if (block is not null)
         {
             builder.AppendLine(
-                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters))}){overrideTypeParameterConstraints}"
+                $"    {visibility} {staticModifier}{asyncModifier}{overrideModifier}{returnType} {methodName}{typeParameters}({string.Join(", ", MapParameters(parameters, method.Element))}){overrideTypeParameterConstraints}"
             );
             builder.AppendLine("    {");
             EmitRestoredLocals();
@@ -3527,6 +3526,18 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine("    }");
     }
 
+    /// <summary>
+    /// C# calls what a setter is given <c>value</c>. A Dart setter that calls it otherwise gets a
+    /// local with its own name.
+    /// </summary>
+    private void EmitTopLevelSetterValue(CsSyntaxBuilder builder, CoreResolvedDeclaration setter)
+    {
+        if (setter.Element.Parameters is [{ Name: not "value" } parameter])
+        {
+            builder.AppendLine($"            var {SafeIdentifier(parameter.Name)} = value;");
+        }
+    }
+
     private void EmitTopLevelFunction(
         CsSyntaxBuilder builder,
         CoreResolvedDeclaration declaration,
@@ -3637,7 +3648,7 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (isGetter)
         {
-            var matchingSetter = _currentDeclarations?.FirstOrDefault(item =>
+            var matchingSetter = _libraryDeclarations.FirstOrDefault(item =>
                 item.Name == declaration.Name && item.Ast.Text(CoreProperty.isSetter) == "true"
             );
             if (matchingSetter is not null)
@@ -3695,6 +3706,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 }
                 builder.AppendLine("        set");
                 builder.AppendLine("        {");
+                EmitTopLevelSetterValue(builder, matchingSetter);
                 if (setterBody is not null)
                 {
                     EmitBlockBody(
@@ -3778,12 +3790,17 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         else if (isSetter)
         {
+            // A setter returns nothing; the property has the type of what it is given.
+            var valueType = parameters is [var valueParameter]
+                ? MapType(valueParameter.Type)
+                : returnType;
             builder.AppendLine(
-                $"    {memberVisibility} static {returnType} {SafeIdentifier(declaration.Name)}"
+                $"    {memberVisibility} static {valueType} {SafeIdentifier(declaration.Name)}"
             );
             builder.AppendLine("    {");
             builder.AppendLine("        set");
             builder.AppendLine("        {");
+            EmitTopLevelSetterValue(builder, declaration);
             if (expression is not null)
             {
                 builder.Append("            ");
@@ -3832,7 +3849,7 @@ internal sealed partial class FrameworkCSharpLowerer
             if (restoredValueParameters.Length == 0)
             {
                 builder.Append(
-                    $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters))}){typeParameterConstraints} => "
+                    $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters, declaration.Element))}){typeParameterConstraints} => "
                 );
                 LowerExpression(
                     builder,
@@ -3848,7 +3865,7 @@ internal sealed partial class FrameworkCSharpLowerer
             else
             {
                 builder.AppendLine(
-                    $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters))}){typeParameterConstraints}"
+                    $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters, declaration.Element))}){typeParameterConstraints}"
                 );
                 builder.AppendLine("    {");
                 foreach (var parameter in restoredValueParameters)
@@ -3882,7 +3899,7 @@ internal sealed partial class FrameworkCSharpLowerer
         else
         {
             builder.AppendLine(
-                $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters))}){typeParameterConstraints}"
+                $"    {memberVisibility} static {asyncModifier}{returnType} {SafeIdentifier(declaration.Name)}{typeParameters}({string.Join(", ", MapParameters(parameters, declaration.Element))}){typeParameterConstraints}"
             );
             builder.AppendLine("    {");
             if (body is null)

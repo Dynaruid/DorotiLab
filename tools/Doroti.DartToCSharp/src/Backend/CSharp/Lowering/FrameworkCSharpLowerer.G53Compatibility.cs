@@ -1290,18 +1290,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 );
         }
 
-        if (
-            library.Contains("/material/animated_icons/data/", StringComparison.Ordinal)
-            && library.EndsWith(".g.dart", StringComparison.Ordinal)
-        )
-        {
-            source = Regex.Replace(
-                source,
-                @"public static partial class [A-Za-z0-9_]+Library",
-                "public static partial class Animated_iconsLibrary"
-            );
-        }
-
         if (library.EndsWith("/material/arc.dart", StringComparison.Ordinal))
         {
             source = source
@@ -1351,28 +1339,28 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             source = source
                 .ReplaceGeneratedLocalPattern(
-                    "_interpolate<double?>(opacities, progress, DorotiUiLibrary.lerpDouble)",
-                    "_interpolate<double>(opacities, progress, (a, b, t) => DorotiUiLibrary.lerpDouble(a, b, t) ?? 0.0)",
+                    "_interpolate<double?>(this.opacities, progress, DorotiUiLibrary.lerpDouble)",
+                    "_interpolate<double>(this.opacities, progress, (a, b, t) => DorotiUiLibrary.lerpDouble(a, b, t) ?? 0.0)",
                     StringComparison.Ordinal
                 )
                 .ReplaceGeneratedLocalPattern(
-                    "_interpolate<global::Doroti.Ui.Offset?>(points, progress, Offset.lerp)",
-                    "_interpolate<global::Doroti.Ui.Offset>(points, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
+                    "_interpolate<global::Doroti.Ui.Offset?>(this.points, progress, Offset.lerp)",
+                    "_interpolate<global::Doroti.Ui.Offset>(this.points, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
                     StringComparison.Ordinal
                 )
                 .ReplaceGeneratedLocalPattern(
-                    "_interpolate<global::Doroti.Ui.Offset?>(controlPoints1, progress, Offset.lerp)",
-                    "_interpolate<global::Doroti.Ui.Offset>(controlPoints1, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
+                    "_interpolate<global::Doroti.Ui.Offset?>(this.controlPoints1, progress, Offset.lerp)",
+                    "_interpolate<global::Doroti.Ui.Offset>(this.controlPoints1, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
                     StringComparison.Ordinal
                 )
                 .ReplaceGeneratedLocalPattern(
-                    "_interpolate<global::Doroti.Ui.Offset?>(controlPoints2, progress, Offset.lerp)",
-                    "_interpolate<global::Doroti.Ui.Offset>(controlPoints2, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
+                    "_interpolate<global::Doroti.Ui.Offset?>(this.controlPoints2, progress, Offset.lerp)",
+                    "_interpolate<global::Doroti.Ui.Offset>(this.controlPoints2, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
                     StringComparison.Ordinal
                 )
                 .ReplaceGeneratedLocalPattern(
-                    "_interpolate<global::Doroti.Ui.Offset?>(targetPoints, progress, Offset.lerp)",
-                    "_interpolate<global::Doroti.Ui.Offset>(targetPoints, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
+                    "_interpolate<global::Doroti.Ui.Offset?>(this.targetPoints, progress, Offset.lerp)",
+                    "_interpolate<global::Doroti.Ui.Offset>(this.targetPoints, progress, (a, b, t) => Offset.lerp(a, b, t)!.Value)",
                     StringComparison.Ordinal
                 );
         }
@@ -1956,20 +1944,6 @@ internal static class MaterialDynamicColors
                 "=> new _SearchAnchorWithSearchBar__search_anchor(barLeading: barLeading, barTrailing: barTrailing, barHintText: barHintText, onTap: onTap, onSubmitted: onSubmitted, onChanged: onChanged, onClose: onClose, onOpen: onOpen, barElevation: barElevation, barBackgroundColor: barBackgroundColor, barOverlayColor: barOverlayColor, barSide: barSide, barShape: barShape, barPadding: barPadding, viewBarPadding: viewBarPadding, barTextStyle: barTextStyle, barHintStyle: barHintStyle, viewBuilder: viewBuilder, viewLeading: viewLeading, viewTrailing: viewTrailing, viewHintText: viewHintText, viewBackgroundColor: viewBackgroundColor, viewElevation: viewElevation, viewSide: viewSide, viewShape: viewShape, viewHeaderHeight: viewHeaderHeight, viewHeaderTextStyle: viewHeaderTextStyle, viewHeaderHintStyle: viewHeaderHintStyle, dividerColor: dividerColor, constraints: constraints, viewConstraints: viewConstraints, viewPadding: viewPadding, shrinkWrap: shrinkWrap, isFullScreen: isFullScreen, searchController: searchController, textCapitalization: textCapitalization, suggestionsBuilder: suggestionsBuilder, textInputAction: textInputAction, keyboardType: keyboardType, scrollPadding: scrollPadding, contextMenuBuilder: contextMenuBuilder, enabled: enabled, smartDashesType: smartDashesType, smartQuotesType: smartQuotesType);",
                 RegexOptions.None,
                 TimeSpan.FromSeconds(1)
-            );
-        }
-
-        if (
-            library.EndsWith(
-                "/material/animated_icons/animated_icons_data.dart",
-                StringComparison.Ordinal
-            )
-        )
-        {
-            source = Regex.Replace(
-                source,
-                @"[A-Z][A-Za-z0-9_]*_gLibrary\.__",
-                "Animated_iconsLibrary.__"
             );
         }
 

@@ -22,18 +22,27 @@ internal sealed class FrameworkSemanticIndex
         string,
         CoreResolvedDeclaration[]
     > _declarationsByEmittedName;
+    private readonly IReadOnlyDictionary<string, CoreResolvedDeclaration[]> _declarationsByLibrary;
     private readonly IReadOnlyDictionary<string, CoreResolvedDeclaration[]> _typeUsersBySimpleName;
     private readonly IReadOnlyDictionary<
         string,
         CoreResolvedDeclaration[]
     > _descendantsBySimpleName;
+    private readonly IReadOnlyDictionary<
+        string,
+        CoreResolvedDeclaration[]
+    > _signatureUsersBySimpleName;
     private readonly HashSet<string> _enumGetterIds;
+    private readonly HashSet<string> _extensionGetterIds;
+    private readonly HashSet<string> _extensionSetterIds;
     private readonly HashSet<string> _enumValueIds;
+    private readonly Dictionary<string, string> _libraryStems = new(StringComparer.Ordinal);
 
     public FrameworkSemanticIndex(
         IEnumerable<CoreResolvedDeclaration> declarations,
         IEnumerable<string> libraries,
-        IEnumerable<string> enums
+        IEnumerable<string> enums,
+        IEnumerable<(string Library, string Partition)>? outputLibraries
     )
     {
         Libraries = libraries.ToHashSet(StringComparer.Ordinal);
@@ -67,6 +76,12 @@ internal sealed class FrameworkSemanticIndex
                 .GroupBy(item => (Library(item.Element.CanonicalId), item.Name))
                 .ToDictionary(group => group.Key, group => group.First())
         );
+        _declarationsByLibrary = new ReadOnlyDictionary<string, CoreResolvedDeclaration[]>(
+            AllDeclarations
+                .GroupBy(item => Library(item.Element.CanonicalId), StringComparer.Ordinal)
+                .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal)
+        );
+        AssignLibraryStems(outputLibraries ?? _declarationsByLibrary.Keys.Select(uri => (uri, "")));
         _declarationsByEmittedName = new ReadOnlyDictionary<string, CoreResolvedDeclaration[]>(
             AllDeclarations
                 .GroupBy(
@@ -113,6 +128,19 @@ internal sealed class FrameworkSemanticIndex
             .Where(item => !item.IsStatic && (item.IsGetter || item.Kind == "field"))
             .Select(item => item.Element.CanonicalId)
             .ToHashSet(StringComparer.Ordinal);
+        var accessors = AllDeclarations
+            .Where(item => item.Ast.Kind == CoreNodeKind.ExtensionDeclaration)
+            .SelectMany(item => item.Members)
+            .Where(item => !item.IsStatic && (item.IsGetter || item.IsSetter))
+            .ToArray();
+        _extensionGetterIds = accessors
+            .Where(item => item.IsGetter)
+            .Select(item => item.Element.CanonicalId)
+            .ToHashSet(StringComparer.Ordinal);
+        _extensionSetterIds = accessors
+            .Where(item => item.IsSetter)
+            .Select(item => item.Element.CanonicalId)
+            .ToHashSet(StringComparer.Ordinal);
         _enumValueIds = AllDeclarations
             .Where(item => item.Ast.Kind == CoreNodeKind.EnumDeclaration)
             .SelectMany(item =>
@@ -150,6 +178,21 @@ internal sealed class FrameworkSemanticIndex
                         .ToArray(),
                 StringComparer.Ordinal
             )
+        );
+        _signatureUsersBySimpleName = new ReadOnlyDictionary<string, CoreResolvedDeclaration[]>(
+            AllDeclarations
+                .SelectMany(declaration =>
+                    OwnSignatureTypes(declaration)
+                        .SelectMany(TypeIdentifiers)
+                        .Distinct(StringComparer.Ordinal)
+                        .Select(type => (Type: type, Declaration: declaration))
+                )
+                .GroupBy(item => item.Type, StringComparer.Ordinal)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Select(item => item.Declaration).ToArray(),
+                    StringComparer.Ordinal
+                )
         );
         var descendants = new Dictionary<string, CoreResolvedDeclaration[]>(StringComparer.Ordinal);
         foreach (var declaration in AllDeclarations)
@@ -225,6 +268,10 @@ internal sealed class FrameworkSemanticIndex
             ? declaration
             : null;
 
+    /// <summary>The declarations of a library, those of all its files.</summary>
+    public CoreResolvedDeclaration[] DeclarationsOf(string library) =>
+        _declarationsByLibrary.TryGetValue(library, out var declarations) ? declarations : [];
+
     public bool HasDeclaration(string library, string name) =>
         _declarationsByLibraryAndName.ContainsKey((library, name));
 
@@ -234,6 +281,12 @@ internal sealed class FrameworkSemanticIndex
     /// <summary>A getter or a field of the values of an enum. C# has a method for both.</summary>
     public bool IsEnumGetter(string? memberId) =>
         memberId is not null && _enumGetterIds.Contains(memberId);
+
+    public bool IsExtensionGetter(string? memberId) =>
+        memberId is not null && _extensionGetterIds.Contains(memberId);
+
+    public bool IsExtensionSetter(string? memberId) =>
+        memberId is not null && _extensionSetterIds.Contains(memberId);
 
     public bool IsEnumValue(string? elementId) =>
         elementId is not null && _enumValueIds.Contains(elementId);
@@ -245,6 +298,16 @@ internal sealed class FrameworkSemanticIndex
 
     public CoreResolvedDeclaration[] TypeUsers(string typeName) =>
         _typeUsersBySimpleName.TryGetValue(SimpleTypeName(typeName), out var declarations)
+            ? declarations
+            : [];
+
+    /// <summary>
+    /// The declarations that name the type in what they say of themselves, not in their members:
+    /// a top-level function or variable, a type alias, an extension on the type, and any
+    /// declaration with the type as a bound.
+    /// </summary>
+    public CoreResolvedDeclaration[] SignatureUsers(string typeName) =>
+        _signatureUsersBySimpleName.TryGetValue(SimpleTypeName(typeName), out var declarations)
             ? declarations
             : [];
 
@@ -298,6 +361,32 @@ internal sealed class FrameworkSemanticIndex
         }
     }
 
+    private static IEnumerable<string> OwnSignatureTypes(CoreResolvedDeclaration declaration)
+    {
+        var element = declaration.Element;
+        // The type of a class is the class itself; that of the others is what they give or take.
+        var type = declaration.Ast.Kind
+            is CoreNodeKind.FunctionDeclaration
+                or CoreNodeKind.TopLevelVariableDeclaration
+                or CoreNodeKind.GenericTypeAlias
+                or CoreNodeKind.ExtensionDeclaration
+            ? element.Type
+            : null;
+        return new[] { type, element.ReturnType }
+            .Concat((element.Parameters ?? []).Select(parameter => parameter.Type))
+            .Concat(
+                (element.TypeParameters ?? [])
+                    .Concat(
+                        declaration.Members.SelectMany(member =>
+                            member.Element.TypeParameters ?? []
+                        )
+                    )
+                    .Select(parameter => parameter.Bound)
+            )
+            .Where(item => !string.IsNullOrWhiteSpace(item))!
+            .Cast<string>();
+    }
+
     private static IEnumerable<string> DirectReferencedTypes(CoreResolvedDeclaration declaration) =>
         new[] { declaration.Element.Supertype }
             .Concat(declaration.Element.Mixins ?? [])
@@ -318,15 +407,65 @@ internal sealed class FrameworkSemanticIndex
         return marker < 0 ? string.Empty : canonicalId[..marker];
     }
 
-    private static string EmittedName(string library, string name)
+    // A library and its parts share a stem. Reserve every original name before numbering
+    // duplicates, so a real x__lib2.dart never collides with the second x.dart.
+    private void AssignLibraryStems(IEnumerable<(string Library, string Partition)> outputs)
+    {
+        foreach (var partition in outputs.Distinct().GroupBy(item => item.Partition))
+        {
+            var groups = partition
+                .Select(item => item.Library)
+                .Order(StringComparer.Ordinal)
+                .GroupBy(uri => ContainerName(DefaultStem(uri)), StringComparer.Ordinal)
+                .ToArray();
+            var used = groups.Select(group => group.Key).ToHashSet(StringComparer.Ordinal);
+            foreach (var group in groups)
+            {
+                var number = 2;
+                foreach (var uri in group.Skip(1))
+                {
+                    var stem = DefaultStem(uri);
+                    string candidate;
+                    do
+                    {
+                        // A bare __<number> is removed by the local-name normalizer.
+                        candidate = $"{stem}__lib{number++}";
+                    } while (!used.Add(ContainerName(candidate)));
+                    _libraryStems[uri] = candidate;
+                }
+            }
+        }
+    }
+
+    private static string DefaultStem(string uri)
+    {
+        var file = uri[(uri.LastIndexOf('/') + 1)..];
+        var stem = file.EndsWith(".dart", StringComparison.Ordinal) ? file[..^5] : file;
+        return stem.Length == 0 ? "Global" : SafeIdentifier(stem).TrimStart('@');
+    }
+
+    private static string ContainerName(string stem) =>
+        stem == "memory_allocations" ? "MemoryAllocationsLibrary"
+        : char.ToUpperInvariant(stem[0]) + stem[1..] + "Library";
+
+    private string LibraryStem(string uri) => _libraryStems.TryGetValue(uri, out var stem)
+        ? stem
+        : DefaultStem(uri);
+
+    public string LibraryContainer(string uri) => ContainerName(LibraryStem(uri));
+
+    public string PrivateTypeName(string uri, string name)
+    {
+        var suffix = "__" + LibraryStem(uri);
+        return name.EndsWith(suffix, StringComparison.Ordinal) ? name : name + suffix;
+    }
+
+    private string EmittedName(string library, string name)
     {
         var safe = SafeIdentifier(name);
         if (safe.StartsWith('_'))
         {
-            var file = library[(library.LastIndexOf('/') + 1)..];
-            var stem = Path.GetFileNameWithoutExtension(file);
-            var suffix = "__" + SafeIdentifier(stem).TrimStart('@');
-            return safe.EndsWith(suffix, StringComparison.Ordinal) ? safe : safe + suffix;
+            return PrivateTypeName(library, safe);
         }
         var fileName = library[(library.LastIndexOf('/') + 1)..];
         return

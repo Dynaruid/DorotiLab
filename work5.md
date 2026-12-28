@@ -235,3 +235,165 @@ Flutter 679개 파일에서는 31개 파일의 78줄이 달라졌다. 모든 식
 
 - **확장의 정적 멤버.** 출력되지 않는다.
 - **파트 파일.** 따로 번역되어, 다른 파트의 함수와 `_` 이름을 찾지 못하는 경우가 있다.
+
+둘 다 [6절](#6-뒤이어-고친-것-확장의-정적-멤버와-파트-파일)에서 고쳤다.
+
+## 6. 뒤이어 고친 것: 확장의 정적 멤버와 파트 파일
+
+5절에서 남겨 둔 두 가지다. 둘 다 진단 없이, 컴파일되지 않는 C#이 나왔다.
+
+### 확장의 정적 멤버
+
+| Dart | 수정 전 | 지금 |
+| --- | --- | --- |
+| 정적 필드 | 출력되지 않는다. | [확장의 클래스 `XExtension`의 정적 필드](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L40). `const`는 C#의 `const`가 된다. |
+| 정적 메서드, getter, setter | `this` 매개변수가 붙은 확장 메서드 | [정적 멤버](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L50) |
+| 정적 멤버를 쓰는 곳 | 없는 클래스 `X`를 가리키거나 이름만 쓴다. | [`XExtension.이름`](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Enums.cs#L322). 다른 프로젝트의 확장이면 앞에 `global::…`이 붙는다. |
+| 이름 없는 확장의 멤버 id | `라이브러리#멤버`. 최상위 선언의 id와 모양이 같다. | [`라이브러리#<unnamed-extension>.멤버`](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart#L873) |
+
+enum의 정적 멤버(`XMembers`)를 다루던 코드를 확장도 쓴다. 그래서 다른 정적 필드를 가리키는 초기값, 매개변수의 기본값, 인스턴스 메서드 안에서 쓰는 것도 enum과 같은 길로 간다.
+
+### 파트 파일
+
+파트의 선언 id는 manifest에 적은 파트의 이름으로 만들었고, 그 선언을 쓰는 곳의 id는 분석기가 준 라이브러리의 이름으로 되어 있었다. 둘이 달라서 찾지 못했다. 이제 [파트의 선언은 파트가 속한 라이브러리의 것](tools/Doroti.DartToCSharp/src/Application/CompilerPipeline.cs#L689)이다.
+
+| 무엇 | 수정 전 | 지금 |
+| --- | --- | --- |
+| 선언 id, 비공개 타입의 접미사, 최상위 멤버의 클래스 | 파트마다 자기 이름(`__parts_a`, `Parts_aLibrary`) | 라이브러리의 이름(`__parts`, `PartsLibrary`). 클래스는 `partial`이라 파일마다 나누어 적는다. |
+| 같은 라이브러리의 다른 파일에 있는 선언 | 찾지 못한다. | [찾는다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.cs#L18). 클래스 안에서 부르는 함수 앞의 `XLibrary.`, typedef, 부모 클래스가 여기에 걸린다. |
+| getter와 setter가 다른 파일에 있을 때 | 파일마다 따로 나온다. | [getter가 있는 파일에 속성 하나](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L3651) |
+| 라이브러리 파일의 import와 접두사 | 파트의 매개변수 기본값에서는 접두사 뒤의 이름을 찾지 못한다. | [파트에서도 쓴다](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart#L290). |
+
+파일 하나에 묶인 보정 규칙과 진단의 `library`는 전처럼 [파트 자신의 이름](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.cs#L43)을 본다.
+
+### 검증
+
+| 확인한 것 | 결과 |
+| --- | --- |
+| 새 시험 `extension_statics`(40개) | 수정 전 번역기에서는 컴파일 오류 131개, 지금은 통과한다. |
+| 새 시험 `parts`(40개) | 수정 전 번역기에서는 컴파일 오류 86개, 지금은 통과한다. |
+| 번역기 시험 전체 | PASS 26줄 |
+| Flutter 679개 파일의 진단 | 1,646건과 2,383건으로 그대로다. 파트에서 나온 5건은 `canonicalElementId`의 라이브러리 이름만 바뀌었다. |
+| Flutter 번역 결과 | 5개 파일이 달라졌다. 아래에 적는다. |
+| 보정 규칙 | 프레임워크는 전후로 같다. 디자인은 아래에 적는다. |
+
+시험의 답은 `dart run --enable-asserts`로 얻었다. Flutter에서 달라진 줄은 모두 읽었다.
+
+| Flutter 파일 | 달라진 곳 |
+| --- | --- |
+| `_html_element_view_io.dart`, `_html_element_view_web.dart`, `_window_macos.dart`, `_window_win32.dart` | 확장의 정적 메서드 5개에서 `this` 매개변수가 빠지고, 호출 3곳이 `…Extension.`을 가리킨다. 8줄이고, 메서드 뒤에 빈 줄이 4개 생겼다. 이 줄들은 제품에 없다. `_window_*`는 제품에 파일이 없고 `_html_element_view_*`는 제품이 손으로 쓴 파일이다. |
+| `animated_icons/animated_icons.dart`(파트) | 17줄. 필드 앞에 `this.`가 붙은 것뿐이다. 필드의 id가 선언과 맞게 되어 다른 파일과 같아졌다. |
+
+디자인의 보정 규칙은 파트 때문에 셋이 달라졌다. 나온 결과는 위의 `this.`를 빼면 전과 같다.
+
+- `_interpolate` 규칙 5개는 [찾는 글자에 `this.`를 넣었다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.G53Compatibility.cs#L1342).
+- 데이터 파트의 클래스 이름과 `…_gLibrary.__`를 `Animated_iconsLibrary`로 바꾸던 규칙 2개는 지웠다. 번역기가 처음부터 그렇게 쓴다.
+- `_AnimatedIconData__…`를 제품의 이름으로 바꾸는 규칙은 15개가 아니라 16개 파일에 적용된다. 번역기가 쓰는 접미사가 `__animated_icons`가 되었기 때문이다.
+
+함께 나오는 보고서에서는 파트의 선언 id가 라이브러리의 이름으로 바뀌고 파트의 import 목록이 채워졌다. 프로젝트 나누기와 의존 관계, 선언과 멤버의 수는 그대로다.
+
+### 찾았지만 고치지 않은 것
+
+시험을 만들다가 찾았다. 앞의 셋은 컴파일되지 않으므로 조용히 틀리지는 않는다. 넷 다 7절에서 고쳤다.
+
+- **공개 함수의 비공개 타입.** 최상위 공개 함수의 매개변수나 반환 타입이 `_` 타입이면 C#이 받지 않는다(CS0051).
+- **이름 없는 확장이 둘 이상인 라이브러리.** 두 확장의 클래스 이름과 id가 같다(CS0101). Flutter에는 `platform_view.dart`에 하나뿐이다.
+- **확장의 제네릭 인스턴스 메서드.** 타입 매개변수가 출력되지 않는다(CS0246). 정적 메서드는 된다.
+- **출력 파일 이름이 같은 두 입력.** `material/animated_icons.dart`와 그 파트 `material/animated_icons/animated_icons.dart`는 둘 다 `Material/animated_icons.g.cs`에 쓴다. 앞의 파일에는 선언이 없어서 잃는 것은 없다.
+
+## 7. 뒤이어 고친 것: 6절에서 남긴 네 가지
+
+6절 끝의 네 가지다. 시험을 만들다가 같은 자리에서 더 찾은 것도 함께 고쳤다. 모두 진단 없이, 컴파일되지 않는 C#이 나오던 것이다.
+
+### 공개 선언이 쓰는 비공개 타입
+
+Dart는 공개 선언이 `_` 타입을 받거나 돌려주는 것을 막지 않는다. C#은 막는다. 전에는 공개 클래스, enum, 확장의 멤버나 부모가 쓰는 비공개 타입만 `public`으로 냈다. 이제 [선언 자신의 서명에 나오는 타입](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkSemanticIndex.cs#L351)도 [`public`이 된다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Symbols.cs#L257).
+
+| 비공개 타입을 쓰는 곳 | 수정 전 |
+| --- | --- |
+| 최상위 공개 함수의 매개변수와 반환 타입 | CS0050, CS0051 |
+| 최상위 공개 변수, getter, setter | CS0052, CS0053 |
+| 공개 typedef | CS0059 |
+| 공개 확장이 붙는 타입(`extension E on _T`) | CS0051 |
+| 공개 함수, 클래스, 메서드의 타입 매개변수 한계(`<T extends _T>`) | CS0703 |
+
+`List<_T>`, `_T?`, `Future<_T?>`, 함수 타입, 레코드 안에 있어도 같다. 그렇게 `public`이 된 타입의 멤버가 쓰는 비공개 타입도 따라서 `public`이 된다. 이름은 전처럼 `_T__파일`이다.
+
+최상위 setter에서 둘을 더 고쳤다.
+
+| Dart | 수정 전 | 지금 |
+| --- | --- | --- |
+| getter 없이 setter만 있는 최상위 선언 | 속성의 타입이 `void`다(CS0547). | [매개변수의 타입](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L3793) |
+| 매개변수의 이름이 `value`가 아닌 최상위 setter | 본문이 없는 이름을 읽는다(CS0103). | [본문 앞에 `var 이름 = value;`](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Members.cs#L3533) |
+
+### 확장
+
+| Dart | 수정 전 | 지금 |
+| --- | --- | --- |
+| 이름 없는 확장이 둘 이상인 라이브러리 | 클래스 이름과 멤버 id가 같다(CS0101). | [둘째부터 `<unnamed-extension-2>`](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart#L956)처럼 번호가 붙는다. 첫째의 이름은 전과 같다. |
+| 제네릭 인스턴스 메서드(`T pick<T>(T a, T b)`) | 타입 매개변수가 빠진다(CS0246). | [적는다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L205). `extends`도 `where`로 적는다. enum의 메서드도 같다. |
+| 타입 매개변수가 있는 확장(`extension E<T> on List<T>`) | `T`가 빠진다(CS0246). | 확장의 매개변수를 앞에, 메서드의 것을 뒤에 적는다: `m<T, R>(this List<T> value, …)`. |
+| 그런 확장의 멤버를 타입 인수와 함께 부를 때(`list.count<int>()`) | — | C#은 전부 적거나 전부 빼야 한다. [받는 쪽의 타입에서 확장의 인수를 읽어](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart#L888) [앞에 적는다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs#L932): `list.count<object, long>()`. |
+| 확장 안에서 `this` 없이 쓰는 대상 타입의 멤버(`x`, `sum()`, `x += d`) | 이름만 쓴다(CS0103). | [`value.x`](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L235). [대입](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L348)은 트리에 id가 없어서 이름으로 찾는다. 매개변수나 지역 변수가 같은 이름이면 그쪽이다. |
+| 클래스나 enum 안에서 `this` 없이 쓰는 확장의 멤버 | 메서드는 이름만 쓰고(CS0103), getter는 `dynamic`으로 읽어 실행할 때 찾지 못한다. | `this.m()`, enum에서는 `value.m()` |
+| 확장의 인스턴스 getter | 속성처럼 읽는다. C#에서는 메서드라서 컴파일되지 않는다. | [호출이다](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs#L394): `a.g()` |
+
+분석기는 이제 [확장이 붙는 타입과 확장의 타입 매개변수](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart#L827)도 넘긴다.
+
+### 출력 파일 이름
+
+출력 이름은 입력 파일의 이름만으로 정했다. 이제 [같은 이름이 되는 입력끼리는 서로 다른 폴더를 이름 앞에 남긴다](tools/Doroti.DartToCSharp/src/Application/CompilerPipeline.cs#L1443). 겹치지 않는 입력의 이름은 전과 같다.
+
+| 입력 | 수정 전 | 지금 |
+| --- | --- | --- |
+| `material/animated_icons.dart` | `Material/animated_icons.g.cs` | 같다 |
+| `material/animated_icons/animated_icons.dart` | `Material/animated_icons.g.cs` | `Material/animated_icons/animated_icons.g.cs` |
+
+전에는 둘이 같은 파일에 썼고 늦게 쓴 쪽만 남았다. Flutter에서는 파트가, 시험에서는 라이브러리 파일이 남았다. 프로젝트 파일의 [`Compile Remove`](tools/Doroti.DartToCSharp/src/Application/FrameworkProjectGraph.cs#L171)도 폴더를 포함한 경로를 쓴다.
+
+### 검증
+
+| 확인한 것 | 결과 |
+| --- | --- |
+| 새 시험 `exposed_types`(23개) | 수정 전 번역기에서는 컴파일 오류 25개, 지금은 통과한다. |
+| 새 시험 `extension_shapes`(18개) | 수정 전 번역기에서는 컴파일 오류 132개, 지금은 통과한다. |
+| 시험 `parts`에 넣은 파트 `parts/parts.dart`(42개) | 수정 전 번역기에서는 출력이 5개뿐이고 컴파일 오류 7개, 지금은 6개이고 통과한다. |
+| 번역기 시험 전체 | PASS 29줄 |
+| Flutter 679개 파일의 진단 | 1,646건과 2,383건으로 그대로다. |
+| Flutter 번역 결과 | 프레임워크 4개 파일의 8줄, 디자인은 파일 하나가 둘로 나뉘었다. 아래에 적는다. |
+| 보정 규칙 | 적용된 규칙의 목록이 전후로 같다. |
+
+"수정 전"은 6절까지 고친 번역기다. 시험의 답은 `dart run --enable-asserts`로 얻었다. Flutter에서 달라진 줄은 모두 읽었다.
+
+| Flutter 파일 | 달라진 곳 |
+| --- | --- |
+| `_html_element_view_web.dart` | 5줄. 확장 안에서 읽는 `viewType`, `hitTestBehavior`, `creationParams`, `onPlatformViewCreated` 앞에 `((HtmlElementView)value).`가 붙었다. |
+| `_window_macos.dart`, `_window_win32.dart` | 3줄. `cast<Uint8>()`와 `codeUnits`가 `value.cast<Uint8>()`, `value.codeUnits`가 되었다. |
+| `platform_view.dart` | 1줄. 이름 없는 확장 안의 `dispose()`가 `value.dispose()`가 되었다. |
+| `animated_icons.dart`와 그 파트 | 파트의 출력이 `Material/animated_icons/`로 갔고 내용은 전의 파일과 같다. 라이브러리 파일은 선언이 없어서 머리말만 있는 16줄이 나온다. |
+
+앞의 네 파일에서 달라진 줄은 제품에 없다. `_window_*`는 제품에 파일이 없고, 나머지 둘은 제품이 손으로 쓴 파일이다(`platform_view.cs`의 `PlatformViewDisposal`). 비공개 타입이 새로 `public`이 된 곳은 Flutter에 없다. 함께 나오는 보고서에서는 위 파일들의 해시와 파트의 출력 경로, 확장 8개의 `type`과 `typeParameters`만 달라졌다.
+
+### 시험 중에 찾아 뒤이어 고친 것
+
+확장에만 있는 문제는 셋째뿐이다. 아래는 수정 전 증상이고, [8절](#8-제네릭-호출과-확장-setter-라이브러리-이름)에서 다섯 가지를 고쳤다.
+
+- **제네릭 메서드에 넘기는 클로저.** 매개변수의 타입에 메서드의 타입 매개변수가 있으면(`Map<K, T> keyed<K>(K Function(T) key)`) 클로저를 `Func<string, K>`로 바꾸어 적는다(CS0246). 클래스의 메서드도 확장의 메서드도 그렇다. 최상위 함수는 된다.
+- **`num`으로 바꾸기.** `value as R`에 `R`이 `num`이면 `(double)(object)1L`이 되어 실행할 때 예외가 난다. 컴파일은 된다.
+- **확장의 인스턴스 setter.** 메서드로 나오는데 쓰는 곳은 `a.x = v` 그대로다(CS1656).
+- **타입 인수를 쓰지 않은 생성자.** `Box(['a'])`가 `new Box<object>(…)`가 된다. 컴파일되고 값도 같지만 `is Box<String>`의 답이 다르다.
+- **이름이 같은 두 라이브러리.** 폴더만 다른 두 파일이 서로 다른 라이브러리이면 `XLibrary`와 비공개 타입의 접미사가 같다. 출력 파일은 이제 나뉜다.
+
+## 8. 제네릭 호출과 확장 setter, 라이브러리 이름
+
+| 항목 | 바꾼 곳과 확인한 동작 |
+| --- | --- |
+| 제네릭 메서드에 넘기는 클로저 | [분석기](tools/Doroti.DartToCSharp/analyzer/lib/src/extractor.dart)가 호출에서 타입 인수를 적용한 뒤의 매개변수 타입을 넘긴다. 클래스와 확장 모두 `keyed<int>((s) => s.length)`의 콜백이 `Func<string, long>`이다. 타입 인수를 생략한 호출과 이름 있는 인자도 확인했다. |
+| `as num`과 `as R` | `num`과 `double` 모두 C#에서 `double`이므로 [타입 인수가 캐스트까지 전달되는 경로](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/NumericCastIndex.cs)에만 선택적 `bool` 인자를 추가한다. [DartNumeric.Cast](Doroti/src/Doroti.Runtime/DartNumeric.cs)는 `num`일 때만 정수를 받아들인다. `int as double`, `double as int`, 문자열이나 불리언의 `as num`은 실패한다. |
+| 확장의 인스턴스 setter | [C# 14 확장 속성](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Declarations.cs)으로 출력한다. 같은 이름의 getter가 있으면 합친다. 대입식의 값, `+=`, 후위 `++`, 받는 식이 한 번만 실행되는 것을 확인했다. getter만 있으면 이전과 같이 메서드다. |
+| 타입 인수를 생략한 생성자 | [생성자 호출](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkCSharpLowerer.Compatibility.cs)에 분석기가 추론한 타입을 쓴다. `Object`로 받은 뒤 `is Box<String>`을 검사하면 `Box(['a'])`와 `Box.named(['a'])`는 참이고 `Box<Object>(['a'])`는 거짓이다. |
+| 같은 이름의 라이브러리 | [같은 출력 네임스페이스 안에서](tools/Doroti.DartToCSharp/src/Backend/CSharp/Lowering/FrameworkSemanticIndex.cs) 라이브러리 URI 순으로 이름을 정한다. 예제의 두 `x.dart`는 `XLibrary`와 `X__lib2Library`, 비공개 타입은 `_Entry__x`와 `_Entry__x__lib2`가 된다. 파트는 소속 라이브러리 이름을 공유한다. |
+
+새 [Dart 예제](tools/Doroti.DartToCSharp.Tests/fixtures/flutter/lib/resolved_calls.dart)를 `dart run --enable-asserts`로 실행해 얻은 결과와 [생성된 C#의 실행 결과](tools/Doroti.DartToCSharp.Tests/fixtures/ResolvedCallsChecks.cs)를 비교했다. 같은 이름의 두 파일이 각자 비공개 카운터를 따로 유지하는지까지 23건이 통과했다. 번역기 Release 시험 전체도 통과했다(PASS 30줄). 분석기와 새 Dart 파일의 `dart analyze`, `git diff --check`도 통과했다.
+
+Interaction.Tests는 Release와 Debug에서 각각 166건 모두 통과했다. Release 첫 실행에서는 더블 탭 2건이 실패했고, 같은 바이너리를 단독으로 다시 실행했을 때 통과했다. 7절의 Flutter 679개 파일 비교는 이번에 다시 실행하지 않았다.

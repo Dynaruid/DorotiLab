@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerResolvedCallsFixture",
+  "outputAssemblyName": "CompilerResolvedCallsFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "resolved-calls",
+  "inputs": [
+    {
+      "path": "flutter/lib/resolved_calls.dart",
+      "library": "package:flutter/resolved_calls.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/right/x.dart",
+      "library": "package:flutter/right/x.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/left/x.dart",
+      "library": "package:flutter/left/x.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

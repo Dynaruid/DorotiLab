@@ -3,6 +3,26 @@ namespace Doroti.Runtime;
 /// <summary>Dart numeric operations whose semantics differ from CLR operators.</summary>
 public static class DartNumeric
 {
+    /// <summary>
+    /// A Dart int is a num but is not a double. Widen it only for a num cast,
+    /// before unboxing to the shared CLR representation of num and double.
+    /// </summary>
+    public static T Cast<T>(object? value, bool asNum)
+    {
+        if (asNum)
+        {
+            value = value switch
+            {
+                long integer => (double)integer,
+                int integer => (double)integer,
+                double number => number,
+                null when typeof(T) == typeof(double?) => null,
+                _ => throw new TypeError("Expected a num."),
+            };
+        }
+        return (T)value!;
+    }
+
     /// <summary>Euclidean modulo, including negative divisors and Int64.MinValue.</summary>
     public static long Modulo(long value, long divisor)
     {

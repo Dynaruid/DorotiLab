@@ -57,9 +57,9 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return true;
         }
-        if (EnumConstantInDefault(value, dartType) is { } enumConstant)
+        if (CompanionConstantInDefault(value, dartType) is { } constant)
         {
-            return IsCSharpConstant(enumConstant);
+            return IsCSharpConstant(constant);
         }
         if (
             double.TryParse(
@@ -294,7 +294,7 @@ internal sealed partial class FrameworkCSharpLowerer
             {
                 return name;
             }
-            var currentOwner = _currentDeclarations?.FirstOrDefault(candidate =>
+            var currentOwner = _libraryDeclarations.FirstOrDefault(candidate =>
                 candidate.Ast.Kind
                     is CoreNodeKind.TopLevelVariableDeclaration
                         or CoreNodeKind.FunctionDeclaration
@@ -367,9 +367,9 @@ internal sealed partial class FrameworkCSharpLowerer
             var delegateType = MapType(parameter.Type).TrimEnd('?');
             return $"new {delegateType}((__option) => defaultStringForOption(__option))";
         }
-        if (EnumConstantInDefault(parameter.DefaultValue, parameter.Type) is { } enumConstant)
+        if (CompanionConstantInDefault(parameter.DefaultValue, parameter.Type) is { } constant)
         {
-            return EnumConstantName(enumConstant);
+            return CompanionConstantName(constant);
         }
         var written = FindWrittenDefault(parameter);
         return MapNonConstDefaultExpression(written.DefaultValue!, library, written.WrittenDefault);
@@ -424,8 +424,9 @@ internal sealed partial class FrameworkCSharpLowerer
             var isOwn =
                 _session.ActiveDonorDeclaration is null
                 && owner.Element.CanonicalId == _session.ActiveDeclaration?.Element.CanonicalId;
-            return isOwn
-                ? SafeIdentifier(name)
+            return isOwn ? SafeIdentifier(name)
+                : owner.Ast.Kind == CoreNodeKind.ExtensionDeclaration
+                    ? ExtensionClassName(owner) + "." + SafeIdentifier(name)
                 : EmittedTypeName(LibraryUriFromElementId(owner.Element.CanonicalId), owner.Name)
                     + StaticSuffix(owner)
                     + "."
@@ -452,7 +453,10 @@ internal sealed partial class FrameworkCSharpLowerer
             : QualifiedLibraryStaticClassName(library, currentLibrary) + "." + SafeIdentifier(name);
     }
 
-    private IEnumerable<string> MapParameters(IEnumerable<CoreResolvedParameter> parameters)
+    private IEnumerable<string> MapParameters(
+        IEnumerable<CoreResolvedParameter> parameters,
+        CoreResolvedElement? callable = null
+    )
     {
         var optionalSeen = false;
         foreach (var (parameter, emittedName) in parameters.Zip(EmittedParameterNames(parameters)))
@@ -467,6 +471,10 @@ internal sealed partial class FrameworkCSharpLowerer
                 yield return MapParameter(parameter, emittedName);
             }
             optionalSeen |= optional;
+        }
+        foreach (var position in _astIndex.NumericCasts.Positions(callable?.CanonicalId))
+        {
+            yield return $"bool {NumericCastIndex.FlagName(position)} = false";
         }
     }
 
@@ -525,9 +533,9 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return MapType(dartType).TrimEnd('?') + "." + SafeIdentifier(value);
         }
-        if (EnumConstantInDefault(value, dartType) is { } enumConstant)
+        if (CompanionConstantInDefault(value, dartType) is { } constant)
         {
-            return EnumConstantName(enumConstant);
+            return CompanionConstantName(constant);
         }
         if (value.StartsWith(".", StringComparison.Ordinal))
         {
@@ -2165,7 +2173,7 @@ internal sealed partial class FrameworkCSharpLowerer
             return fallbackName;
         }
         var library = LibraryUriFromElementId(elementId);
-        var alias = _currentDeclarations?.FirstOrDefault(item =>
+        var alias = _libraryDeclarations.FirstOrDefault(item =>
             item.Ast.Kind == CoreNodeKind.GenericTypeAlias
             && string.Equals(item.Element.CanonicalId, elementId, StringComparison.Ordinal)
         );
@@ -2228,13 +2236,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 // Do not append the generic owner's library a second time.
                 return safe;
             }
-            var file = libraryUri[(libraryUri.LastIndexOf('/') + 1)..];
-            var stem = Path.GetFileNameWithoutExtension(file);
-            // A private Dart type is disambiguated with its library stem.  The
-            // stem itself can be a C# keyword (rendering/object.dart), but '@'
-            // is only valid at the beginning of a complete C# identifier.
-            var suffix = "__" + SafeIdentifier(stem).TrimStart('@');
-            return safe.EndsWith(suffix, StringComparison.Ordinal) ? safe : safe + suffix;
+            return _semanticIndex.PrivateTypeName(libraryUri, safe);
         }
         if (
             IsPrivateCompanionLibrary(libraryUri)

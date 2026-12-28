@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerPartsFixture",
+  "outputAssemblyName": "CompilerPartsFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "parts",
+  "inputs": [
+    {
+      "path": "flutter/lib/parts_defs.dart",
+      "library": "package:flutter/parts_defs.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/parts.dart",
+      "library": "package:flutter/parts.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/parts_a.dart",
+      "library": "package:flutter/parts_a.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/parts_b.dart",
+      "library": "package:flutter/parts_b.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/parts/parts.dart",
+      "library": "package:flutter/parts/parts.dart",
+      "symbols": ["*"]
+    },
+    {
+      "path": "flutter/lib/parts_use.dart",
+      "library": "package:flutter/parts_use.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

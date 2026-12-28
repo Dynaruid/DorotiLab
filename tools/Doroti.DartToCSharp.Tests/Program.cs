@@ -30,6 +30,11 @@ var nullText = Translate("null_text");
 var extensionDefaults = Translate("extension_defaults");
 var prefixedNames = Translate("prefixed_names");
 var sameNames = Translate("same_names");
+var extensionStatics = Translate("extension_statics");
+var parts = Translate("parts");
+var exposedTypes = Translate("exposed_types");
+var extensionShapes = Translate("extension_shapes");
+var resolvedCalls = Translate("resolved_calls");
 var dispatch = Translate("dispatch");
 var missingBase = Translate("dispatch_missing_base");
 var semantics = Translate("semantics");
@@ -219,6 +224,35 @@ Console.WriteLine("PASS a name after an import prefix is the one that the import
 RunChecks("SameNamesFixture", "SameNamesChecks", Clean(await sameNames));
 Console.WriteLine("PASS a name that several libraries or a class declare is the one in scope");
 
+RunChecks("ExtensionStaticsFixture", "ExtensionStaticsChecks", Clean(await extensionStatics));
+Console.WriteLine(
+    "PASS the static members of an extension stand in its class, however they are named"
+);
+
+RunChecks("PartsFixture", "PartsChecks", Clean(await parts));
+Console.WriteLine("PASS the files of a library use what the others declare, private names too");
+
+// parts.dart and its part parts/parts.dart have the same file name.
+var partsOutputs = (await parts).Report.Outputs.Select(item => item.Output).ToArray();
+Require(
+    partsOutputs.Length == 6
+        && partsOutputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 6
+        && partsOutputs.All(item => File.Exists(Path.Combine(OutputOf("parts"), item))),
+    "Every input must have an output file of its own:\n  " + string.Join("\n  ", partsOutputs)
+);
+Console.WriteLine("PASS two inputs with the same file name have an output each");
+
+RunChecks("ExposedTypesFixture", "ExposedTypesChecks", Clean(await exposedTypes));
+Console.WriteLine("PASS a private type that a public declaration names can be named in C# too");
+
+RunChecks("ExtensionShapesFixture", "ExtensionShapesChecks", Clean(await extensionShapes));
+Console.WriteLine(
+    "PASS extensions without a name, with type parameters and without this give Dart's answers"
+);
+
+RunChecks("ResolvedCallsFixture", "ResolvedCallsChecks", Clean(await resolvedCalls));
+Console.WriteLine("PASS generic calls, extension writes and libraries with the same file name");
+
 // This file has to compile without the suppressed warnings at its top.
 var dispatchTrees = Clean(await dispatch)
     .Select(tree =>
@@ -308,6 +342,11 @@ foreach (
         nullText,
         extensionDefaults,
         prefixedNames,
+        extensionStatics,
+        parts,
+        exposedTypes,
+        extensionShapes,
+        resolvedCalls,
         dispatch,
         semantics,
     }

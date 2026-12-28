@@ -30,7 +30,14 @@ internal static partial class ConverterEngine
         string[] Enums,
         IReadOnlyDictionary<string, string[]> ImportPrefixes,
         bool GraphOnly
-    );
+    )
+    {
+        /// <summary>
+        /// The library that the declarations of the input belong to. A part is a file of the
+        /// library that it is part of and has no names of its own.
+        /// </summary>
+        public string OwnerLibrary { get; init; } = IrInput.Library;
+    }
 
     internal static ConverterReport Convert(
         string manifestPath,
@@ -117,6 +124,7 @@ internal static partial class ConverterEngine
             .Inputs.OrderBy(item => item.Path, StringComparer.Ordinal)
             .ToArray();
         profiler.InputCount = orderedInputs.Length;
+        var outputNames = GeneratedOutputNames(orderedInputs, profile.IsFrameworkGraph);
         var analyzerSession = new AnalyzerSession(analyzerProject, profiler);
         var parallelism = CompilerParallelism.ResolveLoweringParallelism(
             loweringParallelism,
@@ -177,6 +185,7 @@ internal static partial class ConverterEngine
                         manifestDirectory,
                         packageGraph,
                         selectedLibraries,
+                        outputNames,
                         analyzerPayloads[index],
                         platformReferences,
                         CompilationContext.Empty,
@@ -202,11 +211,18 @@ internal static partial class ConverterEngine
             {
                 compilationContext = CompilationContext.Create(
                     results.SelectMany(result => result.CoreResolvedDeclarations),
-                    results.Select(result => result.IrInput.Library),
+                    results.SelectMany(result =>
+                        new[] { result.IrInput.Library, result.OwnerLibrary }
+                    ),
                     results
                         .Where(result => !result.GraphOnly)
                         .SelectMany(result => result.CoreResolvedDeclarations),
-                    results.SelectMany(result => result.Enums)
+                    results.SelectMany(result => result.Enums),
+                    results
+                        .Where(result => !result.GraphOnly)
+                        .Select(result =>
+                            (result.OwnerLibrary, FrameworkPartition(result.IrInput.Path))
+                        )
                 );
             }
             using (profiler.MeasureInvocation("csharp-lowering-printing"))
@@ -227,6 +243,7 @@ internal static partial class ConverterEngine
                             manifest,
                             profile,
                             packageGraph,
+                            outputNames,
                             platformReferences,
                             compilationContext
                         );
@@ -639,6 +656,7 @@ internal static partial class ConverterEngine
         string manifestDirectory,
         PackageGraph packageGraph,
         Lazy<Dictionary<string, string>> selectedLibraries,
+        IReadOnlyDictionary<string, string> outputNames,
         string analyzerJson,
         IReadOnlyList<MetadataReference> platformReferences,
         CompilationContext compilationContext,
@@ -662,14 +680,18 @@ internal static partial class ConverterEngine
             manifestDirectory,
             packageGraph.RootPackage
         );
+        var isPart = ir.Directives.Any(item =>
+            item.StartsWith("part of ", StringComparison.Ordinal)
+        );
         var names = new LibraryNames(
             ir.LibraryUri,
-            library,
+            isPart ? null : library,
             selectedLibraries,
             manifest,
             manifestDirectory,
             packageGraph.RootPackage
         );
+        var ownerLibrary = isPart ? names.Of(ir.LibraryUri) : library;
         var sourcePackage = PackageNameFromLibrary(library, packageGraph.RootPackage);
         foreach (var item in ir.Diagnostics)
         {
@@ -823,16 +845,16 @@ internal static partial class ConverterEngine
         var migrationDeclarations = declarations
             .OrderBy(item => item.Offset)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => ToMigrationDeclaration(item, library, names))
+            .Select(item => ToMigrationDeclaration(item, ownerLibrary, names))
             .ToArray();
         var loweredMigrationDeclarations = declarationsForLowering
             .OrderBy(item => item.Offset)
             .ThenBy(item => item.Name, StringComparer.Ordinal)
-            .Select(item => ToMigrationDeclaration(item, library, names))
+            .Select(item => ToMigrationDeclaration(item, ownerLibrary, names))
             .ToArray();
         var migrationLibraryGraph = ToMigrationLibraryGraph(
             ir.LibraryGraph,
-            library,
+            ownerLibrary,
             ir.Imports,
             names
         );
@@ -905,7 +927,10 @@ internal static partial class ConverterEngine
                 ir.Enums ?? [],
                 importPrefixes,
                 GraphOnly: true
-            );
+            )
+            {
+                OwnerLibrary = ownerLibrary,
+            };
         }
 
         var sourceDiagnostics = new List<ConverterDiagnostic>();
@@ -956,16 +981,23 @@ internal static partial class ConverterEngine
                     ir.Enums ?? [],
                     importPrefixes,
                     GraphOnly: false
-                );
+                )
+                {
+                    OwnerLibrary = ownerLibrary,
+                };
             }
             var effectiveCompilationContext = ReferenceEquals(
                 compilationContext,
                 CompilationContext.Empty
             )
-                ? CompilationContext.Create(coreDeclarations, [library], enums: ir.Enums)
+                ? CompilationContext.Create(
+                    coreDeclarations,
+                    [library, ownerLibrary],
+                    enums: ir.Enums
+                )
                 : compilationContext;
             generated = new FrameworkCSharpLowerer(
-                new(effectiveCompilationContext, library, coreDeclarations, importPrefixes)
+                new(effectiveCompilationContext, ownerLibrary, coreDeclarations, importPrefixes)
             ).Generate(
                 profile.IsFrameworkGraph
                     ? FrameworkNamespace(manifest.OutputNamespace, input.Path)
@@ -1002,15 +1034,7 @@ internal static partial class ConverterEngine
         }
         localDiagnostics.AddRange(sourceDiagnostics);
 
-        var outputName = profile.IsFrameworkGraph
-            ? ArtifactFiles.NormalizePath(
-                Path.Combine(
-                    "projects",
-                    FrameworkPartition(input.Path),
-                    GeneratedOutputName(input.Path)
-                )
-            )
-            : GeneratedOutputName(input.Path);
+        var outputName = outputNames[input.Path];
         var mapped = generated
             .Mappings.Select(item => item with { GeneratedFile = outputName })
             .ToArray();
@@ -1095,7 +1119,10 @@ internal static partial class ConverterEngine
             ir.Enums ?? [],
             importPrefixes,
             GraphOnly: false
-        );
+        )
+        {
+            OwnerLibrary = ownerLibrary,
+        };
     }
 
     private static InputCompileResult CompileResolvedFramework(
@@ -1103,6 +1130,7 @@ internal static partial class ConverterEngine
         SelectionManifest manifest,
         CompilerProfile profile,
         PackageGraph packageGraph,
+        IReadOnlyDictionary<string, string> outputNames,
         IReadOnlyList<MetadataReference> platformReferences,
         CompilationContext compilationContext
     )
@@ -1120,7 +1148,7 @@ internal static partial class ConverterEngine
         var generated = new FrameworkCSharpLowerer(
             new LibraryCompilationContext(
                 compilationContext,
-                library,
+                resolved.OwnerLibrary,
                 resolved.CoreResolvedDeclarations,
                 resolved.ImportPrefixes
             )
@@ -1133,9 +1161,7 @@ internal static partial class ConverterEngine
         );
         localDiagnostics.AddRange(sourceDiagnostics);
 
-        var outputName = ArtifactFiles.NormalizePath(
-            Path.Combine("projects", FrameworkPartition(inputPath), GeneratedOutputName(inputPath))
-        );
+        var outputName = outputNames[inputPath];
         var mappings = generated
             .Mappings.Select(item => item with { GeneratedFile = outputName })
             .ToArray();
@@ -1414,6 +1440,59 @@ internal static partial class ConverterEngine
             ? library["package:".Length..library.IndexOf('/', "package:".Length)]
             : fallback;
 
+    /// <summary>
+    /// The output file of each input. Two inputs whose files have the same name would get the same
+    /// output, as a library and a part of it in a folder that is named after it. Those keep, in front
+    /// of the name, the folders that tell them apart.
+    /// </summary>
+    private static Dictionary<string, string> GeneratedOutputNames(
+        IReadOnlyList<SelectionInput> inputs,
+        bool frameworkGraph
+    )
+    {
+        string Named(SelectionInput input, string name) =>
+            frameworkGraph
+                ? ArtifactFiles.NormalizePath(
+                    Path.Combine("projects", FrameworkPartition(input.Path), name)
+                )
+                : name;
+
+        var names = inputs.ToDictionary(
+            input => input.Path,
+            input => Named(input, GeneratedOutputName(input.Path)),
+            StringComparer.Ordinal
+        );
+        var sameName = inputs
+            .Where(input => input.EmissionMode != "graph-only")
+            .GroupBy(input => names[input.Path], StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1);
+        foreach (var group in sameName)
+        {
+            var folders = group.ToDictionary(
+                input => input.Path,
+                input => ArtifactFiles.NormalizePath(input.Path).Split('/')[..^1],
+                StringComparer.Ordinal
+            );
+            var shared = 0;
+            while (
+                folders.Values.All(item => item.Length > shared)
+                && folders.Values.All(item => item[shared] == folders.Values.First()[shared])
+            )
+            {
+                shared++;
+            }
+            foreach (var input in group)
+            {
+                var name = string.Join(
+                    '/',
+                    folders[input.Path][shared..].Append(GeneratedOutputName(input.Path))
+                );
+                names[input.Path] = Named(input, name);
+            }
+        }
+        return names;
+    }
+
     private static string GeneratedOutputName(string logicalPath)
     {
         if (!logicalPath.StartsWith("package:", StringComparison.Ordinal))
@@ -1480,21 +1559,22 @@ internal static partial class ConverterEngine
 
     /// <summary>
     /// The names of the libraries that one input mentions. The analyzer names a library after its
-    /// file when no package holds it; the output uses the name that the selection gives it.
+    /// file when no package holds it; the output uses the name that the selection gives it. The
+    /// library of the input is named <paramref name="inputLibrary"/>; a part gives none, because
+    /// its library is another file and has the name of that one.
     /// </summary>
     private sealed class LibraryNames(
         string inputUri,
-        string inputLibrary,
+        string? inputLibrary,
         Lazy<Dictionary<string, string>> selectedLibraries,
         SelectionManifest manifest,
         string manifestDirectory,
         string packageName
     )
     {
-        private readonly Dictionary<string, string> _files = new(StringComparer.Ordinal)
-        {
-            [inputUri] = inputLibrary,
-        };
+        private readonly Dictionary<string, string> _files = inputLibrary is null
+            ? new(StringComparer.Ordinal)
+            : new(StringComparer.Ordinal) { [inputUri] = inputLibrary };
 
         public string Of(string uri)
         {

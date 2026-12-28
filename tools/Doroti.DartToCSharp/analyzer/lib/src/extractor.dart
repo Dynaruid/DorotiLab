@@ -104,15 +104,16 @@ Future<Map<String, Object?>> extractAnalyzerOutput(
     unit = analysis.unit;
     analysisDiagnostics = analysis.diagnostics;
     libraryUri = analysis.libraryElement.uri.toString();
+    final importsInScope = _importsInScope(analysis.libraryFragment);
     imports =
-        analysis.libraryFragment.libraryImports
+        importsInScope
             .map((item) => item.importedLibrary?.uri.toString())
             .whereType<String>()
             .toSet()
             .toList()
           ..sort();
     importDetails =
-        analysis.libraryFragment.libraryImports
+        importsInScope
             .map(
               (item) => <String, Object?>{
                 'uri': item.importedLibrary?.uri.toString(),
@@ -186,8 +187,8 @@ Future<Map<String, Object?>> extractAnalyzerOutput(
       GenericTypeAlias(:final name) ||
       FunctionDeclaration(:final name) => name.lexeme,
       ExtensionTypeDeclaration(:final name) => name.lexeme,
-      ExtensionDeclaration(:final name) =>
-        name?.lexeme ?? '<unnamed-extension>',
+      ExtensionDeclaration(:final name, :final declaredFragment) =>
+        name?.lexeme ?? _unnamedExtensionName(declaredFragment?.element),
       _ => throw StateError(
         'Unsupported declaration ${declaration.runtimeType}',
       ),
@@ -283,6 +284,17 @@ Future<Map<String, Object?>> extractAnalyzerOutput(
 
   return output;
 }
+
+/// The imports that the names in [fragment] can come from: its own and, in a part, those of the
+/// file that it is part of.
+List<LibraryImport> _importsInScope(LibraryFragment fragment) => [
+  for (
+    LibraryFragment? current = fragment;
+    current != null;
+    current = current.enclosingFragment
+  )
+    ...current.libraryImports,
+];
 
 /// The enums among the types used in [unit]. The compiler receives types as text and cannot
 /// otherwise tell an enum whose library is not selected.
@@ -429,6 +441,17 @@ String _nodeCategory(AstNode node) => switch (node) {
 };
 
 String? _nodeElementId(AstNode node) {
+  // The identifier on the left of an assignment has no element of its own.
+  // An extension setter needs its receiver even when the source omits this.
+  final parent = node.parent;
+  if (parent is AssignmentExpression && identical(parent.leftHandSide, node)) {
+    final setter = parent.writeElement;
+    if (setter is SetterElement &&
+        !setter.isStatic &&
+        setter.enclosingElement is ExtensionElement) {
+      return _canonicalElementId(setter);
+    }
+  }
   final element = switch (node) {
     SimpleIdentifier(:final element) => element,
     PrefixedIdentifier(:final identifier) => identifier.element,
@@ -488,6 +511,9 @@ Map<String, String?> _nodeProperties(AstNode node) {
       properties['operator'] = operator.lexeme;
       properties['leftOffset'] = leftHandSide.offset.toString();
       properties['rightOffset'] = rightHandSide.offset.toString();
+      if (node.writeElement?.enclosingElement is ExtensionElement) {
+        properties['writeType'] = node.writeType?.getDisplayString();
+      }
     case PrefixExpression(:final operator, :final operand):
       properties['operator'] = operator.lexeme;
       properties['operandOffset'] = operand.offset.toString();
@@ -513,6 +539,27 @@ Map<String, String?> _nodeProperties(AstNode node) {
       properties['targetOffset'] = target?.offset.toString();
       properties['argumentsOffset'] = argumentList.offset.toString();
       properties['operator'] = operator?.lexeme;
+      // Both num and double become System.Double. Keep the distinction when
+      // the type is passed to a generic cast, including via another function.
+      final methodTypes = node.typeArgumentTypes ?? const <DartType>[];
+      final receiverTypes = _receiverTypeArguments(node);
+      final types = [...methodTypes, ...receiverTypes];
+      if (types.any((t) => t.isDartCoreNum || t is TypeParameterType)) {
+        properties['castArguments'] = types.map(_typeName).join('; ');
+        if (methodTypes.isNotEmpty && node.typeArguments == null) {
+          properties['inferredMethodTypes'] = methodTypes
+              .map(_typeName)
+              .join('; ');
+        }
+      }
+      if (methodName.element?.enclosingElement is ExtensionElement &&
+          receiverTypes.isNotEmpty &&
+          (node.typeArguments != null ||
+              properties.containsKey('inferredMethodTypes'))) {
+        properties['extensionTypeArguments'] = receiverTypes
+            .map(_typeName)
+            .join('; ');
+      }
     case FunctionExpressionInvocation(:final function, :final argumentList):
       properties['functionOffset'] = function.offset.toString();
       properties['argumentsOffset'] = argumentList.offset.toString();
@@ -520,6 +567,20 @@ Map<String, String?> _nodeProperties(AstNode node) {
       properties['parametersOffset'] = parameters?.offset.toString();
       properties['bodyOffset'] = body.offset.toString();
       properties['isAsync'] = body.isAsynchronous.toString();
+      // The method tear-off still has its own free type parameters. The
+      // argument knows its formal after both receiver and method inference.
+      final argument = node.parent is NamedExpression
+          ? node.parent as NamedExpression
+          : node;
+      final call = argument.parent?.parent;
+      if (call is MethodInvocation &&
+          call.methodName.element is MethodElement &&
+          (call.typeArgumentTypes?.isNotEmpty ?? false)) {
+        final formal = argument.correspondingParameter?.type;
+        if (formal is FunctionType) {
+          properties['callbackType'] = formal.getDisplayString();
+        }
+      }
     case ReturnStatement(:final expression):
       properties['expressionOffset'] = expression?.offset.toString();
     case AssertStatement(:final condition, :final message):
@@ -594,6 +655,9 @@ Map<String, String?> _nodeProperties(AstNode node) {
     case AsExpression(:final expression, :final type):
       properties['expressionOffset'] = expression.offset.toString();
       properties['typeOffset'] = type.offset.toString();
+      if (type.type case TypeParameterType(:final element)) {
+        properties['castParameter'] = element.displayName;
+      }
     case ParenthesizedExpression(:final expression):
       properties['expressionOffset'] = expression.offset.toString();
     case ForPartsWithExpression(:final initialization, :final condition):
@@ -809,6 +873,17 @@ Map<String, Object?>? _element(Element? element, String libraryUri) {
   } else if (element is VariableElement) {
     result['type'] = element.type.getDisplayString();
     result['isPrivate'] = element.isPrivate;
+  } else if (element is ExtensionElement) {
+    // An extension has no type of its own: this is the one that it is on.
+    result['type'] = element.extendedType.getDisplayString();
+    result['typeParameters'] = element.typeParameters
+        .map(
+          (item) => {
+            'name': item.displayName,
+            'bound': item.bound?.getDisplayString(),
+          },
+        )
+        .toList();
   }
   return result;
 }
@@ -842,6 +917,9 @@ String _canonicalElementId(Element element, {String? fallbackLibraryUri}) {
   while (current != null && current is! LibraryElement) {
     if (current.displayName.isNotEmpty) {
       names.add(current.displayName);
+    } else if (current is ExtensionElement) {
+      // Without it, a member of an unnamed extension is named like a top-level declaration.
+      names.add(_unnamedExtensionName(current));
     }
     current = current.enclosingElement;
   }
@@ -853,7 +931,95 @@ String _canonicalElementId(Element element, {String? fallbackLibraryUri}) {
   return '$libraryUri#${names.reversed.join('.')}$localSuffix';
 }
 
-String _typeName(InterfaceType type) => type.getDisplayString();
+/// The type arguments of the receiver as viewed by the method. For a C#
+/// extension method they precede the method's own arguments in the same list.
+List<DartType> _receiverTypeArguments(MethodInvocation node) {
+  final method = node.methodName.element;
+  if (method is! MethodElement ||
+      method.isStatic ||
+      method.library.isDartCore) {
+    return const [];
+  }
+  final owner = method.enclosingElement;
+  if (owner is InterfaceElement && owner.typeParameters.isNotEmpty) {
+    final actual = node.realTarget?.staticType ?? _typeOfThis(node);
+    if (actual is InterfaceType) {
+      return actual.asInstanceOf(owner)?.typeArguments ?? const [];
+    }
+  }
+  if (owner is! ExtensionElement || owner.typeParameters.isEmpty) {
+    return const [];
+  }
+  final found = <TypeParameterElement, DartType>{};
+  _matchTypeArguments(
+    owner.extendedType,
+    node.realTarget?.staticType ?? _typeOfThis(node),
+    found,
+  );
+  final arguments = [
+    for (final parameter in owner.typeParameters) found[parameter],
+  ];
+  return arguments.contains(null) ? const [] : arguments.cast<DartType>();
+}
+
+/// Reads, from a type that an extension applies to, what its type parameters stand for.
+void _matchTypeArguments(
+  DartType pattern,
+  DartType? actual,
+  Map<TypeParameterElement, DartType> found,
+) {
+  if (actual is TypeParameterType && pattern is! TypeParameterType) {
+    actual = actual.bound;
+  }
+  if (actual == null) {
+    return;
+  }
+  if (pattern is TypeParameterType) {
+    found.putIfAbsent(pattern.element, () => actual!);
+  } else if (pattern is InterfaceType && actual is InterfaceType) {
+    final instance = actual.asInstanceOf(pattern.element);
+    if (instance != null) {
+      for (var index = 0; index < pattern.typeArguments.length; index++) {
+        _matchTypeArguments(
+          pattern.typeArguments[index],
+          instance.typeArguments[index],
+          found,
+        );
+      }
+    }
+  }
+}
+
+/// The type of `this` where the node is.
+DartType? _typeOfThis(AstNode node) {
+  for (AstNode? current = node; current != null; current = current.parent) {
+    switch (current) {
+      case ExtensionDeclaration(:final declaredFragment):
+        return declaredFragment?.element.extendedType;
+      case ClassDeclaration(:final declaredFragment):
+        return declaredFragment?.element.thisType;
+      case MixinDeclaration(:final declaredFragment):
+        return declaredFragment?.element.thisType;
+      case EnumDeclaration(:final declaredFragment):
+        return declaredFragment?.element.thisType;
+    }
+  }
+  return null;
+}
+
+/// The name of an extension that has none, in declarations and in element ids. The first of a
+/// library is `<unnamed-extension>`; the others carry their place among those of all its files.
+String _unnamedExtensionName(ExtensionElement? element) {
+  final unnamed = element?.library.extensions
+      .where((item) => item.displayName.isEmpty)
+      .toList();
+  final place = unnamed == null ? 0 : unnamed.indexOf(element!);
+  return place <= 0
+      ? '<unnamed-extension>'
+      : '<unnamed-extension-${place + 1}>';
+}
+
+String _typeName(DartType type) => type.getDisplayString();
 
 Future<SomeResolvedUnitResult> _resolveFileWithPackages(
   String path,

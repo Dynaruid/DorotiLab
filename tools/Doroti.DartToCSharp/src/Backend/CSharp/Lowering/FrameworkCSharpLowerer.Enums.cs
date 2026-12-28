@@ -6,6 +6,8 @@ namespace Doroti.DartToCSharp;
 /// A C# enum is a list of names. What a Dart enum declares besides its values goes to a static class
 /// next to it, <c>XMembers</c>: its static members as they are, its instance members as methods that
 /// take the value. The fields of the values are kept in <c>XFields</c>, one object for each value.
+/// An extension has such a class too, <c>XExtension</c>, and its static members are named in the
+/// same ways.
 /// </summary>
 internal sealed partial class FrameworkCSharpLowerer
 {
@@ -18,10 +20,10 @@ internal sealed partial class FrameworkCSharpLowerer
             .ToArray();
 
     /// <summary>
-    /// The static fields of an enum. Dart creates one when it is first read; C# creates them from
-    /// top to bottom, so a field comes after those that its initializer names.
+    /// The static fields of an enum or an extension. Dart creates one when it is first read; C#
+    /// creates them from top to bottom, so a field comes after those that its initializer names.
     /// </summary>
-    private CoreResolvedMember[] EnumStaticFields(CoreResolvedDeclaration declaration)
+    private CoreResolvedMember[] OrderedStaticFields(CoreResolvedDeclaration declaration)
     {
         var fields = declaration
             .Members.Where(member => member.Kind == "field" && member.IsStatic)
@@ -208,10 +210,10 @@ internal sealed partial class FrameworkCSharpLowerer
     }
 
     /// <summary>
-    /// Writes a static field, getter, setter or method of an enum that is named, however it is
-    /// named: alone, after the enum, after an import prefix or after a dot.
+    /// Writes a static field, getter, setter or method of an enum or an extension that is named,
+    /// however it is named: alone, after its owner, after an import prefix or after a dot.
     /// </summary>
-    private bool TryEmitEnumStatic(
+    private bool TryEmitCompanionStatic(
         CsSyntaxBuilder builder,
         CoreAstNode node,
         CoreResolvedDeclaration declaration
@@ -227,8 +229,8 @@ internal sealed partial class FrameworkCSharpLowerer
                 )
             || (
                 NamedElementId(node) is { } id
-                    ? EnumStatic(id)
-                    : WrittenEnumStatic(node, declaration)
+                    ? CompanionStatic(id)
+                    : WrittenCompanionStatic(node, declaration)
             )
                 is not { } member
         )
@@ -236,8 +238,8 @@ internal sealed partial class FrameworkCSharpLowerer
             return false;
         }
         builder
-            .Append(MapStaticOwnerType(FindDeclaringDeclaration(member)!.Name, declaration))
-            .Append("Members.")
+            .Append(StaticOwnerName(FindDeclaringDeclaration(member)!, declaration))
+            .Append('.')
             .Append(
                 member.Kind == "field" || member.IsGetter || member.IsSetter
                     ? SafeIdentifier(member.Name)
@@ -257,11 +259,11 @@ internal sealed partial class FrameworkCSharpLowerer
         );
 
     /// <summary>
-    /// The static member of an enum that a name without an element means. The analyzer gives the
-    /// target of an assignment none, so the enum before the name tells, or the enum around it when
-    /// the name stands alone and is no variable of the method.
+    /// The static member of an enum or an extension that a name without an element means. The
+    /// analyzer gives the target of an assignment none, so the owner before the name tells, or the
+    /// one around it when the name stands alone and is no variable of the method.
     /// </summary>
-    private CoreResolvedMember? WrittenEnumStatic(
+    private CoreResolvedMember? WrittenCompanionStatic(
         CoreAstNode node,
         CoreResolvedDeclaration declaration
     )
@@ -273,8 +275,8 @@ internal sealed partial class FrameworkCSharpLowerer
             && node.Children[0].StaticType is null or "Type"
                 ? FindGlobalDeclaration(prefix)
             : null;
-        var written = owner is { Ast.Kind: CoreNodeKind.EnumDeclaration }
-            ? owner.Members.FirstOrDefault(member =>
+        var written = HasCompanionClass(owner)
+            ? owner!.Members.FirstOrDefault(member =>
                 member is { IsStatic: true, Kind: "field" or "method" } && member.Name == name
             )
             : null;
@@ -298,12 +300,16 @@ internal sealed partial class FrameworkCSharpLowerer
         return isVariable ? null : written;
     }
 
-    private CoreResolvedMember? EnumStatic(string? elementId) =>
+    private CoreResolvedMember? CompanionStatic(string? elementId) =>
         FindGlobalMember(elementId)
             is { IsStatic: true, Kind: "field" or "method" } member
-        && FindDeclaringDeclaration(member) is { Ast.Kind: CoreNodeKind.EnumDeclaration }
+        && HasCompanionClass(FindDeclaringDeclaration(member))
             ? member
             : null;
+
+    /// <summary>Whether the static members stand in a C# class of another name.</summary>
+    private static bool HasCompanionClass(CoreResolvedDeclaration? declaration) =>
+        declaration?.Ast.Kind is CoreNodeKind.EnumDeclaration or CoreNodeKind.ExtensionDeclaration;
 
     /// <summary>
     /// What follows the name of a type to name the C# class with its static members and factory
@@ -311,6 +317,31 @@ internal sealed partial class FrameworkCSharpLowerer
     /// </summary>
     private static string StaticSuffix(CoreResolvedDeclaration? declaration) =>
         declaration?.Ast.Kind == CoreNodeKind.EnumDeclaration ? "Members" : string.Empty;
+
+    /// <summary>The C# class with the static members of a type or an extension.</summary>
+    private string StaticOwnerName(
+        CoreResolvedDeclaration owner,
+        CoreResolvedDeclaration declaration
+    ) =>
+        owner.Ast.Kind == CoreNodeKind.ExtensionDeclaration
+            ? ExtensionClassName(owner)
+            : MapStaticOwnerType(owner.Name, declaration) + StaticSuffix(owner);
+
+    /// <summary>
+    /// The C# class of an extension. An extension is no type, so the name is not mapped like one.
+    /// </summary>
+    private string ExtensionClassName(CoreResolvedDeclaration extension)
+    {
+        var library = LibraryUriFromElementId(extension.Element.CanonicalId);
+        var name = EmittedTypeName(library, extension.Name) + "Extension";
+        var declared = FrameworkNamespaceForLibrary(library);
+        return
+            declared is not null
+            && declared
+                != FrameworkNamespaceForLibrary(_session.ActiveSourceLibrary ?? _currentLibrary)
+            ? $"global::Doroti.Framework.{declared}.{name}"
+            : name;
+    }
 
     /// <summary>
     /// C# accepts only constants as parameter defaults: the others arrive as null and are put back
@@ -337,10 +368,10 @@ internal sealed partial class FrameworkCSharpLowerer
     }
 
     /// <summary>
-    /// The static constant of an enum that a parameter default names. A default is only text:
-    /// <c>Size.normal</c>, <c>.normal</c>, or <c>normal</c> in the enum itself.
+    /// The static constant of an enum or an extension that a parameter default names. A default is
+    /// only text: <c>Size.normal</c>, <c>.normal</c>, or <c>normal</c> in the enum itself.
     /// </summary>
-    private CoreResolvedMember? EnumConstantInDefault(string? value, string dartType)
+    private CoreResolvedMember? CompanionConstantInDefault(string? value, string dartType)
     {
         if (
             value is null
@@ -358,30 +389,38 @@ internal sealed partial class FrameworkCSharpLowerer
             dot < 0 ? _session.ActiveDeclaration
             : dot == 0 ? FindGlobalDeclaration(MapType(dartType))
             : FindGlobalDeclaration(value[..dot]);
-        return owner is { Ast.Kind: CoreNodeKind.EnumDeclaration }
-            ? EnumStatic($"{owner.Element.CanonicalId}.{value[(dot + 1)..]}")
+        return HasCompanionClass(owner)
+            ? CompanionStatic($"{owner!.Element.CanonicalId}.{value[(dot + 1)..]}")
             : null;
     }
 
-    private string EnumConstantName(CoreResolvedMember constant) =>
-        MapType(FindDeclaringDeclaration(constant)!.Name).TrimEnd('?')
-        + "Members."
-        + SafeIdentifier(constant.Name);
+    private string CompanionConstantName(CoreResolvedMember constant)
+    {
+        var owner = FindDeclaringDeclaration(constant)!;
+        return (
+                owner.Ast.Kind == CoreNodeKind.ExtensionDeclaration
+                    ? ExtensionClassName(owner)
+                    : MapType(owner.Name).TrimEnd('?') + "Members"
+            )
+            + "."
+            + SafeIdentifier(constant.Name);
+    }
 
     /// <summary>
-    /// Whether a static field of an enum can be a C# constant, which `case` labels and parameter
-    /// defaults need: a literal, a value of an enum, or the name of another such field.
+    /// Whether a static field of an enum or an extension can be a C# constant, which `case` labels
+    /// and parameter defaults need: a literal, a value of an enum, or the name of another such
+    /// field.
     /// </summary>
-    private bool IsCSharpConstant(CoreResolvedMember enumStatic)
+    private bool IsCSharpConstant(CoreResolvedMember companionStatic)
     {
         if (
-            !enumStatic.IsConst
-            || enumStatic.Ast.Child(CoreChildRole.initializerOffset) is not { } initializer
+            !companionStatic.IsConst
+            || companionStatic.Ast.Child(CoreChildRole.initializerOffset) is not { } initializer
         )
         {
             return false;
         }
-        var type = MapType(enumStatic.Element.Type ?? "object");
+        var type = MapType(companionStatic.Element.Type ?? "object");
         if (type is not ("long" or "double" or "bool" or "string") && !IsEnumType(type))
         {
             return false;
@@ -389,8 +428,7 @@ internal sealed partial class FrameworkCSharpLowerer
         return IsCSharpConstant(initializer)
             || _semanticIndex.IsEnumValue(NamedElementId(initializer))
             || (
-                EnumStatic(NamedElementId(initializer)) is { } other
-                && IsCSharpConstant(other)
+                CompanionStatic(NamedElementId(initializer)) is { } other && IsCSharpConstant(other)
             );
     }
 }

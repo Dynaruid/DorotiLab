@@ -7,13 +7,16 @@ internal sealed class FrameworkAstIndex
         ReferenceEqualityComparer.Instance
     );
 
-    public FrameworkAstIndex(IEnumerable<CoreResolvedDeclaration> declarations)
+    public FrameworkAstIndex(CoreResolvedDeclaration[] declarations)
     {
         foreach (var declaration in declarations)
         {
             _declarationNodes[declaration.Ast] = Traverse(declaration.Ast).ToArray();
         }
+        NumericCasts = new NumericCastIndex(declarations, this);
     }
+
+    public NumericCastIndex NumericCasts { get; }
 
     public IEnumerable<CoreAstNode> DescendantsAndSelf(CoreAstNode node) =>
         _declarationNodes.TryGetValue(node, out var nodes) ? nodes : Traverse(node);

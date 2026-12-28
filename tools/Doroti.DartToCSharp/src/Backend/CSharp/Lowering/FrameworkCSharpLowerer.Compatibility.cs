@@ -99,7 +99,7 @@ internal sealed partial class FrameworkCSharpLowerer
             )?.ElementId;
         if (
             // Named with or without the enum, the method is in another class.
-            EnumStatic(invocationElementId) is not null
+            CompanionStatic(invocationElementId) is not null
             // An import prefix is not a receiver: `p.add(1)` is the call `add(1)`.
             || IsTopLevelFunction(node.ElementId)
         )
@@ -921,6 +921,14 @@ internal sealed partial class FrameworkCSharpLowerer
                 .Select(MapTypeFromAst)
                 .ToArray()
             ?? [];
+        if (
+            mappedExplicitTypeArguments.Length == 0
+            && _astIndex.NumericCasts.Positions(node.ElementId).Length > 0
+            && node.Text(CoreProperty.inferredMethodTypes) is { } inferredArguments
+        )
+        {
+            mappedExplicitTypeArguments = inferredArguments.Split("; ").Select(MapType).ToArray();
+        }
         var explicitTypeArguments =
             methodName == "then"
             && mappedExplicitTypeArguments.Any(type => type is "void" or "Null")
@@ -928,7 +936,12 @@ internal sealed partial class FrameworkCSharpLowerer
                 : mappedExplicitTypeArguments.Select(MapGenericArgument).ToArray();
         if (explicitTypeArguments.Length > 0)
         {
-            typeArguments = $"<{string.Join(", ", explicitTypeArguments)}>";
+            // The C# method of an extension that has type parameters declares those first.
+            var ofExtension = node.Text(CoreProperty.extensionTypeArguments)
+                ?.Split("; ")
+                .Select(type => MapGenericArgument(MapType(type)))
+                ?? [];
+            typeArguments = $"<{string.Join(", ", ofExtension.Concat(explicitTypeArguments))}>";
         }
         // Dart permits partial explicit method type arguments (the receiver element
         // type remains inferred). C# does not, so let both fold arguments infer.
@@ -936,11 +949,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             typeArguments = string.Empty;
         }
-        if (
-            string.IsNullOrEmpty(typeArguments)
-            && target is null
-            && _currentDeclarations is not null
-        )
+        if (string.IsNullOrEmpty(typeArguments) && target is null)
         {
             var called = FindDeclaration(node.ElementId);
             if (
@@ -1710,6 +1719,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         ),
                         invocationName: methodName
                     );
+                    EmitNumericCastArguments(builder, node, declaration);
                 }
                 builder.Append("))");
                 return;
@@ -1778,6 +1788,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     ),
                     invocationName: methodName
                 );
+                EmitNumericCastArguments(builder, node, declaration);
             }
             builder.Append(')');
             if (dynamicResultType is not null)
@@ -1840,7 +1851,7 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append('.');
         }
         var staticInvocationMember = target is null
-            ? FindGlobalMember(node.ElementId) ?? EnumStatic(invocationElementId)
+            ? FindGlobalMember(node.ElementId) ?? CompanionStatic(invocationElementId)
             : null;
         var staticInvocationOwner = staticInvocationMember is { IsStatic: true }
             ? FindDeclaringDeclaration(staticInvocationMember)
@@ -1852,8 +1863,7 @@ internal sealed partial class FrameworkCSharpLowerer
         )
         {
             builder
-                .Append(MapStaticOwnerType(staticInvocationOwner.Name, declaration))
-                .Append(StaticSuffix(staticInvocationOwner))
+                .Append(StaticOwnerName(staticInvocationOwner, declaration))
                 .Append('.')
                 .Append(MapMethodDeclarationName(staticInvocationMember))
                 .Append(typeArguments);
@@ -1950,11 +1960,50 @@ internal sealed partial class FrameworkCSharpLowerer
                 invocationName: argumentInvocationName,
                 castDynamicArguments: target?.Kind == CoreNodeKind.SuperExpression
             );
+            EmitNumericCastArguments(builder, node, declaration);
         }
         builder.Append(')');
         if (dynamicInvocationResultType is not null)
         {
             builder.Append(')');
+        }
+    }
+
+    private void EmitNumericCastArguments(
+        CsSyntaxBuilder builder,
+        CoreAstNode call,
+        CoreResolvedDeclaration declaration
+    )
+    {
+        var positions = _astIndex.NumericCasts.Positions(call.ElementId);
+        if (positions.Length == 0 || call.Text(CoreProperty.castArguments) is not { } types)
+        {
+            return;
+        }
+        var arguments = types.Split("; ");
+        var comma = call.Child(CoreChildRole.argumentsOffset)?.Children.Length > 0;
+        foreach (var position in positions)
+        {
+            if (position >= arguments.Length)
+            {
+                // The analyzer may not have resolved the receiver's type arguments.
+                continue;
+            }
+            var argument = arguments[position].TrimEnd('?');
+            var flag = argument == "num"
+                ? "true"
+                : _astIndex.NumericCasts.Flag(
+                    _session.ActiveDonorDeclaration ?? declaration,
+                    call,
+                    argument
+                );
+            if (flag is not null)
+            {
+                builder
+                    .Append(comma ? ", " : "")
+                    .Append($"{NumericCastIndex.FlagName(position)}: {flag}");
+                comma = true;
+            }
         }
     }
 
@@ -2253,9 +2302,21 @@ internal sealed partial class FrameworkCSharpLowerer
             // CLR generic instead of attempting `new dynamic(...)`.
             typeName = "Router<object>";
         }
+        // A raw name may already carry bounds or object from MapTypeFromAst.
+        // Prefer the inferred instantiation of the same constructor, keeping
+        // written type arguments and any special CLR type mapping intact.
+        var genericStart = typeName.IndexOf('<');
+        var outerType = genericStart < 0 ? typeName : typeName[..genericStart];
         if (
-            !typeName.Contains('<', StringComparison.Ordinal)
-            && staticTypeName.StartsWith(typeName + "<", StringComparison.Ordinal)
+            staticTypeName.StartsWith(outerType + "<", StringComparison.Ordinal)
+            && (
+                genericStart < 0
+                || constructorName?.Children.FirstOrDefault(item =>
+                    item.Kind == CoreNodeKind.NamedType
+                )
+                    is { } createdType
+                    && !createdType.Children.Any(item => item.Kind == CoreNodeKind.TypeArgumentList)
+            )
         )
         {
             typeName = staticTypeName;
@@ -4386,7 +4447,7 @@ internal sealed partial class FrameworkCSharpLowerer
                                 );
                         var pairedGetterRequiresValue =
                             !string.IsNullOrEmpty(cascadeAssignmentLeft.ElementId)
-                            && (_currentDeclarations ?? [])
+                            && _libraryDeclarations
                                 .SelectMany(candidate => candidate.Members)
                                 .Where(member =>
                                     string.Equals(
@@ -4489,6 +4550,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         ),
                         invocationName: cascadeMethod
                     );
+                    EmitNumericCastArguments(builder, expression, declaration);
                     builder.Append(')');
                 }
                 else
@@ -4656,8 +4718,9 @@ internal sealed partial class FrameworkCSharpLowerer
         _semanticIndex.FindDeclarationByCanonicalId(elementId)
             is { Ast.Kind: CoreNodeKind.FunctionDeclaration };
 
+    /// <summary>The declaration of the library that is being written, in any of its files.</summary>
     private CoreResolvedDeclaration? FindDeclaration(string? elementId) =>
-        _currentDeclarations?.FirstOrDefault(declaration =>
+        _libraryDeclarations.FirstOrDefault(declaration =>
             declaration.Element.CanonicalId == elementId
         );
 

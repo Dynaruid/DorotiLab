@@ -182,6 +182,10 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         var typePattern = $@"(?<![A-Za-z0-9_]){Regex.Escape(name)}(?![A-Za-z0-9_])";
         var declarations = _semanticIndex.TypeUsers(name);
+        if (IsNamedByPublicSignature(name))
+        {
+            return true;
+        }
         if (
             declarations.Any(candidate =>
                 !IsDartPrivate(candidate)
@@ -195,6 +199,7 @@ internal sealed partial class FrameworkCSharpLowerer
         return declarations
             .Where(candidate =>
                 !IsDartPrivate(candidate)
+                || IsNamedByPublicSignature(candidate.Name)
                 || _semanticIndex
                     .TypeUsers(candidate.Name)
                     .Any(user =>
@@ -244,6 +249,13 @@ internal sealed partial class FrameworkCSharpLowerer
             .Where(type => !string.IsNullOrWhiteSpace(type))
             .Any(type => Regex.IsMatch(type!, typePattern, RegexOptions.CultureInvariant));
     }
+
+    /// <summary>
+    /// Whether a public function, variable, type alias or extension names the type in what it says
+    /// of itself, or a public declaration has it as a bound. C# wants such a type to be public too.
+    /// </summary>
+    private bool IsNamedByPublicSignature(string name) =>
+        _semanticIndex.SignatureUsers(name).Any(user => !IsDartPrivate(user));
 
     private bool HasSelectedMixinApplication(CoreResolvedDeclaration mixin) =>
         _semanticIndex
@@ -402,28 +414,7 @@ internal sealed partial class FrameworkCSharpLowerer
         {
             return "DorotiUiWebLibrary";
         }
-        var lastSlash = libraryUri.LastIndexOf('/');
-        var fileName = lastSlash >= 0 ? libraryUri[(lastSlash + 1)..] : libraryUri;
-        if (fileName.EndsWith(".dart", StringComparison.Ordinal))
-        {
-            fileName = fileName[..^5];
-        }
-        if (string.IsNullOrEmpty(fileName))
-        {
-            return "GlobalLibrary";
-        }
-        // The promoted Foundation package owns this reviewed public interop name.
-        if (fileName == "memory_allocations")
-        {
-            return "MemoryAllocationsLibrary";
-        }
-        var safe = SafeIdentifier(fileName);
-        if (safe.StartsWith("@", StringComparison.Ordinal))
-        {
-            safe = safe.Substring(1);
-        }
-        var pascal = char.ToUpperInvariant(safe[0]) + safe.Substring(1);
-        return pascal + "Library";
+        return _semanticIndex.LibraryContainer(libraryUri);
     }
 
     private string QualifiedLibraryStaticClassName(string libraryUri, string currentLibrary)
@@ -1009,7 +1000,7 @@ internal sealed partial class FrameworkCSharpLowerer
             }
 
             var baseDeclaration =
-                _currentDeclarations?.FirstOrDefault(candidate => candidate.Name == simpleName)
+                _libraryDeclarations.FirstOrDefault(candidate => candidate.Name == simpleName)
                 ?? FindGlobalDeclaration(simpleName);
             if (baseDeclaration is null)
             {

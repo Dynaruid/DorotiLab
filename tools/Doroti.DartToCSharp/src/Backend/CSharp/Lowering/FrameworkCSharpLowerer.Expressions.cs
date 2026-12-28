@@ -21,7 +21,7 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append("global::System.Math.PI");
             return;
         }
-        if (TryEmitEnumStatic(builder, node, declaration))
+        if (TryEmitCompanionStatic(builder, node, declaration))
         {
             return;
         }
@@ -36,6 +36,33 @@ internal sealed partial class FrameworkCSharpLowerer
                     builder.Append(
                         "(value => global::Doroti.Framework.Foundation.DebugLibrary.debugFormatDouble(value))"
                     );
+                    return;
+                }
+                if (WithExtensionReceiver(node, declaration) is { } read)
+                {
+                    if (
+                        !TryEmitExtensionAccess(
+                            builder,
+                            read,
+                            read.Children[0],
+                            declaration,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
+                        )
+                    )
+                    {
+                        EmitPropertyAccess(
+                            builder,
+                            read,
+                            declaration,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
+                        );
+                    }
                     return;
                 }
                 EmitIdentifier(builder, node, declaration, library);
@@ -432,6 +459,21 @@ internal sealed partial class FrameworkCSharpLowerer
                 return;
             }
             case CoreNodeKind.PrefixedIdentifier:
+                if (
+                    TryEmitExtensionAccess(
+                        builder,
+                        node,
+                        node.Children.FirstOrDefault(),
+                        declaration,
+                        package,
+                        library,
+                        inputPath,
+                        diagnostics
+                    )
+                )
+                {
+                    return;
+                }
                 EmitPrefixedIdentifier(
                     builder,
                     node,
@@ -446,6 +488,21 @@ internal sealed partial class FrameworkCSharpLowerer
                 EmitDotShorthandPropertyAccess(builder, node);
                 return;
             case CoreNodeKind.PropertyAccess:
+                if (
+                    TryEmitExtensionAccess(
+                        builder,
+                        node,
+                        node.Child(CoreChildRole.targetOffset),
+                        declaration,
+                        package,
+                        library,
+                        inputPath,
+                        diagnostics
+                    )
+                )
+                {
+                    return;
+                }
                 EmitPropertyAccess(
                     builder,
                     node,
@@ -470,7 +527,7 @@ internal sealed partial class FrameworkCSharpLowerer
             case CoreNodeKind.MethodInvocation:
                 EmitMethodInvocation(
                     builder,
-                    node,
+                    WithExtensionReceiver(node, declaration) ?? node,
                     declaration,
                     package,
                     library,
@@ -690,6 +747,32 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (expression is not null && typeNode is not null)
                 {
                     var targetType = MapTypeFromAst(typeNode);
+                    var numericFlag =
+                        typeNode.ElementId == "dart:core#num" ? "true"
+                        : node.Text(CoreProperty.castParameter) is { } parameter
+                            ? _astIndex.NumericCasts.Flag(
+                                _session.ActiveDonorDeclaration ?? declaration,
+                                node,
+                                parameter
+                            )
+                        : null;
+                    if (numericFlag is not null)
+                    {
+                        builder.Append(
+                            $"global::Doroti.Runtime.DartNumeric.Cast<{targetType}>((object?)"
+                        );
+                        LowerExpression(
+                            builder,
+                            expression,
+                            declaration,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
+                        );
+                        builder.Append(", ").Append(numericFlag).Append(')');
+                        return;
+                    }
                     if (
                         (_session.ActiveDonorDeclaration ?? declaration).Name == "IndexedSlot"
                         && targetType.StartsWith("IndexedSlot<", StringComparison.Ordinal)
@@ -1476,6 +1559,14 @@ internal sealed partial class FrameworkCSharpLowerer
                 return;
             }
             if (
+                _semanticIndex.IsExtensionGetter(elementId)
+                && !_semanticIndex.IsExtensionSetter(elementId)
+            )
+            {
+                builder.Append(enumReceiver).Append('.').Append(SafeIdentifier(name)).Append("()");
+                return;
+            }
+            if (
                 _semanticIndex.IsEnumGetter(elementId)
                 && FindGlobalMember(elementId) is { IsStatic: false } enumGetter
                 && FindDeclaringDeclaration(enumGetter) is { } enumOwner
@@ -1784,7 +1875,7 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (
             elementId is null
-            && _currentDeclarations?.Any(item =>
+            && _libraryDeclarations.Any(item =>
                 item.Name == name
                 && (
                     item.Ast.Kind
@@ -1811,6 +1902,14 @@ internal sealed partial class FrameworkCSharpLowerer
                 )
             )
         )
+        {
+            builder
+                .Append(_session.ExplicitThisExpression)
+                .Append('.')
+                .Append(SafeIdentifier(name));
+            return;
+        }
+        if (elementId is null && IsAssignedMemberOfExtendedType(node, name, declaration))
         {
             builder
                 .Append(_session.ExplicitThisExpression)
@@ -1937,38 +2036,28 @@ internal sealed partial class FrameworkCSharpLowerer
 
         if (elementId is not null)
         {
-            if (_semanticIndex.FindDeclarationByCanonicalId(elementId) is { } element)
-            {
-                return IsVariable(element) ? element : null;
-            }
-            if (
-                elementId.IndexOf('.', elementId.LastIndexOf('#') + 1) >= 0
-                || !_semanticIndex.Libraries.Contains(LibraryUriFromElementId(elementId))
-            )
-            {
-                // A member of a class, or a variable of a library that is not selected.
-                return null;
-            }
-            // What remains is declared in a part, which is a library of its own here.
+            // Anything else is a member of a class or a variable of a library that is not selected.
+            return
+                _semanticIndex.FindDeclarationByCanonicalId(elementId) is { } element
+                && IsVariable(element)
+                ? element
+                : null;
         }
-        else
+        // The analyzer gives the target of an assignment no element, so Dart's scopes decide: the
+        // class, then its library, then what the class inherits.
+        var owner = _session.ActiveDonorDeclaration ?? declaration;
+        if (owner.Members.Any(member => member.Name == name))
         {
-            // The analyzer gives the target of an assignment no element, so Dart's scopes decide:
-            // the class, then its library, then what the class inherits.
-            var owner = _session.ActiveDonorDeclaration ?? declaration;
-            if (owner.Members.Any(member => member.Name == name))
-            {
-                return null;
-            }
-            var library = _session.ActiveSourceLibrary ?? currentLibrary;
-            if (_semanticIndex.FindDeclaration(library, name) is { } own)
-            {
-                return IsVariable(own) ? own : null;
-            }
-            if (InheritsMember(owner, name))
-            {
-                return null;
-            }
+            return null;
+        }
+        var library = _session.ActiveSourceLibrary ?? currentLibrary;
+        if (_semanticIndex.FindDeclaration(library, name) is { } own)
+        {
+            return IsVariable(own) ? own : null;
+        }
+        if (InheritsMember(owner, name))
+        {
+            return null;
         }
         var candidates = _semanticIndex.FindDeclarations(name).Where(IsVariable).Take(2).ToArray();
         return candidates.Length == 1 ? candidates[0] : null;
@@ -2336,7 +2425,8 @@ internal sealed partial class FrameworkCSharpLowerer
             builder.Append("long.MaxValue");
             return;
         }
-        var leftDartType = left.StaticType;
+        var writeType = node.Text(CoreProperty.writeType);
+        var leftDartType = writeType ?? left.StaticType;
         var leftPropertyTarget =
             left.Kind == CoreNodeKind.PropertyAccess ? left.Child(CoreChildRole.targetOffset)
             : left.Kind == CoreNodeKind.PrefixedIdentifier
@@ -2444,6 +2534,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     or CoreNodeKind.PropertyAccess
                     or CoreNodeKind.PrefixedIdentifier
             && FindGlobalMember(left.ElementId) is { } leftMember
+            && writeType is null
         )
         {
             var leftOwner = FindDeclaringDeclaration(leftMember);
@@ -2462,6 +2553,7 @@ internal sealed partial class FrameworkCSharpLowerer
                     or CoreNodeKind.PropertyAccess
                     or CoreNodeKind.PrefixedIdentifier
             && left.ElementId?.Contains("@local", StringComparison.Ordinal) != true
+            && writeType is null
             && left.Text(CoreProperty.name) is { } activeMemberName
             && AssignmentStorageType(
                 _session.ActiveDonorDeclaration ?? declaration,

@@ -2940,7 +2940,10 @@ internal sealed partial class FrameworkCSharpLowerer
                 continue;
             }
             var expectedArgumentType =
-                namedArgument is not null && expectedParameter is not null
+                expectedParameter is not null
+                && argumentValue.Text(CoreProperty.callbackType) is { } instantiatedCallback
+                    ? MapType(instantiatedCallback)
+                : namedArgument is not null && expectedParameter is not null
                     ? MapType(expectedParameter.Type)
                     : expectedArgumentTypes?.ElementAtOrDefault(index)
                         ?? (

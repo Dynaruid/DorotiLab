@@ -167,8 +167,13 @@ internal enum CoreNodeKind
 internal enum CoreProperty
 {
     blockOffset,
+    callbackType,
+    castArguments,
+    castParameter,
     constructor,
+    extensionTypeArguments,
     fieldName,
+    inferredMethodTypes,
     isGetter,
     isAsync,
     isExhaustive,
@@ -183,6 +188,7 @@ internal enum CoreProperty
     prefix,
     returnType,
     value,
+    writeType,
 }
 
 internal enum CoreChildRole

@@ -168,7 +168,8 @@ internal static partial class ConverterEngine
                         )
                     )
                 )
-                .Select(output => Path.GetFileName(output.Output))
+                // The path below the folder of the project: an output may be in a folder of its own.
+                .Select(output => output.Output[$"projects/{partition}/".Length..])
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .ToArray();
             var inactiveCompileItems = string.Join(
