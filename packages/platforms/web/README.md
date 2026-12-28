@@ -267,8 +267,9 @@ separated by `;`) that an AOT publish runs in the interpreter, for example
 The list is part of the WebCIL cache identity and of the runtime profile
 provenance (`interpretAssemblies`), so changing it never reuses stripped method
 bodies and `measure-execution.mjs` refuses to compare builds that differ in it
-unless `--compare-interpret` is given. It is empty by default (see `work2.md`
-W4-1 for the measured size and frame cost).
+unless `--compare-interpret` is given. It is empty by default (see
+`history/26/12/21/web-load-startup.md` W4-1 for the measured size and frame
+cost).
 
 ## File selection
 

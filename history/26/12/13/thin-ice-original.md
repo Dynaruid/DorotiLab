@@ -1,4 +1,4 @@
-> 이전 구현 기획 보관본 (2026-12-12). 현재 제안은 [work.md](../../../../work.md), 시제품 기록은 [thin-ice.md](thin-ice.md)에 있다.
+> 이전 구현 기획 보관본 (2026-12-12). 현재 제안은 [Lapidary 요약](../14/lapidary-gem.md), 시제품 기록은 [thin-ice.md](thin-ice.md)에 있다.
 
 # 얼음 오버레이 데모 앱 작업 기획
 
