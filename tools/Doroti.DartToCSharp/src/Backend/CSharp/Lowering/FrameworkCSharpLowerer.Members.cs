@@ -576,6 +576,7 @@ internal sealed partial class FrameworkCSharpLowerer
     /// <summary>
     /// What follows a body whose end C# cannot prove to be out of reach. Dart returns null there if
     /// the return type allows it. Otherwise the Dart analyzer has proved that nothing gets there.
+    /// Not needed after a body that <see cref="EndsWithReturn"/>.
     /// </summary>
     private string EndOfBody(string mappedReturnType, bool isAsync, string subject)
     {
@@ -589,6 +590,17 @@ internal sealed partial class FrameworkCSharpLowerer
             ? "return default!;"
             : $"throw new InvalidOperationException(\"{subject} completed without returning a value.\");";
     }
+
+    /// <summary>
+    /// Whether the body itself ends in a <c>return</c>. One inside an <c>if</c>, <c>switch</c>,
+    /// <c>try</c> or closure does not count. A nested block does: it is written without its braces.
+    /// </summary>
+    private static bool EndsWithReturn(CoreAstNode? block) =>
+        block?.Children.LastOrDefault(item => item.Category == "statement") is { } last
+        && (
+            last.Kind == CoreNodeKind.ReturnStatement
+            || (last.Kind == CoreNodeKind.Block && EndsWithReturn(last))
+        );
 
     private void LowerExpressionWithExpectedType(
         CsSyntaxBuilder builder,
@@ -838,6 +850,65 @@ internal sealed partial class FrameworkCSharpLowerer
             _session.ActiveFunctionReturnType = previousReturnType;
         }
     }
+
+    /// <summary>
+    /// The return type while the body of a <c>hashCode</c> is written. The name <c>int</c> would mean
+    /// the Dart type, which becomes <c>long</c>.
+    /// </summary>
+    private const string HashCodeType = "global::System.Int32";
+
+    /// <summary>
+    /// Writes the result of a <c>hashCode</c>, a <c>long</c>, as the <c>int</c> of
+    /// <c>GetHashCode</c>. A number that does not fit loses its upper bits: equal numbers still give
+    /// the same hash code, and a hash code must not throw.
+    /// </summary>
+    private void LowerHashCode(
+        CsSyntaxBuilder builder,
+        CoreAstNode expression,
+        CoreResolvedDeclaration declaration,
+        string package,
+        string library,
+        string inputPath,
+        List<ConverterDiagnostic> diagnostics
+    )
+    {
+        var untyped =
+            MapType(expression.StaticType ?? string.Empty).TrimEnd('?') is "object" or "dynamic";
+        builder.Append("unchecked((int)(");
+        if (untyped)
+        {
+            builder.Append("DartRuntimePrimitives.ConvertValue<long>(");
+        }
+        LowerExpression(builder, expression, declaration, package, library, inputPath, diagnostics);
+        builder.Append(untyped ? ")))" : "))");
+    }
+
+    /// <summary>Whether the C# for a Dart <c>int</c> is an <c>int</c>, as that of other hash codes is.</summary>
+    private static bool IsClrHashCode(CoreAstNode expression) =>
+        expression.Kind switch
+        {
+            CoreNodeKind.ThrowExpression => true,
+            CoreNodeKind.ParenthesizedExpression => expression.Child(CoreChildRole.expressionOffset)
+                is { } inner
+                && IsClrHashCode(inner),
+            CoreNodeKind.SimpleIdentifier
+            or CoreNodeKind.PrefixedIdentifier
+            or CoreNodeKind.PropertyAccess => expression.Text(CoreProperty.name) == "hashCode"
+                && expression.ElementId?.Contains("@local", StringComparison.Ordinal) != true,
+            CoreNodeKind.MethodInvocation => expression.ElementId
+                is "dart:core#Object.hash"
+                    or "dart:core#Object.hashAll"
+                    or "dart:core#identityHashCode",
+            CoreNodeKind.BinaryExpression => expression.Text(CoreProperty.@operator)
+                is "^"
+                    or "&"
+                    or "|"
+                && expression.Child(CoreChildRole.leftOffset) is { } left
+                && expression.Child(CoreChildRole.rightOffset) is { } right
+                && IsClrHashCode(left)
+                && IsClrHashCode(right),
+            _ => false,
+        };
 
     /// <summary>Emits a method of <paramref name="donor"/> as a member of <paramref name="declaration"/>.</summary>
     private void EmitDonorMethod(
@@ -2698,7 +2769,11 @@ internal sealed partial class FrameworkCSharpLowerer
                 body = RenameRestoredLocals(body.RenameIdentifier("__contract_entry", "entry"));
                 builder.Append(body);
             }
-            if (returnType != "void" && !(asyncModifier.Length > 0 && returnType == "Future"))
+            if (
+                returnType != "void"
+                && !(asyncModifier.Length > 0 && returnType == "Future")
+                && !EndsWithReturn(block)
+            )
             {
                 builder.AppendLine(
                     "        " + EndOfBody(returnType, asyncModifier.Length > 0, "Control flow")
@@ -2897,7 +2972,10 @@ internal sealed partial class FrameworkCSharpLowerer
                     diagnostics,
                     3
                 );
-                builder.AppendLine("            return default!;");
+                if (!EndsWithReturn(getterBlock))
+                {
+                    builder.AppendLine("            return default!;");
+                }
             }
             builder.AppendLine("        }");
         }
@@ -3013,16 +3091,31 @@ internal sealed partial class FrameworkCSharpLowerer
                 builder.Append(
                     $"    {visibility} {staticModifier}{overrideModifier}{returnType} {methodName}() => "
                 );
-                LowerExpressionWithExpectedType(
-                    builder,
-                    expression,
-                    returnType,
-                    declaration,
-                    package,
-                    library,
-                    inputPath,
-                    diagnostics
-                );
+                if (methodName == "GetHashCode" && !IsClrHashCode(expression))
+                {
+                    LowerHashCode(
+                        builder,
+                        expression,
+                        declaration,
+                        package,
+                        library,
+                        inputPath,
+                        diagnostics
+                    );
+                }
+                else
+                {
+                    LowerExpressionWithExpectedType(
+                        builder,
+                        expression,
+                        returnType,
+                        declaration,
+                        package,
+                        library,
+                        inputPath,
+                        diagnostics
+                    );
+                }
                 builder.AppendLine(";");
                 return;
             }
@@ -3030,17 +3123,37 @@ internal sealed partial class FrameworkCSharpLowerer
                 $"    {visibility} {staticModifier}{overrideModifier}{returnType} {methodName}()"
             );
             builder.AppendLine("    {");
-            EmitBlockBody(
-                builder,
-                block!,
-                declaration,
-                package,
-                library,
-                inputPath,
-                diagnostics,
-                2
-            );
-            builder.AppendLine("        return default!;");
+            if (methodName == "GetHashCode")
+            {
+                EmitBlockBodyWithReturnContract(
+                    builder,
+                    block!,
+                    declaration,
+                    HashCodeType,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics,
+                    2
+                );
+            }
+            else
+            {
+                EmitBlockBody(
+                    builder,
+                    block!,
+                    declaration,
+                    package,
+                    library,
+                    inputPath,
+                    diagnostics,
+                    2
+                );
+            }
+            if (!EndsWithReturn(block))
+            {
+                builder.AppendLine("        return default!;");
+            }
             builder.AppendLine("    }");
             return;
         }
@@ -3080,7 +3193,10 @@ internal sealed partial class FrameworkCSharpLowerer
                     diagnostics,
                     3
                 );
-                builder.AppendLine("            return default!;");
+                if (!EndsWithReturn(block))
+                {
+                    builder.AppendLine("            return default!;");
+                }
                 builder.AppendLine("        }");
             }
             else
@@ -3130,7 +3246,10 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine("        get");
         builder.AppendLine("        {");
         EmitBlockBody(builder, block!, declaration, package, library, inputPath, diagnostics, 3);
-        builder.AppendLine("            return default!;");
+        if (!EndsWithReturn(block))
+        {
+            builder.AppendLine("            return default!;");
+        }
         builder.AppendLine("        }");
         builder.AppendLine("    }");
     }
@@ -3220,7 +3339,10 @@ internal sealed partial class FrameworkCSharpLowerer
                 diagnostics,
                 3
             );
-            builder.AppendLine("            return default!;");
+            if (!EndsWithReturn(getterBlock))
+            {
+                builder.AppendLine("            return default!;");
+            }
             builder.AppendLine("        }");
         }
         else
@@ -3811,6 +3933,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         StringComparison.Ordinal
                     )
                 )
+                && !EndsWithReturn(body)
             )
             {
                 builder.AppendLine(

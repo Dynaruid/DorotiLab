@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "doroti.converter-selection/v4",
+  "converterVersion": "3.0.0",
+  "migrationIrVersion": "3.0.0",
+  "generationMode": "framework-semantic",
+  "compatibilityProfile": "flutter-framework",
+  "outputNamespace": "CompilerHashCodesFixture",
+  "outputAssemblyName": "CompilerHashCodesFixture",
+  "flutterBaseline": "baseline.json",
+  "frameworkMilestone": "hash-codes",
+  "inputs": [
+    {
+      "path": "flutter/lib/hash_codes.dart",
+      "library": "package:flutter/hash_codes.dart",
+      "symbols": ["*"]
+    }
+  ]
+}

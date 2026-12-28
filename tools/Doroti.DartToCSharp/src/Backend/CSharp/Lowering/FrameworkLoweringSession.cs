@@ -8,7 +8,6 @@ internal sealed class FrameworkLoweringSession
     public CoreResolvedDeclaration? ActiveDonorDeclaration { get; set; }
     public bool EmittingAssignmentLeft { get; set; }
     public string? ExplicitThisExpression { get; set; }
-    public CoreResolvedDeclaration? ExplicitEnumDeclaration { get; set; }
     public string? ActivePatternExtensionTypeName { get; set; }
     public bool SuppressSyntheticPatternDesignation { get; set; }
     public List<CsSyntaxDocument>? PatternGuards { get; set; }

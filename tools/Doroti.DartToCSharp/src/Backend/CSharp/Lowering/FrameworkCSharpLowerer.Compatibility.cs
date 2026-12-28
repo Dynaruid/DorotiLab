@@ -4116,7 +4116,11 @@ internal sealed partial class FrameworkCSharpLowerer
                 "Func<",
                 StringComparison.Ordinal
             );
-            if (requiresClrValue && (endReturnsNull || (!returnsValue && !asyncReturnsValue)))
+            if (EndsWithReturn(block))
+            {
+                // Nothing gets past the return.
+            }
+            else if (requiresClrValue && (endReturnsNull || (!returnsValue && !asyncReturnsValue)))
             {
                 // Dart dynamic/Null callbacks may fall through and complete with
                 // null. Their CLR Func representation still requires a return.

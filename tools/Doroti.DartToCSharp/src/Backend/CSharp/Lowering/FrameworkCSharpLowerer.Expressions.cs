@@ -1466,6 +1466,58 @@ internal sealed partial class FrameworkCSharpLowerer
                 return;
             }
         }
+        // What a member of an enum or of an extension on one reads without `this`. The element id
+        // tells it from a parameter or a local function with the same name.
+        if (_session.ExplicitThisExpression is { } enumReceiver)
+        {
+            if (elementId == "dart:core#EnumName.name")
+            {
+                builder.Append(enumReceiver).Append(".ToString()");
+                return;
+            }
+            if (elementId == "dart:core#Enum.index")
+            {
+                builder
+                    .Append("FoundationRuntimePorts.EnumIndex(")
+                    .Append(enumReceiver)
+                    .Append(')');
+                return;
+            }
+            if (
+                _semanticIndex.IsEnumGetter(elementId)
+                && FindGlobalMember(elementId) is { IsStatic: false } enumGetter
+                && FindDeclaringDeclaration(enumGetter) is { } enumOwner
+            )
+            {
+                builder
+                    .Append(
+                        EmittedTypeName(
+                            LibraryUriFromElementId(enumOwner.Element.CanonicalId),
+                            enumOwner.Name
+                        )
+                    )
+                    .Append("Members.")
+                    .Append(SafeIdentifier(name))
+                    .Append('(')
+                    .Append(enumReceiver)
+                    .Append(')');
+                return;
+            }
+            if (declaration.Ast.Kind == CoreNodeKind.EnumDeclaration)
+            {
+                var enumType = EmittedTypeName(currentLibrary, declaration.Name);
+                if (elementId == declaration.Element.CanonicalId + ".values")
+                {
+                    builder.Append("System.Enum.GetValues<").Append(enumType).Append(">().ToList()");
+                    return;
+                }
+                if (_semanticIndex.IsEnumValue(elementId))
+                {
+                    builder.Append(enumType).Append('.').Append(SafeIdentifier(name));
+                    return;
+                }
+            }
+        }
         // A Dart member named `value` is common in controller setters. C# also
         // introduces an implicit setter parameter named `value`; leaving the
         // resolved member unqualified silently rebinds the assignment to that
@@ -1514,6 +1566,10 @@ internal sealed partial class FrameworkCSharpLowerer
         }
         if (name == "hashCode")
         {
+            if (_session.ExplicitThisExpression is { } hashReceiver)
+            {
+                builder.Append(hashReceiver).Append('.');
+            }
             builder.Append("GetHashCode()");
             return;
         }
@@ -1611,15 +1667,6 @@ internal sealed partial class FrameworkCSharpLowerer
             return;
         }
         if (
-            declaration.Ast.Kind == CoreNodeKind.EnumDeclaration
-            && _session.ExplicitThisExpression is { } enumReceiver
-            && name == "name"
-        )
-        {
-            builder.Append(enumReceiver).Append(".ToString()");
-            return;
-        }
-        if (
             _session.ActiveSourceLibrary is { } sourceLibrary
             && _semanticIndex.FindDeclaration(sourceLibrary, name)
                 is {
@@ -1670,26 +1717,6 @@ internal sealed partial class FrameworkCSharpLowerer
             var ownerLibrary = LibraryUriFromElementId(topLevelVariable.Element.CanonicalId);
             builder
                 .Append(QualifiedLibraryStaticClassName(ownerLibrary, currentLibrary))
-                .Append('.')
-                .Append(SafeIdentifier(name));
-            return;
-        }
-        if (
-            _session.ExplicitEnumDeclaration is { } explicitEnum
-            && explicitEnum.Ast.Kind == CoreNodeKind.EnumDeclaration
-            && elementId?.StartsWith(
-                explicitEnum.Element.CanonicalId + ".",
-                StringComparison.Ordinal
-            ) == true
-        )
-        {
-            builder
-                .Append(
-                    EmittedTypeName(
-                        LibraryUriFromElementId(explicitEnum.Element.CanonicalId),
-                        explicitEnum.Name
-                    )
-                )
                 .Append('.')
                 .Append(SafeIdentifier(name));
             return;
@@ -1795,7 +1822,6 @@ internal sealed partial class FrameworkCSharpLowerer
                 && (
                     string.Equals(member.Element.CanonicalId, elementId, StringComparison.Ordinal)
                     || elementId is null
-                    || elementId.EndsWith('.' + name, StringComparison.Ordinal)
                 )
             )
         )
@@ -1823,7 +1849,7 @@ internal sealed partial class FrameworkCSharpLowerer
             && elementId.Contains("Object.runtimeType", StringComparison.Ordinal)
         )
         {
-            builder.Append("this.GetType()");
+            builder.Append(_session.ExplicitThisExpression ?? "this").Append(".GetType()");
             return;
         }
         if (

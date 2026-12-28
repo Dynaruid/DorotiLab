@@ -28,6 +28,7 @@ internal sealed class FrameworkSemanticIndex
         CoreResolvedDeclaration[]
     > _descendantsBySimpleName;
     private readonly HashSet<string> _enumGetterIds;
+    private readonly HashSet<string> _enumValueIds;
 
     public FrameworkSemanticIndex(
         IEnumerable<CoreResolvedDeclaration> declarations,
@@ -109,6 +110,13 @@ internal sealed class FrameworkSemanticIndex
             .SelectMany(item => item.Members)
             .Where(item => item.IsGetter)
             .Select(item => item.Element.CanonicalId)
+            .ToHashSet(StringComparer.Ordinal);
+        _enumValueIds = AllDeclarations
+            .Where(item => item.Ast.Kind == CoreNodeKind.EnumDeclaration)
+            .SelectMany(item =>
+                EnumConstants(item.Ast)
+                    .Select(value => $"{item.Element.CanonicalId}.{value.Text(CoreProperty.name)}")
+            )
             .ToHashSet(StringComparer.Ordinal);
 
         var typeUsers = new Dictionary<string, List<CoreResolvedDeclaration>>(
@@ -220,6 +228,14 @@ internal sealed class FrameworkSemanticIndex
 
     public bool IsEnumGetter(string? memberId) =>
         memberId is not null && _enumGetterIds.Contains(memberId);
+
+    public bool IsEnumValue(string? elementId) =>
+        elementId is not null && _enumValueIds.Contains(elementId);
+
+    private static IEnumerable<CoreAstNode> EnumConstants(CoreAstNode node) =>
+        node.Children.SelectMany(child =>
+            child.Kind == CoreNodeKind.EnumConstantDeclaration ? [child] : EnumConstants(child)
+        );
 
     public CoreResolvedDeclaration[] TypeUsers(string typeName) =>
         _typeUsersBySimpleName.TryGetValue(SimpleTypeName(typeName), out var declarations)

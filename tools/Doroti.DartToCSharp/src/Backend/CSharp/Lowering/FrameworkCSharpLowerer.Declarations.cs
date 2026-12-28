@@ -69,9 +69,10 @@ internal sealed partial class FrameworkCSharpLowerer
             var returnType = MapType(member.Element.ReturnType ?? member.Element.Type ?? "object");
             var methodName = MapMethodDeclarationName(member);
             var parameters = MapParameters(member.Element.Parameters ?? []).ToArray();
-            var receiver = $"this {receiverType} value";
+            var receiverName = ReceiverName(member);
+            var receiver = $"this {receiverType} {receiverName}";
             var previousThis = _session.ExplicitThisExpression;
-            _session.ExplicitThisExpression = "value";
+            _session.ExplicitThisExpression = receiverName;
             try
             {
                 builder.Append(
@@ -105,7 +106,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         diagnostics,
                         2
                     );
-                    if (returnType != "void")
+                    if (returnType != "void" && !EndsWithReturn(block))
                     {
                         builder.AppendLine(
                             "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
@@ -122,6 +123,20 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine("}");
         builder.AppendLine();
     }
+
+    /// <summary>
+    /// The parameter that stands for <c>this</c> in a member of an extension or an enum. A parameter
+    /// of the member, a parameter of a closure in it or a local function may be called <c>value</c>
+    /// too and must not hide it. Local variables get another name on their own.
+    /// </summary>
+    private string ReceiverName(CoreResolvedMember member) =>
+        DescendantsAndSelf(member.Ast)
+            .Any(item =>
+                (item.Category == "parameter" || item.Kind == CoreNodeKind.FunctionDeclaration)
+                && item.Text(CoreProperty.name) == "value"
+            )
+            ? "__this"
+            : "value";
 
     private void EmitTypeAlias(CsSyntaxBuilder builder, CoreResolvedDeclaration declaration)
     {
@@ -292,20 +307,19 @@ internal sealed partial class FrameworkCSharpLowerer
             var returnType = MapType(member.Element.ReturnType ?? member.Element.Type ?? "object");
             var methodName = MapMethodDeclarationName(member);
             var parameters = MapParameters(member.Element.Parameters ?? []).ToArray();
+            var receiverName = ReceiverName(member);
             var receiverAndParameters = string.Join(
                 ", ",
-                new[] { $"this {enumName} value" }.Concat(parameters)
+                new[] { $"this {enumName} {receiverName}" }.Concat(parameters)
             );
             var previousThis = _session.ExplicitThisExpression;
-            var previousEnum = _session.ExplicitEnumDeclaration;
-            _session.ExplicitThisExpression = "value";
-            _session.ExplicitEnumDeclaration = member.IsGetter ? declaration : null;
+            _session.ExplicitThisExpression = receiverName;
             try
             {
                 if (member.IsGetter)
                 {
                     builder.Append(
-                        $"    {memberVisibility} static {returnType} {methodName}(this {enumName} value)"
+                        $"    {memberVisibility} static {returnType} {methodName}(this {enumName} {receiverName})"
                     );
                 }
                 else
@@ -342,7 +356,7 @@ internal sealed partial class FrameworkCSharpLowerer
                         diagnostics,
                         2
                     );
-                    if (returnType != "void")
+                    if (returnType != "void" && !EndsWithReturn(block))
                     {
                         builder.AppendLine(
                             "        " + EndOfBody(returnType, IsDartAsync(member.Ast), "Control flow")
@@ -354,7 +368,6 @@ internal sealed partial class FrameworkCSharpLowerer
             finally
             {
                 _session.ExplicitThisExpression = previousThis;
-                _session.ExplicitEnumDeclaration = previousEnum;
             }
         }
         builder.AppendLine("}");

@@ -203,6 +203,36 @@ internal sealed partial class FrameworkCSharpLowerer
                     return;
                 }
                 var sourceContainingReturn = ContainingReturnType(declaration, node);
+                if (expression is not null && sourceContainingReturn == HashCodeType)
+                {
+                    builder.Append(prefix).Append("return ");
+                    if (IsClrHashCode(expression))
+                    {
+                        LowerExpression(
+                            builder,
+                            expression,
+                            declaration,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
+                        );
+                    }
+                    else
+                    {
+                        LowerHashCode(
+                            builder,
+                            expression,
+                            declaration,
+                            package,
+                            library,
+                            inputPath,
+                            diagnostics
+                        );
+                    }
+                    builder.AppendLine(";");
+                    return;
+                }
                 if (
                     expression is not null
                     && string.Equals(
@@ -2074,6 +2104,7 @@ internal sealed partial class FrameworkCSharpLowerer
         builder.AppendLine($"{prefix}{{");
         var body = DescendantsAndSelf(functionExpression)
             .FirstOrDefault(item => item.Kind == CoreNodeKind.Block);
+        var endsWithReturn = EndsWithReturn(body);
         if (body is not null)
         {
             var previousReturnType = _session.ActiveFunctionReturnType;
@@ -2122,6 +2153,7 @@ internal sealed partial class FrameworkCSharpLowerer
                 if (returnType != "void")
                 {
                     builder.Append("return ");
+                    endsWithReturn = true;
                 }
                 LowerExpression(
                     builder,
@@ -2135,7 +2167,11 @@ internal sealed partial class FrameworkCSharpLowerer
                 builder.AppendLine(";");
             }
         }
-        if (returnType != "void" && !(isAsync && returnType == "Future"))
+        if (
+            returnType != "void"
+            && !(isAsync && returnType == "Future")
+            && !endsWithReturn
+        )
         {
             builder
                 .Append(new string(' ', (indent + 1) * 4))

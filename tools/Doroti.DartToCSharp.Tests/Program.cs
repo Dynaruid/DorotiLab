@@ -15,6 +15,9 @@ var parseOptions = new CSharpParseOptions(LanguageVersion.CSharp14);
 using var slots = new SemaphoreSlim(Math.Clamp(Environment.ProcessorCount / 2, 1, 6));
 var equality = Translate("equality");
 var controlFlow = Translate("control_flow");
+var endOfBody = Translate("end_of_body");
+var enumMembers = Translate("enum_members");
+var hashCodes = Translate("hash_codes");
 var coreCalls = Translate("core_calls");
 var valueTypes = Translate("value_types");
 var nullSemantics = Translate("null_semantics");
@@ -100,6 +103,38 @@ Console.WriteLine("PASS the generated comparisons give Dart's answers and do not
 
 RunChecks("ControlFlowFixture", "ControlFlowChecks", Clean(await controlFlow));
 Console.WriteLine("PASS null assertions compile and a switch without a match continues as in Dart");
+
+var endOfBodyTrees = Clean(await endOfBody);
+RunChecks("EndOfBodyFixture", "EndOfBodyChecks", endOfBodyTrees);
+RequireNothingAfterReturn(endOfBodyTrees);
+var needed = endOfBodyTrees
+    .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<ThrowStatementSyntax>())
+    .Where(EndsBody)
+    .Select(BodyName)
+    .Order(StringComparer.Ordinal)
+    .ToArray();
+Require(
+    needed.SequenceEqual([
+        "asyncBranches",
+        "callbackBranches",
+        "enumBranches",
+        "extensionBranches",
+        "lambda in lambdaBranches",
+        "localBranches",
+        "methodBranches",
+        "switchBranches",
+        "topLevelBranches",
+        "tryBranches",
+    ]),
+    "Other bodies than expected end in an exception:\n  " + string.Join("\n  ", needed)
+);
+Console.WriteLine("PASS nothing is added to a body that ends in a return, and the others keep their end");
+
+RunChecks("EnumMembersFixture", "EnumMembersChecks", Clean(await enumMembers));
+Console.WriteLine("PASS members of enums and extensions read this, values, getters and names as in Dart");
+
+RunChecks("HashCodesFixture", "HashCodesChecks", Clean(await hashCodes));
+Console.WriteLine("PASS every form of a hash code compiles, keeps its number and never throws");
 
 RunChecks("CoreCallsFixture", "CoreCallsChecks", Clean(await coreCalls));
 Console.WriteLine("PASS setRange, null-aware futures and discarded results behave as in Dart");
@@ -219,6 +254,27 @@ Require(
 );
 Console.WriteLine("PASS SemanticsNode translates together with foundation");
 
+foreach (
+    var translation in new[]
+    {
+        equality,
+        controlFlow,
+        enumMembers,
+        coreCalls,
+        valueTypes,
+        nullSemantics,
+        modulo,
+        interop,
+        lostValues,
+        dispatch,
+        semantics,
+    }
+)
+{
+    RequireNothingAfterReturn((await translation).Trees);
+}
+Console.WriteLine("PASS no other fixture has a statement right after a return");
+
 string OutputOf(string name, bool serial = false) =>
     Path.Combine(
         root,
@@ -310,6 +366,37 @@ void RunChecks(
         .GetType($"Compiler{assemblyName}.Framework.{checks}", throwOnError: true)!
         .GetMethod("Run")!
         .CreateDelegate<Action<Action<bool, string>>>()(Require);
+}
+
+// The exception that the translator puts at the end of a body.
+static bool EndsBody(ThrowStatementSyntax statement) =>
+    statement.Expression is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var argument] }
+    && argument.Expression is LiteralExpressionSyntax literal
+    && literal.Token.ValueText.EndsWith(
+        " completed without returning a value.",
+        StringComparison.Ordinal
+    );
+
+static string BodyName(SyntaxNode node) =>
+    node.Parent switch
+    {
+        null => "?",
+        MethodDeclarationSyntax method => method.Identifier.Text,
+        PropertyDeclarationSyntax property => property.Identifier.Text,
+        IndexerDeclarationSyntax => "[]",
+        LocalFunctionStatementSyntax function => function.Identifier.Text,
+        AnonymousFunctionExpressionSyntax lambda => "lambda in " + BodyName(lambda),
+        var parent => BodyName(parent),
+    };
+
+static void RequireNothingAfterReturn(SyntaxTree[] trees)
+{
+    var dead = trees
+        .SelectMany(tree => tree.GetRoot().DescendantNodes().OfType<BlockSyntax>())
+        .SelectMany(block => block.Statements.SkipWhile(item => item is not ReturnStatementSyntax).Skip(1))
+        .Select(statement => $"{BodyName(statement)}: {statement}")
+        .ToArray();
+    Require(dead.Length == 0, "A statement follows a return in\n  " + string.Join("\n  ", dead));
 }
 
 void Expect(string form, params string[] methods)

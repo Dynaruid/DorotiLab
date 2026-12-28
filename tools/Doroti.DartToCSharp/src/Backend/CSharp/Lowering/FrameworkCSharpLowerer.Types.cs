@@ -42,9 +42,18 @@ internal sealed partial class FrameworkCSharpLowerer
         return $"{mappedType} {name}{suffix}";
     }
 
+    /// <summary>
+    /// Whether a default, which is only text, is a value of the enum that is being written. Dart
+    /// lets it stand alone there.
+    /// </summary>
+    private bool IsOwnEnumValue(string? value, string dartType) =>
+        _session.ActiveDeclaration is { Ast.Kind: CoreNodeKind.EnumDeclaration } owner
+        && _semanticIndex.IsEnumValue($"{owner.Element.CanonicalId}.{value}")
+        && IsEnumType(MapType(dartType).TrimEnd('?'));
+
     private bool IsCompileTimeConstantDefault(string? value, string dartType)
     {
-        if (value is null or "null" or "true" or "false")
+        if (value is null or "null" or "true" or "false" || IsOwnEnumValue(value, dartType))
         {
             return true;
         }
@@ -383,6 +392,10 @@ internal sealed partial class FrameworkCSharpLowerer
         if (value is "null" or "true" or "false")
         {
             return value;
+        }
+        if (IsOwnEnumValue(value, dartType))
+        {
+            return MapType(dartType).TrimEnd('?') + "." + SafeIdentifier(value);
         }
         if (value.StartsWith(".", StringComparison.Ordinal))
         {

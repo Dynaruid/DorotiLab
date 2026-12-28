@@ -3177,8 +3177,8 @@ internal static class MaterialDynamicColors
         if (library.EndsWith("/widgets/routes.dart", StringComparison.Ordinal))
         {
             source = source.ReplaceGeneratedLocalPattern(
-                "            return this.popDisposition;\n            return default!;",
-                "            return base.popDisposition;\n            return default!;",
+                "            return this.popDisposition;\n        }",
+                "            return base.popDisposition;\n        }",
                 StringComparison.Ordinal
             );
         }
