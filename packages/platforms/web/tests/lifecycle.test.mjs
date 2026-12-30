@@ -7,6 +7,7 @@ const moduleAt = name => import(pathToFileURL(resolve(root, `doroti.web.${name}.
 const { RenderSessionReadiness, WorkerStartupLifetime, awaitWithAbort } = await moduleAt("lifetime");
 const { ManagedEndpoint } = await moduleAt("managed-worker");
 const { PointerMoveAdmission } = await moduleAt("pointer-admission");
+const { WebGpuFrameQueue } = await moduleAt("gpu-frames");
 const { dorotiProtocolVersion: protocolVersion } = await moduleAt("protocol");
 const { MonoWorkerPreload } = await moduleAt("mono");
 const { closeRetiredWorkerMessage, closeExternalLeases, createDorotiWorker } = await moduleAt("worker-host");
@@ -142,4 +143,40 @@ test("pointer batches retain motion order across IME, resize and cancel boundari
   inputs.push({ ...motion(5), payload: { phase: 3, pointerId: 1 } });
   assert.deepEqual(sent.flatMap(input => input.pointerBatch ?? [input]).map(input => input.inputSequence), [1, 2, 3, 4, 5]);
   inputs.reset(); inputs.acknowledge(3); assert.equal(sent.length, 4);
+});
+test("a late WebGPU completion report lets a third frame through only while the oldest is young", async () => {
+  let now = 0;
+  const queue = new WebGpuFrameQueue(() => now), reports = [];
+  const submit = () => queue.submitted(new Promise((resolve, reject) => reports.push({ resolve, reject })));
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  // The frame clock runs every 6 ms, as on a 165 Hz display; one callback comes late.
+  for (const time of [0, 6, 12, 18, 31, 36, 42]) queue.displayFrame(time);
+  assert.equal(queue.diagnostics().displayIntervalMs, 6);
+  // A clock that rested between two animations does not change the interval.
+  queue.displayFrame(5000);
+  assert.equal(queue.diagnostics().displayIntervalMs, 6);
+  submit(); now = 6; submit();
+  now = 11;
+  assert.equal(queue.hasRoom, true, "the oldest frame is younger than two intervals");
+  await queue.waitForCapacity();
+  submit();
+  assert.equal(queue.hasRoom, false, "never more than three frames");
+  reports[0].resolve(); await settle();
+  assert.equal(queue.hasRoom, true);
+  // Two frames whose oldest is two intervals old: the GPU is behind.
+  now = 18;
+  assert.equal(queue.hasRoom, false);
+  let waited = false;
+  const waiting = queue.waitForCapacity().then(() => { waited = true; });
+  await settle();
+  assert.equal(waited, false);
+  now = 20; reports[1].reject(new Error("lost")); await waiting;
+  reports[2].resolve(); await queue.drain(); await settle();
+  assert.deepEqual(queue.diagnostics(), { inFlight: 0, peakInFlight: 3, submittedFrames: 3, completedSubmissions: 2,
+    displayIntervalMs: 6, capacityWaits: 1, capacityWaitMs: 2, maxCapacityWaitMs: 2, completionMs: 11 + 9, maxCompletionMs: 11 });
+  // Before the frame clock has run, the display is taken to show 60 frames a second.
+  const fresh = new WebGpuFrameQueue(() => now);
+  fresh.submitted(new Promise(() => {})); fresh.submitted(new Promise(() => {}));
+  now += 33; assert.equal(fresh.hasRoom, true);
+  now += 1; assert.equal(fresh.hasRoom, false);
 });

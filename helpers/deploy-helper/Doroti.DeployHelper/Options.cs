@@ -66,7 +66,7 @@ public sealed class Options
                 case "--codesign-provision": options.CodesignProvision = Value(); break;
                 case "--dotnet-path": options.DotnetPath = Value(); break;
                 case "--adb-path": options.AdbPath = Value(); break;
-                case "--web-action": options.WebAction = Choice("localhost", "tunnel", "build"); break;
+                case "--web-action": options.WebAction = Choice("localhost", "tunnel", "ngrok", "build"); break;
                 case "--web-execution-mode": options.WebExecutionMode = Choice("threaded", "compatible", "auto"); break;
                 case "--port":
                     if (!int.TryParse(Value(), out var port) || port is < 0 or > 65535)
@@ -133,8 +133,8 @@ public sealed class Options
                 throw new DeployException("Web uses --mode Mono (non-AOT) or MonoAot (Mono WASM AOT). CoreCLR/NativeAOT WASM are unavailable.");
             if (Configuration == "Debug" && Mode == "MonoAot")
                 throw new DeployException("Web MonoAot requires Release. Use --mode Mono for a Debug publish.");
-            if (WebAction is not (null or "localhost" or "tunnel" or "build"))
-                throw new DeployException("Web requires --web-action localhost|tunnel|build.");
+            if (WebAction is not (null or "localhost" or "tunnel" or "ngrok" or "build"))
+                throw new DeployException("Web requires --web-action localhost|tunnel|ngrok|build.");
             if (WebExecutionMode is not (null or "threaded" or "compatible" or "auto") || Port is < 0 or > 65535)
                 throw new DeployException("Web requires --web-execution-mode threaded|compatible|auto and --port 0..65535.");
         }
@@ -175,7 +175,8 @@ public sealed class Options
                                           Windows App SDK: .NET 10 / Release / NativeAot / win-x64.
                                           Windows MAUI: .NET 10 / Release / CoreClrJit / win-x64.
           --configuration Debug|Release    Default: iOS device/Android/Web Release; iOS simulator Debug.
-          --web-action localhost|tunnel|build  Web only; default: localhost. Tunnel requires PowerShell 7 and Docker Compose.
+          --web-action localhost|tunnel|ngrok|build  Web only; default: localhost. tunnel (Cloudflare Quick Tunnel) and ngrok
+                                          require PowerShell 7 and Docker Compose; ngrok also NGROK_AUTHTOKEN in tunnel/.env.
           --web-execution-mode threaded|compatible|auto  Web only; default: threaded.
           --port 0..65535                  Web preview port (0: automatic). Localhost defaults to 0; tunnel defaults to 5089.
           --codesign-key NAME_OR_SHA1      Exact development identity; omit to select.

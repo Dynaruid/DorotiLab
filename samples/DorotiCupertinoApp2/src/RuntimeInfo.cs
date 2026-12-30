@@ -18,6 +18,8 @@ internal sealed class RuntimeInfo : StatefulWidget
 
 internal sealed class RuntimeInfoState : State<RuntimeInfo>
 {
+    private const string AutoRenderer = "auto";
+
     private DorotiView? _view;
     private Future<WebRuntimeStatus>? _webStatus;
 
@@ -37,7 +39,7 @@ internal sealed class RuntimeInfoState : State<RuntimeInfo>
 
     public override Widget build(BuildContext context) =>
         OperatingSystem.IsBrowser()
-            ? new FutureBuilder<WebRuntimeStatus>(future: _webStatus, builder: (_, snapshot) => BuildWeb(snapshot))
+            ? new FutureBuilder<WebRuntimeStatus>(future: _webStatus, builder: BuildWeb)
             : BuildNative(context);
 
     // The page owns the renderer and isolation state, so web/src/plugins/runtime-status.ts reports it.
@@ -54,7 +56,7 @@ internal sealed class RuntimeInfoState : State<RuntimeInfo>
             ?? throw new InvalidDataException("The browser returned an empty runtime status.");
     }
 
-    private static Widget BuildWeb(AsyncSnapshot<WebRuntimeStatus> snapshot)
+    private Widget BuildWeb(BuildContext context, AsyncSnapshot<WebRuntimeStatus> snapshot)
     {
         if (snapshot.hasError)
         {
@@ -64,18 +66,64 @@ internal sealed class RuntimeInfoState : State<RuntimeInfo>
         }
 
         var web = snapshot.data;
-        return Sections(
+        var sections = new List<Widget>
+        {
             CupertinoSampleState.Section("ISOLATION",
                 Row("Cross-origin isolation", FormatFlag(web?.CrossOriginIsolated)),
                 Row("Secure context", FormatFlag(web?.SecureContext)),
                 Row("SharedArrayBuffer", FormatFlag(web?.SharedMemoryAvailable, "Available", "Unavailable"))),
-            CupertinoSampleState.Section("RENDERING",
-                Row("Requested renderer", web?.RequestedRenderer ?? "Pending"),
-                Row("Active renderer", web?.ActiveRenderer ?? "Pending"),
-                Row("Worker isolation", FormatFlag(web?.WorkerIsolated)),
-                Row("WASM execution mode", web?.ExecutionMode ?? "Pending"),
-                Row("WASM heap", FormatFlag(web?.SharedHeap, "Shared", "Unshared"))));
+        };
+        if (web is not null)
+            sections.Add(CupertinoSampleState.Section("RENDERER (RELOADS THE APP)", RendererMenu(context, web)));
+        sections.Add(CupertinoSampleState.Section("RENDERING",
+            Row("Requested renderer", web?.RequestedRenderer ?? "Pending"),
+            Row("Active renderer", web?.ActiveRenderer ?? "Pending"),
+            Row("Worker isolation", FormatFlag(web?.WorkerIsolated)),
+            Row("WASM execution mode", web?.ExecutionMode ?? "Pending"),
+            Row("WASM heap", FormatFlag(web?.SharedHeap, "Shared", "Unshared"))));
+        return Sections(sections.ToArray());
     }
+
+    /// <summary>A row that shows the requested renderer and opens a pull-down menu of all of them.</summary>
+    private Widget RendererMenu(BuildContext context, WebRuntimeStatus web)
+    {
+        var current = web.RequestedRenderer ?? AutoRenderer;
+        var items = new List<Widget> { RendererItem(AutoRenderer, current, "App default", available: true) };
+        foreach (var renderer in web.Renderers ?? [])
+            items.Add(RendererItem(renderer.Name, current, renderer.Unavailable, renderer.Unavailable is null));
+
+        return new CupertinoMenuAnchor(
+            menuChildren: items,
+            builder: (_, controller, _) => new CupertinoListTile(
+                title: new Text("Renderer"),
+                additionalInfo: new Text(current),
+                trailing: new Icon(CupertinoIcons.chevron_up_chevron_down, size: 18,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context)),
+                onTap: () =>
+                {
+                    if (controller.isOpen)
+                        controller.close();
+                    else
+                        controller.open();
+                    return Task.CompletedTask;
+                }));
+    }
+
+    // The note says why the renderer stands out or cannot be chosen.
+    private Widget RendererItem(string renderer, string current, string? note, bool available) =>
+        new CupertinoMenuItem(
+            leading: renderer == current ? new Icon(CupertinoIcons.check_mark) : null,
+            subtitle: note is null ? null : new Text(note),
+            // The renderer in use only closes the menu.
+            onPressed: renderer == current ? () => { } : available ? () => _ = ChooseRendererAsync(renderer) : null,
+            child: new Text(renderer));
+
+    // Nothing stores the choice: web/src/plugins/renderer-choice.ts opens the page again with it in the URL.
+    private async Task ChooseRendererAsync(string renderer) =>
+        await _view!.SendPlatformMessageAsync(
+            "doroti.example/renderer-choice",
+            JsonSerializer.SerializeToUtf8Bytes(renderer, WebRuntimeStatusJsonContext.Default.String),
+            DorotiUiInvocation.Managed("Cupertino Settings"));
 
     private static Widget BuildNative(BuildContext context)
     {
@@ -116,10 +164,15 @@ internal sealed record WebRuntimeStatus(
     bool SharedMemoryAvailable,
     string? RequestedRenderer,
     string? ActiveRenderer,
+    WebRenderer[]? Renderers,
     bool? WorkerIsolated,
     string? ExecutionMode,
     bool? SharedHeap);
 
+/// <summary>A renderer of this build. <see cref="Unavailable"/> says why this browser cannot start it.</summary>
+internal sealed record WebRenderer(string Name, string? Unavailable);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(WebRuntimeStatus))]
+[JsonSerializable(typeof(string))]
 internal sealed partial class WebRuntimeStatusJsonContext : JsonSerializerContext;

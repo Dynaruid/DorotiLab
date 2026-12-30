@@ -4180,8 +4180,34 @@ public sealed partial class SkiaSceneRenderer
             canvas.DrawRect(ToRect(rrect.outerRect), paint);
             return;
         }
+        if (IsOval(rrect))
+        {
+            canvas.DrawOval(ToRect(rrect.outerRect), paint);
+            return;
+        }
         using var path = ToPath(rrect);
         canvas.DrawPath(path, paint);
+    }
+
+    // Corners that cover the whole rectangle make an oval, but the numbers seldom say so
+    // exactly: a thumb of radius shortestSide / 2, on a rectangle that is square except for
+    // rounding, has one side a hair longer than two radii. Skia blurs the shadow of an oval
+    // in the pass that draws it and the shadow of any other shape through offscreen passes
+    // of its own, so the hair must not decide which one it gets.
+    private static bool IsOval(RRect value)
+    {
+        const double slack = 1 - 1e-6;
+        var scaled = value.scaleRadii();
+        var x = scaled.width / 2 * slack;
+        var y = scaled.height / 2 * slack;
+        return x > 0
+            && y > 0
+            && Covers(scaled.tlRadius)
+            && Covers(scaled.trRadius)
+            && Covers(scaled.brRadius)
+            && Covers(scaled.blRadius);
+
+        bool Covers(Radius radius) => radius.x >= x && radius.y >= y;
     }
 
     private void DrawDRRect(SKCanvas canvas, CanvasDRRectPayload draw)

@@ -1,13 +1,17 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-Publish a Doroti app in Release and start the existing anonymous HTTPS tunnel.
+Publish a Doroti app in Release and start the existing HTTPS tunnel: an anonymous
+Cloudflare Quick Tunnel, or with -Provider ngrok the tunnel of the ngrok account whose
+authtoken is NGROK_AUTHTOKEN in helpers/deploy-helper/tunnel/.env (see .env.example there).
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -OpenBrowser
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -OpenBrowser
+.EXAMPLE
+pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -Provider ngrok
 .EXAMPLE
 pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 stop
 .NOTES
@@ -22,10 +26,13 @@ param(
 
     [string] $App = './samples/DorotiTestbedApp',
 
+    [ValidateSet('cloudflared', 'ngrok')]
+    [string] $Provider = 'cloudflared',
+
     [switch] $SkipPublish,
 
-    [ValidateRange(15, 600)]
-    [int] $TimeoutSeconds = 120,
+    [ValidateRange(15, 3600)]
+    [int] $TimeoutSeconds = 1800,
 
     [switch] $OpenBrowser
 )

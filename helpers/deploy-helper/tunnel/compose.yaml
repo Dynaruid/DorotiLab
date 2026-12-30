@@ -27,7 +27,9 @@ services:
       timeout: 3s
       retries: 12
 
+  # One tunnel service runs at a time: deploy-tunnel.ps1 names it on "up".
   cloudflared:
+    profiles: ["cloudflared"]
     image: cloudflare/cloudflared
     command:
       [
@@ -42,5 +44,18 @@ services:
       web:
         condition: service_healthy
 
-# Both services use this project's private Compose network. Only the static
-# published webroot is mounted; the tunnel needs no token or Docker socket.
+  ngrok:
+    profiles: ["ngrok"]
+    image: ngrok/ngrok
+    command:
+      ["http", "http://web:80", "--log", "stdout", "--log-format", "logfmt"]
+    environment:
+      # From .env beside this file (see .env.example), or from the shell that runs deploy-tunnel.ps1.
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+
+# The services use this project's private Compose network. Only the static
+# published webroot is mounted; no tunnel gets the Docker socket. cloudflared
+# needs no account, ngrok needs the NGROK_AUTHTOKEN of one, set in .env.

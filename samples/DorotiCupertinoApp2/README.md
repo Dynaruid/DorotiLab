@@ -34,7 +34,7 @@ SDK 11/net10과 재검증 전용 net11의 구분, AOT 및 Safari 제한을 확�
 - **Variable Blur**: 60개 항목의 ListView 위에 상단 고정 VariableBlur 오버레이, 강도 조절과 켜기/끄기
 - **Fonts**: 글꼴·굵기 비교와 여러 줄 입력, 자동 줄바꿈 및 키보드 커서 이동
 - **Upload**: 이미지·텍스트 파일 다중 선택과 OS 드래그 앤 드롭, 이미지 미리보기·텍스트 내용·파일 이름/크기 표시, 개별 삭제·전체 지우기
-- **Settings**: 시스템 / 라이트 / 다크 테마 선택과 현재 실행 환경 표시. 네이티브는 호스트·운영체제·.NET 런타임·프로세스 아키텍처·호스트 타깃·실제 렌더러, 웹은 격리 상태·`SharedArrayBuffer`·요청/실제 렌더러·WASM 실행 모드와 힙
+- **Settings**: 시스템 / 라이트 / 다크 테마 선택과 현재 실행 환경 표시. 네이티브는 호스트·운영체제·.NET 런타임·프로세스 아키텍처·호스트 타깃·실제 렌더러, 웹은 격리 상태·`SharedArrayBuffer`·요청/실제 렌더러·WASM 실행 모드와 힙. 웹의 **Renderer** 메뉴는 `auto`·`worker-direct-webgl`·`worker-direct-webgpu` 중 하나를 골라 `?dorotiRenderer=`를 붙인 주소로 앱을 다시 엽니다. 선택은 저장하지 않으므로 새로 열거나 새로 고친 앱은 `auto`로 돌아가고, 이 브라우저에서 시작할 수 없는 WebGPU는 이유와 함께 선택이 막힙니다
 
 하단 탭바는 탭 사이에 간격을 둔 가로 스크롤 Row입니다. 폭이 충분하면 가운데에 모이고, 좁으면 밀어서 넘길 수 있으며
 선택한 탭이 보이는 위치로 스크롤됩니다. 구현은 [src/ScrollableTabBar.cs](src/ScrollableTabBar.cs)에 있습니다.
@@ -225,7 +225,7 @@ dotnet publish ./samples/DorotiCupertinoApp2/web/DorotiCupertinoApp2.Web.csproj 
 python Doroti/eng/serve-isolated-web.py ./samples/DorotiCupertinoApp2/.doroti/publish/web/wwwroot --port 5226
 ```
 
-브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../helpers/deploy-helper/cloudflared/README.md)로 HTTPS 공유도 가능합니다.
+브라우저에서 `http://127.0.0.1:5226`을 엽니다. Docker Desktop이 준비되어 있으면 [Quick Tunnel](../../helpers/deploy-helper/tunnel/README.md)로 HTTPS 공유도 가능합니다.
 
 ```powershell
 # Default Release WASM AOT
@@ -424,7 +424,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/Doro
 ```
 
 공유를 종료하려면 실행한 터미널에서 `Ctrl+C`를 누릅니다.
-필수 도구와 관리 명령은 [터널 안내](../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
+필수 도구와 관리 명령은 [터널 안내](../../helpers/deploy-helper/tunnel/README.md)를 참고하세요.
 
 기본 웹 폰트는 CDN에서 로드합니다. 외부 폰트 요청 없이 Fonts 탭을 실행하려면 `Assets` 모드를 사용합니다.
 

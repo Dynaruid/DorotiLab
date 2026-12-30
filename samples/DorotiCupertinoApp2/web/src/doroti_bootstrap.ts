@@ -10,8 +10,11 @@ await startDoroti({
   configure(context: DorotiBootstrapContext) {
     context.executionMode = "auto";
   },
-  onStage(stage) {
+  onStage(stage, context) {
     document.documentElement.dataset.dorotiBootstrapStage = stage;
+    // The Settings tab offers only the renderers that the selected runtime can start.
+    if (context.execution)
+      document.documentElement.dataset.dorotiBootstrapRenderers = context.execution.renderers.join(",");
     const history = document.documentElement.dataset.dorotiBootstrapStages;
     document.documentElement.dataset.dorotiBootstrapStages = history ? `${history},${stage}` : stage;
   },

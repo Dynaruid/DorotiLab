@@ -15,7 +15,7 @@ helpers/deploy-helper/
   deploy-ios.ps1                     iOS 진입점
   deploy-android.ps1                 Android 진입점
   deploy-web.ps1                     Web 게시 및 로컬·터널 미리보기
-  deploy-tunnel.ps1                  Cloudflare Quick Tunnel 관리
+  deploy-tunnel.ps1                  Cloudflare Quick Tunnel·ngrok 터널 관리
   deploy-windows.ps1                 Windows Native AOT publish → EXE 실행
   Doroti.DeployHelper/               공통 CLI와 플랫폼별 구현
 ```
@@ -132,7 +132,7 @@ br, gzip 순으로 고릅니다. 없는 runtime 자산은 404로 응답합니다
 | Web 옵션 | 동작 |
 | --- | --- |
 | `-App Sample2\|Testbed\|Carousel\|Gem` | 생략하면 앱 선택 |
-| `-WebAction localhost\|tunnel\|build` | 로컬 미리보기, Cloudflare Quick Tunnel, 게시만 수행. Enter 기본값은 `localhost` |
+| `-WebAction localhost\|tunnel\|ngrok\|build` | 로컬 미리보기, Cloudflare Quick Tunnel, ngrok 터널, 게시만 수행. Enter 기본값은 `localhost` |
 | `-DotnetVersion 10\|11` | 대상 .NET 버전. Enter 기본값은 `10`. 호환되는 정식 SDK를 선택해 빌드 |
 | `-Mode MonoAot\|Mono` | Release 메뉴의 Enter 기본값은 `MonoAot`; `Mono`는 AOT를 끈 비교용 게시본 |
 | `-Configuration Release\|Debug` | 메뉴의 Enter 기본값은 `Release`; Debug는 `Mono` 게시만 허용 |
@@ -175,7 +175,15 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 url
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 stop
 ```
 
-기존 게시본 재사용, URL·로그 조회, 난독화 옵션은 터널 안내를 참고하세요. [Cloudflare Quick Tunnel 안내](cloudflared/README.md)
+Quick Tunnel이 응답하지 않을 때는 `ngrok`을 선택합니다. ngrok 계정의 authtoken을 `tunnel/.env`에 적어 두며, 게시 폴더와 나머지 동작은 같습니다.
+
+```powershell
+# 처음 한 번: 복사한 .env의 NGROK_AUTHTOKEN= 뒤에 authtoken을 적습니다. .env는 Git이 무시합니다.
+Copy-Item ./helpers/deploy-helper/tunnel/.env.example ./helpers/deploy-helper/tunnel/.env
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -WebAction ngrok
+```
+
+기존 게시본 재사용, URL·로그 조회, 난독화 옵션은 터널 안내를 참고하세요. [터널 안내](tunnel/README.md)
 
 ### 회귀 검사
 

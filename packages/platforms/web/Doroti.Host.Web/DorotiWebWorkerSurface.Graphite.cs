@@ -11,6 +11,7 @@ public static partial class DorotiWebWorkerSurface
     private static SKGraphiteContext? _graphiteContext;
     private static SKGraphiteRecorder? _graphiteRecorder;
     private static int _graphiteOwner;
+    private static SKColorType _graphiteColorType;
     private static long _graphiteImageRequests;
     private static SKGraphiteImageCache? _graphiteImages;
     private static JSObject? _graphiteInteropModule;
@@ -34,6 +35,15 @@ public static partial class DorotiWebWorkerSurface
             JSHost.DotnetInstance.GetPropertyAsJSObject("Module")
             ?? throw new InvalidOperationException("Graphite render Worker has no native Module.");
         using var handles = GraphiteAttachNative(module);
+        // The canvas has the format the browser prefers, and its textures are wrapped as that.
+        _graphiteColorType = handles.GetPropertyAsString("format") switch
+        {
+            "bgra8unorm" => SKColorType.Bgra8888,
+            "rgba8unorm" => SKColorType.Rgba8888,
+            var format => throw new PlatformNotSupportedException(
+                $"Graphite has no color type for the canvas format {format}."
+            ),
+        };
         _graphiteContext =
             SKGraphiteContext.CreateDawn(
                 new SKGraphiteDawnBackendContext
@@ -106,7 +116,7 @@ public static partial class DorotiWebWorkerSurface
                     "Graphite current texture could not be wrapped."
                 );
             using var surface = SkiaGpuSurfaces.Register(
-                SKSurface.Create(_graphiteRecorder, backend, SKColorType.Bgra8888)
+                SKSurface.Create(_graphiteRecorder, backend, _graphiteColorType)
                     ?? throw new InvalidOperationException(
                         "Graphite current texture surface failed."
                     ),

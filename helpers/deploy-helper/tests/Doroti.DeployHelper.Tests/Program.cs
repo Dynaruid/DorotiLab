@@ -432,9 +432,9 @@ Test("Dry run never publishes, serves or opens a browser", async () =>
     Require(runner.Publishes == 0 && server.Calls == 0, "Dry run started publish/preview.");
 });
 
-Test("The Web deployment menu offers localhost, tunnel and build only", async () =>
+Test("The Web deployment menu offers localhost, both tunnels and build only", async () =>
 {
-    foreach (var (answer, action) in new[] { ("", "localhost"), ("2", "tunnel"), ("3", "build") })
+    foreach (var (answer, action) in new[] { ("", "localhost"), ("2", "tunnel"), ("3", "ngrok"), ("4", "build") })
     {
         var options = WebOptions(mode: "Mono");
         options.Configuration = "Release";
@@ -467,7 +467,7 @@ Test("Web build only validates a publish and exits before starting a server", as
 Test("The Web tunnel owns the current validated publish until cancellation", async () =>
 {
     var helper = Path.Combine(root, "helpers", "deploy-helper");
-    Directory.CreateDirectory(Path.Combine(helper, "cloudflared"));
+    Directory.CreateDirectory(Path.Combine(helper, "tunnel"));
     File.WriteAllText(Path.Combine(helper, "deploy-tunnel.ps1"), "# Command fixture");
     var options = WebOptions(mode: "MonoAot");
     options.App = "Testbed";
@@ -533,6 +533,74 @@ Test("The Web tunnel owns the current validated publish until cancellation", asy
     try { await cli.RunAsync(options, ct); throw new Exception("The tunnel accepted the desktop AOT profile."); }
     catch (DeployException) { }
     Require(steps.SequenceEqual(["stop", "publish"]), "The tunnel served a mismatched widget AOT profile.");
+});
+
+Test("The ngrok tunnel asks for the token of its settings file before any work and names itself to the script", async () =>
+{
+    var helper = Path.Combine(root, "helpers", "deploy-helper");
+    Directory.CreateDirectory(Path.Combine(helper, "tunnel"));
+    File.WriteAllText(Path.Combine(helper, "deploy-tunnel.ps1"), "# Command fixture");
+    var options = WebOptions(mode: "MonoAot");
+    options.App = "Testbed";
+    options.WebAction = "ngrok";
+    var runner = new FakeRunner(sdkOutput);
+    var cli = new WebDeploymentCli(root, runner, new TestUi(), new FakeServer());
+    var plan = await cli.BuildPlanAsync(options, SampleApp.All.Single(app => app.Key == options.App), dotnet, ct);
+    Require(plan.WebRoot.Contains("-tunnel", StringComparison.Ordinal) && plan.Command.Arguments.Contains("-p:DorotiWebInterpretWidgetTree=true"),
+        "The ngrok tunnel does not share the publish of the Quick Tunnel.");
+    var steps = new List<string>();
+    runner.OnPublish = command =>
+    {
+        steps.Add("publish");
+        WritePublish(plan with { BuildId = PublishBuildId(command) });
+    };
+    var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    runner.OnTunnel = async (command, token) =>
+    {
+        var action = command.Arguments[3];
+        steps.Add(action);
+        if (action == "start")
+        {
+            Require(command.Arguments.Skip(4).SequenceEqual(["-CallerOwnsLock", "-SkipPublish", "-PublishRoot", plan.WebRoot, "-Provider", "ngrok"]),
+                "The tunnel command did not name ngrok.");
+            ready.SetResult();
+            await Task.Delay(Timeout.Infinite, token);
+        }
+        return "";
+    };
+    var token = Environment.GetEnvironmentVariable("NGROK_AUTHTOKEN");
+    var settings = Path.Combine(helper, "tunnel", ".env");
+    try
+    {
+        Environment.SetEnvironmentVariable("NGROK_AUTHTOKEN", null);
+        // No settings file, then the unfilled copy of .env.example.
+        foreach (var unfilled in new[] { null, "# The authtoken of your ngrok account\nNGROK_AUTHTOKEN=\n# DOROTI_PREVIEW_PORT=5089\n" })
+        {
+            if (unfilled is not null) File.WriteAllText(settings, unfilled);
+            try { await cli.RunAsync(options, ct); throw new Exception("The ngrok tunnel started without a token."); }
+            catch (DeployException error)
+            {
+                Require(error.Message.Contains("NGROK_AUTHTOKEN", StringComparison.Ordinal) && error.Message.Contains(".env.example", StringComparison.Ordinal),
+                    "The missing token or its settings file was not named.");
+            }
+            Require(steps.Count == 0, "A missing token was found only after stopping or publishing.");
+        }
+
+        File.WriteAllText(settings, "NGROK_AUTHTOKEN=test-token\n");
+        using var session = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var serving = cli.RunAsync(options, session.Token);
+        await Task.WhenAny(ready.Task, serving).WaitAsync(ct);
+        if (serving.IsCompleted) { await serving; throw new Exception("The helper exited before the ngrok session ended."); }
+        session.Cancel();
+        try { await serving; throw new Exception("Tunnel cancellation was ignored."); }
+        catch (OperationCanceledException) { }
+        Require(steps.SequenceEqual(["stop", "publish", "start", "stop"]), "The ngrok tunnel did not follow the tunnel sequence.");
+    }
+    finally
+    {
+        Environment.SetEnvironmentVariable("NGROK_AUTHTOKEN", token);
+        File.Delete(settings);
+    }
 });
 
 Test("Publish failure never serves an older output", async () =>

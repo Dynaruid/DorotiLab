@@ -204,7 +204,7 @@ dotnet publish ./samples/DorotiTestbedApp/web/DorotiTestbedApp.Web.csproj -c Rel
 python Doroti/eng/serve-isolated-web.py ./samples/DorotiTestbedApp/.doroti/publish/web/wwwroot --port 5226
 ```
 
-Open `http://127.0.0.1:5226`. With Docker Desktop ready, use [Quick Tunnel](../../helpers/deploy-helper/cloudflared/README.md) for HTTPS sharing.
+Open `http://127.0.0.1:5226`. With Docker Desktop ready, use [Quick Tunnel](../../helpers/deploy-helper/tunnel/README.md) for HTTPS sharing.
 
 ```powershell
 # Default Release WASM AOT

@@ -28,6 +28,7 @@ python Doroti/eng/serve-isolated-web.py ./temp/testing/sample2-web-aot/publish/D
 [AOT WebGL2](http://127.0.0.1:5218/?dorotiRenderer=worker-direct-webgl) 또는
 [AOT WebGPU](http://127.0.0.1:5218/?dorotiRenderer=worker-direct-webgpu)를 엽니다.
 서버는 WASM threads에 필요한 COOP/COEP 헤더와 `.mjs`/`.wasm` MIME을 제공합니다.
+실행 중에는 **Settings** 탭의 **Renderer** 메뉴로도 렌더러를 바꿀 수 있습니다. 메뉴는 같은 `dorotiRenderer` 쿼리로 앱을 다시 엽니다.
 
 다른 터미널에서 비-AOT 비교 버전을 게시·실행할 수 있습니다.
 
@@ -50,7 +51,7 @@ pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/Doro
 
 Release 게시 후 접속 주소가 출력되고 브라우저가 열립니다. 실행한 터미널에서
 `Ctrl+C`를 누르면 터널과 웹 서버가 함께 종료됩니다.
-필수 도구와 관리 명령은 [터널 안내](../../../helpers/deploy-helper/cloudflared/README.md)를 참고하세요.
+필수 도구와 관리 명령은 [터널 안내](../../../helpers/deploy-helper/tunnel/README.md)를 참고하세요.
 
 웹 글꼴은 `web/WebFonts.cs`의 `PreloadLanguages = ["ko", "en"]` 힌트에 따라 첫 화면 전에
 CDN에서 Roboto와 전체 Noto Sans KR을 로드합니다. 한글 자모와 11,172개 음절을 입력 전에

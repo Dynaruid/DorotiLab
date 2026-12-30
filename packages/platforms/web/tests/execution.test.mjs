@@ -8,7 +8,7 @@ if (!root) throw new Error("Set DOROTI_WEB_MODULE_ROOT to the production TypeScr
 const execution = await import(pathToFileURL(resolve(root, "doroti.web.execution.js")));
 const { monoWorkerUrls } = await import(pathToFileURL(resolve(root, "doroti.web.mono.js")));
 const { applicationEnvironment } = await import(pathToFileURL(resolve(root, "doroti.web.session.js")));
-const { resolveRendererPolicy, selectRendererPolicy } = await import(pathToFileURL(resolve(root, "doroti.web.policy.js")));
+const { initialCanvasCapacity, resolveRendererPolicy, selectRendererPolicy, useCompactCanvas } = await import(pathToFileURL(resolve(root, "doroti.web.policy.js")));
 const base = "https://example.test/demo/";
 const manifest = { schemaVersion: 2, hostContract: "doroti.web.execution/v1", buildId: "generation-a", runtimeContract: "mono-10", runtimeVersion: "10.0.11",
   variants: Object.fromEntries(["threaded", "compatible"].map(mode => [mode, {
@@ -103,4 +103,14 @@ test("Android auto in compatible mode uses WebGL2; explicit WebGPU remains expli
   assert.equal((await resolveRendererPolicy(auto, "worker")).selected, "worker-direct-webgl");
   const explicit = { ...auto, requested: "worker-direct-webgpu" };
   assert.equal((await resolveRendererPolicy(explicit, "worker")).selected, "worker-direct-webgpu");
+});
+test("a WebGPU canvas has no resize headroom on any platform", () => {
+  const desktop = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 0 };
+  const webgl = selectRendererPolicy("", desktop);
+  const webgpu = selectRendererPolicy("?dorotiRenderer=worker-direct-webgpu", desktop);
+  assert.equal(webgpu.memoryProfile, "desktop");
+  assert.equal(useCompactCanvas(webgl, desktop.userAgent), false);
+  assert.equal(useCompactCanvas(webgpu, desktop.userAgent), true);
+  assert.deepEqual(initialCanvasCapacity(800, 600, 2, useCompactCanvas(webgl, desktop.userAgent), 1920, 1080), { width: 3840, height: 2160 });
+  assert.deepEqual(initialCanvasCapacity(800, 600, 2, useCompactCanvas(webgpu, desktop.userAgent), 1920, 1080), { width: 1600, height: 1200 });
 });

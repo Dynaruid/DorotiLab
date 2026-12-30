@@ -32,6 +32,7 @@ internal static class WidgetCases
         ("widgets: each contact has its own pointer number", PointerNumbers),
         ("widgets: a Material page moves in and out", MaterialPage),
         ("widgets: a Cupertino menu item can be built and chosen", CupertinoMenu),
+        ("widgets: a Cupertino menu opens again after it has closed", CupertinoMenuReopen),
         ("widgets: a disabled radio button is painted as disabled", RadioStates),
         ("widgets: a Cupertino radio button has its own border colors", CupertinoRadioBorder),
         ("widgets: a sliding segmented control has its own corners", SlidingControlCorners),
@@ -359,6 +360,24 @@ internal static class WidgetCases
         app.Settle();
         Check.Equal(1, chosen, "times the item was chosen");
         App.CheckNoErrors("choosing the item");
+    }
+
+    private static void CupertinoMenuReopen()
+    {
+        var controller = new MenuController();
+        using var app = new App(() => new C.CupertinoApp(home: new Center(child: new C.CupertinoMenuAnchor(controller: controller,
+            menuChildren: [new C.CupertinoMenuItem(child: new Text("open"), onPressed: () => { })],
+            child: new SizedBox(width: 100, height: 40)))));
+        for (var round = 1; round <= 2; round++)
+        {
+            app.Run(() => controller.open());
+            app.Settle();
+            // The menu's focus scope still names the element it left when the menu closed.
+            App.CheckNoErrors($"opening the menu, round {round}");
+            app.Tap(app.Bounds(app.Text("open")).center);
+            app.Settle();
+            Check.That(!controller.isOpen, $"choosing the item closes the menu, round {round}");
+        }
     }
 
     private static void RadioStates()

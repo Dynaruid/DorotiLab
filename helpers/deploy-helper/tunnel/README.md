@@ -24,6 +24,27 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -WebAc
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2
 ```
 
+## ngrok 터널
+
+Quick Tunnel 대신 ngrok 컨테이너로 같은 게시본을 공유할 수 있습니다. Cloudflare가 새 Quick Tunnel
+이름을 늦게 등록하거나 응답하지 않을 때 씁니다. ngrok 계정의 authtoken이 필요합니다.
+이 폴더의 `.env.example`을 `.env`로 복사하고 `NGROK_AUTHTOKEN=` 뒤에
+[ngrok 대시보드](https://dashboard.ngrok.com/get-started/your-authtoken)의 authtoken을 적습니다.
+`.env`는 Git이 무시하며, Docker Compose가 터널 명령마다 읽어 ngrok 컨테이너에 넘깁니다.
+셸에 같은 이름의 환경 변수가 있으면 그 값이 우선합니다. 토큰이 없으면 게시 전에 중단합니다.
+`.env`에는 로컬 포트 `DOROTI_PREVIEW_PORT`도 적을 수 있습니다.
+
+```powershell
+Copy-Item ./helpers/deploy-helper/tunnel/.env.example ./helpers/deploy-helper/tunnel/.env   # 처음 한 번, 그다음 토큰 입력
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-web.ps1 -App Sample2 -WebAction ngrok
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -App ./samples/DorotiCupertinoApp2 -Provider ngrok
+pwsh -NoProfile -File ./scripts/start-web-release-tunnel.ps1 -App ./samples/DorotiCupertinoApp2 -Provider ngrok
+```
+
+`url`·`status`·`logs`·`stop`은 어느 터널이 실행 중이든 그대로 씁니다. 한 번에 한 터널만 실행합니다.
+무료 계정은 브라우저의 첫 방문에 ngrok 경고 페이지를 먼저 보여 줍니다. **Visit Site**를 누르면 앱이 열립니다.
+무료 계정의 전송량·요청 수 한도는 ngrok 요금제를 확인하세요. AOT 게시본은 한 번 여는 데 수십 MB를 받습니다.
+
 다른 앱을 공유하려면 현재 터널을 `Ctrl+C`로 종료한 뒤 새 앱을 선택하세요.
 `-SkipPublish`로 재실행할 때는 이전 `-App` 또는 해당 게시본의 `-PublishRoot`를 지정하세요.
 
@@ -54,7 +75,7 @@ pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -Obfuscate
 
 스크립트는 게시 → Nginx 상태 확인 → 익명 터널 연결 → 공개 HTTPS 페이지와
 COOP/COEP 헤더 및 워커/WASM MIME 확인 후 주소를 출력합니다. 주소는
-`helpers/deploy-helper/cloudflared/generated-url.txt`에도 저장됩니다. 주소가 표시되면 터미널을 열어 두세요.
+`helpers/deploy-helper/tunnel/generated-url.txt`에도 저장됩니다. 주소가 표시되면 터미널을 열어 두세요.
 **같은 터미널에서 `Ctrl+C`를 누르면** 도우미가 Nginx, cloudflared, 전용 네트워크와 URL 파일을 정리하고 종료합니다.
 컨테이너 하나가 종료되거나 시작에 실패해도 나머지 컨테이너를 함께 정리합니다.
 
@@ -111,7 +132,7 @@ WebGL2를 사용합니다. Android에서 WebGPU API·어댑터를 사용할 수 
   5088 포트 및 `launchSettings.json`과 독립적입니다.
 - 다른 호스트 포트를 쓰려면 `-Port 5090` 또는 `$env:DOROTI_PREVIEW_PORT = '5090'`을 지정합니다.
 - 이미지: `web.Dockerfile`로 만드는 `doroti-web-tunnel-nginx:alpine3.23`(공식 `alpine:3.23`과
-  Alpine main 저장소의 `nginx`·`nginx-mod-http-brotli`), `cloudflare/cloudflared`(태그 미지정).
+  Alpine main 저장소의 `nginx`·`nginx-mod-http-brotli`), `cloudflare/cloudflared`와 `ngrok/ngrok`(태그 미지정).
   처음 `up` 때 이미지를 빌드합니다. Dockerfile을 바꾼 뒤에는 `docker compose build`로 다시 만드세요.
   cloudflared는 UDP 통신 환경에 영향을 덜 받도록 HTTP/2를 사용합니다.
 - 시작 시 공개 HTTP 응답만 자동 확인합니다. 실제 기기의 렌더링·터치·브라우저

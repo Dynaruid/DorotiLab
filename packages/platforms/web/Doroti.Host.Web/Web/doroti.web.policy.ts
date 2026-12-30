@@ -49,8 +49,12 @@ export interface CanvasLimits { dimension: number; bytes: number; }
 // Avoid oversized Firefox OffscreenCanvas allocations at high DPR. Headroom
 // on both axes increases a 4.6MP viewport to a 10.4MP GPU surface at DPR 2.
 // Use exact growth and bounded delayed shrink; retain desktop Skia budgets.
+// WebGPU is compact everywhere: Graphite sizes its multisampled attachment by
+// the canvas texture, not by the viewport drawn into it, so headroom is filled
+// and resolved on every frame. A 1236x2745 viewport in a 1854x4118 canvas ran
+// at 120 fps where the exact canvas ran at 155 (165 Hz display, Radeon 780M).
 export function useCompactCanvas(policy: RendererPolicy, userAgent: string): boolean {
-  return policy.memoryProfile === "mobile" || /Firefox\//.test(userAgent);
+  return policy.memoryProfile === "mobile" || policy.selected === "worker-direct-webgpu" || /Firefox\//.test(userAgent);
 }
 export const defaultCanvasLimits: CanvasLimits = { dimension: 8192, bytes: 256 * 1024 * 1024 };
 export function boundCanvasCapacity(width: number, height: number, desiredWidth: number, desiredHeight: number,

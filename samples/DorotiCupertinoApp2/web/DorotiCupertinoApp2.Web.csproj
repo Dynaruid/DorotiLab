@@ -43,6 +43,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="$(DorotiWebRuntimeVersion)" PrivateAssets="all" />
     <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" PrivateAssets="all" />
     <DorotiJavaScriptPlugin Include="runtime-status" Channel="doroti.example/runtime-status" ExportName="read" ModuleUrl="./plugins/runtime-status.js" />
+    <DorotiJavaScriptPlugin Include="renderer-choice" Channel="doroti.example/renderer-choice" ExportName="choose" ModuleUrl="./plugins/renderer-choice.js" />
   </ItemGroup>
   <PropertyGroup Condition="'$(DorotiSampleWebFontSource)' == 'Assets'">
     <DorotiWebFontOptions>global::DorotiCupertinoApp2.Web.WebFonts.Options</DorotiWebFontOptions>

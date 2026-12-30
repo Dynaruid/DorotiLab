@@ -1,7 +1,12 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-Run the deploy helper's Cloudflare Quick Tunnel until Ctrl+C, or manage a running preview.
+Run the deploy helper's public HTTPS tunnel until Ctrl+C, or manage a running preview.
+The tunnel is a Cloudflare Quick Tunnel, or with -Provider ngrok an ngrok tunnel, which
+needs the authtoken of an ngrok account: NGROK_AUTHTOKEN in helpers/deploy-helper/tunnel/.env,
+a copy of .env.example there.
+.EXAMPLE
+pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 start -Provider ngrok
 .EXAMPLE
 pwsh -NoProfile -File ./helpers/deploy-helper/deploy-tunnel.ps1 status
 .EXAMPLE
@@ -12,6 +17,10 @@ param(
     [Parameter(Position = 0)]
     [ValidateSet('start', 'stop', 'url', 'status', 'logs', 'validate')]
     [string] $Command = 'start',
+
+    # Which tunnel start opens. The other commands find the one that is running.
+    [ValidateSet('cloudflared', 'ngrok')]
+    [string] $Provider = 'cloudflared',
 
     [switch] $SkipPublish,
 
@@ -28,8 +37,9 @@ param(
     [ValidateRange(0, 65535)]
     [int] $Port,
 
-    [ValidateRange(15, 600)]
-    [int] $TimeoutSeconds = 120,
+    # Cloudflare can take long to register a new Quick Tunnel name: 5 to over 10 minutes on 2026-12-30.
+    [ValidateRange(15, 3600)]
+    [int] $TimeoutSeconds = 1800,
 
     [switch] $OpenBrowser,
 
@@ -58,9 +68,26 @@ function ConvertTo-CanonicalCase([string] $Path) {
     return [IO.Path]::Combine([string[]](@($root) + $names))
 }
 $repositoryRoot = ConvertTo-CanonicalCase ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..')))
-$composeDirectory = Join-Path $PSScriptRoot 'cloudflared'
+$composeDirectory = Join-Path $PSScriptRoot 'tunnel'
 $composePath = Join-Path $composeDirectory 'compose.yaml'
 $urlPath = Join-Path $composeDirectory 'generated-url.txt'
+# Each tunnel is a Compose service of the same name. LogUrl finds the public URL in its log.
+# ngrok answers a browser's first visit with a warning page unless the request carries the header.
+$tunnels = [ordered]@{
+    cloudflared = @{
+        Name = 'Cloudflare Quick Tunnel'
+        LogUrl = 'https://[a-zA-Z0-9-]+\.trycloudflare\.com'
+        Url = '\Ahttps://[a-z0-9-]+\.trycloudflare\.com/?\z'
+        Headers = @{}
+    }
+    ngrok = @{
+        Name = 'ngrok tunnel'
+        LogUrl = '(?<=msg="started tunnel"[^\n]*\burl=)https://[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+'
+        Url = '\Ahttps://[a-z0-9-]+(\.[a-z0-9-]+)+/?\z'
+        Headers = @{ 'ngrok-skip-browser-warning' = '1' }
+    }
+}
+$tunnel = $tunnels[$Provider]
 $previewPort = if ($PSBoundParameters.ContainsKey('Port')) { $Port.ToString([Globalization.CultureInfo]::InvariantCulture) }
 $appRoot = ConvertTo-CanonicalCase $(if ([IO.Path]::IsPathFullyQualified($App)) {
     [IO.Path]::GetFullPath($App)
@@ -139,7 +166,9 @@ function Invoke-Compose {
     try {
         $env:DOROTI_PREVIEW_WEBROOT = $webRoot.Replace('\', '/')
         if ($null -ne $previewPort) { $env:DOROTI_PREVIEW_PORT = $previewPort }
-        $composeArgs = @('compose', '--project-name', 'doroti-web-tunnel', '--project-directory', $composeDirectory, '-f', $composePath) + $args
+        # Every tunnel's profile is on, so that ps, logs and down see whichever one runs.
+        $composeArgs = @('compose', '--project-name', 'doroti-web-tunnel', '--project-directory', $composeDirectory, '-f', $composePath) +
+            @($tunnels.Keys | ForEach-Object { '--profile'; $_ }) + $args
         if ($AsProcess) {
             $info = [Diagnostics.ProcessStartInfo]::new('docker')
             $info.UseShellExecute = $false
@@ -162,12 +191,21 @@ function Invoke-Compose {
     }
 }
 
+# Compose gives the ngrok container the token of the shell or, failing that, of .env beside compose.yaml.
+function Test-NgrokToken {
+    if (-not [string]::IsNullOrWhiteSpace($env:NGROK_AUTHTOKEN)) { return $true }
+    $settings = Join-Path $composeDirectory '.env'
+    return (Test-Path -LiteralPath $settings -PathType Leaf) -and
+        [bool](Select-String -LiteralPath $settings -Pattern '^\s*NGROK_AUTHTOKEN\s*=\s*["'']?[^\s"''#]' -Quiet)
+}
+
 function Get-TunnelUrl {
-    $container = Invoke-Compose ps --status running -q cloudflared
-    if (-not $container) { return $null }
-    $log = (Invoke-Compose logs --no-color cloudflared) -join "`n"
-    $urls = [regex]::Matches($log, 'https://[a-zA-Z0-9-]+\.trycloudflare\.com')
-    if ($urls.Count -gt 0) { return $urls[$urls.Count - 1].Value }
+    foreach ($service in $tunnels.Keys) {
+        if (-not (Invoke-Compose ps --status running -q $service)) { continue }
+        $log = (Invoke-Compose logs --no-color $service) -join "`n"
+        $urls = [regex]::Matches($log, $tunnels[$service].LogUrl)
+        if ($urls.Count -gt 0) { return $urls[$urls.Count - 1].Value }
+    }
     return $null
 }
 
@@ -177,7 +215,7 @@ function Stop-Tunnel {
 }
 
 function Show-TunnelUrl([string] $Url) {
-    if ($Url -notmatch '\Ahttps://[a-z0-9-]+\.trycloudflare\.com/?\z') { throw 'Invalid Quick Tunnel URL.' }
+    if (-not ($tunnels.Values | Where-Object { $Url -match $_.Url })) { throw 'Invalid tunnel URL.' }
     Write-Host "Doroti HTTPS: $Url"
     Write-Host "URL file: $urlPath"
     if ($ReleaseSample) {
@@ -219,7 +257,10 @@ function Start-Tunnel {
             throw "Missing web runner: $webProject"
         }
     }
-    # Check Docker before spending time publishing the app.
+    # Check the token and Docker before spending time publishing the app.
+    if ($Provider -eq 'ngrok' -and -not (Test-NgrokToken)) {
+        throw "The ngrok tunnel needs NGROK_AUTHTOKEN. Copy $(Join-Path $composeDirectory '.env.example') to .env beside it and put the authtoken from https://dashboard.ngrok.com/get-started/your-authtoken there."
+    }
     & docker info --format '{{.ServerVersion}}'
     if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers first.' }
     Invoke-Compose version
@@ -248,16 +289,23 @@ function Start-Tunnel {
     Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue
     $composeProcess = $null
     try {
-        $composeProcess = Invoke-Compose -AsProcess up --abort-on-container-exit
+        $composeProcess = Invoke-Compose -AsProcess up --abort-on-container-exit web $Provider
         $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-        $lastFailure = 'Waiting for the Quick Tunnel URL.'
+        $lastFailure = "Waiting for the URL of the $($tunnel.Name)."
         $verifiedUrl = $null
+        $announcedUrl = $null
+        $reportAt = [DateTime]::MaxValue
         do {
             if ($composeProcess.HasExited) { throw "Docker Compose exited before the tunnel was ready (exit $($composeProcess.ExitCode))." }
             $url = Get-TunnelUrl
             if ($url) {
+                if ($url -ne $announcedUrl) {
+                    $announcedUrl = $url
+                    $reportAt = [DateTime]::UtcNow.AddSeconds(60)
+                    Write-Host "$($tunnel.Name) assigned $url. Waiting up to $TimeoutSeconds seconds for the name to answer; press Ctrl+C to give up."
+                }
                 try {
-                    $response = Invoke-WebRequest -Uri "$url/index.html" -TimeoutSec 10
+                    $response = Invoke-WebRequest -Uri "$url/index.html" -Headers $tunnel.Headers -TimeoutSec 10
                     if ($response.StatusCode -ne 200 -or
                         $response.Content -notmatch 'doroti_bootstrap\.js' -or
                         $response.Headers['Cross-Origin-Opener-Policy'] -notcontains 'same-origin' -or
@@ -266,7 +314,7 @@ function Start-Tunnel {
                     }
                     foreach ($runtimeRoot in $runtimeRoots) {
                         foreach ($runtimeAsset in $runtimeRoot.Assets) {
-                            $assetResponse = Invoke-WebRequest -Method Head -Uri "$url/$($runtimeRoot.Relative)/$($runtimeAsset.Name)" -TimeoutSec 10
+                            $assetResponse = Invoke-WebRequest -Method Head -Uri "$url/$($runtimeRoot.Relative)/$($runtimeAsset.Name)" -Headers $tunnel.Headers -TimeoutSec 10
                             if ($assetResponse.Headers['Content-Type'] -notcontains $runtimeAsset.Mime -or
                                 $assetResponse.Headers['Cross-Origin-Embedder-Policy'] -notcontains 'require-corp') {
                                 throw "Incorrect runtime MIME/isolation headers: $($runtimeAsset.Name)"
@@ -277,13 +325,18 @@ function Start-Tunnel {
                     break
                 }
                 catch { $lastFailure = $_.Exception.Message }
+                if ([DateTime]::UtcNow -ge $reportAt) {
+                    $reportAt = [DateTime]::UtcNow.AddSeconds(60)
+                    Write-Host "Still waiting for ${url}: $lastFailure"
+                }
             }
             Start-Sleep -Seconds 3
         } while ([DateTime]::UtcNow -lt $deadline)
-        if (-not $verifiedUrl) { throw "Quick Tunnel was not ready within $TimeoutSeconds seconds. $lastFailure" }
+        if (-not $verifiedUrl) { throw "The $($tunnel.Name) was not ready within $TimeoutSeconds seconds. $lastFailure" }
         [IO.File]::WriteAllText($urlPath, "$verifiedUrl`n")
         Show-TunnelUrl $verifiedUrl
-        Write-Host 'Press Ctrl+C in this terminal to stop the Quick Tunnel and web server.'
+        if ($Provider -eq 'ngrok') { Write-Host 'A free ngrok account shows its warning page on the first visit from a browser; choose Visit Site.' }
+        Write-Host 'Press Ctrl+C in this terminal to stop the tunnel and web server.'
         if (-not $composeProcess.HasExited) { Wait-Process -InputObject $composeProcess }
         if ($composeProcess.ExitCode -ne 0) { throw "Docker Compose exited with code $($composeProcess.ExitCode)." }
     }
@@ -314,7 +367,7 @@ if (-not $CallerOwnsLock -and $Command -in @('start', 'stop', 'url')) {
     catch [IO.IOException] {
         # Windows sharing/lock violations and Unix EAGAIN/EWOULDBLOCK indicate an active owner.
         if ($Command -eq 'start' -or ($_.Exception.GetBaseException().HResult -band 0xffff) -notin @(11, 32, 33, 35)) {
-            throw "Cannot acquire the Quick Tunnel lock at ${lockPath}: $($_.Exception.Message)"
+            throw "Cannot acquire the tunnel lock at ${lockPath}: $($_.Exception.Message)"
         }
         $activeSession = $true
     }
@@ -326,12 +379,12 @@ try {
         'stop' {
             if ($activeSession) {
                 # Stop this specific container. Its foreground owner tears down the project under the lock.
-                $container = Invoke-Compose ps --status running -q cloudflared
+                $container = Invoke-Compose ps --status running -q cloudflared ngrok
                 $sessionUrl = Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue
                 if (-not $sessionUrl) { throw 'Tunnel startup or shutdown is in progress. Use Ctrl+C in its terminal.' }
                 if ($container) {
                     & docker stop $container
-                    if ($LASTEXITCODE -ne 0) { throw 'Could not stop the active Quick Tunnel container.' }
+                    if ($LASTEXITCODE -ne 0) { throw 'Could not stop the active tunnel container.' }
                 }
                 $deadline = [DateTime]::UtcNow.AddSeconds(60)
                 while ((Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue) -eq $sessionUrl) {
@@ -339,7 +392,7 @@ try {
                     Start-Sleep -Milliseconds 500
                 }
             } else { Stop-Tunnel }
-            Write-Host 'Doroti web and Quick Tunnel stopped.'
+            Write-Host 'Doroti web and tunnel stopped.'
         }
         'status' { Invoke-Compose ps }
         'logs' { Invoke-Compose logs --follow --tail 100 }
@@ -347,7 +400,7 @@ try {
             $url = if ($activeSession) { Get-Content -LiteralPath $urlPath -ErrorAction SilentlyContinue } else { Get-TunnelUrl }
             if (-not $url) {
                 if (-not $activeSession) { Remove-Item -LiteralPath $urlPath -ErrorAction SilentlyContinue }
-                throw 'No running Quick Tunnel URL found. Start a preview with deploy-web.ps1 -WebAction tunnel.'
+                throw 'No running tunnel URL found. Start a preview with deploy-web.ps1 -WebAction tunnel.'
             }
             if (-not $activeSession) { [IO.File]::WriteAllText($urlPath, "$url`n") }
             Show-TunnelUrl $url

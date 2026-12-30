@@ -50,11 +50,11 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         // A shared tunnel can be opened on Safari, whose worker stack is too
         // small for the recursive AOT widget mount. Local AOT comparisons
         // still include the widget assemblies.
-        var interpretWidgetTree = options.WebAction == "tunnel" && mode == "MonoAot";
+        var interpretWidgetTree = SharesOverTunnel(options) && mode == "MonoAot";
         var buildId = Guid.NewGuid().ToString("N");
         var artifacts = Path.Combine(RepositoryRoot, "Doroti", "artifacts",
             $"{app.ArtifactSlug}-web-{(mode == "MonoAot" ? "aot" : "mono")}-net{options.DotnetVersion}-{configuration.ToLowerInvariant()}-{execution}" +
-            (options.WebAction == "tunnel" ? "-tunnel" : ""));
+            (SharesOverTunnel(options) ? "-tunnel" : ""));
         var publish = Path.Combine(artifacts, "publish");
         var arguments = new List<string>
         {
@@ -103,6 +103,9 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
                 }, "--web-execution-mode / -WebExecutionMode", ct, defaultIndex: 0);
     }
 
+    // Both tunnels serve the same publish from the same folder; only the container that carries it differs.
+    private static bool SharesOverTunnel(Options options) => options.WebAction is "tunnel" or "ngrok";
+
     public static void ValidatePublish(WebPublishPlan plan)
     {
         if (!File.Exists(Path.Combine(plan.WebRoot, "index.html")))
@@ -143,11 +146,12 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
         var app = await new Selector(ui).SelectAsync("Sample app", SampleApp.For("web", "Web", options.App), item => item.Folder, "--app / -App", ct,
             options.App, (item, value) => item.Key.Equals(value, StringComparison.OrdinalIgnoreCase));
         options.WebAction ??= ui.IsInteractive
-            ? await new Selector(ui).SelectAsync("Web deployment", new[] { "localhost", "tunnel", "build" },
+            ? await new Selector(ui).SelectAsync("Web deployment", new[] { "localhost", "tunnel", "ngrok", "build" },
                 value => value switch
                 {
                     "localhost" => "Localhost preview",
                     "tunnel" => "Cloudflare Quick Tunnel (public HTTPS)",
+                    "ngrok" => "ngrok tunnel (public HTTPS, needs NGROK_AUTHTOKEN in tunnel/.env)",
                     _ => "Build only (publish files)",
                 }, "--web-action / -WebAction", ct, defaultIndex: 0)
             : "localhost";
@@ -157,7 +161,8 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
             ui.WriteLine("\nDry run: " + plan.Command.Display);
             ui.WriteLine(options.WebAction switch
             {
-                "tunnel" => $"After a successful publish: share {plan.WebRoot} over a Cloudflare Quick Tunnel." +
+                "tunnel" or "ngrok" => $"After a successful publish: share {plan.WebRoot} over " +
+                    (options.WebAction == "ngrok" ? "an ngrok tunnel." : "a Cloudflare Quick Tunnel.") +
                     (options.NoLaunch ? "" : " Open the HTTPS URL in the default browser.") +
                     " Press Ctrl+C to stop the tunnel and web server.",
                 "build" => $"Build only: publish to {plan.WebRoot} and exit.",
@@ -166,9 +171,10 @@ public sealed class WebDeploymentCli(string repositoryRoot, ICommandRunner runne
             });
             return;
         }
-        if (options.WebAction == "tunnel")
+        if (SharesOverTunnel(options))
         {
-            await new WebTunnel(RepositoryRoot, runner, ui).PublishAndStartAsync(plan, options.Port, !options.NoLaunch, ct);
+            await new WebTunnel(RepositoryRoot, runner, ui).PublishAndStartAsync(plan, options.Port, !options.NoLaunch, ct,
+                options.WebAction == "ngrok" ? "ngrok" : "cloudflared");
             return;
         }
         await runner.RunAsync(plan.Command, ct);

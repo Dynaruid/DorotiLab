@@ -33,7 +33,7 @@ param(
     [switch]$DryRun,
     [string]$DotnetPath = 'dotnet',
     [string]$AdbPath,
-    [ValidateSet('localhost', 'tunnel', 'build')][string]$WebAction,
+    [ValidateSet('localhost', 'tunnel', 'ngrok', 'build')][string]$WebAction,
     [ValidateSet('threaded', 'compatible', 'auto')][string]$WebExecutionMode,
     [ValidateRange(0, 65535)][int]$Port,
     [switch]$Help

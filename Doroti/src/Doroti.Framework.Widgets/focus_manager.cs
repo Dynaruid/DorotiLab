@@ -282,8 +282,9 @@ public class FocusNode : ChangeNotifier, DiagnosticableTree
             }
         }
     }
+    // A detached node still names the element it left, which may be out of the tree.
     internal bool _isInKeptAliveSliver =>
-        KeptAliveSliverVisibility.IsHidden(context?.findRenderObject());
+        _attachment is not null && KeptAliveSliverVisibility.IsHidden(context?.findRenderObject());
 
     internal static bool _allowDescendantsToBeFocused(FocusNode ancestor) =>
         ancestor.descendantsAreFocusable;

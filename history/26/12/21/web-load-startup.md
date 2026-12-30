@@ -44,7 +44,7 @@ Testbed AOT auto 게시본, headless Chromium 158(SwiftShader), production 캐�
 
 - 런타임 생성 두 곳에 `disableNoCacheFetch`를 넣고 Doroti ICU 로더의 `cache: "no-cache"`를 뺐다. 재방문 때 남아 있던 ICU 304 한 건이 없어졌다.
 - 로컬 미리보기는 전에 `no-store`라 방문마다 전부(Testbed br 약 14 MB)를 다시 받았다. [WebPreviewServer.cs](../../../../helpers/deploy-helper/Doroti.DeployHelper/WebPreviewServer.cs)의 `WebCachePolicy`가 규칙과 br · gzip 선택을 맡는다.
-- 터널 nginx는 brotli 모듈이 든 이미지([web.Dockerfile](../../../../helpers/deploy-helper/cloudflared/web.Dockerfile))로 바꿨다(Gem native wasm gzip 12.3 MB → br 8.1 MB). `location`마다 `add_header`를 두지 않고 server 단계의 `map`과 `add_header` 하나로 COOP · COEP · CORP와 함께 붙여, 격리 헤더가 빠지는 상속 문제를 피했다.
+- 터널 nginx는 brotli 모듈이 든 이미지([web.Dockerfile](../../../../helpers/deploy-helper/tunnel/web.Dockerfile))로 바꿨다(Gem native wasm gzip 12.3 MB → br 8.1 MB). `location`마다 `add_header`를 두지 않고 server 단계의 `map`과 `add_header` 하나로 COOP · COEP · CORP와 함께 붙여, 격리 헤더가 빠지는 상속 문제를 피했다.
 - 확인: 다시 게시한 뒤 재로드하면 바뀐 지문 파일 25개만 받고 SRI 오류가 없다. `browser-smoke.mjs`는 Chrome과 Firefox에서, 계약 테스트는 27/27 · 30/30 · 38/38로 통과했다. 터널은 compose의 `web` 서비스를 로컬에 띄워 확인했고 공개 터널은 열지 않았다. watch(핫 리로드)는 보지 않았다.
 
 ## W2 · 시작 순서

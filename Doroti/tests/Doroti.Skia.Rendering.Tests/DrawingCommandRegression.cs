@@ -28,11 +28,12 @@ internal static class DrawingCommandRegression
 
         EveryCanvasOperation(renderer, image, paragraph);
         NineSlice(renderer, image);
+        OvalRoundedRectangles();
         EverySceneOperation(renderer, image);
         EveryScopeBesideNativeContent(renderer);
         UnimplementedMethodsFailAtTheCall(image);
         Console.WriteLine($"PASS: {Enum.GetValues<CanvasOp>().Length} canvas and {Enum.GetValues<SceneOp>().Length} scene operations"
-            + " recorded, frozen, planned and played; nine-slice pixels; unimplemented methods fail at the call");
+            + " recorded, frozen, planned and played; nine-slice pixels; oval rounded rectangles; unimplemented methods fail at the call");
     }
 
     private static void EveryCanvasOperation(SkiaSceneRenderer renderer, UiImage image, Paragraph paragraph)
@@ -392,6 +393,29 @@ internal static class DrawingCommandRegression
         try { action(); }
         catch (T error) { return error.Message.Contains(message, StringComparison.Ordinal); }
         return false;
+    }
+
+    // A rounded rectangle is drawn as an oval exactly when its corners cover it, give or take
+    // the rounding of the numbers that describe it. Only an oval gets its blur without
+    // offscreen passes on a GPU, which pixels drawn on the CPU cannot show.
+    private static void OvalRoundedRectangles()
+    {
+        var isOval = typeof(SkiaSceneRenderer).GetMethod("IsOval", BindingFlags.Static | BindingFlags.NonPublic)!
+            .CreateDelegate<Func<RRect, bool>>();
+        // The thumb of a slider: a square whose sides differ in the last bits.
+        var thumb = Rect.fromLTWH(100.3, 7.7, 28, 28);
+        Check(thumb.width != thumb.height, "the thumb sample is square only up to rounding");
+        var circle = RRect.fromRectAndRadius(thumb, Radius.circular(thumb.shortestSide / 2));
+        Check(isOval(circle), "a thumb is an oval");
+        Check(isOval(circle.shift(new Offset(0, 3))) && isOval(circle.inflate(.5)), "a moved or inflated thumb is an oval");
+        var box = Rect.fromLTWH(10, 20, 51, 31);
+        Check(isOval(RRect.fromRectXY(box, 25.5, 15.5)), "half the sides as radii is an oval");
+        Check(isOval(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 40, 40), Radius.circular(1000))), "radii too large for a square leave a circle");
+        Check(!isOval(RRect.fromRectAndRadius(box, Radius.circular(1000))), "radii too large for a rectangle leave a pill");
+        Check(!isOval(RRect.fromRectAndRadius(box, Radius.circular(15.5))), "a pill is not an oval");
+        Check(!isOval(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, 28, 28), Radius.circular(13.99))), "a visibly smaller radius is not an oval");
+        Check(!isOval(RRect.fromRectAndCorners(box, topLeft: new Radius(25.5, 15.5), topRight: new Radius(25.5, 15.5))), "two round corners are not an oval");
+        Check(!isOval(RRect.fromRectAndRadius(Rect.fromLTWH(5, 5, 0, 10), Radius.circular(5))), "an empty rectangle is not an oval");
     }
 
     private static void Check(bool value, string message)

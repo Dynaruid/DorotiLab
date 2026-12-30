@@ -306,6 +306,7 @@ function schedulePendingWorkerFrame(): void {
       workerFrameRaf = 0;
       if (workerFrameTimer !== 0) globalThis.clearTimeout(workerFrameTimer);
       workerFrameTimer = 0;
+      webgpu?.displayFrame(timestamp);
       dispatchPendingWorkerFrame(timestamp);
     });
     workerFrameRaf = scheduledRaf;

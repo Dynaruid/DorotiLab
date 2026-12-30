@@ -1,3 +1,5 @@
+import { WebGpuFrameQueue } from "./doroti.web.gpu-frames.js";
+
 interface NativeDawn {
   dorotiWebGpuMappedRanges?: { active: number; discarded: number };
   WebGPU: {
@@ -16,17 +18,16 @@ let native: NativeDawn | undefined;
 let device: GPUDevice | undefined;
 let canvas: OffscreenCanvas | undefined;
 let context: GPUCanvasContext | undefined;
+let format: GPUTextureFormat = "bgra8unorm";
 let handles: { instance: number; device: number; queue: number } | undefined;
 let disposed = false;
 let failure: Error | undefined;
 let reportFailure: (error: Error) => void;
-const pending = new Set<Promise<void>>();
+const frames = new WebGpuFrameQueue();
 // Queue completion does not imply completion of staging-buffer mapAsync.
 // Observe buffers created by this owned device only, preserving the original
 // promise and rejection delivery to Dawn's native callback.
 const pendingMaps = new Set<Promise<void>>();
-let submittedFrames = 0;
-let completedSubmissions = 0;
 // mips is an executor-private mipmapped copy of the capture; Skia only wraps single-level textures.
 interface EffectAllocation { input: GPUTexture; output: GPUTexture; mips?: GPUTexture; outputHandle: number; width: number; height: number; buffers: GPUBuffer[]; }
 const effectAllocations = new Map<number, EffectAllocation>();
@@ -224,7 +225,9 @@ export async function initialize(target: OffscreenCanvas, onFailure: (error: Err
   const textureUsage = (globalThis as unknown as { GPUTextureUsage: {
     RENDER_ATTACHMENT: number; TEXTURE_BINDING: number; COPY_SRC: number; COPY_DST: number;
   } }).GPUTextureUsage;
-  context.configure({ device, format: "bgra8unorm", alphaMode: "premultiplied", colorSpace: "srgb",
+  // The format the platform composites without converting: bgra8unorm on desktop, rgba8unorm on Android.
+  format = navigator.gpu.getPreferredCanvasFormat();
+  context.configure({ device, format, alphaMode: "premultiplied", colorSpace: "srgb",
     usage: textureUsage.RENDER_ATTACHMENT | textureUsage.TEXTURE_BINDING |
       textureUsage.COPY_SRC | textureUsage.COPY_DST });
   return { api: "webgpu", vendor: adapter.info.vendor,
@@ -241,7 +244,7 @@ export function attachNative(module: NativeDawn) {
   const instance = native._wgpuCreateInstance(0);
   if (!instance) throw new Error("Doroti Dawn instance creation failed.");
   handles = { instance, device: native.WebGPU.importJsDevice(device, instance), queue: native.WebGPU.importJsQueue(device.queue, instance) };
-  return handles;
+  return { ...handles, format };
 }
 
 export function acquire(width: number, height: number): number {
@@ -254,19 +257,20 @@ export function acquire(width: number, height: number): number {
 }
 
 export function releaseTexture(handle: number): void { native!._wgpuTextureRelease(handle); }
+/** The frame clock calls this on each display frame it runs on, with that frame's time. */
+export function displayFrame(timestamp: number): void { frames.displayFrame(timestamp); }
 export async function waitForCapacity(): Promise<void> {
-  if (pending.size >= 2) await Promise.race(pending);
+  await frames.waitForCapacity();
   if (failure) throw failure;
 }
 export function submitted(): void {
-  submittedFrames++;
-  const completion = device!.queue.onSubmittedWorkDone().then(() => { completedSubmissions++; }, fail);
-  pending.add(completion);
-  void completion.finally(() => pending.delete(completion));
+  const reported = device!.queue.onSubmittedWorkDone();
+  reported.catch(fail);
+  frames.submitted(reported);
 }
 export function diagnostics() {
-  return { backend: "Graphite/Dawn", format: "bgra8unorm", alphaMode: "premultiplied",
-    inFlight: pending.size, pendingMaps: pendingMaps.size, submittedFrames, completedSubmissions, deviceGeneration: 1,
+  return { backend: "Graphite/Dawn", format, alphaMode: "premultiplied",
+    ...frames.diagnostics(), pendingMaps: pendingMaps.size, deviceGeneration: 1,
     mappedRanges: native?.dorotiWebGpuMappedRanges ?? null,
     failure: failure?.message ?? null, physicalPresentation: "notMeasured" };
 }
@@ -274,7 +278,7 @@ export async function drainForShutdown(): Promise<void> {
   disposed = true;
   if (!device) return;
   await Promise.race([device.queue.onSubmittedWorkDone().catch(() => {}), device.lost.then(() => {})]);
-  await Promise.allSettled(pending);
+  await frames.drain();
   while (pendingMaps.size) await Promise.allSettled(pendingMaps);
 }
 export function releaseNative(): void {
