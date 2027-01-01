@@ -232,6 +232,25 @@ public sealed partial class SkiaSceneRenderer
         return surface;
     }
 
+    // The shader was made for a rectangle at the origin (RenderShaderMask calls its
+    // callback with Offset.zero & size), so it is drawn from the mask rectangle's corner.
+    private void DrawShaderMask(SKCanvas canvas, SceneShaderMaskPayload mask)
+    {
+        var bounds = ToRect(mask.MaskRect);
+        using var shader = ToShader(mask.Shader);
+        using var paint = new SKPaint
+        {
+            Shader = shader,
+            BlendMode = ToBlend(mask.BlendMode),
+            IsAntialias = true,
+            IsDither = mask.Shader is GradientShaderSnapshot,
+        };
+        canvas.Save();
+        canvas.Translate(bounds.Left, bounds.Top);
+        canvas.DrawRect(SKRect.Create(bounds.Width, bounds.Height), paint);
+        canvas.Restore();
+    }
+
     private void DrawGpuFilterLayer(
         SKCanvas target,
         SceneCommand command,
@@ -539,17 +558,7 @@ public sealed partial class SkiaSceneRenderer
             apply.Apply(canvas);
         DrawGpuFilterScene(canvas, commands, start, end, width, height, layerState);
         if (command.HostPayload is SceneShaderMaskPayload mask)
-        {
-            using var shader = ToShader(mask.Shader);
-            using var maskPaint = new SKPaint
-            {
-                Shader = shader,
-                BlendMode = ToBlend(mask.BlendMode),
-                IsAntialias = true,
-                IsDither = mask.Shader is GradientShaderSnapshot,
-            };
-            canvas.DrawRect(ToRect(mask.MaskRect), maskPaint);
-        }
+            DrawShaderMask(canvas, mask);
         using var snapshot = layer.Snapshot();
         using var output = command.HostPayload is SceneImageFilterPayload imageFilter
             ? ApplyGpuImageFilter(

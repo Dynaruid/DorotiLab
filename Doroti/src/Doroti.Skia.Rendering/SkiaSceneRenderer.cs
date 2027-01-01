@@ -1847,23 +1847,9 @@ public sealed partial class SkiaSceneRenderer
                         // child. Supplying the shader paint to SaveLayer instead applies srcIn
                         // against the scene behind the child and can fill the entire mask bounds.
                         var matchingPop = FindMatchingPop(source, commandIndex, sourceEnd);
-                        var bounds = ToRect(mask.MaskRect);
-                        canvas.SaveLayer(bounds, null);
+                        canvas.SaveLayer(ToRect(mask.MaskRect), null);
                         DrawCommands(source, commandIndex + 1, matchingPop);
-                        using (var shader = ToShader(mask.Shader))
-                        using (
-                            var paint = new SKPaint
-                            {
-                                Shader = shader,
-                                BlendMode = ToBlend(mask.BlendMode),
-                                IsAntialias = true,
-                                IsDither = mask.Shader is GradientShaderSnapshot,
-                            }
-                        )
-                        {
-                            canvas.DrawRect(bounds, paint);
-                        }
-
+                        DrawShaderMask(canvas, mask);
                         canvas.Restore();
                         commandIndex = matchingPop;
                         break;

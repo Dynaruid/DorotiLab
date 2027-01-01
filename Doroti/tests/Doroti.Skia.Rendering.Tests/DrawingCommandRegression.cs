@@ -31,9 +31,10 @@ internal static class DrawingCommandRegression
         OvalRoundedRectangles();
         EverySceneOperation(renderer, image);
         EveryScopeBesideNativeContent(renderer);
+        ShaderMaskIsLocalToItsRectangle(renderer);
         UnimplementedMethodsFailAtTheCall(image);
         Console.WriteLine($"PASS: {Enum.GetValues<CanvasOp>().Length} canvas and {Enum.GetValues<SceneOp>().Length} scene operations"
-            + " recorded, frozen, planned and played; nine-slice pixels; oval rounded rectangles; unimplemented methods fail at the call");
+            + " recorded, frozen, planned and played; nine-slice pixels; oval rounded rectangles; a shader mask drawn from the corner of its rectangle; unimplemented methods fail at the call");
     }
 
     private static void EveryCanvasOperation(SkiaSceneRenderer renderer, UiImage image, Paragraph paragraph)
@@ -289,6 +290,33 @@ internal static class DrawingCommandRegression
             }
             Check(open is null || plan.Parts.OfType<PlatformRasterSegment>().Last().Commands[0].Operation == open,
                 $"{what}: the scope is opened again after the native content");
+        }
+    }
+
+    // RenderShaderMask makes its shader for Offset.zero & size and gives the layer
+    // offset & size. The shader therefore starts at the rectangle's corner, wherever
+    // the rectangle is and whatever is pushed around it.
+    private static void ShaderMaskIsLocalToItsRectangle(SkiaSceneRenderer renderer)
+    {
+        var white = new Paint { color = new Color(0xffffffff) };
+        foreach (var (name, dx, dy) in new[] { ("at the origin", 0d, 0d), ("away from the origin", 40d, 20d), ("under an offset layer", 40d, 20d) })
+        {
+            var underOffset = name == "under an offset layer";
+            var box = underOffset ? Rect.fromLTWH(10, 5, 20, 20) : Rect.fromLTWH(dx, dy, 20, 20);
+            using var child = Record(canvas => canvas.drawRect(box, white));
+            var builder = new SceneBuilder(View);
+            if (underOffset) builder.pushOffset(dx - 10, dy - 5);
+            builder.pushShaderMask(Gradient.linear(Offset.zero, new Offset(20, 0), [Red, Blue]), box, BlendMode.srcIn);
+            builder.addPicture(Offset.zero, child);
+            builder.pop();
+            if (underOffset) builder.pop();
+            using var scene = builder.build();
+            using var submission = new DorotiSceneSubmission(scene, null);
+            using var pixels = Play(renderer, submission.Scene.Commands);
+            var left = pixels.GetPixel((int)dx + 1, (int)dy + 10);
+            var right = pixels.GetPixel((int)dx + 18, (int)dy + 10);
+            Check(left.Red > 200 && left.Blue < 60 && right.Blue > 200 && right.Red < 60,
+                $"a shader mask {name} runs red to blue across its rectangle, not {left} to {right}");
         }
     }
 
