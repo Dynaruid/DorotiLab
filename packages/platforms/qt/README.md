@@ -1,6 +1,6 @@
 # Qt provider
 
-Linux desktop host and packaging tools for Doroti applications using Qt. Version: `0.4.2-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
+Linux desktop host and packaging tools for Doroti applications using Qt. Version: `0.4.3-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
 
 The default host uses Qt Quick / `QQuickWindow` with Qt-owned Vulkan device and presentation. See the [native host guide](native/README.md) for Qt dependencies, ABI versions, optional WebEngine/GStreamer and the QWindow comparison backend.
 

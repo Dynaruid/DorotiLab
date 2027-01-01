@@ -9,8 +9,8 @@ Reference `Doroti.Localization.Generator` as a build-only analyzer in the app pr
   <DorotiLocalizationTemplate>en</DorotiLocalizationTemplate>
 </PropertyGroup>
 <ItemGroup>
-  <PackageReference Include="Doroti.Localization.Generator" Version="0.4.2-beta" PrivateAssets="all" />
-  <PackageReference Include="Doroti.Intl" Version="0.4.2-beta" />
+  <PackageReference Include="Doroti.Localization.Generator" Version="0.4.3-beta" PrivateAssets="all" />
+  <PackageReference Include="Doroti.Intl" Version="0.4.3-beta" />
   <AdditionalFiles Include="l10n/*.arb" />
 </ItemGroup>
 ```

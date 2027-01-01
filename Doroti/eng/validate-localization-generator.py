@@ -51,7 +51,7 @@ def main():
     feed = target / "feed"
     run(target, "pack", "dotnet", "pack", GENERATOR, "-c", "Release", "-o", feed,
         "--artifacts-path", target / "build-tool")
-    package = feed / "Doroti.Localization.Generator.0.4.2-beta.nupkg"
+    package = feed / "Doroti.Localization.Generator.0.4.3-beta.nupkg"
     with zipfile.ZipFile(package) as archive:
         files = set(archive.namelist())
         required = {"analyzers/dotnet/cs/Doroti.Localization.Generator.dll",
@@ -72,7 +72,7 @@ def main():
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <PackageReference Include="Doroti.Localization.Generator" Version="0.4.2-beta" PrivateAssets="all" />
+    <PackageReference Include="Doroti.Localization.Generator" Version="0.4.3-beta" PrivateAssets="all" />
     <AdditionalFiles Include="input/*.arb" />
     {references}
   </ItemGroup>

@@ -2,7 +2,7 @@
   <Import Project="../doroti/Doroti.Plugins.Version.props" Condition="Exists('$(MSBuildThisFileDirectory)../doroti/Doroti.Plugins.Version.props')" />
   <PropertyGroup Condition="'$(_DorotiNativeFeaturesVersion)' == ''">
     <_DorotiNativeFeaturesVersion Condition="'$(DorotiCoreVersion)' != ''">$(DorotiCoreVersion)</_DorotiNativeFeaturesVersion>
-    <_DorotiNativeFeaturesVersion Condition="'$(_DorotiNativeFeaturesVersion)' == ''">0.4.2-beta</_DorotiNativeFeaturesVersion>
+    <_DorotiNativeFeaturesVersion Condition="'$(_DorotiNativeFeaturesVersion)' == ''">0.4.3-beta</_DorotiNativeFeaturesVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(DorotiTarget)' == 'Windows' or '$(DorotiTarget)' == 'Web' or '$(DorotiTarget)' == 'Android' or '$(DorotiTarget)' == 'Linux'">
     <DorotiNativePlugin Include="doroti.native-features" HandlerType="Doroti.Plugins.NativeFeaturesHandler"

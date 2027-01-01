@@ -3,9 +3,9 @@
   <Import Project="eng/Doroti.Common.props" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <VersionPrefix>0.4.2</VersionPrefix>
+    <VersionPrefix>0.4.3</VersionPrefix>
     <VersionSuffix>beta</VersionSuffix>
-    <DorotiCoreVersion Condition="'$(DorotiCoreVersion)' == ''">0.4.2-beta</DorotiCoreVersion>
+    <DorotiCoreVersion Condition="'$(DorotiCoreVersion)' == ''">0.4.3-beta</DorotiCoreVersion>
     <Version Condition="'$(Version)' == ''">$(DorotiCoreVersion)</Version>
     <IsPackable>false</IsPackable>
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildThisFileDirectory)artifacts\**</DefaultItemExcludes>

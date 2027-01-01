@@ -3,8 +3,8 @@
   <PropertyGroup>
     <ApplicationTitle>Doroti Cupertino App 2</ApplicationTitle>
     <ApplicationId>dev.doroti.sample2</ApplicationId>
-    <ApplicationDisplayVersion>0.4.2</ApplicationDisplayVersion>
-    <ApplicationVersion>6</ApplicationVersion>
+    <ApplicationDisplayVersion>0.4.3</ApplicationDisplayVersion>
+    <ApplicationVersion>7</ApplicationVersion>
   </PropertyGroup>
   <!-- Web and native builds can run side by side with different embedded resources. -->
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'DorotiCupertinoApp2' and '$(DorotiSampleNativeFonts)' == 'false'">

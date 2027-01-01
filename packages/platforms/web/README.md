@@ -1,6 +1,6 @@
 # Web provider
 
-WebAssembly host, browser bootstrap and development server for Doroti applications. Version: `0.4.2-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
+WebAssembly host, browser bootstrap and development server for Doroti applications. Version: `0.4.3-beta`; supported core: `[0.4.0-alpha.1, 0.5.0)`.
 
 See the [Web configuration guide](../../../Doroti/README.md#web) for renderer requirements and the [sample app guide](../../../samples/DorotiTestbedApp/README.md#web-sample) for run and publish commands.
 

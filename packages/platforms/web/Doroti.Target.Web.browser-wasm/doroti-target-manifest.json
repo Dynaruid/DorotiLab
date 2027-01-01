@@ -1,7 +1,7 @@
 {
   "schemaVersion": "doroti.target-package/v2",
   "packageId": "Doroti.Target.Web.browser-wasm",
-  "packageVersion": "0.4.2-beta",
+  "packageVersion": "0.4.3-beta",
   "rid": "browser-wasm",
   "host": "managed-render-worker",
   "defaultRenderer": "worker-direct-webgl",
@@ -66,7 +66,7 @@
   "nativeSkiaVersion": "4.159.0",
   "nativeSkiaApi": "public-Graphite",
   "provider": "web",
-  "providerVersion": "0.4.2-beta",
+  "providerVersion": "0.4.3-beta",
   "coreRange": "[0.4.0-alpha.1,0.5.0)",
   "protocolVersion": 1,
   "providerProfile": "default:browser-wasm",

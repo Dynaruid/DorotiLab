@@ -16,7 +16,7 @@ internal static class LocalizationEmitter
         output.AppendLine($"namespace {ns};");
         output.AppendLine($"public abstract class {className}");
         output.AppendLine("{");
-        output.AppendLine("    public const string GeneratorVersion = \"0.4.2-beta\";");
+        output.AppendLine("    public const string GeneratorVersion = \"0.4.3-beta\";");
         output.AppendLine($"    private {className}(__DorotiLocale locale)");
         output.AppendLine("    {");
         output.AppendLine("        Locale = locale;");
