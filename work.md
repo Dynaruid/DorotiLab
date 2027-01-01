@@ -1,6 +1,6 @@
 # work. Doroti 셰이더를 WGSL로 통일하고 빌드 때 자동 생성하기
 
-2027-01-01 KST · DorotiLab `main` · 검토 기준 `85f6b667` · **w1~w4 완료, w5는 Windows·Web 검증 완료 · Android·Apple·Linux 미검증 · 커밋 전**
+2027-01-01 KST · DorotiLab `main` · 검토 기준 `85f6b667` · **w1~w4 완료, w5는 Windows·Web 검증 완료 · Android·Apple·Linux 미검증 · `v0.4.3-beta`로 릴리스**
 
 **개발자는 효과당 WGSL 원본과 효과 정의만 관리한다.** 기존 `dotnet build`, `pack`, `publish`와 Doroti 실행 명령에서 대상별 셰이더, C# 바인딩, 리소스 목록과 해시를 자동으로 만든다. 완료 목표는 직접 작성하는 SkSL 파일 **0개**, 인라인 SkSL **0곳**, 수동 셰이더 변환 단계 **0개**다.
 
@@ -14,7 +14,7 @@ UrivfLab의 `work.md`와 `tools/Urivf.Wgsl/sksl/src/writer.rs`에서 WGSL 단일
 | w4 | Widgets·Material·앱 전환 | 나머지 파일 4개와 인라인 1곳 전환, 새 앱과 Testbed에서 생성물 로드 | 완료 |
 | w5 | 이전 입력 정리와 제품 검증 | 직접 작성한 SkSL 0개, 배포물과 실행 환경별 결과 기록 | 정리 완료 · Windows·Web 검증 · Android·Apple·Linux 미검증 |
 
-**남은 작업은 두 가지다.** 삭제한 `.sksl` 7개는 아직 커밋하지 않았으므로 `git ls-files '*.sksl'`은 커밋 전까지 7개를 보여 준다. Android·Apple·Linux 기기 검증과 win-x64 이외 빌드 호스트용 컴파일러 패키징은 하지 않았다. 저장소 안에서 빌드하려면 이제 Rust(`tools/Doroti.Wgsl/rust-toolchain.toml`)가 필요하고, 설치된 SDK로 만드는 앱 빌드는 Cargo 없이 동작한다.
+**남은 작업은 두 가지다.** Android·Apple·Linux 기기 검증과 win-x64 이외 빌드 호스트용 컴파일러 패키징은 하지 않았다. 직접 작성한 `.sksl`은 저장소에 없다(`git ls-files '*.sksl'` 0개). 저장소 안에서 빌드하려면 이제 Rust(`tools/Doroti.Wgsl/rust-toolchain.toml`)가 필요하고, 설치된 SDK로 만드는 앱 빌드는 Cargo 없이 동작한다.
 
 ### 2027-01-01 검증 결과
 
