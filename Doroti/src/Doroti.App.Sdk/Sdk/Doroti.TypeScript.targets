@@ -116,7 +116,9 @@
         <CopyToOutputDirectory>$(DorotiTypeScriptCopyToOutputDirectory)</CopyToOutputDirectory>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       </_DorotiTypeScriptStaticAsset>
-      <Content Remove="@(_DorotiTypeScriptStaticAsset)" />
+      <!-- Keep the entries pack has just loaded from its manifest (Pack=true): this target
+           also runs inside pack, and removing them left the package without its JavaScript. -->
+      <Content Remove="@(_DorotiTypeScriptStaticAsset)" Condition="'%(Content.Pack)' != 'true'" />
     </ItemGroup>
     <DefineStaticWebAssets
         CandidateAssets="@(_DorotiTypeScriptStaticAsset)"

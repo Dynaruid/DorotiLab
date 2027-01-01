@@ -304,8 +304,8 @@ public sealed class BrowserFrameworkHost : IDisposable
     private sealed class BrowserPlatformMessageCapability : IPlatformMessageHostCapability
     {
         private const string ContextMenuChannel = "flutter/contextmenu";
-        private static readonly ReadOnlyMemory<byte> SuccessEnvelope =
-            JsonSerializer.SerializeToUtf8Bytes(new object?[] { true });
+        private static readonly ReadOnlyMemory<byte> SuccessEnvelope = "[true]"u8.ToArray();
+        private static readonly ReadOnlyMemory<byte> NullEnvelope = "[null]"u8.ToArray();
 
         private readonly object _gate = new();
         private readonly BrowserHostAdapter _host;
@@ -330,12 +330,12 @@ public sealed class BrowserFrameworkHost : IDisposable
                 if (channel == "flutter/navigation" && method is "selectSingleEntryHistory" or "selectMultiEntryHistory")
                 {
                     BrowserInterop.SelectApplicationHistory(_host.HostId, method == "selectSingleEntryHistory");
-                    return ValueTask.FromResult<ReadOnlyMemory<byte>?>(JsonSerializer.SerializeToUtf8Bytes(new object?[] { null }));
+                    return ValueTask.FromResult<ReadOnlyMemory<byte>?>(NullEnvelope);
                 }
                 if (channel == "flutter/platform" && method == "SystemNavigator.pop")
                 {
                     BrowserInterop.ExitApplicationNavigation(_host.HostId);
-                    return ValueTask.FromResult<ReadOnlyMemory<byte>?>(JsonSerializer.SerializeToUtf8Bytes(new object?[] { null }));
+                    return ValueTask.FromResult<ReadOnlyMemory<byte>?>(NullEnvelope);
                 }
             }
             if (string.Equals(channel, ContextMenuChannel, StringComparison.Ordinal))
@@ -368,11 +368,18 @@ public sealed class BrowserFrameworkHost : IDisposable
             try
             {
                 await _host.PerformTextActionAsync(action, text);
-                return JsonSerializer.SerializeToUtf8Bytes(new object?[] { null });
+                return NullEnvelope;
             }
             catch (Exception exception)
             {
-                return JsonSerializer.SerializeToUtf8Bytes(new object?[] { "text-action-failed", exception.Message, null });
+                return BrowserJson.Bytes(exception.Message, static (writer, message) =>
+                {
+                    writer.WriteStartArray();
+                    writer.WriteStringValue("text-action-failed");
+                    writer.WriteStringValue(message);
+                    writer.WriteNullValue();
+                    writer.WriteEndArray();
+                });
             }
         }
 

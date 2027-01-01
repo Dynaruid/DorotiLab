@@ -140,20 +140,43 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
         return new(completion.Task);
     }
 
-    private static object Identity(PlatformViewHandle h) =>
-        new
-        {
-            owner = h.OwnerViewId.ToString(),
-            id = h.InstanceId.ToString(),
-            generation = h.InstanceGeneration.ToString(),
-        };
+    // One request to the DOM owner: the action, the view it addresses, then the action's own members.
+    internal static string RequestJson<TState>(
+        string action,
+        PlatformViewHandle handle,
+        TState state,
+        Action<Utf8JsonWriter, TState> writeMembers
+    ) =>
+        BrowserJson.Text(
+            (action, handle, state, writeMembers),
+            static (writer, request) =>
+            {
+                writer.WriteStartObject();
+                writer.WriteString("action", request.action);
+                WriteIdentity(writer, request.handle);
+                request.writeMembers(writer, request.state);
+                writer.WriteEndObject();
+            }
+        );
 
-    private async Task<string> Request(object payload)
+    internal static string RequestJson(string action, PlatformViewHandle handle) =>
+        RequestJson(action, handle, 0, static (_, _) => { });
+
+    private static void WriteIdentity(Utf8JsonWriter writer, PlatformViewHandle h)
+    {
+        writer.WriteStartObject("identity");
+        writer.WriteString("owner", h.OwnerViewId.ToString());
+        writer.WriteString("id", h.InstanceId.ToString());
+        writer.WriteString("generation", h.InstanceGeneration.ToString());
+        writer.WriteEndObject();
+    }
+
+    private async Task<string> Request(string payload)
     {
         string json;
         try
         {
-            json = await RequestAsync(_hostId, JsonSerializer.Serialize(payload));
+            json = await RequestAsync(_hostId, payload);
         }
         catch (JSException transportError)
         {
@@ -174,7 +197,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
         return json;
     }
 
-    private async ValueTask Cleanup(object payload)
+    private async ValueTask Cleanup(string payload)
     {
         try
         {
@@ -240,15 +263,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                 )!
                 : new WebViewOptions(Html: text, Profile: WebViewProfile.BrowserDefault);
             options.Validate();
-            await owner.Request(
-                new
-                {
-                    action = "create",
-                    identity = Identity(handle),
-                    viewType = ViewType,
-                    options,
-                }
-            );
+            await owner.Request(CreateRequestJson(handle, ViewType, options));
             var instance = new Instance(owner, handle, focused);
             owner._instances.Add(handle, instance);
             return instance; // coordinator disposes a late successful creation after cancellation/close
@@ -303,14 +318,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             );
             try
             {
-                var result = await host.Request(
-                        new
-                        {
-                            action = "command",
-                            identity = Identity(handle),
-                            command,
-                        }
-                    )
+                var result = await host.Request(CommandRequestJson(handle, command))
                     .WaitAsync(TimeSpan.FromSeconds(30), linked.Token);
                 return (
                     JsonSerializer.Deserialize(result, WebViewJsonContext.Default.WebViewResult)
@@ -343,19 +351,19 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             );
 
         public ValueTask DetachAsync() =>
-            host.Cleanup(new { action = "hide", identity = Identity(handle) });
+            host.Cleanup(RequestJson("hide", handle));
 
         public ValueTask DisableInputAsync() =>
-            host.Cleanup(new { action = "disable", identity = Identity(handle) });
+            host.Cleanup(RequestJson("disable", handle));
 
         public async ValueTask SetFocusAsync(bool focused) =>
             await host.Request(
-                new
-                {
-                    action = "focus",
-                    identity = Identity(handle),
+                RequestJson(
+                    "focus",
+                    handle,
                     focused,
-                }
+                    static (writer, focused) => writer.WriteBoolean("focused", focused)
+                )
             );
 
         public async ValueTask DisposeAsync()
@@ -363,7 +371,7 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             _lifetime.Cancel();
             try
             {
-                await host.Cleanup(new { action = "remove", identity = Identity(handle) });
+                await host.Cleanup(RequestJson("remove", handle));
             }
             finally
             {
@@ -410,9 +418,9 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
         );
         try
         {
-            var views = new List<object>();
-            var shields = new List<object>();
-            var effects = new List<object>();
+            var views = new List<FrameView>();
+            var shields = new List<FrameShield>();
+            var effects = new List<FrameEffect>();
             var mixed = plan.Parts.Any(p => p is not PlatformRasterSegment);
             var rasterSlices = mixed ? PlanRasterSlices(plan, width, height) : [];
             var needsCommit = mixed || _composed;
@@ -571,27 +579,25 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                     case PlatformNativeSegment native:
                         var p = native.Placement;
                         views.Add(
-                            new
-                            {
-                                identity = Identity(p.Handle),
-                                bounds = Bounds(Map(p.Bounds, p.Transform)),
-                                clip = p.Clip is { } c ? Bounds(c) : null,
-                                visible = p.Visible,
-                                order = p.PaintOrder * RasterSlots,
-                            }
+                            new(
+                                p.Handle,
+                                Map(p.Bounds, p.Transform),
+                                p.Clip,
+                                p.Visible,
+                                p.PaintOrder * RasterSlots
+                            )
                         );
                         break;
                     case PlatformShieldSegment shield:
                         var s = shield.Shield;
                         shields.Add(
-                            new
-                            {
-                                id = s.PaintOrder.ToString(),
-                                bounds = Bounds(Map(s.Bounds, s.Transform)),
-                                clip = s.Clip is { } sc ? Bounds(sc) : null,
-                                order = s.PaintOrder * RasterSlots,
-                                debug = s.Debug,
-                            }
+                            new(
+                                s.PaintOrder.ToString(),
+                                Map(s.Bounds, s.Transform),
+                                s.Clip,
+                                s.PaintOrder * RasterSlots,
+                                s.Debug
+                            )
                         );
                         break;
                     case PlatformBackdropSegment effect:
@@ -603,15 +609,13 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                         }
 
                         effects.Add(
-                            new
-                            {
-                                id = effect.PaintOrder.ToString(),
-                                bounds = Bounds(effect.Bounds),
-                                order = effect.PaintOrder * RasterSlots,
-                                strength = effect.SigmaX / 16,
-                                tint = "#00000000",
-                                saturation = effect.Style?.Saturation ?? 1,
-                            }
+                            new(
+                                effect.PaintOrder.ToString(),
+                                effect.Bounds,
+                                effect.PaintOrder * RasterSlots,
+                                effect.SigmaX / 16,
+                                effect.Style?.Saturation ?? 1
+                            )
                         );
                         break;
                 }
@@ -622,21 +626,12 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
                 return;
             }
             StageFrame(
-                JsonSerializer.Serialize(
-                    new
-                    {
-                        version = 2,
-                        owner = token.OwnerViewId.ToString(),
-                        epoch = token.ViewEpoch,
-                        surfaceGeneration = token.SurfaceGeneration,
-                        frame = token.FrameNumber,
-                        views,
-                        shields,
-                        effects,
-                        rasterMetrics = benchmark
-                            ? new { reused, cpuDrawMs, rgbaMs, gpuDrawAndSubmitMs }
-                            : null,
-                    }
+                FrameJson(
+                    token,
+                    views,
+                    shields,
+                    effects,
+                    benchmark ? new(reused, cpuDrawMs, rgbaMs, gpuDrawAndSubmitMs) : null
                 )
             );
             _pending = plan;
@@ -689,14 +684,147 @@ internal sealed partial class BrowserPlatformViewHost : IPlatformViewDispatcher,
             ];
     }
 
-    private static object Bounds(Rect r) =>
-        new
+    internal readonly record struct FrameView(
+        PlatformViewHandle Handle,
+        Rect Bounds,
+        Rect? Clip,
+        bool Visible,
+        int Order
+    );
+
+    internal readonly record struct FrameShield(string Id, Rect Bounds, Rect? Clip, int Order, bool Debug);
+
+    internal readonly record struct FrameEffect(
+        string Id,
+        Rect Bounds,
+        int Order,
+        double Strength,
+        double Saturation
+    );
+
+    internal readonly record struct FrameRasterMetrics(
+        int Reused,
+        double CpuDrawMs,
+        double RgbaMs,
+        double GpuDrawAndSubmitMs
+    );
+
+    internal static string CreateRequestJson(
+        PlatformViewHandle handle,
+        string viewType,
+        WebViewOptions options
+    ) =>
+        RequestJson(
+            "create",
+            handle,
+            (viewType, options),
+            static (writer, create) =>
+            {
+                writer.WriteString("viewType", create.viewType);
+                writer.WritePropertyName("options");
+                JsonSerializer.Serialize(writer, create.options, WebViewJsonContext.Default.WebViewOptions);
+            }
+        );
+
+    internal static string CommandRequestJson(PlatformViewHandle handle, WebViewCommand command) =>
+        RequestJson(
+            "command",
+            handle,
+            command,
+            static (writer, command) =>
+            {
+                writer.WritePropertyName("command");
+                JsonSerializer.Serialize(writer, command, BrowserRequestJsonContext.Default.WebViewCommand);
+            }
+        );
+
+    // The placement the DOM owner commits together with this frame's pixels.
+    internal static string FrameJson(
+        PlatformCompositionToken token,
+        IReadOnlyList<FrameView> views,
+        IReadOnlyList<FrameShield> shields,
+        IReadOnlyList<FrameEffect> effects,
+        FrameRasterMetrics? rasterMetrics
+    ) =>
+        BrowserJson.Text(
+            (token, views, shields, effects, rasterMetrics),
+            static (writer, frame) =>
+            {
+                writer.WriteStartObject();
+                writer.WriteNumber("version", 2);
+                writer.WriteString("owner", frame.token.OwnerViewId.ToString());
+                writer.WriteNumber("epoch", frame.token.ViewEpoch);
+                writer.WriteNumber("surfaceGeneration", frame.token.SurfaceGeneration);
+                writer.WriteNumber("frame", frame.token.FrameNumber);
+                writer.WriteStartArray("views");
+                foreach (var view in frame.views)
+                {
+                    writer.WriteStartObject();
+                    WriteIdentity(writer, view.Handle);
+                    WriteBounds(writer, "bounds", view.Bounds);
+                    WriteBounds(writer, "clip", view.Clip);
+                    writer.WriteBoolean("visible", view.Visible);
+                    writer.WriteNumber("order", view.Order);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+                writer.WriteStartArray("shields");
+                foreach (var shield in frame.shields)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("id", shield.Id);
+                    WriteBounds(writer, "bounds", shield.Bounds);
+                    WriteBounds(writer, "clip", shield.Clip);
+                    writer.WriteNumber("order", shield.Order);
+                    writer.WriteBoolean("debug", shield.Debug);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+                writer.WriteStartArray("effects");
+                foreach (var effect in frame.effects)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("id", effect.Id);
+                    WriteBounds(writer, "bounds", effect.Bounds);
+                    writer.WriteNumber("order", effect.Order);
+                    writer.WriteNumber("strength", effect.Strength);
+                    writer.WriteString("tint", "#00000000");
+                    writer.WriteNumber("saturation", effect.Saturation);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+                if (frame.rasterMetrics is { } metrics)
+                {
+                    writer.WriteStartObject("rasterMetrics");
+                    writer.WriteNumber("reused", metrics.Reused);
+                    writer.WriteNumber("cpuDrawMs", metrics.CpuDrawMs);
+                    writer.WriteNumber("rgbaMs", metrics.RgbaMs);
+                    writer.WriteNumber("gpuDrawAndSubmitMs", metrics.GpuDrawAndSubmitMs);
+                    writer.WriteEndObject();
+                }
+                else
+                {
+                    writer.WriteNull("rasterMetrics");
+                }
+                writer.WriteEndObject();
+            }
+        );
+
+    private static void WriteBounds(Utf8JsonWriter writer, string name, Rect? bounds)
+    {
+        if (bounds is not { } r)
         {
-            left = r.left,
-            top = r.top,
-            width = Math.Max(0, r.width),
-            height = Math.Max(0, r.height),
-        };
+            writer.WriteNull(name);
+            return;
+        }
+
+        writer.WriteStartObject(name);
+        writer.WriteNumber("left", r.left);
+        writer.WriteNumber("top", r.top);
+        writer.WriteNumber("width", Math.Max(0, r.width));
+        writer.WriteNumber("height", Math.Max(0, r.height));
+        writer.WriteEndObject();
+    }
 
     private static bool ContainsTexture(IReadOnlyList<SceneCommand> commands) =>
         commands.Any(command =>

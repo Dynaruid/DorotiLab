@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Doroti.Ui;
 
 namespace Doroti.Host.Web;
@@ -9,10 +8,6 @@ namespace Doroti.Host.Web;
 internal sealed class BrowserSemanticsTransport
 {
     private static long _nextStream;
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
     private readonly long _stream = Interlocked.Increment(ref _nextStream);
     private readonly Dictionary<int, SemanticsNodeUpdate> _nodes = [];
     private IReadOnlyList<SemanticsNodeUpdate>? _lastSnapshot;
@@ -98,7 +93,7 @@ internal sealed class BrowserSemanticsTransport
                     if (!previous.children.SequenceEqual(node.children))
                     {
                         writer.WritePropertyName("children");
-                        JsonSerializer.Serialize(writer, node.children);
+                        WriteIds(writer, node.children);
                     }
                     writer.WriteEndObject();
                 }
@@ -107,11 +102,11 @@ internal sealed class BrowserSemanticsTransport
             }
             writer.WriteEndArray();
             writer.WritePropertyName("removed");
-            JsonSerializer.Serialize(writer, removed);
+            WriteIds(writer, removed);
             if (topology)
             {
                 writer.WritePropertyName("roots");
-                JsonSerializer.Serialize(writer, _roots);
+                WriteIds(writer, _roots);
             }
             writer.WriteEndObject();
         }
@@ -192,30 +187,100 @@ internal sealed class BrowserSemanticsTransport
         else writer.WriteNull(name);
     }
 
-    private static void WriteNode(Utf8JsonWriter writer, SemanticsNodeUpdate node) =>
-        JsonSerializer.Serialize(writer, new
+    // A whole node. Members without a value are left out, as the DOM side expects.
+    private static void WriteNode(Utf8JsonWriter writer, SemanticsNodeUpdate node)
+    {
+        writer.WriteStartObject();
+        writer.WriteNumber("id", node.id);
+        WriteText(writer, "label", node.label);
+        WriteText(writer, "value", node.value);
+        writer.WriteString("role", node.role.ToString());
+        writer.WriteNumber("actions", (long)node.actions);
+        writer.WritePropertyName("children");
+        WriteIds(writer, node.children);
+        WriteText(writer, "identifier", node.identifier);
+        WriteText(writer, "hint", node.hint);
+        WriteText(writer, "tooltip", node.tooltip);
+        WriteText(writer, "increasedValue", node.increasedValue);
+        WriteText(writer, "decreasedValue", node.decreasedValue);
+        WriteCount(writer, "headingLevel", node.headingLevel);
+        WriteText(writer, "linkUrl", node.linkUrl);
+        writer.WriteString("validationResult", node.validationResult.ToString());
+        writer.WriteString("hitTestBehavior", node.hitTestBehavior.ToString());
+        writer.WriteString("inputType", node.inputType.ToString());
+        WriteText(writer, "minValue", node.minValue);
+        WriteText(writer, "maxValue", node.maxValue);
+        WriteCount(writer, "maxValueLength", node.maxValueLength);
+        WriteCount(writer, "currentValueLength", node.currentValueLength);
+        if (node.scrollPosition is { } scrollPosition) writer.WriteNumber("scrollPosition", scrollPosition);
+        if (node.scrollExtentMin is { } scrollExtentMin) writer.WriteNumber("scrollExtentMin", scrollExtentMin);
+        if (node.scrollExtentMax is { } scrollExtentMax) writer.WriteNumber("scrollExtentMax", scrollExtentMax);
+        WriteCount(writer, "scrollChildCount", node.scrollChildCount);
+        WriteCount(writer, "scrollIndex", node.scrollIndex);
+        if (node.controlsNodes is { } controlsNodes)
         {
-            node.id, node.label, node.value, role = node.role.ToString(), actions = (long)node.actions,
-            node.children, node.identifier, node.hint, node.tooltip, node.increasedValue,
-            node.decreasedValue, node.headingLevel, node.linkUrl,
-            validationResult = node.validationResult.ToString(), hitTestBehavior = node.hitTestBehavior.ToString(),
-            inputType = node.inputType.ToString(), node.minValue, node.maxValue, node.maxValueLength,
-            node.currentValueLength, node.scrollPosition, node.scrollExtentMin, node.scrollExtentMax,
-            node.scrollChildCount, node.scrollIndex, node.controlsNodes, locale = node.locale?.toLanguageTag(),
-            direction = node.textDirection switch { TextDirection.rtl => "rtl", TextDirection.ltr => "ltr", _ => null },
-            flags = node.flags is null ? null : new
-            {
-                @checked = node.flags.isChecked.ToString(), selected = node.flags.isSelected.toBoolOrNull(),
-                enabled = node.flags.isEnabled.toBoolOrNull(), toggled = node.flags.isToggled.toBoolOrNull(),
-                expanded = node.flags.isExpanded.toBoolOrNull(), required = node.flags.isRequired.toBoolOrNull(),
-                focused = node.flags.isFocused.toBoolOrNull(), button = node.flags.isButton,
-                textField = node.flags.isTextField, header = node.flags.isHeader, hidden = node.flags.isHidden,
-                image = node.flags.isImage, liveRegion = node.flags.isLiveRegion, multiline = node.flags.isMultiline,
-                readOnly = node.flags.isReadOnly, link = node.flags.isLink, slider = node.flags.isSlider,
-                focusable = node.flags.isFocused != Tristate.none, obscured = node.flags.isObscured,
-                mutuallyExclusive = node.flags.isInMutuallyExclusiveGroup, keyboardKey = node.flags.isKeyboardKey,
-            },
-            node.textSelectionBase, node.textSelectionExtent,
-            rect = new[] { node.rect.left, node.rect.top, node.rect.right, node.rect.bottom },
-        }, JsonOptions);
+            writer.WriteStartArray("controlsNodes");
+            foreach (var controlled in controlsNodes) writer.WriteStringValue(controlled);
+            writer.WriteEndArray();
+        }
+        WriteText(writer, "locale", node.locale?.toLanguageTag());
+        WriteText(
+            writer,
+            "direction",
+            node.textDirection switch { TextDirection.rtl => "rtl", TextDirection.ltr => "ltr", _ => null }
+        );
+        if (node.flags is { } flags)
+        {
+            writer.WriteStartObject("flags");
+            writer.WriteString("checked", flags.isChecked.ToString());
+            WriteState(writer, "selected", flags.isSelected);
+            WriteState(writer, "enabled", flags.isEnabled);
+            WriteState(writer, "toggled", flags.isToggled);
+            WriteState(writer, "expanded", flags.isExpanded);
+            WriteState(writer, "required", flags.isRequired);
+            WriteState(writer, "focused", flags.isFocused);
+            writer.WriteBoolean("button", flags.isButton);
+            writer.WriteBoolean("textField", flags.isTextField);
+            writer.WriteBoolean("header", flags.isHeader);
+            writer.WriteBoolean("hidden", flags.isHidden);
+            writer.WriteBoolean("image", flags.isImage);
+            writer.WriteBoolean("liveRegion", flags.isLiveRegion);
+            writer.WriteBoolean("multiline", flags.isMultiline);
+            writer.WriteBoolean("readOnly", flags.isReadOnly);
+            writer.WriteBoolean("link", flags.isLink);
+            writer.WriteBoolean("slider", flags.isSlider);
+            writer.WriteBoolean("focusable", flags.isFocused != Tristate.none);
+            writer.WriteBoolean("obscured", flags.isObscured);
+            writer.WriteBoolean("mutuallyExclusive", flags.isInMutuallyExclusiveGroup);
+            writer.WriteBoolean("keyboardKey", flags.isKeyboardKey);
+            writer.WriteEndObject();
+        }
+        writer.WriteNumber("textSelectionBase", node.textSelectionBase);
+        writer.WriteNumber("textSelectionExtent", node.textSelectionExtent);
+        WriteRect(writer, node);
+        writer.WriteEndObject();
+    }
+
+    // Written here, not shared: a test project compiles this file on its own.
+    private static void WriteIds(Utf8JsonWriter writer, IEnumerable<int> ids)
+    {
+        writer.WriteStartArray();
+        foreach (var id in ids) writer.WriteNumberValue(id);
+        writer.WriteEndArray();
+    }
+
+    private static void WriteText(Utf8JsonWriter writer, string name, string? value)
+    {
+        if (value is not null) writer.WriteString(name, value);
+    }
+
+    private static void WriteCount(Utf8JsonWriter writer, string name, long? value)
+    {
+        if (value is { } number) writer.WriteNumber(name, number);
+    }
+
+    private static void WriteState(Utf8JsonWriter writer, string name, Tristate value)
+    {
+        if (value.toBoolOrNull() is { } state) writer.WriteBoolean(name, state);
+    }
 }

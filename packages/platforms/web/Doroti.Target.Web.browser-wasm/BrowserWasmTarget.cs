@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Doroti.Host.Web;
 using Doroti.Hosting;
 using Doroti.Ui;
@@ -196,9 +197,14 @@ public sealed class BrowserWasmTarget : IDorotiBrowserTarget
         using var stream =
             typeof(BrowserWasmTarget).Assembly.GetManifestResourceStream("Doroti.Target.Manifest")
             ?? throw new InvalidDataException("The browser target package manifest is missing.");
-        return JsonSerializer.Deserialize<BrowserTargetPackageManifest>(
+        return JsonSerializer.Deserialize(
                 stream,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                BrowserTargetPackageManifestJsonContext.Default.BrowserTargetPackageManifest
             ) ?? throw new InvalidDataException("The browser target package manifest is invalid.");
     }
 }
+
+// Source-generated, so reading the manifest survives trimming and AOT.
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
+[JsonSerializable(typeof(BrowserTargetPackageManifest))]
+internal sealed partial class BrowserTargetPackageManifestJsonContext : JsonSerializerContext;

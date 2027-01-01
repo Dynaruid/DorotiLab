@@ -415,16 +415,12 @@ internal static partial class BrowserInterop
         );
 
     internal static BrowserHostSnapshot ParseSnapshot(string json) =>
-        JsonSerializer.Deserialize<BrowserHostSnapshot>(
-            json,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        ) ?? throw new InvalidDataException("The browser host returned an empty snapshot.");
+        JsonSerializer.Deserialize(json, BrowserHostJsonContext.Default.BrowserHostSnapshot)
+        ?? throw new InvalidDataException("The browser host returned an empty snapshot.");
 
     internal static IReadOnlyList<DorotiResizeTraceEntry> ParseResizeTrace(string json) =>
-        JsonSerializer.Deserialize<DorotiResizeTraceEntry[]>(
-            json,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        ) ?? throw new InvalidDataException("The browser host returned an empty resize trace.");
+        JsonSerializer.Deserialize(json, BrowserHostJsonContext.Default.DorotiResizeTraceEntryArray)
+        ?? throw new InvalidDataException("The browser host returned an empty resize trace.");
 }
 
 [SupportedOSPlatform("browser")]
@@ -740,36 +736,42 @@ public sealed class BrowserHostAdapter
             HostId,
             logicalSize.width,
             logicalSize.height,
-            JsonSerializer.Serialize(transform.storage.ToArray())
+            BrowserJson.Text(transform, static (writer, matrix) => writer.WriteNumbers(matrix.storage))
         );
     }
 
     public void SetStyle(DorotiTextInputStyle style) =>
         BrowserInterop.SetTextInputStyle(
             HostId,
-            JsonSerializer.Serialize(
-                new
-                {
-                    style.fontFamily,
-                    style.fontSize,
-                    fontWeight = style.fontWeight?.value,
-                    locale = style.locale?.toLanguageTag(),
-                    textDirection = style.textDirection == TextDirection.rtl ? "rtl" : "ltr",
-                    textAlign = style.textAlign switch
-                    {
-                        TextAlign.left => "left",
-                        TextAlign.right => "right",
-                        TextAlign.center => "center",
-                        TextAlign.justify => "justify",
-                        TextAlign.end => "end",
-                        _ => "start",
-                    },
-                    style.letterSpacing,
-                    style.wordSpacing,
-                    style.lineHeight,
-                }
-            )
+            TextInputStyleJson(style)
         );
+
+    internal static string TextInputStyleJson(DorotiTextInputStyle style) =>
+        BrowserJson.Text(style, static (writer, style) =>
+        {
+            writer.WriteStartObject();
+            writer.WriteString("fontFamily", style.fontFamily);
+            writer.WriteNumberOrNull("fontSize", style.fontSize);
+            writer.WriteNumberOrNull("fontWeight", style.fontWeight?.value);
+            writer.WriteString("locale", style.locale?.toLanguageTag());
+            writer.WriteString("textDirection", style.textDirection == TextDirection.rtl ? "rtl" : "ltr");
+            writer.WriteString(
+                "textAlign",
+                style.textAlign switch
+                {
+                    TextAlign.left => "left",
+                    TextAlign.right => "right",
+                    TextAlign.center => "center",
+                    TextAlign.justify => "justify",
+                    TextAlign.end => "end",
+                    _ => "start",
+                }
+            );
+            writer.WriteNumberOrNull("letterSpacing", style.letterSpacing);
+            writer.WriteNumberOrNull("wordSpacing", style.wordSpacing);
+            writer.WriteNumberOrNull("lineHeight", style.lineHeight);
+            writer.WriteEndObject();
+        });
 
     private void SetTextInputState(DorotiTextEditingState state, bool attach) =>
         BrowserInterop.SetTextInputState(
@@ -1470,8 +1472,6 @@ public sealed class BrowserHostAdapter
 [SupportedOSPlatform("browser")]
 public sealed class BrowserJavaScriptPluginHandler : IDorotiNativePluginHandler
 {
-    private sealed record PluginResponse(bool HasValue, string Base64);
-
     private readonly BrowserJavaScriptPluginDescriptor _descriptor;
 
     public BrowserJavaScriptPluginHandler(BrowserJavaScriptPluginDescriptor descriptor) =>
@@ -1504,9 +1504,9 @@ public sealed class BrowserJavaScriptPluginHandler : IDorotiNativePluginHandler
         );
         cancellationToken.ThrowIfCancellationRequested();
         var response =
-            JsonSerializer.Deserialize<PluginResponse>(
+            JsonSerializer.Deserialize(
                 json,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                BrowserHostJsonContext.Default.BrowserJavaScriptPluginResponse
             )
             ?? throw new InvalidDataException(
                 $"Plugin '{PluginId}' returned an invalid response envelope."

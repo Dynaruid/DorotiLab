@@ -45,8 +45,11 @@ public static partial class BrowserManagedRenderThread
         try
         {
             Trace("entry-resolve");
+            // A literal name, so trimming keeps the runtime's worker entry point.
             var worker =
-                typeof(JSHost).Assembly.GetType("System.Runtime.InteropServices.JavaScript.JSWebWorker")
+                Type.GetType(
+                    "System.Runtime.InteropServices.JavaScript.JSWebWorker, System.Runtime.InteropServices.JavaScript"
+                )
                 ?? throw new PlatformNotSupportedException(
                     "Doroti main-runtime rendering requires WasmEnableThreads=true."
                 );

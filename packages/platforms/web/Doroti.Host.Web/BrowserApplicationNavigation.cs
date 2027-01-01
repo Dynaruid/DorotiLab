@@ -76,10 +76,16 @@ internal sealed class BrowserApplicationNavigation : IDisposable
             if (owner._view is { } navigationView)
             {
                 var method = kind.GetString() == "pop" ? "popRoute" : "pushRoute";
-                Doroti.Runtime.ByteData data = (ReadOnlyMemory<byte>)JsonSerializer.SerializeToUtf8Bytes(new
-                {
-                    method, args = method == "pushRoute" ? root.GetProperty("location").GetString() : null,
-                });
+                var location = method == "pushRoute" ? root.GetProperty("location").GetString() : null;
+                Doroti.Runtime.ByteData data = (ReadOnlyMemory<byte>)BrowserJson.Bytes(
+                    (method, location),
+                    static (writer, call) =>
+                    {
+                        writer.WriteStartObject();
+                        writer.WriteString("method", call.method);
+                        writer.WriteString("args", call.location);
+                        writer.WriteEndObject();
+                    });
                 navigationView.DispatchPlatformEvent(() => Doroti.Runtime.DartRuntimePrimitives.ObserveTask(
                     navigationView.platformDispatcher.channelBuffers.push("flutter/navigation", data, _ => { }).asTask(),
                     "Browser navigation"));

@@ -105,18 +105,24 @@ public sealed partial class BrowserTimeProvider : TimeProvider, IDisposable
 
     [JSExport]
     public static string CaptureDiagnostics() =>
-        JsonSerializer.Serialize(
-            new
+        BrowserJson.Text(
+            0,
+            static (writer, _) =>
             {
-                backend = "browser-owner-timeout",
-                ownerThreadId = Environment.CurrentManagedThreadId,
-                liveTimers = Timers.Values.Count(timer =>
-                    timer.Owner._ownerThreadId == Environment.CurrentManagedThreadId
-                ),
-                created = Interlocked.Read(ref _created),
-                fired = Interlocked.Read(ref _fired),
-                crossThreadOperations = Interlocked.Read(ref _crossThreadOperations),
-                systemTimerCount = Timer.ActiveCount,
+                writer.WriteStartObject();
+                writer.WriteString("backend", "browser-owner-timeout");
+                writer.WriteNumber("ownerThreadId", Environment.CurrentManagedThreadId);
+                writer.WriteNumber(
+                    "liveTimers",
+                    Timers.Values.Count(timer =>
+                        timer.Owner._ownerThreadId == Environment.CurrentManagedThreadId
+                    )
+                );
+                writer.WriteNumber("created", Interlocked.Read(ref _created));
+                writer.WriteNumber("fired", Interlocked.Read(ref _fired));
+                writer.WriteNumber("crossThreadOperations", Interlocked.Read(ref _crossThreadOperations));
+                writer.WriteNumber("systemTimerCount", Timer.ActiveCount);
+                writer.WriteEndObject();
             }
         );
 

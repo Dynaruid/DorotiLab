@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.Versioning;
@@ -67,7 +68,15 @@ public static partial class DorotiWebWorkerSurface
         RequestPresent();
     }
 
+    // The two diagnostics exports below write framework snapshots whose shape belongs to
+    // Doroti.Ui, so they are serialized by reflection.
+    private const string DiagnosticsAreNotTrimmed =
+        "Diagnostics for measuring tools. Doroti Web apps publish through the Blazor WebAssembly SDK, "
+        + "which trims only assemblies that opt in and keeps reflection-based JSON enabled, "
+        + "so the members read here are present.";
+
     [JSExport]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DiagnosticsAreNotTrimmed)]
     public static string CaptureDiagnostics() =>
         System.Text.Json.JsonSerializer.Serialize(
             new
@@ -125,6 +134,7 @@ public static partial class DorotiWebWorkerSurface
     }
 
     [JSExport]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = DiagnosticsAreNotTrimmed)]
     public static string CaptureCostDiagnostics()
     {
         // Read allocation before creating any export objects. BeginCostInterval
