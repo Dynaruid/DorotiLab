@@ -137,18 +137,19 @@ internal class _StretchOverscrollEffectState__stretch_effect
         {
             _fragmentShader?.dispose();
             _fragmentShader = _StretchEffectShader__stretch_effect._program!.fragmentShader();
-            _fragmentShader!.setFloat(2L, maxStretchIntensity);
+            // The filter fills in u_size, floats 0 and 1, with the size of its input.
+            Generated.StretchEffectShader.SetUMaxStretchIntensity(_fragmentShader!, maxStretchIntensity);
             if (widget.axis == Axis.vertical)
             {
-                _fragmentShader!.setFloat(3L, 0.0);
-                _fragmentShader!.setFloat(4L, widget.stretchStrength);
+                Generated.StretchEffectShader.SetUOverscrollX(_fragmentShader!, 0.0);
+                Generated.StretchEffectShader.SetUOverscrollY(_fragmentShader!, widget.stretchStrength);
             }
             else
             {
-                _fragmentShader!.setFloat(3L, widget.stretchStrength);
-                _fragmentShader!.setFloat(4L, 0.0);
+                Generated.StretchEffectShader.SetUOverscrollX(_fragmentShader!, widget.stretchStrength);
+                Generated.StretchEffectShader.SetUOverscrollY(_fragmentShader!, 0.0);
             }
-            _fragmentShader!.setFloat(5L, interpolationStrength);
+            Generated.StretchEffectShader.SetUInterpolationStrength(_fragmentShader!, interpolationStrength);
             imageFilterLocal = new ImageFilter(_fragmentShader!);
         }
         else
@@ -215,7 +216,7 @@ internal class _StretchEffectShader__stretch_effect
         _initCalled = true;
         WidgetsShaderAssets.Register();
         FrameworkShaderLoader.BeginLoad(
-            "widgets.stretch-effect",
+            Generated.StretchEffectShader.FrameworkId,
             program =>
             {
                 _program = program;

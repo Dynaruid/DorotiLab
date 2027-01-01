@@ -1,5 +1,6 @@
 // #if (isMaterial)
 using Doroti.Framework;
+using Doroti.Generated;
 using Doroti.Framework.Foundation;
 using Doroti.Framework.Painting;
 using Doroti.Framework.Widgets;
@@ -76,24 +77,69 @@ public sealed class CounterPage : StatefulWidget
 
 public sealed class CounterPageState : State<CounterPage>
 {
-    private const string CounterShaderSource = """
-        uniform float2 uSize;
-        uniform float uPhase;
-
-        half4 main(float2 position) {
-            float2 uv = position / max(uSize, float2(1.0));
-            return half4(uv.x, 0.35 + 0.35 * sin(uPhase + uv.x * 6.2831853), uv.y, 1.0);
-        }
-        """;
-
     private int _count;
-    private readonly FragmentShader _counterShader = FragmentProgram
-        .fromSource(CounterShaderSource, "doroti-template-counter")
-        .fragmentShader();
+
+    // assets/shaders/aurora.wgsl is the source. The build makes the Skia program and
+    // the AuroraShader binding from it; nothing else names the shader.
+    private FragmentShader? _aurora;
+    private string? _auroraError;
+
+    public override void initState()
+    {
+        base.initState();
+        _ = LoadAurora();
+    }
+
+    private async Task LoadAurora()
+    {
+        try
+        {
+            var program = await AuroraShader.Load();
+            if (!mounted) return;
+            setState(() => _aurora = program.fragmentShader());
+        }
+        catch (Exception error)
+        {
+            if (mounted) setState(() => _auroraError = error.Message);
+        }
+    }
+
+    public override void dispose()
+    {
+        _aurora?.dispose();
+        _aurora = null;
+        base.dispose();
+    }
 
     public override Widget build(BuildContext context)
     {
         var palette = Material.Theme.of(context).colorScheme;
+        var count = new Text($"WGSL shader count: {_count}");
+        var children = new List<Widget>
+        {
+            new Text("Package asset: assets/doroti-mark.txt"),
+            new Text("Localized resource: locales/en-US.json"),
+            // Plain until the program is loaded, then drawn through it.
+            _aurora is { } aurora
+                ? new ShaderMask(
+                    shaderCallback: bounds =>
+                    {
+                        AuroraShader.SetUSize(aurora, bounds.width, bounds.height);
+                        AuroraShader.SetUPhase(aurora, _count * 0.4);
+                        return aurora;
+                    },
+                    child: count
+                )
+                : count,
+        };
+        if (_auroraError is { } error)
+            children.Add(new Text($"Shader unavailable: {error}"));
+        children.Add(
+            new Material.ElevatedButton(
+                onPressed: () => setState(() => _count++),
+                child: new Text("Increment")
+            )
+        );
         return new Material.Scaffold(
             appBar: new Material.AppBar(
                 title: new Text("Doroti C# single-project app"),
@@ -104,25 +150,7 @@ public sealed class CounterPageState : State<CounterPage>
                 child: new Column(
                     mainAxisAlignment: Doroti.Framework.Rendering.MainAxisAlignment.center,
                     spacing: 16,
-                    children:
-                    [
-                        new Text("Package asset: assets/doroti-mark.txt"),
-                        new Text("Localized resource: locales/en-US.json"),
-                        new ShaderMask(
-                            shaderCallback: bounds =>
-                            {
-                                _counterShader.setFloat(0, bounds.width);
-                                _counterShader.setFloat(1, bounds.height);
-                                _counterShader.setFloat(2, _count * 0.4);
-                                return _counterShader;
-                            },
-                            child: new Text($"Custom SkSL count: {_count}")
-                        ),
-                        new Material.ElevatedButton(
-                            onPressed: () => setState(() => _count++),
-                            child: new Text("Increment")
-                        ),
-                    ]
+                    children: children
                 )
             )
         );

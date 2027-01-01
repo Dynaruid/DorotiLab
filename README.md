@@ -19,7 +19,7 @@ Doroti brings familiar Flutter-inspired Material and Cupertino APIs together wit
 - **Shared application code** — keep your UI in a platform-neutral library with separate runners for each target.
 - **Material and Cupertino widgets** — build on Flutter-inspired APIs implemented and maintained in C#.
 - **SkiaSharp-based GPU rendering** — access Skia Graphite from C# through SkiaSharp, using Vulkan, Metal, or WebGPU depending on the platform.
-- **Image and backdrop filters** — Gaussian and progressive/variable blur, matrix transforms, dilation/erosion, saturation/color filters, and composed GPU shaders. See the [WGSL compiler guide](tools/Doroti.Wgsl/README.md).
+- **Image and backdrop filters** — Gaussian and progressive/variable blur, matrix transforms, dilation/erosion, saturation/color filters, and your own effects. Effects are written in WGSL; the build turns each one into a Skia paint or filter, a standalone GPU effect, or both. See the [WGSL compiler guide](tools/Doroti.Wgsl/README.md).
 - **Native integration** — platform hosts connect the UI to windows, input, text entry, clipboard, and accessibility services.
 - **A sample app and templates** — explore `DorotiTestbedApp` and the `doroti-app` project template.
 
@@ -47,7 +47,7 @@ The sample application is the starting point for exploring Doroti. Prepare these
 - **Windows, macOS, and Linux:** Install [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6) to run the repository scripts.
 - **.NET SDK.** .NET 11.0.100 or a compatible patch can build the managed solution and is the default SDK for the deploy helper and iOS.
 - **Platform tools:** The default Windows runner needs the Windows C++ build tools in the [platform prerequisites](Doroti/README.md#platform-prerequisites). See that guide for workloads and native tools for other targets.
-- **Custom WGSL effects:** Apps declaring `DorotiGpuEffect` inputs need the optional [WGSL compiler](tools/Doroti.Wgsl/README.md). Testbed does not require the compiler.
+- **Rust, for building this repository:** Install [rustup](https://rustup.rs). Doroti's shaders are written in WGSL and generated during the build, so the first build compiles the pinned [WGSL compiler](tools/Doroti.Wgsl/README.md) with `cargo build --locked`. Apps created from the installed SDK and template do not need Rust: `Doroti.App.Sdk` carries the compiler.
 
 After cloning, run `dotnet build ./Doroti/Doroti.Editor.slnx` from the repository root to build the managed solution. Run the Windows sample from the same directory.
 
@@ -110,7 +110,7 @@ The Dart-to-C# compiler is an optional source import and behavior-comparison too
 | [ARB localization generator](tools/Doroti.Localization.Generator/README.md) | Typed app resources, plural rules and .NET formatting |
 | [iOS / Android / Web / Windows helper](helpers/deploy-helper/README.md) | Mobile install and launch, Web Release AOT previews, and Windows Native AOT publish and launch |
 | [Dart-to-C# compiler](tools/Doroti.DartToCSharp/README.md) | Optional source import and migration tooling |
-| [WGSL compiler](tools/Doroti.Wgsl/README.md) | Shader compilation, backend profiles, and application integration |
+| [WGSL compiler](tools/Doroti.Wgsl/README.md) | Writing effects in WGSL: Skia paints and filters, standalone GPU effects, project integration, and diagnostics |
 
 ## Project status
 

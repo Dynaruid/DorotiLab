@@ -1,5 +1,12 @@
 <Project>
   <Import Project="Doroti.Licenses.targets" />
+  <!-- Effects are found by their definitions below assets/shaders. The Skia programs
+       made from them are listed in one resource the application assembly carries, so no
+       platform manifest names a generated shader. -->
+  <PropertyGroup>
+    <DorotiEffectRoot Condition="'$(DorotiEffectRoot)' == '' and Exists('$(MSBuildProjectDirectory)/assets/shaders')">assets/shaders</DorotiEffectRoot>
+    <DorotiEffectAssetList Condition="'$(DorotiEffectAssetList)' == ''">Doroti.Generated.ShaderAssets.json</DorotiEffectAssetList>
+  </PropertyGroup>
   <Import Project="Doroti.GpuEffects.targets" />
   <Import Project="../../../../packages/icons/build/Doroti.Icons.targets" Condition="'$(_DorotiIconTargetsImported)' != 'true' and Exists('$(MSBuildThisFileDirectory)../../../../packages/icons/build/Doroti.Icons.targets')" />
   <Import Project="Doroti.DesktopBoundary.targets" Condition="Exists('$(MSBuildThisFileDirectory)Doroti.DesktopBoundary.targets')" />
@@ -7,9 +14,12 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="src/**/*.cs" Exclude="src/**/temp/**;$(DefaultItemExcludes)" />
+    <!-- Programs written by hand before effects were generated from WGSL. An application
+         that still has one keeps its platform manifest entry for it; the build refuses a
+         file that would take the name of a generated program. -->
     <EmbeddedResource Include="assets/shaders/**/*.sksl"
                       LogicalName="Doroti.Shaders.%(RecursiveDir)%(Filename)%(Extension)"
-                      Condition="Exists('assets/shaders')" />
+                      Condition="'$(DorotiEmbedHandWrittenShaders)' != 'false' and Exists('assets/shaders')" />
   </ItemGroup>
 
   <Target Name="ValidateDorotiPlatformNeutralApplication" BeforeTargets="PrepareForBuild;Restore">
@@ -67,6 +77,9 @@
           LogicalName="%(EmbeddedResource.LogicalName)" />
       <_DorotiApplicationContract Include="@(DorotiGpuEffect)" Kind="GpuEffect"
           Definition="%(DorotiGpuEffect.Definition)" />
+      <!-- Asking for the contract compiles nothing: these are the inputs as evaluated. -->
+      <_DorotiApplicationContract Include="@(DorotiEffectDefinition)" Kind="EffectDefinition" />
+      <_DorotiApplicationContract Include="@(DorotiEffectSource)" Kind="EffectSource" />
     </ItemGroup>
   </Target>
 

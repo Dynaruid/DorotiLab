@@ -1,3 +1,4 @@
+using Doroti.Skia.Rendering.Generated;
 using Doroti.Skia.RuntimeEffects;
 using Doroti.Ui;
 using SkiaSharp;
@@ -13,12 +14,12 @@ public sealed partial class SkiaSceneRenderer
     private static readonly Lazy<FragmentProgram> KawaseBlurProgram = new(() =>
     {
         RenderingShaderAssets.Register();
-        return FrameworkShaderLoader.LoadEmbeddedProgram("rendering.kawase-blur");
+        return FrameworkShaderLoader.LoadEmbeddedProgram(KawaseBlurShader.FrameworkId);
     });
     private static readonly Lazy<FragmentProgram> VariableBlurStageProgram = new(() =>
     {
         RenderingShaderAssets.Register();
-        return FrameworkShaderLoader.LoadEmbeddedProgram("rendering.variable-blur-stage");
+        return FrameworkShaderLoader.LoadEmbeddedProgram(VariableBlurStageShader.FrameworkId);
     });
 
     // Phase-averaged impulse sigmas, including BOTH reconstruction and final
@@ -74,9 +75,8 @@ public sealed partial class SkiaSceneRenderer
         SKRect? outputBounds = null)
     {
         var fragment = KawaseBlurProgram.Value.fragmentShader();
-        fragment.setFloat(2, (double)input.Width / width);
-        fragment.setFloat(3, (double)input.Height / height);
-        fragment.setFloat(4, upsample ? 1 : 0);
+        KawaseBlurShader.SetRatio(fragment, (double)input.Width / width, (double)input.Height / height);
+        KawaseBlurShader.SetUpsample(fragment, upsample ? 1 : 0);
         using var shader = DorotiSkiaRuntimeEffects.CreateImageFilterShader(
             (FragmentShaderSnapshot)ShaderSnapshot.Capture(fragment), input,
             new SKSamplingOptions(SKFilterMode.Linear), CreateImageShader,
@@ -218,13 +218,19 @@ public sealed partial class SkiaSceneRenderer
                 var lower = index == 0 ? detail ?? input : stages[index - 1];
                 var upper = stages[index];
                 var fragment = VariableBlurStageProgram.Value.fragmentShader();
-                var values = new double[] { rx, ry, rz, firstSigma, lastSigma, lowerSigma,
-                    upperSigma, index == 0 ? 1 : (double)lower.Width / paddedWidth,
-                    index == 0 ? 1 : (double)lower.Height / paddedHeight, (double)upper.Width / paddedWidth,
-                    (double)upper.Height / paddedHeight, index == stages.Count - 1 ? 1 : 0,
-                    index == 0 ? 1 : 0, index == 0 ? -detailOrigin.X : 0,
-                    index == 0 ? -detailOrigin.Y : 0 };
-                for (var j = 0; j < values.Length; j++) fragment.setFloat(j + 2, values[j]);
+                VariableBlurStageShader.SetRamp(fragment, rx, ry, rz);
+                VariableBlurStageShader.SetSigmas(fragment, firstSigma, lastSigma);
+                VariableBlurStageShader.SetInterval(fragment, lowerSigma, upperSigma);
+                VariableBlurStageShader.SetLowerRatio(fragment,
+                    index == 0 ? 1 : (double)lower.Width / paddedWidth,
+                    index == 0 ? 1 : (double)lower.Height / paddedHeight);
+                VariableBlurStageShader.SetUpperRatio(fragment,
+                    (double)upper.Width / paddedWidth, (double)upper.Height / paddedHeight);
+                VariableBlurStageShader.SetLastInterval(fragment, index == stages.Count - 1 ? 1 : 0);
+                VariableBlurStageShader.SetFirstInterval(fragment, index == 0 ? 1 : 0);
+                // Only the cropped lower stage is drawn away from the origin.
+                VariableBlurStageShader.SetLowerOffset(fragment,
+                    index == 0 ? -detailOrigin.X : 0, index == 0 ? -detailOrigin.Y : 0);
                 using var band = DorotiSkiaRuntimeEffects.CreateImageFilterShader(
                     (FragmentShaderSnapshot)ShaderSnapshot.Capture(fragment), lower,
                     new SKSamplingOptions(SKFilterMode.Linear), CreateImageShader,

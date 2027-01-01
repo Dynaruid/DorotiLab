@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "assetId": "PaddedFilter",
+  "source": "padded_filter.wgsl",
+  "common": ["tint_common.wgsl"],
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "padded_filter",
+    "usage": "image-filter",
+    "children": [{ "name": "source", "sample": "sample_source" }]
+  }
+}

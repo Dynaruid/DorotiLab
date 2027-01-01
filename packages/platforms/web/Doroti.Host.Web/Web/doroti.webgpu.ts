@@ -1,4 +1,5 @@
 import { WebGpuFrameQueue } from "./doroti.web.gpu-frames.js";
+import { MIPMAP_WGSL } from "./doroti.web.engine-shaders.js";
 
 interface NativeDawn {
   dorotiWebGpuMappedRanges?: { active: number; discarded: number };
@@ -46,22 +47,13 @@ function effectSampler(owner: GPUDevice, linear: boolean, mipmapped: boolean): G
   return sampler;
 }
 let mipPipeline: GPURenderPipeline | undefined;
-const MIP_SHADER = `
-@group(0) @binding(0) var source: texture_2d<f32>;
-@group(0) @binding(1) var linearSampler: sampler;
-struct Vertex { @builtin(position) position: vec4f, @location(0) uv: vec2f }
-@vertex fn vs(@builtin(vertex_index) index: u32) -> Vertex {
-  let uv = vec2f(f32((index << 1u) & 2u), f32(index & 2u));
-  return Vertex(vec4f(uv * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 0.0, 1.0), uv);
-}
-@fragment fn fs(@location(0) uv: vec2f) -> @location(0) vec4f { return textureSampleLevel(source, linearSampler, uv, 0.0); }`;
 
 // Level 0 is copied from the capture; each lower level is one linear 2:1 pass of the level above.
 function buildEffectMips(owner: GPUDevice, effect: EffectAllocation, encoder: GPUCommandEncoder): void {
   const mips = effect.mips!;
   encoder.copyTextureToTexture({ texture: effect.input }, { texture: mips }, [effect.width, effect.height]);
   if (!mipPipeline) {
-    const module = owner.createShaderModule({ code: MIP_SHADER });
+    const module = owner.createShaderModule({ code: MIPMAP_WGSL });
     mipPipeline = owner.createRenderPipeline({ layout: "auto", vertex: { module, entryPoint: "vs" },
       fragment: { module, entryPoint: "fs", targets: [{ format: "rgba8unorm" }] }, primitive: { topology: "triangle-list" } });
   }

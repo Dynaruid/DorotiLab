@@ -55,5 +55,17 @@ everywhere must match red text wherever the layout puts it, and an outline is
 measured on a letter that is a rectangle. Blur, color filter, blend mode and image
 are checked as well, and that shadows stay filled and the size does not change.
 
+Generated effect checks draw programs the build made from WGSL. The compiler's own
+fixtures are built into the test assembly as an application's effects are: a paint
+without children against its formula, a filter whose WGSL padding must not shift
+Skia's floats, two children in order, and one kernel compared between its Skia
+output and its standalone GPU parameter block. A corrupted program must be refused
+and the next sound one must draw. The uniform and child lists are held to the
+manifest at load and to Skia's own after compilation. The five framework effects
+(the three blur passes, StretchEffect, InkSparkle) are checked for their float
+order and behaviour, old and new descriptors both load, and the Testbed's own
+assembly is read with each of its eleven manifests. Building this project therefore
+builds the WGSL compiler (Rust) and the Testbed.
+
 This uses native Skia CPU surfaces. It does not establish browser GPU appearance,
 Android input latency, or physical display frame pacing.

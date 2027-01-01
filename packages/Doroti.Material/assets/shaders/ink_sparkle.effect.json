@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "assetId": "InkSparkle",
+  "frameworkId": "material.ink-sparkle",
+  "source": "ink_sparkle.wgsl",
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "ink_sparkle",
+    "usage": "paint",
+    "coordinates": "local"
+  }
+}

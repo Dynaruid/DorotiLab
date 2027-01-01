@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "assetId": "Mixed",
+  "entryPoint": "fs_main",
+  "source": "mixed.wgsl",
+  "common": ["tint_common.wgsl"],
+  "requiredBackends": ["vulkan-fragment", "webgpu-fragment", "webgl2-fragment", "metal-fragment", "skia-runtime"],
+  "inputFilter": "linear",
+  "skia": {
+    "entryPoint": "mixed_kernel",
+    "usage": "image-filter",
+    "children": [{ "name": "input_texture", "sample": "sample_input" }]
+  }
+}

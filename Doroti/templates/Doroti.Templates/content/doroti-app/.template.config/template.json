@@ -47,6 +47,12 @@
           "exclude": [
             "src/FilePickerPage.cs"
           ]
+        },
+        {
+          "condition": "(!isMaterial)",
+          "exclude": [
+            "assets/shaders/**"
+          ]
         }
       ]
     }

@@ -40,6 +40,58 @@
     <None Include="Web/types/doroti-textures/index.d.ts" Pack="true" PackagePath="types/doroti-textures/index.d.ts" />
   </ItemGroup>
   <Import Project="../../../../Doroti/src/Doroti.App.Sdk/Sdk/Doroti.TypeScript.targets" />
+  <!-- The engine's own WGSL is written in Web/engine/*.wgsl, not inside TypeScript. Each
+       file becomes one exported string of doroti.web.engine-shaders.js, written beside
+       the compiled modules so it is served, packed and preloaded as they are. The
+       declaration file beside the TypeScript sources names the same exports. -->
+  <ItemGroup>
+    <DorotiWebEngineShader Include="Web/engine/mipmap.wgsl" Export="MIPMAP_WGSL" />
+    <DorotiTypeScriptSource Include="@(DorotiWebEngineShader)" />
+  </ItemGroup>
+  <UsingTask TaskName="DorotiWriteEngineShaderModule" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Shaders ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Declarations ParameterType="System.String" Required="true" />
+      <Output ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var module = new StringBuilder("// Written by the Doroti.Host.Web build from Web/engine/*.wgsl. Edit those files.\n");
+        foreach (var shader in Shaders) {
+          var name = shader.GetMetadata("Export");
+          if (!Regex.IsMatch(name, "^[A-Z][A-Z0-9_]*$")) { Log.LogError("DOROTIWEB058: Engine shader " + shader.ItemSpec + " needs an Export name in upper case."); return false; }
+          module.Append("export const ").Append(name).Append(" = \"");
+          // Line endings of the checkout must not change what the browser compiles.
+          foreach (var character in File.ReadAllText(shader.GetMetadata("FullPath")).Replace("\r\n", "\n")) {
+            if (character == '\n') module.Append("\\n");
+            else if (character == '"' || character == '\\') module.Append('\\').Append(character);
+            else if (character < ' ' || character > '~') module.Append("\\u").Append(((int)character).ToString("x4"));
+            else module.Append(character);
+          }
+          module.Append("\";\n");
+        }
+        var declared = Regex.Matches(File.ReadAllText(Declarations), @"export declare const (\w+): string;").Cast<Match>().Select(match => match.Groups[1].Value).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+        var written = Shaders.Select(shader => shader.GetMetadata("Export")).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+        if (!declared.SequenceEqual(written)) {
+          Log.LogError("DOROTIWEB058: " + Declarations + " declares [" + string.Join(", ", declared) + "] but the build writes [" + string.Join(", ", written) + "].");
+          return false;
+        }
+        File.WriteAllText(Output, module.ToString(), new UTF8Encoding(false));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="DorotiWriteWebEngineShaders" AfterTargets="DorotiCompileTypeScript">
+    <DorotiWriteEngineShaderModule Shaders="@(DorotiWebEngineShader)" Declarations="$(MSBuildProjectDirectory)/Web/doroti.web.engine-shaders.d.ts"
+                                   Output="$(DorotiTypeScriptOutputRoot)/doroti.web.engine-shaders.js" />
+    <ItemGroup>
+      <FileWrites Include="$(DorotiTypeScriptOutputRoot)/doroti.web.engine-shaders.js" />
+    </ItemGroup>
+  </Target>
   <Target Name="DorotiRegisterWebSplashIcon"
           DependsOnTargets="ResolveStaticWebAssetsConfiguration"
           BeforeTargets="ResolveProjectStaticWebAssets;ResolveCurrentProjectStaticWebAssetsInputs">

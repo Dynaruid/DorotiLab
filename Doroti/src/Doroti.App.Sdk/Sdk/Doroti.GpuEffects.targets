@@ -1,38 +1,160 @@
 <Project>
+  <!-- Effects written in WGSL. One generation step serves applications and the
+       framework libraries: standalone GPU variants, Skia runtime effects, their C#
+       bindings and the embedded resources all come from an effect's definition.
+
+       Inputs:  DorotiEffectRoot        directory searched for **/*.effect.json (schema 2)
+                DorotiEffectDefinition  a definition named by the project itself
+                DorotiGpuEffect         an explicit WGSL source with its Definition
+                DorotiEffectInputRoot   a directory outside the project that inputs may lie in
+       Outputs: $(IntermediateOutputPath)gpu-effects/<assetId>/, listed in effects.items -->
   <PropertyGroup>
+    <_DorotiEffectsTargetsImported>true</_DorotiEffectsTargetsImported>
     <_DorotiWgslExtension Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</_DorotiWgslExtension>
-    <DorotiWgslTool Condition="'$(DorotiWgslTool)' == ''">$(MSBuildThisFileDirectory)..\..\..\..\tools\Doroti.Wgsl\target\debug\doroti-wgsl$(_DorotiWgslExtension)</DorotiWgslTool>
+    <_DorotiWgslHostOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</_DorotiWgslHostOs>
+    <_DorotiWgslHostOs Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx</_DorotiWgslHostOs>
+    <_DorotiWgslHostOs Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux</_DorotiWgslHostOs>
+    <!-- The machine that builds, never the RID the application is built for. -->
+    <DorotiWgslHost Condition="'$(DorotiWgslHost)' == ''">$(_DorotiWgslHostOs)-$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</DorotiWgslHost>
+    <_DorotiWgslPackageTools>$(MSBuildThisFileDirectory)../tools/</_DorotiWgslPackageTools>
+    <_DorotiWgslPackagedTool>$(_DorotiWgslPackageTools)$(DorotiWgslHost)/doroti-wgsl$(_DorotiWgslExtension)</_DorotiWgslPackagedTool>
+    <_DorotiWgslRepositoryRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', '..'))</_DorotiWgslRepositoryRoot>
+    <_DorotiWgslRepositoryProject>$(_DorotiWgslRepositoryRoot)tools/Doroti.Wgsl/</_DorotiWgslRepositoryProject>
+    <_DorotiWgslToolSource Condition="'$(DorotiWgslTool)' != ''">override</_DorotiWgslToolSource>
+    <_DorotiWgslToolSource Condition="'$(_DorotiWgslToolSource)' == '' and Exists('$(_DorotiWgslPackageTools)')">package</_DorotiWgslToolSource>
+    <_DorotiWgslToolSource Condition="'$(_DorotiWgslToolSource)' == '' and Exists('$(_DorotiWgslRepositoryProject)Cargo.toml')">repository</_DorotiWgslToolSource>
+    <DorotiWgslTool Condition="'$(_DorotiWgslToolSource)' == 'package'">$(_DorotiWgslPackagedTool)</DorotiWgslTool>
+    <DorotiWgslTool Condition="'$(_DorotiWgslToolSource)' == 'repository'">$(_DorotiWgslRepositoryProject)target/debug/doroti-wgsl$(_DorotiWgslExtension)</DorotiWgslTool>
+    <DorotiEffectNamespace Condition="'$(DorotiEffectNamespace)' == ''">Doroti.Generated</DorotiEffectNamespace>
+    <DorotiEffectResourcePrefix Condition="'$(DorotiEffectResourcePrefix)' == ''">Doroti.Shaders.</DorotiEffectResourcePrefix>
+    <DorotiEffectKeyPrefix Condition="'$(DorotiEffectKeyPrefix)' == ''">shaders/</DorotiEffectKeyPrefix>
   </PropertyGroup>
-  <Target Name="PrepareDorotiGpuEffects" Condition="'@(DorotiGpuEffect)' != ''">
-    <Error Code="DOROTIWGSL100" Condition="!Exists('$(DorotiWgslTool)')"
-           Text="WGSL compiler is missing: $(DorotiWgslTool). Set DorotiWgslTool to the installed compiler. Repository developers build tools/Doroti.Wgsl with cargo build --locked; application builds never install Cargo dependencies." />
-    <Error Code="DOROTIWGSL101" Condition="!Exists('%(DorotiGpuEffect.Definition)')"
+  <ItemGroup Condition="'$(DorotiEffectRoot)' != ''">
+    <DorotiEffectDefinition Include="$(DorotiEffectRoot)/**/*.effect.json" Exclude="$(DefaultItemExcludes)" />
+    <!-- Every WGSL file below the root is an input: a common file belongs to the
+         effects that list it and is never compiled as an effect of its own. -->
+    <DorotiEffectSource Include="$(DorotiEffectRoot)/**/*.wgsl" Exclude="$(DefaultItemExcludes)" />
+  </ItemGroup>
+  <!-- A repository build prepares the compiler from source; an installed SDK brings it. -->
+  <Import Project="$(_DorotiWgslRepositoryRoot)Doroti/eng/Doroti.WgslTool.targets"
+          Condition="'$(_DorotiWgslToolSource)' == 'repository' and Exists('$(_DorotiWgslRepositoryRoot)Doroti/eng/Doroti.WgslTool.targets')" />
+
+  <Target Name="_CollectDorotiEffects">
+    <PropertyGroup>
+      <_DorotiEffectOutput>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'gpu-effects'))</_DorotiEffectOutput>
+      <_DorotiEffectItems>$(_DorotiEffectOutput)/effects.items</_DorotiEffectItems>
+      <_DorotiEffectRequest>$(_DorotiEffectOutput).rsp</_DorotiEffectRequest>
+      <_DorotiEffectCheckRequest>$(_DorotiEffectOutput).check.rsp</_DorotiEffectCheckRequest>
+      <_DorotiHasEffects Condition="'@(DorotiGpuEffect)' != '' or '@(DorotiEffectDefinition)' != ''">true</_DorotiHasEffects>
+      <!-- With no effect left the compiler still runs once, to clear what it made. -->
+      <_DorotiRunEffects Condition="'$(_DorotiHasEffects)' == 'true' or Exists('$(_DorotiEffectItems)')">true</_DorotiRunEffects>
+    </PropertyGroup>
+    <Error Code="DOROTIWGSL101" Condition="'%(DorotiGpuEffect.Identity)' != '' and ('%(DorotiGpuEffect.Definition)' == '' or !Exists('%(DorotiGpuEffect.Definition)'))"
            Text="Effect %(DorotiGpuEffect.Identity) requires an existing Definition file." />
-    <ItemGroup>
-      <_DorotiGpuEffect Include="@(DorotiGpuEffect)">
-        <OutputDirectory>$(IntermediateOutputPath)gpu-effects/%(DorotiGpuEffect.Filename)</OutputDirectory>
-      </_DorotiGpuEffect>
-      <_DorotiGpuEffectNames Include="@(DorotiGpuEffect->'%(Filename)')" />
+    <ItemGroup Condition="'$(_DorotiRunEffects)' == 'true'">
+      <_DorotiEffectRequestLine Include="output=$(_DorotiEffectOutput)" />
+      <_DorotiEffectRequestLine Include="namespace=$(DorotiEffectNamespace)" />
+      <_DorotiEffectRequestLine Include="resourcePrefix=$(DorotiEffectResourcePrefix)" />
+      <_DorotiEffectRequestLine Include="keyPrefix=$(DorotiEffectKeyPrefix)" />
+      <_DorotiEffectRequestLine Include="shaderAssets=$(DorotiEffectAssetList)" Condition="'$(DorotiEffectAssetList)' != ''" />
+      <_DorotiEffectRequestLine Include="root=$(MSBuildProjectDirectory)" />
+      <_DorotiEffectRequestLine Include="root=%(DorotiEffectInputRoot.FullPath)" Condition="'@(DorotiEffectInputRoot)' != ''" />
+      <_DorotiEffectRequestLine Include="shaderRoot=$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(DorotiEffectRoot)'))" Condition="'$(DorotiEffectRoot)' != ''" />
+      <!-- An explicit item names its source; a discovered definition names its own. -->
+      <_DorotiEffectRequestLine Include="effect=$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '%(DorotiGpuEffect.Definition)'))|%(DorotiGpuEffect.FullPath)"
+                                Condition="'@(DorotiGpuEffect)' != ''" />
+      <_DorotiEffectRequestLine Include="@(DorotiEffectDefinition->'effect=%(FullPath)')" />
     </ItemGroup>
-    <RemoveDuplicates Inputs="@(_DorotiGpuEffectNames)">
-      <Output TaskParameter="Filtered" ItemName="_DorotiUniqueGpuEffectNames" />
-    </RemoveDuplicates>
-    <Error Code="DOROTIWGSL103" Condition="'@(_DorotiGpuEffectNames->Count())' != '@(_DorotiUniqueGpuEffectNames->Count())'"
-           Text="WGSL effect filenames must be unique within one application." />
   </Target>
-  <Target Name="CompileDorotiGpuEffects" DependsOnTargets="PrepareDorotiGpuEffects"
-          Inputs="%(_DorotiGpuEffect.FullPath);%(_DorotiGpuEffect.Definition);$(DorotiWgslTool)"
-          Outputs="%(_DorotiGpuEffect.OutputDirectory)/Parameters.g.cs;%(_DorotiGpuEffect.OutputDirectory)/manifest.json"
-          Condition="'@(DorotiGpuEffect)' != ''">
-    <Delete Files="%(_DorotiGpuEffect.OutputDirectory)/Parameters.g.cs;%(_DorotiGpuEffect.OutputDirectory)/manifest.json" />
-    <Exec Command="&quot;$(DorotiWgslTool)&quot; compile &quot;%(_DorotiGpuEffect.FullPath)&quot; &quot;%(_DorotiGpuEffect.Definition)&quot; &quot;%(_DorotiGpuEffect.OutputDirectory)&quot;" />
-    <Error Code="DOROTIWGSL102" Condition="!Exists('%(_DorotiGpuEffect.OutputDirectory)/Parameters.g.cs') or !Exists('%(_DorotiGpuEffect.OutputDirectory)/manifest.json')"
-           Text="WGSL compiler returned without the required generated code or manifest." />
-  </Target>
-  <Target Name="IncludeDorotiGpuEffects" BeforeTargets="CoreCompile" DependsOnTargets="CompileDorotiGpuEffects">
-    <ItemGroup>
-      <Compile Include="@(_DorotiGpuEffect->'%(OutputDirectory)/Parameters.g.cs')" />
-      <FileWrites Include="@(_DorotiGpuEffect->'%(OutputDirectory)/**/*')" />
+
+  <Target Name="_ResolveDorotiWgslTool" DependsOnTargets="_CollectDorotiEffects;$(DorotiPrepareWgslToolTargets)"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Code="DOROTIWGSL104" Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package' and !Exists('$(DorotiWgslTool)')"
+           Text="This Doroti SDK has no WGSL compiler for the build host '$(DorotiWgslHost)'. Its tools/doroti-wgsl.version names the version it needs: build on a host the SDK carries a compiler for, or set DorotiWgslTool to that version of doroti-wgsl built for this machine." />
+    <Error Code="DOROTIWGSL100" Condition="'$(_DorotiRunEffects)' == 'true' and ('$(DorotiWgslTool)' == '' or !Exists('$(DorotiWgslTool)'))"
+           Text="WGSL compiler is missing: '$(DorotiWgslTool)'. An installed Doroti.App.Sdk carries it under tools/; a repository build makes it from tools/Doroti.Wgsl. Set DorotiWgslTool to use another copy of the same version. Application builds never run Cargo or download a compiler." />
+    <!-- An installed SDK runs the binary it was packed with and no other. -->
+    <ReadLinesFromFile File="$(_DorotiWgslPackageTools)doroti-wgsl.sha256"
+                       Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package'">
+      <Output TaskParameter="Lines" ItemName="_DorotiWgslHashLine" />
+    </ReadLinesFromFile>
+    <ItemGroup Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package'">
+      <_DorotiWgslHostHash Include="@(_DorotiWgslHashLine)"
+                           Condition="$([System.String]::Copy('%(Identity)').EndsWith('  $(DorotiWgslHost)/doroti-wgsl$(_DorotiWgslExtension)'))" />
     </ItemGroup>
+    <GetFileHash Files="$(DorotiWgslTool)" Algorithm="SHA256" HashEncoding="hex"
+                 Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package'">
+      <Output TaskParameter="Hash" PropertyName="_DorotiWgslToolHash" />
+    </GetFileHash>
+    <Error Code="DOROTIWGSL107"
+           Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package' and '@(_DorotiWgslHostHash)' != '$(_DorotiWgslToolHash)  $(DorotiWgslHost)/doroti-wgsl$(_DorotiWgslExtension)'"
+           Text="The WGSL compiler of this Doroti SDK is not the one it was packed with: '$(DorotiWgslTool)' has SHA-256 $(_DorotiWgslToolHash). Restore the Doroti.App.Sdk package again; to use another compiler on purpose, set DorotiWgslTool." />
+    <!-- A compiler named by hand must be the version this SDK's targets were written for. -->
+    <PropertyGroup Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'override' and Exists('$(_DorotiWgslPackageTools)doroti-wgsl.version')">
+      <_DorotiWgslRequiredVersion>$([System.IO.File]::ReadAllText('$(_DorotiWgslPackageTools)doroti-wgsl.version').Trim())</_DorotiWgslRequiredVersion>
+    </PropertyGroup>
+    <Exec Command="&quot;$(DorotiWgslTool)&quot; --version" ConsoleToMSBuild="true" StandardOutputImportance="low" ContinueOnError="true"
+          Condition="'$(_DorotiWgslRequiredVersion)' != ''">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_DorotiWgslOverrideVersion" />
+    </Exec>
+    <Error Code="DOROTIWGSL108" Condition="'$(_DorotiWgslRequiredVersion)' != '' and '$(_DorotiWgslOverrideVersion)' != '$(_DorotiWgslRequiredVersion)'"
+           Text="DorotiWgslTool names '$(DorotiWgslTool)', which reports '$(_DorotiWgslOverrideVersion)'. This Doroti SDK needs $(_DorotiWgslRequiredVersion): build that version of tools/Doroti.Wgsl for this machine, or remove DorotiWgslTool to use the compiler the SDK carries." />
+    <!-- NuGet does not keep the executable bit of a packaged tool. -->
+    <Exec Command="chmod +x &quot;$(DorotiWgslTool)&quot;" ContinueOnError="true" StandardOutputImportance="low"
+          Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'package' and !$([MSBuild]::IsOSPlatform('Windows'))" />
+  </Target>
+
+  <!-- Before resources are named and before the compiler reads Compile. A build that
+       has nothing to regenerate still registers the same items. -->
+  <Target Name="GenerateDorotiEffects" DependsOnTargets="_CollectDorotiEffects;_ResolveDorotiWgslTool"
+          BeforeTargets="AssignTargetPaths;SplitResourcesByCulture;PrepareResourceNames;CoreCompile"
+          Condition="'$(NoBuild)' != 'true'">
+    <MakeDir Directories="$(_DorotiEffectOutput)" Condition="'$(_DorotiRunEffects)' == 'true' and '$(DesignTimeBuild)' != 'true'" />
+    <WriteLinesToFile File="$(_DorotiEffectRequest)" Lines="@(_DorotiEffectRequestLine)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Condition="'$(_DorotiRunEffects)' == 'true' and '$(DesignTimeBuild)' != 'true'" />
+    <Exec Command="&quot;$(DorotiWgslTool)&quot; build &quot;@$(_DorotiEffectRequest)&quot;" StandardOutputImportance="low"
+          Condition="'$(_DorotiRunEffects)' == 'true' and '$(DesignTimeBuild)' != 'true'" />
+    <Error Code="DOROTIWGSL102" Condition="'$(_DorotiHasEffects)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(_DorotiEffectItems)')"
+           Text="WGSL compiler returned without the list of generated files: $(_DorotiEffectItems)." />
+    <ReadLinesFromFile File="$(_DorotiEffectItems)" Condition="Exists('$(_DorotiEffectItems)')">
+      <Output TaskParameter="Lines" ItemName="_DorotiEffectLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_DorotiEffectCompile Include="@(_DorotiEffectLine)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('compile|'))" />
+      <_DorotiEffectResource Include="@(_DorotiEffectLine)" Condition="$([System.String]::Copy('%(Identity)').StartsWith('resource|'))" />
+      <_DorotiEffectResourceName Include="$([System.String]::Copy('%(_DorotiEffectResource.Identity)').Split('|')[2])"
+                                 Condition="'@(_DorotiEffectResource)' != ''" />
+      <_DorotiEffectResourceClash Include="@(EmbeddedResource)"
+                                  Condition="'%(EmbeddedResource.LogicalName)' != '' and @(_DorotiEffectResourceName->AnyHaveMetadataValue('Identity', '%(EmbeddedResource.LogicalName)'))" />
+    </ItemGroup>
+    <Error Code="DOROTIWGSL103" Condition="'@(_DorotiEffectResourceClash)' != ''"
+           Text="A resource of the project has the name of a program generated from WGSL: @(_DorotiEffectResourceClash->'%(Identity) (%(LogicalName))'). Remove the file written by hand, or the effect definition that replaces it." />
+    <ItemGroup>
+      <Compile Include="$([System.String]::Copy('%(_DorotiEffectCompile.Identity)').Split('|')[1])" AutoGen="true" Visible="false"
+               Condition="'@(_DorotiEffectCompile)' != ''" />
+      <EmbeddedResource Include="$([System.String]::Copy('%(_DorotiEffectResource.Identity)').Split('|')[1])"
+                        LogicalName="$([System.String]::Copy('%(_DorotiEffectResource.Identity)').Split('|')[2])" Visible="false"
+                        Condition="'@(_DorotiEffectResource)' != ''" />
+      <FileWrites Include="$(_DorotiEffectOutput)/**/*;$(_DorotiEffectRequest)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- pack and publish with no build take the assembly as it is. Refuse to hand on one
+       whose effects no longer match their sources. -->
+  <Target Name="VerifyDorotiEffects" DependsOnTargets="_CollectDorotiEffects"
+          BeforeTargets="_GetPackageFiles;GenerateNuspec;PrepareForPublish"
+          Condition="'$(NoBuild)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Code="DOROTIWGSL105" Condition="'$(_DorotiHasEffects)' == 'true' and (!Exists('$(_DorotiEffectItems)') or '$(DorotiWgslTool)' == '' or !Exists('$(DorotiWgslTool)'))"
+           Text="The effects of $(MSBuildProjectName) are not generated for this configuration. Build the project before packing or publishing it with no build." />
+    <!-- The request of the current sources, not the one the last build was given. -->
+    <WriteLinesToFile File="$(_DorotiEffectCheckRequest)" Lines="@(_DorotiEffectRequestLine)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Condition="'$(_DorotiRunEffects)' == 'true'" />
+    <Exec Command="&quot;$(DorotiWgslTool)&quot; check &quot;@$(_DorotiEffectCheckRequest)&quot;" StandardOutputImportance="low"
+          Condition="'$(_DorotiRunEffects)' == 'true'" />
+  </Target>
+
+  <Target Name="CleanDorotiEffects" AfterTargets="Clean" DependsOnTargets="_CollectDorotiEffects">
+    <RemoveDir Directories="$(_DorotiEffectOutput)" />
+    <Delete Files="$(_DorotiEffectRequest);$(_DorotiEffectCheckRequest)" />
   </Target>
 </Project>

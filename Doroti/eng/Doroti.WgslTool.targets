@@ -1,0 +1,25 @@
+<Project>
+  <!-- Repository builds only: make the WGSL compiler from tools/Doroti.Wgsl once,
+       with the pinned toolchain and Cargo.lock. Projects that build in parallel share
+       the binary; Cargo's own lock serializes them and the second finds it current.
+       An installed SDK never imports this file. -->
+  <PropertyGroup>
+    <DorotiPrepareWgslToolTargets>PrepareDorotiWgslTool</DorotiPrepareWgslToolTargets>
+  </PropertyGroup>
+  <ItemGroup>
+    <DorotiWgslToolInput Include="$(_DorotiWgslRepositoryProject)Cargo.toml;$(_DorotiWgslRepositoryProject)Cargo.lock;$(_DorotiWgslRepositoryProject)rust-toolchain.toml" />
+    <DorotiWgslToolInput Include="$(_DorotiWgslRepositoryProject)src/**/*.rs;$(_DorotiWgslRepositoryProject)engine/**/*" />
+  </ItemGroup>
+  <Target Name="PrepareDorotiWgslTool" DependsOnTargets="_CollectDorotiEffects"
+          Inputs="@(DorotiWgslToolInput)" Outputs="$(DorotiWgslTool)"
+          Condition="'$(_DorotiRunEffects)' == 'true' and '$(_DorotiWgslToolSource)' == 'repository'">
+    <!-- The toolchain file is read from the working directory. -->
+    <Exec Command="cargo build --locked" WorkingDirectory="$(_DorotiWgslRepositoryProject)" ContinueOnError="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_DorotiCargoExitCode" />
+    </Exec>
+    <Error Code="DOROTIWGSL106" Condition="'$(_DorotiCargoExitCode)' != '0'"
+           Text="Building the WGSL compiler from tools/Doroti.Wgsl failed (cargo exit $(_DorotiCargoExitCode)). A repository build needs Rust: install rustup, which reads the pinned toolchain from tools/Doroti.Wgsl/rust-toolchain.toml, then build again. To use a compiler built elsewhere, set DorotiWgslTool to it." />
+    <!-- Cargo leaves a current binary's time alone; the next build must still find it newer than its sources. -->
+    <Touch Files="$(DorotiWgslTool)" Condition="Exists('$(DorotiWgslTool)')" />
+  </Target>
+</Project>

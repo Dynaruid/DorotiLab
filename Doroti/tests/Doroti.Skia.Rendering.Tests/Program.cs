@@ -86,6 +86,7 @@ ParagraphWrapRegression.Run();
 ParagraphPlaceholderRegression.Run();
 ParagraphDecorationRegression.Run();
 ImageRasterRegression.Run();
+GeneratedEffectRegression.Run();
 SkiaFontVariations.Key(null); SkiaFontVariations.Normalize(null);
 var emptyBytes = GC.GetAllocatedBytesForCurrentThread();
 for (var i = 0; i < 20; i++)

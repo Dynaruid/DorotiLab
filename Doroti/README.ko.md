@@ -30,7 +30,8 @@ Doroti는 데스크톱·모바일·웹에서 공유하는 위젯, 레이아웃, 
 - Windows·macOS·Linux에서 [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6)을 설치해 `eng/doroti.ps1` 등 저장소 스크립트 실행에 사용합니다. 아래 명령은 **저장소 루트 `DorotiLab`**에서 PowerShell로 시작합니다.
 - **관리 코드 빌드, iOS, 배포 도구.** .NET SDK 11.0.100 계열의 정식 버전을 사용합니다. 저장소 루트, 각 샘플의 `ios/global.json`, 배포 도구의 설정 파일이 이 계열을 선택합니다.
 - **`Doroti/`에서 시작한 빌드.** [Doroti/global.json](global.json)은 .NET 10 계열의 10.0.400 이상 호환 SDK를 우선 선택하고, 해당 SDK가 없으면 .NET 11 SDK를 선택할 수 있습니다.
-- 대상과 SDK에 맞는 NuGet 패키지와 워크로드를 복원합니다. 관리 코드 솔루션은 SDK와 NuGet 복원만으로 빌드합니다.
+- 대상과 SDK에 맞는 NuGet 패키지와 워크로드를 복원합니다. 관리 코드 솔루션은 SDK, NuGet 복원과 Rust로 빌드합니다.
+- **저장소 빌드용 Rust.** [rustup](https://rustup.rs)을 설치합니다. 프레임워크의 셰이더는 빌드할 때 WGSL에서 생성하며, 첫 빌드에서 버전이 고정된 [WGSL 컴파일러](../tools/Doroti.Wgsl/README.md)를 `cargo build --locked`로 만듭니다. 설치한 `Doroti.App.Sdk`로 빌드하는 앱에는 Rust가 필요하지 않습니다. SDK에 컴파일러가 들어 있습니다.
 
 `dotnet`은 **현재 작업 폴더**에서 상위로 `global.json`을 찾습니다. `--project` 경로만 iOS로 지정해도 SDK가 바뀌지는 않습니다. iOS 직접 실행은 `samples/DorotiTestbedApp/ios`에서 하고, 다른 플랫폼은 저장소 루트에서 실행합니다. workspace CLI의 `build/run/publish -App ./samples/DorotiTestbedApp -Platform ios`는 iOS 폴더를 자동으로 사용합니다.
 
@@ -140,6 +141,19 @@ Material은 Material 3를 사용합니다. `ThemeData`로 테마를 설정하고
 
 시스템 다크 모드를 따르려면 `MaterialApp`에 `theme`, `darkTheme`, `themeMode: ThemeMode.system`을 지정합니다. `ColorScheme.CreateFromSeed`와 `Brightness.light`/`Brightness.dark`로 팔레트를 만들고, 위젯에서는 `Theme.of(context).colorScheme`으로 읽습니다. [전체 테마 예제](../samples/DorotiTestbedApp/README.ko.md#시스템-다크-모드와-색-팔레트)를 참고하세요.
 
+### 셰이더
+
+효과를 WGSL로 작성하면 나머지는 빌드가 만듭니다. Material 템플릿에 예제가 있습니다. `assets/shaders/aurora.wgsl`과 정의 파일 `aurora.effect.json`입니다. `assets/shaders/` 아래의 정의는 `dotnet build`에서 모두 컴파일하고, 앱에는 효과 이름을 딴 C# 바인딩이 생깁니다.
+
+```csharp
+var program = await AuroraShader.Load();
+var shader = program.fragmentShader();
+AuroraShader.SetUSize(shader, bounds.width, bounds.height);
+AuroraShader.SetUPhase(shader, phase);
+```
+
+SkSL 파일을 따로 두지 않고, `application-manifest*.json`에 자산을 추가하거나 해시를 고칠 일도 없습니다. `.wgsl`을 고치고 빌드하면 됩니다. 설치한 SDK로 만든 앱에는 추가 도구가 필요하지 않습니다. UI와 함께 그리는 효과는 Skia 페인트나 이미지 필터로, 호스트의 GPU 파이프라인에서 직접 실행해야 하는 효과는 독립 GPU 효과로 만듭니다. 두 방식, 지원하지 않는 WGSL 문법과 빌드 오류는 [WGSL 컴파일러 가이드](../tools/Doroti.Wgsl/README.md)에 있습니다.
+
 ### 앱 아이콘
 
 샘플과 새 템플릿은 Doroti 앱 아이콘을 기본으로 사용합니다. 앱별 교체 방법과 기본값 비활성화는 [앱 아이콘 안내](branding/README.md#앱의-기본-아이콘)를 참고하세요.
@@ -230,9 +244,9 @@ Windows 11 24H2 이상에서는 실험 플래그 없이 `new WindowBackdropOptio
 | --- | --- |
 | `Doroti.Framework.*` | 기반 기능, 스케줄링, 서비스, 애니메이션, 제스처, 레이아웃, 페인팅, 시맨틱스, 위젯, Material·Cupertino |
 | `Doroti.Runtime`, `Doroti.Ui`, `Doroti.Hosting` | 런타임 지원과 공통 시작·빌더·뷰 계약 |
-| `Doroti.App.Sdk` | 플랫폼 중립 `net10.0` 앱 어셈블리와 공용 리소스 |
+| `Doroti.App.Sdk` | 플랫폼 중립 `net10.0` 앱 어셈블리, 공용 리소스, 앱 셰이더를 생성하는 WGSL 컴파일러 |
 | `Doroti.Runner.Sdk` | 실행 프로젝트 검증, 네이티브·웹 부팅, 플러그인 등록 |
-| `Doroti.Skia.Rendering`, `Doroti.Skia.RuntimeEffects` | 공용 GPU 렌더링, 장면, 텍스트, 이미지, 효과, SkSL 컴파일 |
+| `Doroti.Skia.Rendering`, `Doroti.Skia.RuntimeEffects` | 공용 GPU 렌더링, 장면, 텍스트, 이미지, WGSL에서 생성한 효과, 런타임 효과 컴파일 |
 | `Doroti.Host.WindowsAppSdk` + `.Native` | 관리 코드의 프레임워크 연동과 네이티브 C++ 창·입력 처리 |
 | `Doroti.Host.Maui` | Android, UIKit, AppKit, Mac Catalyst, 선택적 Windows MAUI 어댑터 |
 | `Doroti.Host.Web` | Worker·canvas 시작, 입력, 접근성, 리소스 |

@@ -18,6 +18,15 @@
     <ItemGroup>
       <_DorotiLaunchInput Include="@(Compile);@(EmbeddedResource);@(Content);@(None);@(AdditionalFiles);$(MSBuildAllProjects)" />
       <_DorotiLaunchInput Include="$(MSBuildProjectFullPath)" />
+      <!-- WGSL effects are not in the item groups above. Their definitions, sources and
+           common files are inputs, and so is the compiler: its sources in a repository
+           build, the binary an installed SDK or an override names otherwise. Reading
+           these lists compiles nothing. -->
+      <_DorotiLaunchInput Include="@(DorotiEffectDefinition);@(DorotiEffectSource);@(DorotiGpuEffect)" />
+      <_DorotiLaunchInput Include="%(DorotiGpuEffect.Definition)" Condition="'%(DorotiGpuEffect.Definition)' != ''" />
+      <_DorotiLaunchInput Include="@(DorotiWgslToolInput)" Condition="'@(DorotiEffectDefinition)@(DorotiGpuEffect)' != ''" />
+      <_DorotiLaunchInput Include="$(DorotiWgslTool)"
+                          Condition="'@(DorotiEffectDefinition)@(DorotiGpuEffect)' != '' and '$(_DorotiWgslToolSource)' != 'repository' and '$(DorotiWgslTool)' != ''" />
     </ItemGroup>
     <MSBuild Projects="@(_MSBuildProjectReferenceExistent)" Targets="DorotiCollectLaunchInputs"
              Properties="%(_MSBuildProjectReferenceExistent.SetConfiguration);%(_MSBuildProjectReferenceExistent.SetPlatform);%(_MSBuildProjectReferenceExistent.SetTargetFramework)"

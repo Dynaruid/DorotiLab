@@ -45,7 +45,7 @@ public sealed partial class SkiaSceneRenderer
                 || !float.IsFinite((float)(radius * Math.Sqrt(values[5] * values[5] + values[6] * values[6]))))
                 throw new NotSupportedException("Variable blur exceeds shader coordinate precision.");
             var fragment = VariableBlurProgram.Value.fragmentShader();
-            for (var j = 0; j < values.Length; j++) fragment.setFloat(j + 2, values[j]);
+            BindVariableBlurPass(fragment, values);
             using var shader = DorotiSkiaRuntimeEffects.CreateImageFilterShader(
                 (FragmentShaderSnapshot)ShaderSnapshot.Capture(fragment), source,
                 new SKSamplingOptions(SKFilterMode.Linear), CreateImageShader,

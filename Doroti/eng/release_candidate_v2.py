@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform as host_platform
 import re
 import shutil
 import subprocess
@@ -35,14 +36,65 @@ def package_metadata(package):
                                   if name.startswith('runtimes/') and '/native/' in name})
 
 
+# What the WGSL compiler reads and writes while an application is built. None of it
+# belongs in what an application ships: the application assembly carries the result.
+EFFECT_BUILD_FILES = ('doroti-wgsl', 'doroti-wgsl.exe', 'effects.items', 'build-state.json', 'shader-assets.json',
+                      'effect.sksl', 'Skia.g.cs', 'Parameters.g.cs', 'gpu-effects.rsp', 'gpu-effects.check.rsp')
+EFFECT_BUILD_SUFFIXES = ('.wgsl', '.effect.json')
+
+
+def without_cargo(environment):
+    """The consumer's environment with every directory that offers Cargo or rustc taken off PATH."""
+    kept = [entry for entry in environment.get('PATH', '').split(os.pathsep)
+            if entry and not any(shutil.which(tool, path=entry) for tool in ('cargo', 'rustc', 'rustup'))]
+    result = dict(environment) | dict(PATH=os.pathsep.join(kept))
+    for name in [key for key in result if key.upper() in ('CARGO', 'CARGO_HOME', 'RUSTUP_HOME', 'RUSTC')]: del result[name]
+    if any(shutil.which(tool, path=result['PATH']) for tool in ('cargo', 'rustc', 'rustup')):
+        raise RuntimeError('Cargo is still reachable from the consumer environment')
+    return result
+
+
+def wgsl_compiler(package):
+    """The compiler a Doroti.App.Sdk package carries, each binary held to the hash listed beside it."""
+    with zipfile.ZipFile(package) as archive:
+        names = set(archive.namelist())
+        for name in ('tools/doroti-wgsl.version', 'tools/doroti-wgsl.sha256', 'tools/LICENSE.txt', 'tools/THIRD-PARTY-NOTICES.txt'):
+            if name not in names: raise RuntimeError('Doroti.App.Sdk lacks ' + name)
+        hosts = {}
+        for line in archive.read('tools/doroti-wgsl.sha256').decode().splitlines():
+            digest, _, name = line.partition('  ')
+            if hashlib.sha256(archive.read('tools/' + name)).hexdigest() != digest:
+                raise RuntimeError('Packaged WGSL compiler differs from its listed hash: ' + name)
+            hosts[name.split('/')[0]] = digest
+        binaries = {name for name in names if Path(name).name in ('doroti-wgsl', 'doroti-wgsl.exe')}
+        if binaries != {'tools/' + host + '/doroti-wgsl' + ('.exe' if host.startswith('win-') else '') for host in hosts}:
+            raise RuntimeError('Doroti.App.Sdk carries a WGSL compiler that its hash list does not name')
+        return dict(version=archive.read('tools/doroti-wgsl.version').decode().strip(), hosts=hosts)
+
+
+def effect_build_files(directory):
+    return sorted(path.relative_to(directory).as_posix() for path in Path(directory).rglob('*')
+                  if path.is_file() and (path.name in EFFECT_BUILD_FILES or path.name.endswith(EFFECT_BUILD_SUFFIXES)))
+
+
+def consumer_compiler(dotnet, project, packages, command, label, cwd, env, extra=()):
+    """Which compiler the generated application builds its effects with: the restored SDK package's, or nothing."""
+    values = json.loads(command(label, [dotnet, 'msbuild', project, '-nologo', '-p:Configuration=Release', *extra,
+        '-getProperty:DorotiWgslTool,_DorotiWgslToolSource,DorotiEffectRoot'], cwd=cwd, env=env))['Properties']
+    if values['_DorotiWgslToolSource'] != 'package' or not Path(values['DorotiWgslTool']).resolve().is_relative_to(Path(packages).resolve()):
+        raise RuntimeError('Consumer does not take the WGSL compiler from its restored Doroti.App.Sdk: ' + json.dumps(values))
+    return dict(source=values['_DorotiWgslToolSource'], effectRoot=values['DorotiEffectRoot'],
+                tool=Path(values['DorotiWgslTool']).resolve().relative_to(Path(packages).resolve()).as_posix())
+
+
 def qualify_pristine_windows(dotnet, feed, hive, output, metadata, target_id, record, command):
     with tempfile.TemporaryDirectory(prefix='doroti-pristine-') as temp:
         scratch = Path(temp).resolve()
         if scratch.is_relative_to(ROOT):
             raise RuntimeError('The pristine consumer needs a temporary directory outside the repository')
         app = scratch / 'app'
-        env = os.environ | dict(NUGET_PACKAGES=str(scratch / 'nuget'), NUGET_HTTP_CACHE_PATH=str(scratch / 'http'),
-                                MSBUILDDISABLENODEREUSE='1', DOTNET_CLI_USE_MSBUILD_SERVER='0', UseSharedCompilation='false')
+        env = without_cargo(os.environ | dict(NUGET_PACKAGES=str(scratch / 'nuget'), NUGET_HTTP_CACHE_PATH=str(scratch / 'http'),
+                                MSBUILDDISABLENODEREUSE='1', DOTNET_CLI_USE_MSBUILD_SERVER='0', UseSharedCompilation='false'))
         config = ET.Element('configuration')
         sources = ET.SubElement(config, 'packageSources')
         ET.SubElement(sources, 'clear')
@@ -75,12 +127,21 @@ def qualify_pristine_windows(dotnet, feed, hive, output, metadata, target_id, re
             raise RuntimeError('Pristine WebView2 SDK dependency mismatch')
         if props['PublishAot'] != 'true' or not (destination / 'MaterialApp.Windows.exe').is_file():
             raise RuntimeError('Pristine NativeAOT publish did not produce the Windows executable')
+        # The Material template has a WGSL effect: the app was built with the packaged
+        # compiler, with Cargo out of reach, and ships none of what that step read or wrote.
+        compiler = consumer_compiler(dotnet, app / 'MaterialApp.csproj', scratch / 'nuget', command, 'pristine-compiler', app, env)
+        generated = sorted(path.name for path in (scratch / 'nativeaot').rglob('gpu-effects/*/effect.sksl'))
+        if not (app / 'assets/shaders/aurora.wgsl').is_file() or not generated:
+            raise RuntimeError('Pristine Material app generated no effect from its WGSL source')
+        leaked = effect_build_files(destination)
+        if leaked: raise RuntimeError('Pristine publish output holds effect build files: ' + ', '.join(leaked))
+        record['pristineWindows'] = dict(wgslCompiler=compiler, cargoOnPath=False, effectBuildFilesInOutput=leaked)
         target_details = next(item for item in metadata.values() if item['id'] == target_id)
         for name, digest in target_details['nativeAssets'].items():
             if hashlib.sha256((destination / Path(name).name).read_bytes()).hexdigest() != digest:
                 raise RuntimeError('Pristine native payload mismatch: ' + name)
-        record['pristineWindows'] = dict(profile={k: v for k, v in props.items() if k != 'ProjectAssetsFile'}, packages=windows_graph, nativeAssets=target_details['nativeAssets'],
-                                         adapter='HwndExactCpp', executable='MaterialApp.Windows.exe')
+        record['pristineWindows'] |= dict(profile={k: v for k, v in props.items() if k != 'ProjectAssetsFile'}, packages=windows_graph, nativeAssets=target_details['nativeAssets'],
+                                          adapter='HwndExactCpp', executable='MaterialApp.Windows.exe')
         identity = ET.parse(app / 'Directory.Build.props')
         version = identity.findtext('.//ApplicationDisplayVersion') + '.' + identity.findtext('.//ApplicationVersion')
         bundle = output / ('MaterialApp-' + version + '.msix')
@@ -254,7 +315,7 @@ def main():
         for name in sorted(set(subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard', '-z'], cwd=ROOT).decode().split('\0'))):
             path = ROOT / name
             if (name.startswith(('Doroti/src/', 'packages/', 'Doroti/eng/', 'Doroti/templates/', 'tools/Doroti.IconTools/',
-                                 'samples/DorotiTestbedApp/', 'Doroti/Directory.'))
+                                 'tools/Doroti.Wgsl/', 'samples/DorotiTestbedApp/', 'Doroti/Directory.'))
                     or name in ('global.json', 'Doroti/global.json')) and path.is_file():
                 digest.update(name.encode()); digest.update(path.read_bytes())
         record['sourceTreeSha256'] = digest.hexdigest()
@@ -269,6 +330,19 @@ def main():
         command('pack-template', [args.dotnet, 'pack', TEMPLATE.parent.parent / 'Doroti.Templates.csproj', '-c', 'Release', '-o', feed, *properties])
         metadata = {path.name: package_metadata(path) for path in feed.glob('*.nupkg')}
         record['packageDetails'] = metadata
+        # One package brings the compiler, and only as a build tool. No other package carries
+        # it or an effect's sources; the template is where an application's own sources start.
+        record['wgslCompiler'] = wgsl_compiler(next(feed.glob('Doroti.App.Sdk.*.nupkg')))
+        build_host = ('win' if sys.platform == 'win32' else 'osx' if sys.platform == 'darwin' else 'linux') + '-' + \
+            ('arm64' if host_platform.machine().lower() in ('arm64', 'aarch64') else 'x64')
+        if build_host not in record['wgslCompiler']['hosts']: raise RuntimeError('Doroti.App.Sdk carries no WGSL compiler for ' + build_host)
+        record['wgslCompiler']['hostsNotPacked'] = sorted(set(('win-x64', 'win-arm64', 'osx-x64', 'osx-arm64', 'linux-x64', 'linux-arm64'))
+                                                          - set(record['wgslCompiler']['hosts']))
+        for package in feed.glob('*.nupkg'):
+            if package.name.startswith(('Doroti.App.Sdk.', 'Doroti.Templates.')): continue
+            with zipfile.ZipFile(package) as archive:
+                stray = [name for name in archive.namelist() if Path(name).name in EFFECT_BUILD_FILES or name.endswith(EFFECT_BUILD_SUFFIXES)]
+            if stray: raise RuntimeError(package.name + ' carries effect build files: ' + ', '.join(stray))
         versions = {item['id']: item['version'] for item in metadata.values()}
         for alias, item in selected.items():
             package = next(value for value in metadata.values() if value['id'] == item['platform']['targetPackage'])
@@ -317,7 +391,7 @@ def main():
                     '<DorotiDesktopProject>../desktop/CandidateApp.Desktop.csproj</DorotiDesktopProject>'
                     '<DorotiDesktopStartupType>CandidateApp.Desktop.DesktopStartup</DorotiDesktopStartupType>'
                     '</PropertyGroup>', 1))
-        environment = os.environ | dict(NUGET_PACKAGES=str(run / 'nuget'), NUGET_HTTP_CACHE_PATH=str(run / 'http-cache'))
+        environment = without_cargo(os.environ | dict(NUGET_PACKAGES=str(run / 'nuget'), NUGET_HTTP_CACHE_PATH=str(run / 'http-cache')))
         record['runtime'] = {}
         for alias, item in selected.items():
             runner = consumer / generated['platforms'][alias]['runner']
@@ -341,6 +415,20 @@ def main():
                 '-getProperty:ProjectAssetsFile,TargetFramework,RuntimeIdentifier,TargetPlatformVersion,TargetPlatformMinVersion,UseMonoRuntime,PublishAot,TrimMode,LinkMode,MtouchLink,ApplicationId,ApplicationDisplayVersion,ApplicationVersion'],
                 cwd=sdk_directory, env=environment))['Properties']
             record.setdefault('consumerProfiles', {})[alias] = evaluated
+            leaked = effect_build_files(output / alias)
+            if leaked: raise RuntimeError('Published ' + alias + ' output holds effect build files: ' + ', '.join(leaked))
+            if args.design == 'material':
+                # Only the Material template has an effect. The packaged compiler made it, and
+                # the application assembly carries the program and the list that registers it.
+                effects = record.setdefault('consumerEffects', dict(cargoOnPath=False, effectBuildFilesInOutput=[]))
+                effects.setdefault('wgslCompiler', consumer_compiler(args.dotnet, consumer / 'CandidateApp.csproj', run / 'nuget',
+                    command, 'consumer-compiler', consumer, environment))
+                assemblies = [path for path in (output / alias).rglob('CandidateApp.dll')]
+                for assembly in assemblies:
+                    data = assembly.read_bytes()
+                    for resource in (b'Doroti.Generated.ShaderAssets.json', b'Doroti.Shaders.aurora.sksl'):
+                        if resource not in data: raise RuntimeError(alias + ' application assembly lacks ' + resource.decode())
+                effects.setdefault('assembliesChecked', {})[alias] = len(assemblies)
             assets = json.loads(Path(evaluated['ProjectAssetsFile']).read_text())
             for value in assets['libraries'].values():
                 if value['type'] == 'project' and not (runner.parent / value['msbuildProject']).resolve().is_relative_to(consumer.resolve()):

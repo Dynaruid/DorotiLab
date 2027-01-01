@@ -243,82 +243,53 @@ public class InkSparkle : InteractiveInkFeature
                     () =>
                     {
                         var __cascade = _fragmentShader;
-                        __cascade.setFloat(0L, _color.red / 255.0);
-                        __cascade.setFloat(1L, _color.green / 255.0);
-                        __cascade.setFloat(2L, _color.blue / 255.0);
-                        __cascade.setFloat(3L, _color.alpha / 255.0);
-                        __cascade.setFloat(4L, _alpha.value);
-                        __cascade.setFloat(5L, _sparkleAlpha.value);
-                        __cascade.setFloat(6L, 1.0);
-                        __cascade.setFloat(7L, _radiusScale.value);
-                        __cascade.setFloat(8L, _center.value.X);
-                        __cascade.setFloat(9L, _center.value.Y);
-                        __cascade.setFloat(10L, _targetRadius);
-                        __cascade.setFloat(11L, 1.0 / _width);
-                        __cascade.setFloat(12L, 1.0 / _height);
-                        __cascade.setFloat(13L, _noiseDensity / _width);
-                        __cascade.setFloat(14L, _noiseDensity / _height);
-                        __cascade.setFloat(15L, noisePhase / 1000.0);
-                        __cascade.setFloat(
-                            16L,
+                        Generated.InkSparkleShader.SetUColor(
+                            __cascade,
+                            _color.red / 255.0,
+                            _color.green / 255.0,
+                            _color.blue / 255.0,
+                            _color.alpha / 255.0
+                        );
+                        Generated.InkSparkleShader.SetUComposite1(
+                            __cascade,
+                            _alpha.value,
+                            _sparkleAlpha.value,
+                            1.0,
+                            _radiusScale.value
+                        );
+                        Generated.InkSparkleShader.SetUCenter(__cascade, _center.value.X, _center.value.Y);
+                        Generated.InkSparkleShader.SetUMaxRadius(__cascade, _targetRadius);
+                        Generated.InkSparkleShader.SetUResolutionScale(__cascade, 1.0 / _width, 1.0 / _height);
+                        Generated.InkSparkleShader.SetUNoiseScale(
+                            __cascade,
+                            _noiseDensity / _width,
+                            _noiseDensity / _height
+                        );
+                        Generated.InkSparkleShader.SetUNoisePhase(__cascade, noisePhase / 1000.0);
+                        Generated.InkSparkleShader.SetUCircle1(
+                            __cascade,
                             (turbulenceScale * 0.5)
-                                + (
-                                    turbulencePhase
-                                    * 0.01
-                                    * Math.Cos(turbulenceScale * 0.55)
-                                )
-                        );
-                        __cascade.setFloat(
-                            17L,
+                                + (turbulencePhase * 0.01 * Math.Cos(turbulenceScale * 0.55)),
                             (turbulenceScale * 0.5)
-                                + (
-                                    turbulencePhase
-                                    * 0.01
-                                    * Math.Sin(turbulenceScale * 0.55)
-                                )
+                                + (turbulencePhase * 0.01 * Math.Sin(turbulenceScale * 0.55))
                         );
-                        __cascade.setFloat(
-                            18L,
+                        Generated.InkSparkleShader.SetUCircle2(
+                            __cascade,
                             (turbulenceScale * 0.2)
-                                + (
-                                    turbulencePhase
-                                    * -0.0066
-                                    * Math.Cos(turbulenceScale * 0.45)
-                                )
-                        );
-                        __cascade.setFloat(
-                            19L,
+                                + (turbulencePhase * -0.0066 * Math.Cos(turbulenceScale * 0.45)),
                             (turbulenceScale * 0.2)
-                                + (
-                                    turbulencePhase
-                                    * -0.0066
-                                    * Math.Sin(turbulenceScale * 0.45)
-                                )
+                                + (turbulencePhase * -0.0066 * Math.Sin(turbulenceScale * 0.45))
                         );
-                        __cascade.setFloat(
-                            20L,
+                        Generated.InkSparkleShader.SetUCircle3(
+                            __cascade,
                             turbulenceScale
-                                + (
-                                    turbulencePhase
-                                    * -0.0066
-                                    * Math.Cos(turbulenceScale * 0.35)
-                                )
-                        );
-                        __cascade.setFloat(
-                            21L,
+                                + (turbulencePhase * -0.0066 * Math.Cos(turbulenceScale * 0.35)),
                             turbulenceScale
-                                + (
-                                    turbulencePhase
-                                    * -0.0066
-                                    * Math.Sin(turbulenceScale * 0.35)
-                                )
+                                + (turbulencePhase * -0.0066 * Math.Sin(turbulenceScale * 0.35))
                         );
-                        __cascade.setFloat(22L, Math.Cos(rotation1));
-                        __cascade.setFloat(23L, Math.Sin(rotation1));
-                        __cascade.setFloat(24L, Math.Cos(rotation2));
-                        __cascade.setFloat(25L, Math.Sin(rotation2));
-                        __cascade.setFloat(26L, Math.Cos(rotation3));
-                        __cascade.setFloat(27L, Math.Sin(rotation3));
+                        Generated.InkSparkleShader.SetURotation1(__cascade, Math.Cos(rotation1), Math.Sin(rotation1));
+                        Generated.InkSparkleShader.SetURotation2(__cascade, Math.Cos(rotation2), Math.Sin(rotation2));
+                        Generated.InkSparkleShader.SetURotation3(__cascade, Math.Cos(rotation3), Math.Sin(rotation3));
                         return __cascade;
                     }
                 )
@@ -412,7 +383,7 @@ internal class _InkSparkleFactory__ink_sparkle : InteractiveInkFeatureFactory
         _initCalled = true;
         MaterialShaderAssets.Register();
         FrameworkShaderLoader.BeginLoad(
-            "material.ink-sparkle",
+            Generated.InkSparkleShader.FrameworkId,
             program =>
             {
                 _program = program;

@@ -67,9 +67,29 @@ public sealed record DorotiEmbeddedResource(
     long Length
 );
 
+/// <summary>
+/// The list a build embeds in an application assembly for the Skia programs it generated
+/// from the application's WGSL effects. It is the same for every runner that loads the
+/// assembly, so no platform manifest repeats it.
+/// </summary>
+public sealed record DorotiGeneratedShaderAssets(string SchemaVersion, DorotiGeneratedShaderAsset[] Resources)
+{
+    public const string ResourceName = "Doroti.Generated.ShaderAssets.json";
+    public const string CurrentSchemaVersion = "doroti.generated-shader-assets/v1";
+}
+
+public sealed record DorotiGeneratedShaderAsset(
+    string Key,
+    string Kind,
+    string EmbeddedResourceName,
+    string Sha256,
+    long Length
+);
+
 [JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
 [JsonSerializable(typeof(DorotiApplicationManifest))]
 [JsonSerializable(typeof(DorotiApplicationPlugin[]))]
+[JsonSerializable(typeof(DorotiGeneratedShaderAssets))]
 internal sealed partial class DorotiApplicationManifestJsonContext : JsonSerializerContext;
 
 /// <summary>Compiler-produced application resource and plugin boundary for one target RID.</summary>
@@ -134,6 +154,9 @@ public sealed class DorotiApplicationBoundary : IDisposable
         IEnumerable<IPlatformViewFactory> platformViewFactories
     )
     {
+        // Load and Create both come here: the assembly's generated shaders join the
+        // manifest once, before anything reads its resources.
+        manifest = MergeGeneratedShaderAssets(manifest, assembly);
         Manifest = manifest;
         _resources = new(manifest, assembly);
         _plugins = new(manifest, handlers);
@@ -143,6 +166,46 @@ public sealed class DorotiApplicationBoundary : IDisposable
 
     public DorotiApplicationManifest Manifest { get; }
     public IApplicationResourceHostCapability ApplicationResources => _resources;
+
+    /// <summary>
+    /// Adds the shader programs the application's build generated to the manifest's
+    /// resources. An assembly without the list is an application without generated
+    /// shaders and is left as it is. A list that does not describe the assembly it is
+    /// in is refused here, not at the first draw: a key the manifest or the list already
+    /// has, a resource that is not embedded, or bytes of another length or hash.
+    /// </summary>
+    private static DorotiApplicationManifest MergeGeneratedShaderAssets(DorotiApplicationManifest manifest, Assembly assembly)
+    {
+        using var stream = assembly.GetManifestResourceStream(DorotiGeneratedShaderAssets.ResourceName);
+        if (stream is null) return manifest;
+        var list =
+            JsonSerializer.Deserialize(stream, DorotiApplicationManifestJsonContext.Default.DorotiGeneratedShaderAssets)
+            ?? throw new InvalidDataException("The generated shader asset list is empty.");
+        if (list.SchemaVersion != DorotiGeneratedShaderAssets.CurrentSchemaVersion)
+            throw new InvalidDataException($"Unsupported generated shader asset list: {list.SchemaVersion}");
+        var keys = new HashSet<string>(manifest.Resources.Select(item => item.Key), StringComparer.Ordinal);
+        var added = new List<DorotiEmbeddedResource>();
+        foreach (var asset in list.Resources ?? [])
+        {
+            if (asset is null || string.IsNullOrWhiteSpace(asset.Key) || string.IsNullOrWhiteSpace(asset.EmbeddedResourceName))
+                throw new InvalidDataException("The generated shader asset list has an entry without a key or a resource name.");
+            if (asset.Kind != "shader")
+                throw new InvalidDataException($"Generated shader asset '{asset.Key}' has the kind '{asset.Kind}'.");
+            if (!keys.Add(asset.Key))
+                throw new InvalidDataException(
+                    $"Generated shader asset '{asset.Key}' is registered twice. Remove its entry from the application manifest: the build lists generated shaders itself.");
+            using var bytes =
+                assembly.GetManifestResourceStream(asset.EmbeddedResourceName)
+                ?? throw new InvalidDataException(
+                    $"Generated shader asset '{asset.Key}' is missing its embedded resource '{asset.EmbeddedResourceName}'.");
+            var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            if (bytes.Length != asset.Length || hash != asset.Sha256)
+                throw new InvalidDataException(
+                    $"Generated shader asset '{asset.Key}' does not match its embedded resource: expected {asset.Length} bytes with SHA-256 {asset.Sha256}, found {bytes.Length} bytes with {hash}.");
+            added.Add(new(asset.Key, asset.Kind, null, null, asset.EmbeddedResourceName, asset.Sha256, asset.Length));
+        }
+        return added.Count == 0 ? manifest : manifest with { Resources = [.. manifest.Resources, .. added] };
+    }
 
     /// <summary>Strongly typed alternative for generated hosts without an embedded manifest.</summary>
     public static DorotiApplicationBoundary Create(DorotiApplicationManifest manifest, Assembly applicationAssembly,

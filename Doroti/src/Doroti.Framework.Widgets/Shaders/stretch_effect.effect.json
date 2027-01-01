@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "assetId": "StretchEffect",
+  "frameworkId": "widgets.stretch-effect",
+  "source": "stretch_effect.wgsl",
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "stretch_effect",
+    "usage": "image-filter",
+    "coordinates": "local",
+    "children": [{ "name": "u_texture", "sample": "sample_texture" }]
+  }
+}

@@ -30,7 +30,8 @@ See the [platform implementation table](../README.md#platforms) for the host and
 - Install [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6) on Windows, macOS, or Linux to run repository scripts such as `eng/doroti.ps1`. Start the commands below in PowerShell at the **repository root, `DorotiLab`**.
 - **Managed builds, iOS, and the deploy helper.** Use .NET SDK 11.0.100 or a compatible stable patch. The repository root, sample `ios/global.json` files, and deploy helper select this feature band.
 - **Builds started under `Doroti/`.** [Doroti/global.json](global.json) prefers a compatible SDK 10.0.400 or later in the .NET 10 series and can select SDK 11 when SDK 10 is unavailable.
-- Restore NuGet packages and the workloads for the selected SDK and target. The managed solution builds with the SDK and NuGet restore alone.
+- Restore NuGet packages and the workloads for the selected SDK and target. The managed solution builds with the SDK, NuGet restore and Rust.
+- **Rust, for building this repository.** Install [rustup](https://rustup.rs). The framework's shaders are generated from WGSL during the build, and the first build compiles the pinned [WGSL compiler](../tools/Doroti.Wgsl/README.md) with `cargo build --locked`. Apps built from the installed `Doroti.App.Sdk` do not need Rust; the SDK carries the compiler.
 
 `dotnet` searches upward from the **current working directory** for `global.json`. Pointing `--project` at an iOS project does not change SDK selection. Run direct iOS commands from `samples/DorotiTestbedApp/ios`, and other platform commands from the repository root. The workspace CLI's `build/run/publish -App ./samples/DorotiTestbedApp -Platform ios` uses the iOS directory automatically.
 
@@ -139,6 +140,19 @@ Material uses Material 3. Use `ThemeData` to configure the theme and `Typography
 
 To follow system dark mode, provide `theme` and `darkTheme` to `MaterialApp` with `themeMode: ThemeMode.system`. Build palettes with `ColorScheme.CreateFromSeed` and `Brightness.light`/`Brightness.dark`; widgets read them through `Theme.of(context).colorScheme`. See the [complete theme example](../samples/DorotiTestbedApp/README.md#system-dark-mode-and-color-palettes).
 
+### Shaders
+
+Write an effect in WGSL and the build makes the rest. The Material template has one: `assets/shaders/aurora.wgsl` with its definition `aurora.effect.json`. Every definition under `assets/shaders/` is compiled during `dotnet build`, and the app gets a C# binding named after the effect:
+
+```csharp
+var program = await AuroraShader.Load();
+var shader = program.fragmentShader();
+AuroraShader.SetUSize(shader, bounds.width, bounds.height);
+AuroraShader.SetUPhase(shader, phase);
+```
+
+There is no SkSL file to keep, no asset entry to add to `application-manifest*.json`, and no hash to update: change the `.wgsl` and build. An app made from the installed SDK needs no extra tool. Choose a Skia paint or image filter for anything drawn with the UI, and a standalone GPU effect when a host's own pipeline must run it; the [WGSL compiler guide](../tools/Doroti.Wgsl/README.md) covers both, the WGSL that is not accepted, and the build errors.
+
 ### App icons
 
 Samples and new templates use the Doroti app icon by default. See [app icon defaults and overrides](branding/README.md#앱의-기본-아이콘) to replace or disable it for an application.
@@ -231,9 +245,9 @@ On Windows 11 24H2 or later, request `new WindowBackdropOptions(WindowBackdropMo
 | --- | --- |
 | `Doroti.Framework.*` | Foundation, scheduling, services, animation, gestures, layout, painting, semantics, widgets, Material, and Cupertino |
 | `Doroti.Runtime`, `Doroti.Ui`, `Doroti.Hosting` | Runtime support and shared startup, builder, and view contracts |
-| `Doroti.App.Sdk` | Platform-neutral `net10.0` application assembly and shared assets |
+| `Doroti.App.Sdk` | Platform-neutral `net10.0` application assembly, shared assets, and the WGSL compiler that generates an app's shaders |
 | `Doroti.Runner.Sdk` | Target runner validation, native/Web bootstrap, and plugin registration |
-| `Doroti.Skia.Rendering`, `Doroti.Skia.RuntimeEffects` | Shared GPU rendering, scenes, text, images, effects, and SkSL compilation |
+| `Doroti.Skia.Rendering`, `Doroti.Skia.RuntimeEffects` | Shared GPU rendering, scenes, text, images, effects generated from WGSL, and runtime-effect compilation |
 | `Doroti.Host.WindowsAppSdk` + `.Native` | Managed framework integration and native C++ window/input handling |
 | `Doroti.Host.Maui` | Android, UIKit, AppKit, Mac Catalyst, and optional Windows MAUI adapters |
 | `Doroti.Host.Web` | Worker/canvas startup, input, accessibility, and resources |

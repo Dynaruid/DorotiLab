@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "assetId": "VariableBlur",
+  "frameworkId": "rendering.variable-blur",
+  "source": "variable_blur.wgsl",
+  "common": ["blur_ramp.wgsl"],
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "variable_blur",
+    "usage": "image-filter",
+    "coordinates": "local",
+    "children": [{ "name": "inputImage", "sample": "sample_input" }]
+  }
+}

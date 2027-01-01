@@ -19,7 +19,7 @@ Flutter에서 익숙한 Material·Cupertino API에 SkiaSharp 기반의 공통 �
 - **애플리케이션 코드 공유** — 플랫폼 중립 라이브러리에 UI를 작성하고, 각 플랫폼의 실행 프로젝트에서 사용합니다.
 - **Material·Cupertino 위젯** — Flutter에서 익숙한 API를 C#으로 구현하고 유지보수합니다.
 - **SkiaSharp 기반 GPU 렌더링** — C#에서 SkiaSharp를 통해 Skia Graphite를 사용하며, 플랫폼에 따라 Vulkan, Metal, WebGPU로 렌더링합니다.
-- **이미지·배경 필터** — Gaussian·Progressive/Variable 블러, 행렬 변환, 팽창·침식, 채도·색상 필터와 GPU 셰이더 조합을 제공합니다. [WGSL 컴파일러 가이드](tools/Doroti.Wgsl/README.md)를 참고하세요.
+- **이미지·배경 필터** — Gaussian·Progressive/Variable 블러, 행렬 변환, 팽창·침식, 채도·색상 필터와 직접 만든 효과를 제공합니다. 효과는 WGSL로 작성하며, 빌드가 Skia 페인트·필터나 독립 GPU 효과로 만듭니다. [WGSL 컴파일러 가이드](tools/Doroti.Wgsl/README.md)를 참고하세요.
 - **네이티브 연동** — 플랫폼 호스트가 창, 입력, 텍스트 입력, 클립보드, 접근성 서비스를 연결합니다.
 - **샘플 앱과 템플릿** — `DorotiTestbedApp`과 `doroti-app` 프로젝트 템플릿으로 구성을 살펴볼 수 있습니다.
 
@@ -47,7 +47,7 @@ Web 자동 선택은 desktop/iOS에서 WebGL2, Android에서 WebGPU를 우선하
 - **Windows·macOS·Linux 공통:** 저장소 스크립트 실행용 [PowerShell 7](https://learn.microsoft.com/ko-kr/powershell/scripting/install/install-powershell?view=powershell-7.6)을 설치합니다.
 - **.NET SDK.** .NET 11.0.100 계열 SDK로 관리 코드 솔루션을 빌드할 수 있습니다. 배포 도구와 iOS도 이 SDK를 기본으로 사용합니다.
 - **플랫폼별 도구:** 기본 Windows runner에는 [플랫폼별 준비 사항](Doroti/README.ko.md)의 Windows C++ 빌드 도구가 필요합니다. 다른 대상의 workload와 네이티브 도구도 해당 안내를 참고하세요.
-- **사용자 정의 WGSL 효과:** `DorotiGpuEffect` 입력을 선언한 앱에는 선택적 [WGSL 컴파일러](tools/Doroti.Wgsl/README.md)가 필요합니다. Testbed에는 이 컴파일러가 필요하지 않습니다.
+- **저장소 빌드용 Rust:** [rustup](https://rustup.rs)을 설치합니다. Doroti의 셰이더는 WGSL로 작성하고 빌드할 때 생성하므로, 첫 빌드에서 버전이 고정된 [WGSL 컴파일러](tools/Doroti.Wgsl/README.md)를 `cargo build --locked`로 만듭니다. 설치한 SDK와 템플릿으로 만든 앱에는 Rust가 필요하지 않습니다. `Doroti.App.Sdk`에 컴파일러가 들어 있습니다.
 
 관리 코드 솔루션을 빌드하려면 저장소 루트에서 `dotnet build ./Doroti/Doroti.Editor.slnx`를 실행합니다. Windows 샘플은 저장소를 복제한 뒤 루트에서 다음과 같이 실행합니다.
 
@@ -110,7 +110,7 @@ Dart-to-C# 컴파일러는 필요한 소스를 가져오거나 동작을 비교�
 | [ARB 현지화 생성기](tools/Doroti.Localization.Generator/README.md) | 타입이 지정된 앱 리소스, 복수형, .NET 포맷 |
 | [iOS / Android / Web / Windows 도구](helpers/deploy-helper/README.md) | 모바일 설치·실행, Web Release AOT 미리보기 및 Windows Native AOT 게시·실행 |
 | [Dart-to-C# 컴파일러](tools/Doroti.DartToCSharp/README.ko.md) | 선택적 소스 가져오기 및 마이그레이션 도구 |
-| [WGSL 컴파일러](tools/Doroti.Wgsl/README.md) | 셰이더 컴파일, 백엔드 프로필, 앱 연동 |
+| [WGSL 컴파일러](tools/Doroti.Wgsl/README.md) | WGSL 효과 작성: Skia 페인트·필터, 독립 GPU 효과, 프로젝트 연동, 진단 |
 
 ## 프로젝트 상태
 

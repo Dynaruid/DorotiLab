@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using Doroti.Ui;
 using SkiaSharp;
 
@@ -327,13 +326,9 @@ public static partial class DorotiSkiaRuntimeEffects
     private static IReadOnlyDictionary<string, UniformDeclaration> ReadUniformDeclarations(
         string source
     ) =>
-        UniformDeclarationRegex()
-            .Matches(source)
-            .Select(match => new UniformDeclaration(
-                match.Groups["name"].Value,
-                FloatCount(match.Groups["type"].Value),
-                match.Groups["array"].Success ? int.Parse(match.Groups["array"].Value) : 1
-            ))
+        RuntimeEffectDeclarations
+            .ReadUniforms(source)
+            .Select(uniform => new UniformDeclaration(uniform.Name, uniform.FloatCount, uniform.ArrayLength))
             .ToDictionary(item => item.Name, StringComparer.Ordinal);
 
     private static CompiledRuntimeEffect GetCompiledEffect(
@@ -356,7 +351,25 @@ public static partial class DorotiSkiaRuntimeEffects
         );
         try
         {
-            return lazy.Value;
+            var compiled = lazy.Value;
+            // A registered or generated program is held to what Skia made of it. One
+            // program has one ABI object, so a steady effect compares it once.
+            if (state.Abi is { } abi && !ReferenceEquals(compiled.VerifiedAbi, abi))
+            {
+                abi.VerifyCompiled(
+                    compiled.Effect.Uniforms.ToArray(),
+                    compiled.Effect.Children.ToArray(),
+                    state.DebugName
+                );
+                compiled.VerifiedAbi = abi;
+            }
+
+            return compiled;
+        }
+        catch (InvalidDataException) when (lazy.IsValueCreated)
+        {
+            // The effect compiled; only this program's registration disagrees with it.
+            throw;
         }
         catch
         {
@@ -430,24 +443,6 @@ public static partial class DorotiSkiaRuntimeEffects
         return new(effect, ReadUniformDeclarations(source));
     }
 
-    private static int FloatCount(string type)
-    {
-        var normalized = type.Replace("half", "float", StringComparison.Ordinal);
-        return normalized switch
-        {
-            "float" => 1,
-            "float2" => 2,
-            "float3" => 3,
-            "float4" => 4,
-            "float2x2" => 4,
-            "float3x3" => 9,
-            "float4x4" => 16,
-            _ => throw new NotSupportedException(
-                $"Doroti runtime effects do not support uniform type '{type}'."
-            ),
-        };
-    }
-
     private sealed record UniformDeclaration(string Name, int FloatCount, int ArrayLength);
 
     private sealed record CompiledRuntimeEffect(
@@ -455,6 +450,9 @@ public static partial class DorotiSkiaRuntimeEffects
         IReadOnlyDictionary<string, UniformDeclaration> UniformDeclarations
     ) : IDisposable
     {
+        /// <summary>The last program ABI this effect was compared with.</summary>
+        public volatile object? VerifiedAbi;
+
         public void Dispose() => Effect.Dispose();
     }
 
@@ -464,9 +462,4 @@ public static partial class DorotiSkiaRuntimeEffects
         long ContextGeneration,
         object? ContextOwner
     );
-
-    [GeneratedRegex(
-        @"(?m)^\s*(?:layout\s*\([^)]*\)\s*)?uniform\s+(?<type>(?:float|half)(?:[234](?:x[234])?)?)\s+(?<name>[A-Za-z_]\w*)\s*(?:\[\s*(?<array>\d+)\s*\])?\s*;"
-    )]
-    private static partial Regex UniformDeclarationRegex();
 }

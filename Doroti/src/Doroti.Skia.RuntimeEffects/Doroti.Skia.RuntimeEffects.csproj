@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Doroti.Skia.Rendering" />
+    <InternalsVisibleTo Include="Doroti.Skia.Rendering.Tests" />
     <PackageReference Include="SkiaSharp" />
     <ProjectReference Include="..\Doroti.Ui\Doroti.Ui.csproj" />
   </ItemGroup>

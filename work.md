@@ -1,6 +1,6 @@
 # work. Doroti 셰이더를 WGSL로 통일하고 빌드 때 자동 생성하기
 
-2026-12-31 KST · DorotiLab `main` · 검토 기준 `85f6b667` · **계획 작성 완료, w1~w5 구현 미착수**
+2027-01-01 KST · DorotiLab `main` · 검토 기준 `85f6b667` · **w1~w4 완료, w5는 Windows·Web 검증 완료 · Android·Apple·Linux 미검증 · 커밋 전**
 
 **개발자는 효과당 WGSL 원본과 효과 정의만 관리한다.** 기존 `dotnet build`, `pack`, `publish`와 Doroti 실행 명령에서 대상별 셰이더, C# 바인딩, 리소스 목록과 해시를 자동으로 만든다. 완료 목표는 직접 작성하는 SkSL 파일 **0개**, 인라인 SkSL **0곳**, 수동 셰이더 변환 단계 **0개**다.
 
@@ -8,13 +8,27 @@ UrivfLab의 `work.md`와 `tools/Urivf.Wgsl/sksl/src/writer.rs`에서 WGSL 단일
 
 | 단계 | 작업 | 완료 기준 | 상태 |
 | --- | --- | --- | --- |
-| w1 | WGSL → Skia 출력과 바인딩 | 자식 0·1·2개 효과가 SkiaSharp에서 같은 좌표와 값으로 그려지고 기존 GPU 효과가 유지됨 | 미착수 |
-| w2 | 공통 빌드와 SDK 공급 | 깨끗한 빌드, 변경분 생성, 패키지 설치본, 오류 복구까지 수동 변환 없이 동작 | 미착수 |
-| w3 | 프레임워크 등록과 가변 블러 | 렌더링 셰이더 3개 전환, 기존 품질·경계·패스 수 유지 | 미착수 |
-| w4 | Widgets·Material·앱 전환 | 나머지 파일 4개와 인라인 1곳 전환, 새 앱과 Testbed에서 생성물 로드 | 미착수 |
-| w5 | 이전 입력 정리와 제품 검증 | 직접 작성한 SkSL 0개, 배포물과 실행 환경별 결과 기록 | 미착수 |
+| w1 | WGSL → Skia 출력과 바인딩 | 자식 0·1·2개 효과가 SkiaSharp에서 같은 좌표와 값으로 그려지고 기존 GPU 효과가 유지됨 | 완료 |
+| w2 | 공통 빌드와 SDK 공급 | 깨끗한 빌드, 변경분 생성, 패키지 설치본, 오류 복구까지 수동 변환 없이 동작 | 완료 · 컴파일러는 win-x64만 패키지에 포함 |
+| w3 | 프레임워크 등록과 가변 블러 | 렌더링 셰이더 3개 전환, 기존 품질·경계·패스 수 유지 | 완료 · Windows 5개 모드 전후 0픽셀 차이 |
+| w4 | Widgets·Material·앱 전환 | 나머지 파일 4개와 인라인 1곳 전환, 새 앱과 Testbed에서 생성물 로드 | 완료 |
+| w5 | 이전 입력 정리와 제품 검증 | 직접 작성한 SkSL 0개, 배포물과 실행 환경별 결과 기록 | 정리 완료 · Windows·Web 검증 · Android·Apple·Linux 미검증 |
 
-**다음 작업은 w1이다.** [컴파일러의 `run`](tools/Doroti.Wgsl/src/lib.rs#L135)에서 모든 입력에 적용하던 fragment 진입점 검사를 먼저 분리한다. Aurora → 단일 자식 필터 → 두 자식 단계 합성 순서로 작은 사례를 연결한 뒤 실제 블러를 옮긴다. 기존 원본은 해당 효과의 전환 전후 비교를 마친 단계에서 제거한다.
+**남은 작업은 두 가지다.** 삭제한 `.sksl` 7개는 아직 커밋하지 않았으므로 `git ls-files '*.sksl'`은 커밋 전까지 7개를 보여 준다. Android·Apple·Linux 기기 검증과 win-x64 이외 빌드 호스트용 컴파일러 패키징은 하지 않았다. 저장소 안에서 빌드하려면 이제 Rust(`tools/Doroti.Wgsl/rust-toolchain.toml`)가 필요하고, 설치된 SDK로 만드는 앱 빌드는 Cargo 없이 동작한다.
+
+### 2027-01-01 검증 결과
+
+| 환경 | 확인한 것 | 결과 |
+| --- | --- | --- |
+| 릴리스 후보 (Windows + Web, Material) | 패키지 생성, 저장소 밖 템플릿 앱 게시, Cargo 없음 | 통과. 컴파일러 `doroti-wgsl/0.2.0+naga/30.0.2`는 패키지의 win-x64용, 앱 배포물에 컴파일러·효과 빌드 파일 0개 |
+| Windows Graphite/Vulkan | 후보 Material 앱 | Increment마다 숫자와 셰이더 글자 색이 바뀜 |
+| Windows Graphite/Vulkan, Vulkan(Graphite 끔) | CupertinoApp2 VariableBlur `full`·`adaptive`·`fast`·`fixed`·`kawase`, 커밋된 `f9be79d8` 빌드와 비교 | 10개 화면 모두 0픽셀 차이, 단계 구성과 필터당 패스 비율 동일 |
+| Windows Graphite/Vulkan | Testbed `DOROTI_SAMPLE=shader` | Aurora 표시, 위상 변경 시 화면 변경 |
+| Web WebGPU, WebGL2 (Edge) | 후보 Material 앱 | 두 렌더러 모두 시작, 오류 0, 숫자와 셰이더 글자 변경, 셰이더 글자 픽셀 동일 |
+| Web WebGPU, WebGL2 (Edge) | Gem 앱 | 두 렌더러 모두 시작, 오류 0, 책과 보석이 바로 선 방향으로 표시 |
+| Android, iOS, macOS, Linux | — | 미검증 |
+
+가변 블러 비용은 한 번씩 잰 값이다. 필터 전체의 중앙값은 전 0.27ms, 후 0.25~0.26ms이고, 셰이더 컴파일이 들어가는 첫 표시의 최댓값은 전 69~77ms, 후 53~58ms다. `Doroti.App.Sdk` 패키지는 1.44MB이고 그중 컴파일러가 1.40MB다. 캡처 면적은 재지 않았다.
 
 ## 1. 검토 결과와 적용 범위
 

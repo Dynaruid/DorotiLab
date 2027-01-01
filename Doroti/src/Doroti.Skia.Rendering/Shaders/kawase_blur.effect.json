@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "assetId": "KawaseBlur",
+  "frameworkId": "rendering.kawase-blur",
+  "source": "kawase_blur.wgsl",
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "kawase_blur",
+    "usage": "image-filter",
+    "coordinates": "local",
+    "children": [{ "name": "inputImage", "sample": "sample_input" }]
+  }
+}

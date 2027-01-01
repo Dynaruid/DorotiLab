@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "assetId": "VariableBlurStage",
+  "frameworkId": "rendering.variable-blur-stage",
+  "source": "variable_blur_stage.wgsl",
+  "common": ["blur_ramp.wgsl"],
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "blend_stage",
+    "usage": "image-filter",
+    "coordinates": "local",
+    "children": [
+      { "name": "inputImage", "sample": "sample_lower" },
+      { "name": "upperImage", "sample": "sample_upper" }
+    ]
+  }
+}

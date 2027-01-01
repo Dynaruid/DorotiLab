@@ -22,4 +22,82 @@
     <None Include="..\Doroti.Runner.Sdk\Sdk\Doroti.DesktopBoundary.targets" Pack="true" PackagePath="Sdk\Doroti.DesktopBoundary.targets" Link="Sdk\Doroti.DesktopBoundary.targets" />
     <None Include="Sdk\Doroti.TypeScript.targets" Pack="true" PackagePath="Sdk\Doroti.TypeScript.targets" />
   </ItemGroup>
+
+  <!-- The WGSL compiler an installed SDK runs. It is a build tool of the machine that
+       builds, so the package carries one binary per build host under tools/<host>/,
+       never one per application RID. This machine builds its own host from
+       tools/Doroti.Wgsl with the pinned toolchain and Cargo.lock; binaries of the other
+       hosts, built the same way on those hosts, are taken from DorotiWgslPrebuiltTools
+       (<directory>/<host>/doroti-wgsl[.exe]). An application build never runs Cargo. -->
+  <PropertyGroup>
+    <DorotiWgslSource>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', '..', 'tools', 'Doroti.Wgsl'))</DorotiWgslSource>
+    <DorotiWgslSupportedHosts>win-x64;win-arm64;osx-x64;osx-arm64;linux-x64;linux-arm64</DorotiWgslSupportedHosts>
+    <_DorotiWgslPackExtension Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</_DorotiWgslPackExtension>
+    <_DorotiWgslPackOs Condition="$([MSBuild]::IsOSPlatform('Windows'))">win</_DorotiWgslPackOs>
+    <_DorotiWgslPackOs Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx</_DorotiWgslPackOs>
+    <_DorotiWgslPackOs Condition="$([MSBuild]::IsOSPlatform('Linux'))">linux</_DorotiWgslPackOs>
+    <_DorotiWgslPackHost>$(_DorotiWgslPackOs)-$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant())</_DorotiWgslPackHost>
+  </PropertyGroup>
+  <Target Name="_LocateDorotiWgslStage">
+    <PropertyGroup>
+      <_DorotiWgslStage>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'wgsl-tool'))</_DorotiWgslStage>
+      <_DorotiWgslStagedTool>$(_DorotiWgslStage)$(_DorotiWgslPackHost)/doroti-wgsl$(_DorotiWgslPackExtension)</_DorotiWgslStagedTool>
+    </PropertyGroup>
+  </Target>
+  <Target Name="StageDorotiWgslTool" AfterTargets="Build" DependsOnTargets="_LocateDorotiWgslStage" Condition="'$(NoBuild)' != 'true'">
+    <Exec Command="cargo build --locked --release" WorkingDirectory="$(DorotiWgslSource)" ContinueOnError="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_DorotiWgslCargoExitCode" />
+    </Exec>
+    <Error Code="DOROTIWGSL106" Condition="'$(_DorotiWgslCargoExitCode)' != '0'"
+           Text="Building the WGSL compiler for Doroti.App.Sdk failed (cargo exit $(_DorotiWgslCargoExitCode)). The SDK package needs Rust on the machine that packs it: install rustup, which reads the pinned toolchain from tools/Doroti.Wgsl/rust-toolchain.toml." />
+    <!-- Nothing of an earlier stage is kept: a host that is no longer supplied must not be packed. -->
+    <RemoveDir Directories="$(_DorotiWgslStage)" />
+    <ItemGroup Condition="'$(DorotiWgslPrebuiltTools)' != ''">
+      <_DorotiWgslPrebuilt Include="$(DorotiWgslPrebuiltTools)/**/doroti-wgsl;$(DorotiWgslPrebuiltTools)/**/doroti-wgsl.exe" />
+      <_DorotiWgslPrebuilt Remove="$(DorotiWgslPrebuiltTools)/$(_DorotiWgslPackHost)/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_DorotiWgslPrebuilt)" DestinationFiles="@(_DorotiWgslPrebuilt->'$(_DorotiWgslStage)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(DorotiWgslSource)target/release/doroti-wgsl$(_DorotiWgslPackExtension)" DestinationFiles="$(_DorotiWgslStagedTool)" />
+    <Copy SourceFiles="$(DorotiWgslSource)THIRD-PARTY-NOTICES.txt" DestinationFiles="$(_DorotiWgslStage)THIRD-PARTY-NOTICES.txt" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)../../LICENSE" DestinationFiles="$(_DorotiWgslStage)LICENSE.txt" />
+    <Exec Command="&quot;$(_DorotiWgslStagedTool)&quot; --version" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_DorotiWgslStagedVersion" />
+    </Exec>
+    <WriteLinesToFile File="$(_DorotiWgslStage)doroti-wgsl.version" Lines="$(_DorotiWgslStagedVersion)" Overwrite="true" />
+    <ItemGroup>
+      <_DorotiWgslStagedFile Include="$(_DorotiWgslStage)**/doroti-wgsl;$(_DorotiWgslStage)**/doroti-wgsl.exe" />
+      <_DorotiWgslStagedBinary Include="@(_DorotiWgslStagedFile)" HostPath="$([System.String]::Copy('%(_DorotiWgslStagedFile.RecursiveDir)').Replace('\', '/'))%(_DorotiWgslStagedFile.Filename)%(_DorotiWgslStagedFile.Extension)" />
+    </ItemGroup>
+    <GetFileHash Files="@(_DorotiWgslStagedBinary)" Algorithm="SHA256" HashEncoding="hex">
+      <Output TaskParameter="Items" ItemName="_DorotiWgslHashed" />
+    </GetFileHash>
+    <ItemGroup>
+      <_DorotiWgslHashLine Include="@(_DorotiWgslHashed)" Line="$([System.String]::Copy('%(_DorotiWgslHashed.FileHash)').ToLowerInvariant())  %(_DorotiWgslHashed.HostPath)" />
+    </ItemGroup>
+    <!-- The form sha256sum reads: hash, two spaces, path below tools/. -->
+    <WriteLinesToFile File="$(_DorotiWgslStage)doroti-wgsl.sha256" Overwrite="true" Lines="@(_DorotiWgslHashLine->'%(Line)')" />
+  </Target>
+  <Target Name="PackDorotiWgslTool" BeforeTargets="_GetPackageFiles" DependsOnTargets="_LocateDorotiWgslStage">
+    <Error Code="DOROTIWGSL110" Condition="!Exists('$(_DorotiWgslStagedTool)') or !Exists('$(_DorotiWgslStage)doroti-wgsl.sha256')"
+           Text="Doroti.App.Sdk has no WGSL compiler staged for $(Configuration). Build the project before packing it with no build." />
+    <!-- A package made without building must not carry a compiler older than its source. -->
+    <PropertyGroup>
+      <_DorotiWgslSourceVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(DorotiWgslSource)Cargo.toml')), '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value)</_DorotiWgslSourceVersion>
+      <_DorotiWgslPackedVersion>$([System.IO.File]::ReadAllText('$(_DorotiWgslStage)doroti-wgsl.version').Trim())</_DorotiWgslPackedVersion>
+    </PropertyGroup>
+    <Error Code="DOROTIWGSL111" Condition="!$(_DorotiWgslPackedVersion.StartsWith('doroti-wgsl/$(_DorotiWgslSourceVersion)+'))"
+           Text="The staged WGSL compiler is $(_DorotiWgslPackedVersion), but tools/Doroti.Wgsl is at $(_DorotiWgslSourceVersion). Build Doroti.App.Sdk again before packing it." />
+    <ItemGroup>
+      <_DorotiWgslSupportedHost Include="$(DorotiWgslSupportedHosts)" />
+      <_DorotiWgslMissingHost Include="@(_DorotiWgslSupportedHost)"
+                              Condition="!Exists('$(_DorotiWgslStage)%(Identity)/doroti-wgsl') and !Exists('$(_DorotiWgslStage)%(Identity)/doroti-wgsl.exe')" />
+      <_DorotiWgslPacked Include="$(_DorotiWgslStage)**/*" />
+      <!-- Pack places each file below tools/ by the folder it has in the stage. -->
+      <None Include="@(_DorotiWgslPacked)" Pack="true" PackagePath="tools/" />
+    </ItemGroup>
+    <Error Code="DOROTIWGSL109" Condition="'@(_DorotiWgslMissingHost)' != '' and '$(DorotiWgslRequireAllHosts)' == 'true'"
+           Text="Doroti.App.Sdk is packed without a WGSL compiler for: @(_DorotiWgslMissingHost, ', '). Build doroti-wgsl on those hosts and name the directory that collects them in DorotiWgslPrebuiltTools." />
+    <Warning Code="DOROTIWGSL109" Condition="'@(_DorotiWgslMissingHost)' != '' and '$(DorotiWgslRequireAllHosts)' != 'true'"
+             Text="Doroti.App.Sdk is packed with a WGSL compiler for $(_DorotiWgslPackHost) only. Applications with effects cannot be built on: @(_DorotiWgslMissingHost, ', '). Name a directory of binaries built on those hosts in DorotiWgslPrebuiltTools; set DorotiWgslRequireAllHosts=true to refuse a package that lacks one." />
+  </Target>
 </Project>

@@ -7,6 +7,7 @@
     <IsDorotiProduct>true</IsDorotiProduct>
     <DorotiProjectRole>Design</DorotiProjectRole>
     <IsAotCompatible>true</IsAotCompatible>
+    <DorotiEffectRoot>assets/shaders</DorotiEffectRoot>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <NoWarn>$(NoWarn);CS0219;CS8524;CS8846</NoWarn>
     <Description>Independent Material design widgets for Doroti.</Description>
@@ -31,7 +32,6 @@
     <ProjectReference Include="../Doroti.Cupertino/Doroti.Cupertino.csproj" />
     <ProjectReference Include="../Doroti.Icons.Material/Doroti.Icons.Material.csproj" />
     <PackageReference Include="MaterialColorUtilities" />
-    <EmbeddedResource Include="assets/shaders/ink_sparkle.sksl" LogicalName="Doroti.Material.Shaders.ink_sparkle.sksl" />
   </ItemGroup>
   <Target Name="ApplyDesignDependencyRanges" AfterTargets="_GetProjectReferenceVersions">
     <ItemGroup>

@@ -1,3 +1,4 @@
+using Doroti.Skia.Rendering.Generated;
 using Doroti.Skia.RuntimeEffects;
 using Doroti.Ui;
 using SkiaSharp;
@@ -13,8 +14,19 @@ public sealed partial class SkiaSceneRenderer
     private static readonly Lazy<FragmentProgram> VariableBlurProgram = new(() =>
     {
         RenderingShaderAssets.Register();
-        return FrameworkShaderLoader.LoadEmbeddedProgram("rendering.variable-blur");
+        return FrameworkShaderLoader.LoadEmbeddedProgram(VariableBlurShader.FrameworkId);
     });
+
+    // Both Gaussian passes check their values as one list before binding them:
+    // ramp (3), sigmas (2), axis (2), samples, fastKernel.
+    private static void BindVariableBlurPass(FragmentShader fragment, double[] values)
+    {
+        VariableBlurShader.SetRamp(fragment, values[0], values[1], values[2]);
+        VariableBlurShader.SetSigmas(fragment, values[3], values[4]);
+        VariableBlurShader.SetAxis(fragment, values[5], values[6]);
+        VariableBlurShader.SetSamples(fragment, values[7]);
+        VariableBlurShader.SetFastKernel(fragment, values[8]);
+    }
 
     private SKImage ApplyVariableBlur(
         SKCanvas target,
@@ -224,8 +236,7 @@ public sealed partial class SkiaSceneRenderer
                 );
             var stageStarted = StartVariableBlurStage();
             var fragment = VariableBlurProgram.Value.fragmentShader();
-            for (var i = 0; i < values.Length; i++)
-                fragment.setFloat(i + 2, values[i]);
+            BindVariableBlurPass(fragment, values);
             using var shader = DorotiSkiaRuntimeEffects.CreateImageFilterShader(
                 (FragmentShaderSnapshot)ShaderSnapshot.Capture(fragment),
                 source,

@@ -465,6 +465,7 @@ Native와 Web 모두 Material 샘플을 바로 엽니다.
 - `DOROTI_SAMPLE=plugins`: Windows·Android의 파일 선택과 URL 실행 예제입니다. Web은 `?dorotiSample=plugins`를 사용합니다. 파일 이름·크기·처음 16바이트를 표시하고 읽은 핸들은 해제합니다. URL 버튼은 example.com을 엽니다.
 - `DOROTI_SAMPLE=reload`: Hot Reload 예제입니다. `Doroti/eng/doroti.ps1 dev -App samples/DorotiTestbedApp -Platform windows`로 시작하고 카운터·입력·스크롤을 조작한 뒤 `HotReloadSample.Message()`를 수정하고 저장합니다. 지원하는 코드 변경은 상태를 유지합니다.
 - `DOROTI_SAMPLE=webview`: 기본 WebView 예제로 바로 이동합니다. `input`은 입력창과 WebView를 각각 다시 만드는 동작을 보여줍니다.
+- `DOROTI_SAMPLE=shader`: WGSL 셰이더 예제입니다. Web은 `?dorotiSample=shader`를 사용합니다. 빌드가 `assets/shaders/aurora.wgsl`에서 생성한 프로그램을 자산 키로 불러와 패널을 채우고, 버튼으로 위상을 바꿉니다. `.wgsl`을 고치고 빌드하면 반영되며 SkSL 파일이나 매니페스트 항목을 직접 관리하지 않습니다.
 
 선택적 Windows MAUI runner는 버튼·입력창·WebView2를 서로 겹치지 않는 WinUI 네이티브 오버레이로
 연결하고 WebView 명령과 HWND 파일 선택기를 제공합니다. 교차 합성·네이티브 배경 효과·다중 창은 지원하지 않습니다.

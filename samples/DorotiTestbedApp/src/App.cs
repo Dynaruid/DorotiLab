@@ -98,6 +98,7 @@ internal sealed class MaterialDemoEntrypoint : IDorotiViewEntrypoint
             "reload" => new Doroti.Material.MaterialApp(initialRoute: "/", home: new MaterialSample.HotReloadSample()),
             "plugins" => new Doroti.Material.MaterialApp(initialRoute: "/", home: new MaterialSample.PluginsSample()),
             "drop" => new Doroti.Material.MaterialApp(initialRoute: "/", home: new MaterialSample.OsDropSample()),
+            "shader" => new Doroti.Material.MaterialApp(debugShowCheckedModeBanner: false, initialRoute: "/", home: new MaterialSample.ShaderAssetSample()),
             "navigation" => new MaterialSample.NavigationSample(),
             _ => new MaterialSample.SampleApp(App.SampleAcrylicAvailable),
         };

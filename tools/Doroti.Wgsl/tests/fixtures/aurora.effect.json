@@ -1,0 +1,7 @@
+{
+  "schema": 2,
+  "assetId": "Aurora",
+  "source": "aurora.wgsl",
+  "requiredBackends": ["skia-runtime"],
+  "skia": { "entryPoint": "aurora", "usage": "paint" }
+}

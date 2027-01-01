@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using Doroti.Runtime;
 
 namespace Doroti.Ui;
@@ -11,6 +10,32 @@ public sealed record FrameworkShaderUniform(string Name, string Type);
 
 public sealed record FrameworkShaderSampler(string Name, int Index);
 
+/// <summary>
+/// How a build made the packaged program of a descriptor from its WGSL source.
+/// <paramref name="PackagedSha256"/> and <paramref name="PackagedLength"/> describe the
+/// embedded bytes the loader reads; <paramref name="DefinitionSha256"/> is the effect
+/// definition the compiler was given; <paramref name="Usage"/> is <c>paint</c> or
+/// <c>image-filter</c>.
+/// </summary>
+public sealed record FrameworkShaderGeneration(
+    string Compiler,
+    string DefinitionSha256,
+    string PackagedSha256,
+    int PackagedLength,
+    string Usage
+);
+
+/// <summary>
+/// A packaged framework shader. Two versions of the descriptor exist and are told
+/// apart by <see cref="Generation"/>:
+/// <list type="bullet">
+/// <item>v1, no generation: <see cref="AdaptedSourcePath"/> is a program written by hand
+/// and <see cref="AdaptedSourceSha256"/> is the hash of the packaged bytes.</item>
+/// <item>v2, with a generation: <see cref="AdaptedSourcePath"/> is the WGSL source,
+/// <see cref="AdaptedSourceSha256"/> is the hash of what the compiler read from it and
+/// its common files, and the packaged bytes have their own hash in the generation.</item>
+/// </list>
+/// </summary>
 public sealed record FrameworkShaderAsset(
     string Id,
     string? FlutterAssetKey,
@@ -23,18 +48,32 @@ public sealed record FrameworkShaderAsset(
     IReadOnlyList<FrameworkShaderUniform> Uniforms,
     IReadOnlyList<FrameworkShaderSampler> Samplers,
     string License,
-    IReadOnlyList<string> TargetSupport
-);
+    IReadOnlyList<string> TargetSupport,
+    FrameworkShaderGeneration? Generation = null
+)
+{
+    /// <summary>The hash the loader holds the embedded bytes to, in either version.</summary>
+    public string PackagedSha256 => Generation?.PackagedSha256 ?? AdaptedSourceSha256;
+
+    /// <summary>The descriptor version this asset is written in.</summary>
+    public string SchemaVersion =>
+        Generation is null ? FrameworkShaderManifest.HandWrittenSchemaVersion : FrameworkShaderManifest.SchemaVersion;
+}
 
 /// <summary>
 /// Explicit shader descriptor registry shared by package owners and GPU hosts.
 /// Optional source pins describe the Flutter reference; Doroti-original shaders have
-/// no Flutter reference. The adapted hash protects the packaged
-/// Doroti artifact that is actually loaded at runtime.
+/// no Flutter reference. The packaged hash protects the Doroti artifact that is
+/// actually loaded at runtime; a generated descriptor also records the WGSL source
+/// and definition it was made from.
 /// </summary>
 public static class FrameworkShaderManifest
 {
-    public const string SchemaVersion = "doroti.framework-shader-manifest/v1";
+    /// <summary>Descriptors generated from WGSL, with separate source and packaged hashes.</summary>
+    public const string SchemaVersion = "doroti.framework-shader-manifest/v2";
+
+    /// <summary>Descriptors of programs written by hand, whose one hash is the packaged bytes.</summary>
+    public const string HandWrittenSchemaVersion = "doroti.framework-shader-manifest/v1";
 
     private static readonly object Gate = new();
     private static readonly Dictionary<string, FrameworkShaderAsset> Registered = new(StringComparer.Ordinal);
@@ -56,9 +95,21 @@ public static class FrameworkShaderManifest
             ArgumentException.ThrowIfNullOrWhiteSpace(asset.Id);
             if (!string.Equals(asset.OwningAssembly, ownerName, StringComparison.Ordinal))
                 throw new InvalidOperationException($"Shader '{asset.Id}' has a different resource owner.");
-            if (asset.AdaptedSourceSha256.Length != 64 || asset.AdaptedSourceSha256.Any(character => !char.IsAsciiHexDigit(character)))
+            if (!IsSha256(asset.AdaptedSourceSha256))
                 throw new ArgumentException($"Shader '{asset.Id}' has an invalid SHA256.");
+            if (asset.Generation is { } generation)
+            {
+                if (!IsSha256(generation.PackagedSha256) || !IsSha256(generation.DefinitionSha256))
+                    throw new ArgumentException($"Shader '{asset.Id}' has an invalid generated SHA256.");
+                if (generation.PackagedLength <= 0)
+                    throw new ArgumentException($"Shader '{asset.Id}' has no packaged length.");
+                if (generation.Usage is not ("paint" or "image-filter"))
+                    throw new ArgumentException($"Shader '{asset.Id}' has an unknown usage '{generation.Usage}'.");
+                ArgumentException.ThrowIfNullOrWhiteSpace(generation.Compiler);
+            }
             ArgumentException.ThrowIfNullOrWhiteSpace(asset.EmbeddedResourceName);
+            // Rejects sampler indices that do not count up from 0 before anything is registered.
+            _ = new FragmentProgramAbi(asset.Uniforms, asset.Samplers);
             return asset with
             {
                 Uniforms = Array.AsReadOnly(asset.Uniforms.ToArray()),
@@ -82,6 +133,9 @@ public static class FrameworkShaderManifest
             foreach (var asset in batch.Values) Registered.TryAdd(asset.Id, asset);
         }
     }
+
+    private static bool IsSha256(string value) =>
+        value is { Length: 64 } && value.All(character => char.IsAsciiHexDigit(character) && !char.IsAsciiLetterUpper(character));
 
     private static bool Equivalent(FrameworkShaderAsset left, FrameworkShaderAsset right) =>
         left with { Uniforms = right.Uniforms, Samplers = right.Samplers, TargetSupport = right.TargetSupport } == right &&
@@ -237,11 +291,20 @@ public static partial class FrameworkShaderLoader
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
         var bytes = buffer.ToArray();
-        var adaptedHash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-        if (!string.Equals(adaptedHash, asset.AdaptedSourceSha256, StringComparison.Ordinal))
+        // Either version of the descriptor names the hash of these bytes; a generated
+        // one keeps the hash of its WGSL source apart from it.
+        if (asset.Generation is { } generation && generation.PackagedLength != bytes.Length)
         {
             throw new InvalidDataException(
-                $"Framework shader '{asset.Id}' packaged hash mismatch: expected {asset.AdaptedSourceSha256}, got {adaptedHash}."
+                $"Framework shader '{asset.Id}' packaged length mismatch: expected {generation.PackagedLength}, got {bytes.Length}."
+            );
+        }
+
+        var packagedHash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        if (!string.Equals(packagedHash, asset.PackagedSha256, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException(
+                $"Framework shader '{asset.Id}' packaged hash mismatch: expected {asset.PackagedSha256}, got {packagedHash}."
             );
         }
 
@@ -251,8 +314,23 @@ public static partial class FrameworkShaderLoader
             throw new InvalidDataException($"Framework shader '{asset.Id}' is empty.");
         }
 
-        ValidateAbi(asset, source);
-        return FragmentProgram.fromSource(source, asset.FlutterAssetKey ?? asset.Id);
+        try
+        {
+            // The same declarations the renderer binds floats by, held to the descriptor;
+            // the renderer holds the effect Skia compiles to it once more.
+            return FragmentProgram.fromRegisteredSource(
+                source,
+                asset.FlutterAssetKey ?? asset.Id,
+                new FragmentProgramAbi(asset.Uniforms, asset.Samplers)
+            );
+        }
+        catch (Exception error) when (error is InvalidDataException or NotSupportedException)
+        {
+            throw new InvalidDataException(
+                $"Framework shader '{asset.Id}' uniform/sampler ABI drifted from the manifest.",
+                error
+            );
+        }
     }
 
     private static Assembly ResolveAssembly(string name) =>
@@ -261,27 +339,6 @@ public static partial class FrameworkShaderLoader
             : throw new InvalidOperationException(
                 $"Shader resource owner '{name}' is not registered. Call FrameworkShaderLoader.RegisterResourceOwner(typeof(Owner).Assembly) before loading it."
             );
-
-    private static void ValidateAbi(FrameworkShaderAsset asset, string source)
-    {
-        var uniforms = UniformRegex()
-            .Matches(source)
-            .Select(match => new FrameworkShaderUniform(
-                match.Groups["name"].Value,
-                match.Groups["type"].Value.Replace("half", "float", StringComparison.Ordinal)
-            ))
-            .ToArray();
-        var samplers = SamplerRegex()
-            .Matches(source)
-            .Select((match, index) => new FrameworkShaderSampler(match.Groups["name"].Value, index))
-            .ToArray();
-        if (!asset.Uniforms.SequenceEqual(uniforms) || !asset.Samplers.SequenceEqual(samplers))
-        {
-            throw new InvalidDataException(
-                $"Framework shader '{asset.Id}' uniform/sampler ABI drifted from the manifest."
-            );
-        }
-    }
 
     private static void Publish(FrameworkShaderDiagnostic diagnostic)
     {
@@ -295,12 +352,4 @@ public static partial class FrameworkShaderLoader
             // Diagnostics must not hide the original asset failure.
         }
     }
-
-    [GeneratedRegex(
-        @"(?m)^\s*uniform\s+(?<type>(?:float|half)(?:[234])?)\s+(?<name>[A-Za-z_]\w*)\s*;"
-    )]
-    private static partial Regex UniformRegex();
-
-    [GeneratedRegex(@"(?m)^\s*uniform\s+shader\s+(?<name>[A-Za-z_]\w*)\s*;")]
-    private static partial Regex SamplerRegex();
 }

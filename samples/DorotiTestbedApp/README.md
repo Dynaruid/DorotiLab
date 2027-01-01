@@ -477,6 +477,10 @@ Set `DOROTI_SAMPLE=plugins` for the Windows/Android FilePicker/URL launcher scen
 more files to display their names, sizes and first 16 bytes; handles are released after
 reading. The URL button opens example.com.
 
+Set `DOROTI_SAMPLE=shader` for the WGSL shader scene (Web: `?dorotiSample=shader`). It loads the program the build
+generates from `assets/shaders/aurora.wgsl` by its asset key and fills a panel with it; the button
+advances the phase. Edit the `.wgsl` and build to change it: no SkSL file or manifest entry is kept by hand.
+
 For the development reload scene, set `DOROTI_SAMPLE=reload` and run `Doroti/eng/doroti.ps1 dev -App samples/DorotiTestbedApp -Platform windows`. Increment the counter, enter text and scroll, then edit `HotReloadSample.Message()` and save. Supported metadata updates preserve those values.
 
 The optional Windows MAUI runner connects button/editor/WebView2 through disjoint

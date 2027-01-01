@@ -1,40 +1,30 @@
+using Doroti.Material.Generated;
 using Doroti.Ui;
 
 namespace Doroti.Material;
 
-/// <summary>Explicit resource descriptors owned by this package; no automatic assembly discovery.</summary>
+/// <summary>
+/// Explicit resource descriptors owned by this package; no automatic assembly discovery.
+/// The program is generated from its WGSL source when the package is built; the hashes
+/// and uniforms come from that build. The Flutter reference it was ported from, the
+/// licence and the targets are stated here.
+/// </summary>
 public static class MaterialShaderAssets
 {
-    public static void Register() => FrameworkShaderManifest.Register(typeof(MaterialShaderAssets).Assembly,
-    [
-        new FrameworkShaderAsset(
-            Id: "material.ink-sparkle",
-            FlutterAssetKey: "shaders/ink_sparkle.frag",
-            FlutterSourcePath: "packages/flutter/lib/src/material/shaders/ink_sparkle.frag",
-            FlutterSourceSha256: "ed126d87b7df031187485bc37345a84aac211ee5efdeeb488ba28f6b0b817592",
-            AdaptedSourcePath: "packages/Doroti.Material/assets/shaders/ink_sparkle.sksl",
-            AdaptedSourceSha256: "ad41bc223fe55c3d7997a11748e320e891ccbba2395ccdea40d3d09856f96615",
-            OwningAssembly: "Doroti.Material",
-            EmbeddedResourceName: "Doroti.Material.Shaders.ink_sparkle.sksl",
-            Uniforms:
-            [
-                new("u_color", "float4"),
-                new("u_composite_1", "float4"),
-                new("u_center", "float2"),
-                new("u_max_radius", "float"),
-                new("u_resolution_scale", "float2"),
-                new("u_noise_scale", "float2"),
-                new("u_noise_phase", "float"),
-                new("u_circle1", "float2"),
-                new("u_circle2", "float2"),
-                new("u_circle3", "float2"),
-                new("u_rotation1", "float2"),
-                new("u_rotation2", "float2"),
-                new("u_rotation3", "float2"),
-            ],
-            Samplers: [],
-            License: "BSD-3-Clause",
-            TargetSupport: ["android", "windows", "maccatalyst", "web"]
-        )
-    ]);
+    public static void Register()
+    {
+        var owner = typeof(MaterialShaderAssets).Assembly;
+        FrameworkShaderManifest.Register(owner,
+        [
+            InkSparkleShader.Describe(
+                owner,
+                sourcePath: "packages/Doroti.Material/assets/shaders/ink_sparkle.wgsl",
+                license: "BSD-3-Clause",
+                targetSupport: ["android", "windows", "maccatalyst", "web"],
+                flutterAssetKey: "shaders/ink_sparkle.frag",
+                flutterSourcePath: "packages/flutter/lib/src/material/shaders/ink_sparkle.frag",
+                flutterSourceSha256: "ed126d87b7df031187485bc37345a84aac211ee5efdeeb488ba28f6b0b817592"
+            ),
+        ]);
+    }
 }

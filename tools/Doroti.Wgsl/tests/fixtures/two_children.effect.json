@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "assetId": "TwoChildren",
+  "source": "two_children.wgsl",
+  "requiredBackends": ["skia-runtime"],
+  "skia": {
+    "entryPoint": "two_children",
+    "usage": "image-filter",
+    "children": [
+      { "name": "lower", "sample": "sample_lower" },
+      { "name": "upper", "sample": "sample_upper" }
+    ]
+  }
+}
